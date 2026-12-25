@@ -1,0 +1,704 @@
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+/**
+ * Testa os sinais de injecao, EJB, banco, chamadas a outros sistemas e enderecos do servidor no Inventario.java,
+ * e confere que as referencias da skill kraken-diferencas estao em dia. Cada sinal tem um caso que liga e um parecido que nao pode ligar.
+ * Uso, na raiz deste repositorio: java testes/TestesInventario.java
+ */
+public class TestesInventario {
+
+    static final List<String> FALHAS = new ArrayList<>();
+    static int certos;
+    static Path raiz;
+
+    record Saida(int codigo, String texto) { }
+
+    public static void main(String[] args) throws Exception {
+        raiz = Files.createTempDirectory("kraken-inventario");
+        try {
+            injecaoEEjb();
+            semEjb();
+            banco();
+            servidor();
+            saidas();
+            respostasEErros();
+            semRespostasEErros();
+            motorDeRotas();
+            outraClasse();
+            nomesDoJson();
+            segundoServico();
+            mesmoNome();
+            constantesDeLib();
+            heranca();
+            aplicacoes();
+            tabela();
+        } finally {
+            try (Stream<Path> s = Files.walk(raiz)) {
+                s.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
+            }
+        }
+        FALHAS.forEach(f -> System.out.println("FALHOU " + f));
+        System.out.println(certos + " certos, " + FALHAS.size() + " falhas.");
+        System.exit(FALHAS.isEmpty() ? 0 : 1);
+    }
+
+    static void certo(String nome, boolean ok, Object detalhe) {
+        if (ok) {
+            certos++;
+        } else {
+            String d = String.valueOf(detalhe);
+            FALHAS.add(nome + "\n    " + (d.length() > 900 ? d.substring(0, 900) + "..." : d));
+        }
+    }
+
+    static Saida rodar(Path dir, String... comando) throws Exception {
+        List<String> c = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString()));
+        c.addAll(List.of(comando));
+        ProcessBuilder b = new ProcessBuilder(c).directory(dir.toFile()).redirectErrorStream(true);
+        b.environment().remove("JAVA_TOOL_OPTIONS");
+        b.environment().remove("_JAVA_OPTIONS");
+        Process p = b.start();
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        p.getInputStream().transferTo(o);
+        return new Saida(p.waitFor(), o.toString(StandardCharsets.UTF_8));
+    }
+
+    static void java(Path p, String classe, String corpo) throws IOException {
+        Path f = p.resolve("src/main/java/ex/" + classe + ".java");
+        Files.createDirectories(f.getParent());
+        Files.writeString(f, "package ex;\n" + corpo + "\n");
+    }
+
+    static void servidorXml(Path p, String dentro) throws IOException {
+        Path f = p.resolve("src/main/liberty/config/server.xml");
+        Files.createDirectories(f.getParent());
+        Files.writeString(f, "<server><webApplication location=\"x.war\" contextRoot=\"/app\"/>" + dentro + "</server>");
+    }
+
+    static Path projeto(String nome) throws IOException {
+        Path p = Files.createDirectories(raiz.resolve(nome));
+        java(p, "App", "@javax.ws.rs.ApplicationPath(\"/api\") public class App extends javax.ws.rs.core.Application { }");
+        java(p, "PontoResource", "import javax.inject.Inject; import javax.ws.rs.*;\n@Path(\"/ponto\") public class PontoResource {\n"
+                + "@Inject Calculadora calculadora; @Inject Limpa limpa; @Inject javax.enterprise.inject.Instance<Tardia> tardia; @Inject Regra regra;\n"
+                + "@GET @Path(\"{id}\") public String um(@PathParam(\"id\") int id) { return \"\"; } }");
+        servidorXml(p, "<featureManager><feature>jaxrs-2.0</feature></featureManager>");
+        return p;
+    }
+
+    /** codigo -> tudo que o inventario diz daquele sinal. */
+    static Map<String, String> sinais(Path p, String... mais) throws Exception {
+        List<String> c = new ArrayList<>(List.of("-Dkraken.semAcento=true", Path.of("skills/kraken-especificacao/scripts/Inventario.java").toAbsolutePath().toString()));
+        c.addAll(List.of(mais));
+        Saida s = rodar(p, c.toArray(String[]::new));
+        certo("o inventario termina bem em " + p.getFileName(), s.codigo() == 0, s.texto());
+        String j = Files.readString(p.resolve("openspec/changes/migrar-java25/inventario.json"));
+        Map<String, String> m = new TreeMap<>();
+        Matcher x = Pattern.compile("\\{\\s*\"codigo\": \"(\\w+)\"(.*?)\\]\\s*\\}", Pattern.DOTALL).matcher(j);
+        while (x.find()) {
+            m.put(x.group(1), x.group(2));
+        }
+        m.put("json", j);
+        m.put("tela", s.texto());
+        return m;
+    }
+
+    static void liga(Map<String, String> s, String codigo, String lugar) {
+        certo(codigo + " aponta " + lugar, s.getOrDefault(codigo, "").contains(lugar), codigo + " = " + s.get(codigo));
+    }
+
+    static void naoLiga(Map<String, String> s, String codigo, String lugar) {
+        certo(codigo + " nao aponta " + lugar, !s.getOrDefault(codigo, "").contains(lugar), s.get(codigo));
+    }
+
+    static void respostasEErros() throws Exception {
+        Path p = projeto("respostas");
+        java(p, "Trocas", "import javax.ws.rs.*; import javax.ws.rs.core.*;\n@Path(\"/trocas\") @Consumes(\"application/json\") public class Trocas {\n"
+                + "@GET @Path(\"/{id}\") public Dados numero(@PathParam(\"id\") int id, @QueryParam(\"q\") @DefaultValue(\"x\") String q) { throw new WebApplicationException(Response.status(422).entity(\"a\").build()); }\n"
+                + "@GET @Path(\"/{nome}\") public Dados texto(@PathParam(\"nome\") String nome, @QueryParam(\"b\") Boolean b) { return null; }\n"
+                + "@POST @Path(\"/texto\") @Produces(\"text/plain\") public String texto(String corpo) { return corpo; }\n"
+                + "@POST @Path(\"/xml\") @Consumes(\"application/xml\") @Produces(\"application/xml\") public Dados xml(Dados d) { return d; }\n"
+                + "@POST @Path(\"/form\") @Consumes(\"application/x-www-form-urlencoded\") @Produces(\"application/json\") public Dados form(@FormParam(\"t\") String t, @CookieParam(\"c\") int c) { return null; }\n"
+                + "@GET @Path(\"/arquivo\") @Produces(\"text/csv\") public java.io.File arquivo() { return null; }\n"
+                + "@GET @Path(\"/marca\") @Produces(\"application/json\") public Response marca() { return Response.ok().tag(\"v1\").cookie(new NewCookie(\"a\", \"b\")).build(); } }");
+        java(p, "Dados", "import com.fasterxml.jackson.annotation.*;\npublic class Dados { @JsonProperty(\"cod\") private String codigo; private java.util.Locale idioma;\n"
+                + "@javax.validation.constraints.NotNull private String nome; public String getCodigo() { return codigo; } @javax.xml.bind.annotation.XmlTransient public String getSenha() { return null; } }");
+        java(p, "Geral", "@javax.ws.rs.ext.Provider public class Geral implements javax.ws.rs.ext.ExceptionMapper<Exception> { public javax.ws.rs.core.Response toResponse(Exception e) { return null; } }");
+        java(p, "Negocio", "@javax.ws.rs.ext.Provider public class Negocio implements javax.ws.rs.ext.ExceptionMapper<IllegalStateException> { public javax.ws.rs.core.Response toResponse(IllegalStateException e) { return null; } }");
+        java(p, "Token", "@javax.ws.rs.ext.Provider public class Token implements javax.ws.rs.container.ContainerRequestFilter { public void filter(javax.ws.rs.container.ContainerRequestContext c) { c.setProperty(\"t\", c.getHeaderString(\"X-Token\")); } }");
+        java(p, "Antes", "@javax.ws.rs.ext.Provider @javax.ws.rs.container.PreMatching public class Antes implements javax.ws.rs.container.ContainerRequestFilter { public void filter(javax.ws.rs.container.ContainerRequestContext c) { } }");
+        java(p, "Correlacao", "@javax.ws.rs.ext.Provider public class Correlacao implements javax.ws.rs.container.ContainerResponseFilter { public void filter(javax.ws.rs.container.ContainerRequestContext c, javax.ws.rs.container.ContainerResponseContext r) { } }");
+        Map<String, String> s = sinais(p);
+
+        liga(s, "A10", "Dados.java");
+        liga(s, "A11", "Dados.java");
+        liga(s, "A12", "(t)");
+        liga(s, "D12", "(t)");
+        liga(s, "D13", "Token.java:2");
+        naoLiga(s, "D13", "Antes");
+        liga(s, "A13", "(c)");
+        liga(s, "D11", "(c)");
+        liga(s, "A14", "Trocas.java:9");
+        liga(s, "B7", "Dados.idioma");
+        liga(s, "C11", "Trocas.java:6");
+        liga(s, "C12", "Trocas.java:7");
+        naoLiga(s, "C1", "Trocas.java:6");
+        liga(s, "D9", "(q)");
+        naoLiga(s, "D9", "(b)");
+        liga(s, "D10", "(b)");
+        liga(s, "E17", "Trocas.java:4");
+        naoLiga(s, "E17", "Trocas.java:6");
+        liga(s, "E19", "(Token)");
+        naoLiga(s, "E19", "Antes");
+        liga(s, "E20", "Trocas.java:4");
+        liga(s, "E20", "Trocas.java:5");
+        naoLiga(s, "E20", "Trocas.java:9");
+        liga(s, "F21", "(Geral)");
+        naoLiga(s, "F21", "Negocio");
+        liga(s, "F22", "Trocas.java:4");
+        liga(s, "F23", "(Geral)");
+        liga(s, "F25", "(Geral)");
+        liga(s, "F26", "Trocas.java:10");
+        liga(s, "F27", "Trocas.java:10");
+        liga(s, "F28", "Trocas.java:4");
+        naoLiga(s, "F28", "Trocas.java:6");
+        liga(s, "F32", "(Correlacao)");
+    }
+
+    /** O mesmo assunto, sem nada que mude: o JSON e do WAR, a validacao tem tratador proprio e so ha um caminho para cada chamada. */
+    static void semRespostasEErros() throws Exception {
+        Path p = projeto("respostas-quietas");
+        java(p, "Json", "@javax.ws.rs.ext.Provider public class Json extends com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider { }");
+        java(p, "Trocas", "import javax.ws.rs.*;\n@Path(\"/trocas\") @Produces(\"application/json\") public class Trocas {\n"
+                + "@GET @Path(\"/{id}\") public Dados um(@PathParam(\"id\") int id) { long quando = new java.io.File(\"x\").lastModified(); return null; }\n"
+                + "@GET @Path(\"/{id}/partes\") public Dados partes(@PathParam(\"id\") int id, @QueryParam(\"n\") @DefaultValue(\"1\") int n) { return null; }\n"
+                + "@DELETE @Path(\"/{id}\") public void apaga(@PathParam(\"id\") int id) { } }");
+        java(p, "Dados", "import com.fasterxml.jackson.annotation.*;\npublic class Dados { @JsonProperty(\"cod\") private String codigo; @javax.validation.constraints.NotNull private String nome; public String getCodigo() { return codigo; } }");
+        java(p, "Geral", "public class Geral implements javax.ws.rs.ext.ExceptionMapper<Throwable> { public javax.ws.rs.core.Response toResponse(Throwable e) { return null; } }");
+        java(p, "Validacao", "import javax.validation.*;\npublic class Validacao implements javax.ws.rs.ext.ExceptionMapper<ConstraintViolationException> { public javax.ws.rs.core.Response toResponse(ConstraintViolationException e) { return null; } }");
+        Map<String, String> s = sinais(p);
+        for (String c : List.of("A11", "A12", "A13", "A14", "B7", "C11", "C12", "D9", "D10", "D11", "D12", "D13", "E17", "E19", "E20", "F22", "F25", "F26", "F27", "F32")) {
+            certo(c + " fica quieto quando nada muda", !s.containsKey(c), c + " = " + s.get(c));
+        }
+        naoLiga(s, "F28", "Trocas.java");
+    }
+
+    /** A camada e a tabela foram medidas com o jaxrs-2.0. Com outro motor, quem especifica precisa saber. */
+    static void motorDeRotas() throws Exception {
+        Path p = projeto("motor-antigo");
+        servidorXml(p, "<featureManager><feature>jaxrs-1.1</feature></featureManager>");
+        Map<String, String> s = sinais(p);
+        certo("avisa que o servidor liga outro jaxrs", s.get("tela").contains("O server.xml liga jaxrs-1.1. As diferencas"), s.get("tela"));
+        certo("o inventario diz o motor", s.get("json").contains("\"motorJaxrs\": \"jaxrs-1.1\""), s.get("json"));
+        servidorXml(p, "<featureManager><feature>webProfile-7.0</feature></featureManager>");
+        s = sinais(p);
+        certo("webProfile-7.0 traz o jaxrs-2.0", !s.get("tela").contains("foram medidas") && s.get("json").contains("\"motorJaxrs\": \"jaxrs-2.0\""), s.get("tela"));
+        String dep = "<project><packaging>war</packaging><dependencies><dependency><groupId>org.glassfish.jersey.containers</groupId><artifactId>jersey-container-servlet-core</artifactId><version>2.26</version>%s</dependency></dependencies></project>";
+        Files.writeString(p.resolve("pom.xml"), dep.formatted("<scope>test</scope>"));
+        certo("Jersey so de teste nao conta", !sinais(p).get("tela").contains("proprio motor"), "");
+        Files.writeString(p.resolve("pom.xml"), dep.formatted(""));
+        certo("avisa que o WAR traz o proprio motor", sinais(p).get("tela").contains("O WAR traz o proprio motor de JAX-RS (jersey-container-servlet-core)"), sinais(p).get("tela"));
+
+        p = projeto("nome-do-campo");
+        java(p, "Troca", "import javax.ws.rs.*;\n@Path(\"/troca\") public class Troca { @POST public Dado um(Dado d) { return d; } }");
+        java(p, "Dado", "public class Dado { @com.fasterxml.jackson.annotation.JsonProperty(\"cod\") private String codigo; @javax.xml.bind.annotation.XmlElement(name = \"nm\") private String nome;\n"
+                + "@com.fasterxml.jackson.annotation.JsonIgnore private String senha; }");
+        String j = sinais(p).get("json");
+        certo("com o JSON do servidor, vale o nome do Java e o do JAXB", j.contains("\"nome\": \"codigo\"") && j.contains("\"nome\": \"nm\"") && j.contains("\"nome\": \"senha\"") && !j.contains("\"nome\": \"cod\""), j);
+        java(p, "Json", "@javax.ws.rs.ext.Provider public class Json extends com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider { }");
+        j = sinais(p).get("json");
+        certo("com o Jackson do WAR, vale o nome do Jackson", j.contains("\"nome\": \"cod\"") && j.contains("\"nome\": \"nome\"") && !j.contains("\"nome\": \"senha\""), j);
+    }
+
+    /** O pedaco do inventario.json que descreve uma rota. */
+    static String rota(Map<String, String> s, String verbo, String caminho) {
+        Matcher m = Pattern.compile("\\{\\s*\"id\": \"ROTA-\\d+\",\\s*\"verbo\": \"" + verbo + "\",\\s*\"caminho\": \"" + Pattern.quote(caminho) + "\".*?\"onde\": \"[^\"]*\"", Pattern.DOTALL).matcher(s.get("json"));
+        return m.find() ? m.group() : "";
+    }
+
+    static void outraClasse() throws Exception {
+        Path p = projeto("outra-classe");
+        String usa = "import javax.ws.rs.*; import javax.ws.rs.core.*;\n";
+        java(p, "Clientes", usa + "@Path(\"/clientes\") public class Clientes { @HeaderParam(\"X-Canal\") String canal;\n"
+                + "@GET public String todos(@BeanParam Filtro filtro) { return \"\"; }\n"
+                + "@Path(\"{cliente}/contas\") public Contas contas(@PathParam(\"cliente\") long cliente) { return new Contas(); }\n"
+                + "@Path(\"{cliente}/notas\") public Class<Notas> notas() { return Notas.class; }\n"
+                + "@Path(\"{cliente}/avisos\") public Avisos avisos() { return null; }\n"
+                + "@Path(\"{cliente}/outro\") public Object outro() { return null; } }");
+        java(p, "Contas", usa + "@Produces(\"text/plain\") public class Contas { @GET @Path(\"{conta}\") public String uma(@PathParam(\"conta\") @javax.validation.constraints.Min(1) int conta) { return \"\"; }\n"
+                + "@Path(\"{conta}/lancamentos\") public Lancamentos lancamentos() { return new Lancamentos(); } }");
+        java(p, "Lancamentos", usa + "public class Lancamentos { @POST public void lancar(Dado d) { } @Path(\"volta\") public Contas volta() { return null; } }");
+        java(p, "Notas", usa + "public class Notas { @GET public String notas() { return \"\"; } }");
+        java(p, "Avisos", "public interface Avisos { String nome(); }");
+        java(p, "AvisosDoCliente", usa + "public class AvisosDoCliente implements Avisos { @DELETE public void limpar() { } public String nome() { return \"\"; } }");
+        java(p, "Solta", usa + "public class Solta { @GET public String ninguem() { return \"\"; } }");
+        java(p, "Base", usa + "public class Base { private int pagina; @QueryParam(\"pagina\") @DefaultValue(\"1\") public void setPagina(int p) { pagina = p; } }");
+        java(p, "Filtro", usa + "public class Filtro extends Base { @QueryParam(\"nome\") @Documento private String nome; @BeanParam Ordem ordem; private String interno; public Filtro(@CookieParam(\"visao\") String visao) { } }");
+        java(p, "Ordem", usa + "public class Ordem { @QueryParam(\"ordem\") public Sentido ordem; public enum Sentido { ASC, DESC } }");
+        java(p, "Documento", "@javax.validation.Constraint(validatedBy = {}) public @interface Documento { }");
+        java(p, "Dado", "public class Dado { private String nome; public String getNome() { return nome; } }");
+        java(p, "DoJar", usa + "@Path(\"/jar\") public class DoJar { @GET public String um(@BeanParam com.lib.FiltroDaLib f) { return \"\"; } }");
+        Map<String, String> s = sinais(p);
+        String tela = s.get("tela");
+        String conta = rota(s, "GET", "/app/api/clientes/{cliente}/contas/{conta}");
+        certo("rota aberta por outra classe entra com o caminho inteiro", conta.contains("\"classe\": \"Contas (aberta por Clientes.contas)\""), s.get("json"));
+        certo("os parametros de quem abriu a rota vem antes dos dela", conta.indexOf("\"X-Canal\"") > 0 && conta.indexOf("\"X-Canal\"") < conta.indexOf("\"nome\": \"cliente\"")
+                && conta.indexOf("\"nome\": \"cliente\"") < conta.indexOf("\"nome\": \"conta\""), conta);
+        certo("o tipo de resposta e o da classe que atende", conta.contains("\"produz\": \"text/plain\""), conta);
+        certo("a regra do parametro aparece", conta.contains("\"regras\": \"@Min\""), conta);
+        liga(s, "F11", "Contas.java:3 (conta)");
+        certo("abre a segunda classe em cadeia", rota(s, "POST", "/app/api/clientes/{cliente}/contas/{conta}/lancamentos").contains("Lancamentos (aberta por Contas.lancamentos)"), s.get("json"));
+        certo("abre quando o metodo devolve Class", !rota(s, "GET", "/app/api/clientes/{cliente}/notas").isEmpty(), s.get("json"));
+        certo("abre a unica classe daqui que implementa a interface devolvida", rota(s, "DELETE", "/app/api/clientes/{cliente}/avisos").contains("AvisosDoCliente"), s.get("json"));
+        certo("a classe que volta para si mesma vira aviso", tela.contains("O metodo Lancamentos.volta entrega a chamada a outra classe"), tela);
+        certo("quem devolve Object vira aviso", tela.contains("O metodo Clientes.outro entrega a chamada a outra classe (Object)"), tela);
+        certo("a classe que ninguem abre vira aviso", tela.contains("A classe Solta tem metodo HTTP, nao tem @Path"), tela);
+        certo("a classe aberta por outra nao vira aviso", !tela.contains("A classe Contas") && !tela.contains("A classe AvisosDoCliente"), tela);
+        String todos = rota(s, "GET", "/app/api/clientes");
+        certo("o @BeanParam vira os parametros dele: setter herdado, construtor, campo e outro @BeanParam", todos.contains("\"nome\": \"pagina\"") && todos.contains("\"padrao\": \"1\"")
+                && todos.contains("\"nome\": \"visao\"") && todos.contains("\"nome\": \"ordem\"") && todos.contains("\"DESC\"") && !todos.contains("BeanParam") && !todos.contains("interno"), todos);
+        certo("a regra criada pelo servico conta como regra", todos.contains("\"regras\": \"@Documento\""), todos);
+        certo("diz de que classe veio cada parametro", todos.contains("\"grupo\": \"Filtro\"") && todos.contains("\"grupo\": \"Ordem\""), todos);
+        liga(s, "D4", "(ordem)");
+        certo("@BeanParam que vem de um jar vira aviso", tela.contains("Nao achei os parametros que o @BeanParam com.lib.FiltroDaLib junta"), tela);
+
+        Path extra = p.resolve("openspec/changes/migrar-java25/rotas-extra.json");
+        Files.writeString(extra, "[{\"verbo\": \"get\", \"caminho\": \"/app/saude\", \"onde\": \"web.xml:3\", \"motivo\": \"servlet\"},\n {\"verbo\": \"GET\", \"caminho\": \"/app/versao\"}]");
+        Saida r = rodar(p, "-Dkraken.semAcento=true", Path.of("skills/kraken-especificacao/scripts/Inventario.java").toAbsolutePath().toString());
+        certo("rota extra incompleta diz o que falta e mostra o formato", r.codigo() == 2 && r.texto().contains("esta sem onde, motivo: \"verbo\": \"GET\", \"caminho\": \"/app/versao\"")
+                && r.texto().contains("\"motivo\": \"servlet\"}") && !r.texto().contains("Exception"), r.texto());
+        Files.writeString(extra, "[{\"verbo\": \"get\", \"caminho\": \"/app/saude\", \"onde\": \"web.xml:3\", \"motivo\": \"servlet\"}]");
+        certo("rota extra completa entra", !rota(sinais(p), "GET", "/app/saude").isEmpty(), "");
+    }
+
+    static void nomesDoJson() throws Exception {
+        for (String[] c : new String[][] {{"PropertyNamingStrategy.SNAKE_CASE", "numero_ddd"}, {"PropertyNamingStrategy.CAMEL_CASE_TO_LOWER_CASE_WITH_UNDERSCORES", "numero_ddd"},
+            {"PropertyNamingStrategies.KEBAB_CASE", "numero-ddd"}, {"new PropertyNamingStrategy.UpperCamelCaseStrategy()", "NumeroDDD"}, {"PropertyNamingStrategy.LOWER_CASE", "numeroddd"},
+            {"PropertyNamingStrategies.UPPER_SNAKE_CASE", "NUMERO_DDD"}, {"new MinhaRegra()", "numeroDDD"}}) {
+            Path p = projeto("nomes-" + c[1] + c[0].length());
+            java(p, "Troca", "import javax.ws.rs.*;\n@Path(\"/troca\") public class Troca { @POST public void um(Dado d) { } @PUT public void dois(Outro o) { } }");
+            java(p, "Dado", "import com.fasterxml.jackson.annotation.*;\npublic class Dado { private int numeroDDD; @JsonProperty(\"Fixo\") private String nomeFixo;\n"
+                    + "@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = \"dd/MM/yyyy\") private java.util.Date vencimento; }");
+            java(p, "Outro", "@com.fasterxml.jackson.databind.annotation.JsonNaming(PropertyNamingStrategy.KebabCaseStrategy.class) public class Outro { private int duasPalavras; }");
+            java(p, "Json", "@javax.ws.rs.ext.Provider public class Json extends com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider {\npublic Json() { ObjectMapper m = new ObjectMapper();\n"
+                    + "m.setPropertyNamingStrategy(" + c[0] + ");\nm.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);\nm.setDateFormat(null); } }");
+            Map<String, String> s = sinais(p);
+            String um = rota(s, "POST", "/app/api/troca");
+            certo("nome do campo com " + c[0], um.contains("\"nome\": \"" + c[1] + "\"") && um.contains("\"nome\": \"Fixo\""), um);
+            certo("o formato da data vai junto das regras", um.contains("@JsonFormat(dd/MM/yyyy)"), um);
+            certo("@JsonNaming da classe ganha do ObjectMapper", rota(s, "PUT", "/app/api/troca").contains("\"nome\": \"duas-palavras\""), s.get("json"));
+        }
+    }
+
+    static void injecaoEEjb() throws Exception {
+        Path p = projeto("ejb");
+        java(p, "Calculadora", "public class Calculadora { private int soma; private final int base = 1; public void mais(int x) { soma += x; } }");
+        java(p, "Limpa", "public class Limpa { @javax.inject.Inject Calculadora c; public int soma(int a) { int soma = a; soma += 1; return soma; } }");
+        java(p, "Tardia", "@javax.enterprise.context.Dependent public class Tardia { private String nome; public void nome(String n) { this.nome = n; } }");
+        java(p, "Regra", "public interface Regra { }");
+        java(p, "RegraUm", "public class RegraUm implements Regra { java.text.SimpleDateFormat f = new java.text.SimpleDateFormat(\"dd/MM/yyyy\"); }");
+        java(p, "Unica", "@javax.enterprise.context.ApplicationScoped public class Unica { private int n; public void x() { n++; }\n@javax.annotation.PostConstruct void abre() { } }");
+        java(p, "Solta", "public class Solta { private int n; public void x() { n++; } }");
+        java(p, "Conta", "import javax.ejb.Stateless; import javax.sql.DataSource;\n@Stateless public class Conta extends Base { private int n; @javax.annotation.Resource(lookup = \"jdbc/x\") DataSource ds;\n"
+                + "@javax.annotation.Resource javax.ejb.SessionContext contexto;\npublic void grava() throws Exception { n++; try (java.sql.Connection c = ds.getConnection()) { } } }");
+        java(p, "Base", "public class Base { public void herdado() { } }");
+        java(p, "Manual", "import javax.ejb.*;\n@Stateless @TransactionManagement(TransactionManagementType.BEAN) public class Manual { public void x() { } }");
+        java(p, "Fila", "import javax.ejb.Singleton;\n@Singleton public class Fila { private int ultimo; public int proximo() { return ++ultimo; }\n@javax.annotation.PostConstruct void le() { } }");
+        java(p, "Ligada", "import javax.ejb.*;\n@Singleton @Startup public class Ligada {\n@javax.annotation.PostConstruct void le() { } }");
+        java(p, "Outra", "import javax.inject.Singleton;\n@Singleton public class Outra { private int n; public void x() { n++; } }");
+        java(p, "RegraException", "public class RegraException extends RuntimeException { }");
+        java(p, "AvisadaException", "@javax.ejb.ApplicationException public class AvisadaException extends RuntimeException { }");
+        java(p, "VerificadaException", "public class VerificadaException extends Exception { }");
+        java(p, "RegraMapper", "import javax.ws.rs.ext.*;\n@Provider public class RegraMapper implements ExceptionMapper<RegraException> { public javax.ws.rs.core.Response toResponse(RegraException e) { return null; } }");
+        java(p, "Chama", "public class Chama { void x() { try { } catch (AvisadaException | IllegalStateException e) { } try { } catch (VerificadaException e) { } } }");
+        Map<String, String> s = sinais(p);
+
+        liga(s, "H1", "Calculadora.soma");
+        liga(s, "H1", "Tardia.nome");
+        liga(s, "H1", "RegraUm.f");
+        naoLiga(s, "H1", "Limpa");
+        naoLiga(s, "H1", "Unica");
+        naoLiga(s, "H1", "Solta");
+        naoLiga(s, "H1", "Calculadora.base");
+        liga(s, "H2", "Conta.n");
+        naoLiga(s, "H2", "Fila");
+        naoLiga(s, "A1", "Conta");
+        liga(s, "H3", "Fila.ultimo");
+        naoLiga(s, "H3", "Outra");
+        liga(s, "H4", "(Conta)");
+        liga(s, "H4", "(Fila)");
+        naoLiga(s, "H4", "Manual");
+        liga(s, "H5", "Base, base de Conta");
+        liga(s, "H6", "Conta.java");
+        liga(s, "H7", "RegraMapper.java");
+        naoLiga(s, "H7", "Avisada");
+        naoLiga(s, "H7", "Verificada");
+        liga(s, "H11", "Conta.ds");
+        naoLiga(s, "H11", "Conta.contexto");
+        liga(s, "H12", "(Unica)");
+        liga(s, "H12", "(Fila)");
+        naoLiga(s, "H12", "Ligada");
+        liga(s, "D8", "ROTA-001");
+        certo("sinal com ajuste traz a decisao e quem resolve", s.get("H3").contains("\"decisao\": \"D05\"") && s.get("H3").contains("ReentrantLock"), s.get("H3"));
+        certo("sinal que ninguem resolve sozinho sai com ajuste vazio", s.get("H1").contains("\"ajuste\": \"\""), s.get("H1"));
+        String md = Files.readString(p.resolve("openspec/changes/migrar-java25/inventario.md"));
+        certo("o relatorio marca o que precisa ser olhado", Pattern.compile("\\| H1 \\|[^\\n]*\\*\\*olhar\\*\\*").matcher(md).find(), md);
+    }
+
+    static void semEjb() throws Exception {
+        Path p = projeto("sem-ejb");
+        java(p, "Calculadora", "@javax.enterprise.context.RequestScoped public class Calculadora { private int soma; public void mais(int x) { soma += x; } }");
+        java(p, "RegraException", "public class RegraException extends RuntimeException { }");
+        java(p, "Chama", "public class Chama { void x() { try { } catch (RegraException e) { } } }");
+        java(p, "Servico", "@javax.transaction.Transactional public class Servico { public void x() { } }");
+        Map<String, String> s = sinais(p);
+        for (String c : List.of("H1", "H2", "H3", "H4", "H5", "H6", "H7", "H9", "H10", "H11", "H12", "E16")) {
+            certo("servico simples nao aciona " + c, !s.containsKey(c), s.get(c));
+        }
+        liga(s, "A1", "Calculadora.soma");
+    }
+
+    static void banco() throws Exception {
+        Path p = projeto("banco");
+        servidorXml(p, "<featureManager><feature>jaxrs-2.0</feature></featureManager>"
+                + "<dataSource jndiName=\"jdbc/pedidos\"><connectionManager maxPoolSize=\"30\"/><properties.db2.jcc databaseName=\"X\" serverName=\"maquina\" password=\"segredo123\" user=\"usuario9\"/></dataSource>"
+                + "<dataSource id=\"b\" jndiName=\"jdbc/ora\" connectionManagerRef=\"cm\"><properties.oracle URL=\"jdbc:oracle:thin:@maquina\"/></dataSource><connectionManager id=\"cm\" connectionTimeout=\"5s\"/>"
+                + "<dataSource jndiName=\"jdbc/fixo\" isolationLevel=\"TRANSACTION_READ_COMMITTED\"><properties.oracle/></dataSource>"
+                + "<jndiEntry jndiName=\"config/taxa\" value=\"1.99\"/>");
+        Map<String, String> s = sinais(p);
+        liga(s, "H10", "jdbc/pedidos, maxPoolSize 30");
+        liga(s, "H10", "jdbc/ora, sem maxPoolSize: vale 50");
+        liga(s, "H9", "jdbc/pedidos, sem isolationLevel; banco db2.jcc");
+        naoLiga(s, "H9", "jdbc/ora");
+        liga(s, "H9", "jdbc/fixo, isolationLevel TRANSACTION_READ_COMMITTED");
+        liga(s, "H11", "jndiEntry");
+        String j = s.get("json");
+        certo("o inventario nao copia senha, usuario nem endereco do banco", !j.contains("segredo123") && !j.contains("usuario9") && !j.contains("maquina"), j);
+        certo("o inventario guarda o tempo limite do pool", j.contains("\"connectionTimeout\": \"5s\""), j);
+    }
+
+    static void servidor() throws Exception {
+        Path p = projeto("servidor");
+        servidorXml(p, "<featureManager><feature>jaxrs-2.0</feature><feature>mpHealth-1.0</feature><feature>mpOpenAPI-1.0</feature><feature>adminCenter-1.0</feature></featureManager>");
+        Map<String, String> s = sinais(p);
+        String j = s.get("json").replaceAll("\\s+", " ");
+        certo("a feature mpHealth-1.0 vira a rota /health", j.contains("\"caminho\": \"/health\", \"classe\": null, \"metodo\": null, \"origem\": \"servidor\""), j);
+        certo("a 1.0 nao tem /health/live", !j.contains("/health/live"), j);
+        certo("a feature mpOpenAPI vira a rota /openapi", j.contains("\"caminho\": \"/openapi\""), j);
+        liga(s, "E16", "/health, src/main/liberty/config/server.xml (feature mpHealth-1.0)");
+        certo("feature de administracao vira aviso", s.get("tela").contains("A feature adminCenter-1.0 publica enderecos"), s.get("tela"));
+        servidorXml(p, "<featureManager><feature>microProfile-4.1</feature></featureManager>");
+        j = sinais(p).get("json");
+        for (String c : List.of("/health\"", "/health/live\"", "/health/ready\"", "/health/started\"", "/metrics\"", "/openapi\"")) {
+            certo("microProfile-4.1 publica " + c, j.contains("\"caminho\": \"" + c), j);
+        }
+    }
+
+    static void saidas() throws Exception {
+        Path p = projeto("saidas");
+        java(p, "ClienteCredito", "public class ClienteCredito { void x() throws Exception { new java.net.URL(\"http://x\").openConnection(); new java.net.URL(\"http://y\").openConnection(); } }");
+        java(p, "Avisos", "import javax.ws.rs.client.*;\npublic class Avisos { Client c = ClientBuilder.newClient(); }");
+        java(p, "Correio", "public class Correio { org.springframework.web.client.RestTemplate r = new org.springframework.web.client.RestTemplate(); }");
+        java(p, "Quieta", "public class Quieta { void x() { new StringBuilder().append(1); } }");
+        String j = sinais(p).get("json").replaceAll("\\s+", " ");
+        certo("a chamada HTTP vira um sistema com o nome da classe", j.contains("{ \"nome\": \"cliente-credito\", \"onde\": \"src/main/java/ex/ClienteCredito.java:2 (openConnection)\" }"), j);
+        certo("duas chamadas da mesma classe sao um sistema so", j.split("cliente-credito").length == 2, j);
+        certo("cliente JAX-RS e RestTemplate entram", j.contains("\"nome\": \"avisos\"") && j.contains("\"nome\": \"correio\""), j);
+        certo("classe que nao chama ninguem fica de fora", !j.contains("quieta"), j);
+    }
+
+    static void segundoServico() throws Exception {
+        Path p = projeto("segundo");
+        String jpa = "<featureManager><feature>jaxrs-2.0</feature><feature>jpa-2.1</feature></featureManager>";
+        servidorXml(p, jpa);
+        java(p, "ItemResource", "import javax.ws.rs.*;\nimport javax.ws.rs.core.*;\n@Path(\"itens\")\npublic class ItemResource {\n@Context UriInfo uri;\n"
+                + "@POST @Consumes(\"application/json\") public Response criar(Novo n) {\nreturn Response.created(uri.getAbsolutePathBuilder().path(n.id).build())\n.cacheControl(new CacheControl()).link(\"outros\", \"next\").build(); }\n"
+                + "@Path(\"{id}/notas\") public NotaResource notas(@PathParam(\"id\") String id) { return new NotaResource(); }\n"
+                + "@POST @Path(\"planilha\") @Consumes(MediaType.MULTIPART_FORM_DATA) public void planilha(com.ibm.websphere.jaxrs20.multipart.IMultipartBody corpo) { }\n}");
+        java(p, "Novo", "public class Novo { public String id; }");
+        java(p, "NotaResource", "import javax.ws.rs.*;\npublic class NotaResource {\n@POST @Consumes(\"application/json\") public void anotar(Novo n) { }\n@GET @Produces(\"text/plain\") public String ler() { return \"\"; }\n}");
+        java(p, "Dados", "import javax.persistence.*;\npublic class Dados {\n@PersistenceContext EntityManager em;\n}");
+        java(p, "Falhas", "import javax.ejb.EJBException;\nimport javax.ws.rs.ext.*;\n@Provider public class Falhas implements ExceptionMapper<EJBException> {\npublic javax.ws.rs.core.Response toResponse(EJBException e) { return null; }\n}");
+        java(p, "Lote", "import javax.ejb.*;\n@Stateless public class Lote {\nvoid um() {\ntry { outro.dois(); }\ncatch (EJBException e) { }\n} }");
+        java(p, "Mapas", "import com.fasterxml.jackson.databind.*;\nimport javax.ws.rs.ext.*;\n@Provider public class Mapas implements ContextResolver<ObjectMapper> {\npublic ObjectMapper getContext(Class<?> c) { return new ObjectMapper()"
+                + ".disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES); }\n}");
+        java(p, "Json", "@javax.ws.rs.ext.Provider public class Json extends com.fasterxml.jackson.jaxrs.json.JacksonJaxbJsonProvider { }");
+        Map<String, String> s = sinais(p);
+        liga(s, "B8", "Mapas.java");
+        liga(s, "C15", "NotaResource.java:4");
+        naoLiga(s, "C15", "ItemResource");
+        for (String c : List.of("C14", "C16", "C17", "C18")) {
+            liga(s, c, "ItemResource.java:11");
+            naoLiga(s, c, "ItemResource.java:7");
+        }
+        liga(s, "F36", "ItemResource.java:8");
+        liga(s, "F37", "ItemResource.java:8");
+        liga(s, "F37", "ItemResource.java:9");
+        liga(s, "F38", "ItemResource.java:8");
+        naoLiga(s, "F38", "NotaResource");
+        liga(s, "H13", "Dados.java:4");
+        liga(s, "H7", "Falhas.java:4");
+        liga(s, "H7", "Lote.java:6");
+        certo("sem regra no web.xml, o F33 nao aparece", !s.containsKey("F33"), s.get("F33"));
+        certo("o inventario diz qual motor de JPA e do servidor", s.get("json").contains("\"motorJpa\": \"EclipseLink, do servidor\""), s.get("json"));
+        certo("os motores aparecem no inventario.md", Files.readString(p.resolve("openspec/changes/migrar-java25/inventario.md")).contains("| Banco, com JPA | EclipseLink, do servidor |"), "inventario.md");
+
+        Path meta = Files.createDirectories(p.resolve("src/main/resources/META-INF"));
+        Files.writeString(meta.resolve("persistence.xml"), "<persistence><persistence-unit name=\"x\"><provider>org.hibernate.jpa.HibernatePersistenceProvider</provider></persistence-unit></persistence>");
+        s = sinais(p);
+        certo("com o Hibernate no persistence.xml, o H13 nao aparece", !s.containsKey("H13"), s.get("H13"));
+        certo("com o Hibernate, o motor sai do persistence.xml e vira aviso", s.get("json").contains("\"motorJpa\": \"org.hibernate.jpa.HibernatePersistenceProvider (") && s.get("tela").contains("motor de JPA"), s.get("tela"));
+        Files.delete(meta.resolve("persistence.xml"));
+        servidorXml(p, jpa.replace("jpa-2.1", "jpa-2.0"));
+        certo("jpa-2.0 e outro motor, e vira aviso", sinais(p).get("tela").contains("OpenJPA"), "");
+
+        Path web = Files.createDirectories(p.resolve("src/main/webapp/WEB-INF"));
+        Files.writeString(web.resolve("web.xml"), "<web-app><security-constraint><web-resource-collection><url-pattern>/api/*</url-pattern><http-method>DELETE</http-method></web-resource-collection>"
+                + "<auth-constraint><role-name>gestor</role-name></auth-constraint></security-constraint></web-app>");
+        s = sinais(p);
+        for (String c : List.of("F33", "F34", "F35")) {
+            liga(s, c, "web.xml (/api/*)");
+        }
+        String j = s.get("json").replaceAll("\\s+", " ");
+        certo("a regra do web.xml entra com verbo e papel", j.contains("\"protegido\"") && j.contains("DELETE") && j.contains("gestor"), j);
+        certo("senha BASIC nao vira aviso", !s.get("tela").contains("nao cobre"), s.get("tela"));
+
+        Files.writeString(web.resolve("web.xml"), "<web-app><security-constraint><web-resource-collection><url-pattern>/api/*</url-pattern></web-resource-collection>"
+                + "<user-data-constraint><transport-guarantee>CONFIDENTIAL</transport-guarantee></user-data-constraint></security-constraint><login-config><auth-method>FORM</auth-method></login-config></web-app>");
+        servidorXml(p, jpa + "<mpJwt id=\"m\"/>");
+        s = sinais(p);
+        for (String c : List.of("server.xml (mpJwt)", "web.xml (auth-method FORM)", "web.xml (transport-guarantee CONFIDENTIAL)")) {
+            certo("vira aviso o que a skill de seguranca nao cobre: " + c, s.get("tela").contains("nao cobre") && s.get("tela").contains(c), s.get("tela"));
+        }
+        liga(s, "F33", "server.xml (mpJwt)");
+    }
+
+    static void em(Path p, String pacote, String classe, String corpo) throws IOException {
+        Path f = p.resolve("src/main/java/" + pacote.replace('.', '/') + "/" + classe + ".java");
+        Files.createDirectories(f.getParent());
+        Files.writeString(f, "package " + pacote + ";\n" + corpo + "\n");
+    }
+
+    /** A v1 e a v2 de uma API costumam ter classes com o mesmo nome. As duas precisam aparecer, cada uma com os proprios campos. */
+    static void mesmoNome() throws Exception {
+        Path p = projeto("mesmo-nome");
+        for (String v : List.of("v1", "v2")) {
+            em(p, "ex." + v, "ItemResource", "import javax.ws.rs.*;\nimport ex.comum.*;\n@Path(ItemResource.BASE)\npublic class ItemResource {\npublic static final String BASE = Rotas.RAIZ + \"/" + v + "/itens\";\n"
+                    + "private final CreditoClient credito;\npublic ItemResource() { this(new CreditoClient()); }\nItemResource(CreditoClient c) { this.credito = c; }\n"
+                    + "@GET @Path(\"{id}\") public Item ler(@PathParam(\"id\") " + (v.equals("v1") ? "long" : "String") + " id) { return new Item(); }\n"
+                    + "@POST public Item criar(Item i, @QueryParam(\"t\") Tipo t) { return i; }\n@Path(\"{id}/notas\") public Notas notas() { return new Notas(); }\n}");
+            em(p, "ex." + v, "Notas", "import javax.ws.rs.*;\npublic class Notas { @GET public String " + v + "() { return \"\"; } }");
+            em(p, "ex." + v, "CreditoClient", "public class CreditoClient { void x() throws Exception { new java.net.URL(\"http://x\").openConnection(); } }");
+        }
+        em(p, "ex.comum", "Rotas", "public interface Rotas { String RAIZ = \"interno\"; }");
+        em(p, "ex.v1", "Item", "public class Item { public long numero; public java.util.Date criado; public java.util.List<Parte> partes; public static class Parte { public String da1; } }");
+        em(p, "ex.v2", "Item", "public class Item { public String codigo; public java.util.List<Parte> partes; public static class Parte { public int da2; } }");
+        em(p, "ex.v1", "Tipo", "public enum Tipo { A, B; public static Tipo fromString(String s) { return A; } }");
+        em(p, "ex.v2", "Tipo", "public enum Tipo { C, D }");
+        em(p, "ex.outro", "TrocaResource", "import javax.ws.rs.*;\nimport ex.v2.Item;\nimport com.lib.Notas;\n@Path(\"trocas\") public class TrocaResource {\n"
+                + "@POST public ex.v1.Item troca(Item i) { return null; }\n@PUT public void parte(ex.v1.Item.Parte p) { }\n@DELETE public void daLib(Notas n) { } }");
+        em(p, "ex.perdido", "PerdidoResource", "import javax.ws.rs.*;\nimport com.lib.*;\n@Path(\"perdido\") public class PerdidoResource {\n@POST public void x(Item i) { } }");
+        Map<String, String> s = sinais(p);
+        String j = s.get("json").replaceAll("\\s+", " ");
+        for (String v : List.of("v1", "v2")) {
+            for (String r : List.of("\"POST\", \"caminho\": \"/app/api/interno/" + v + "/itens\", \"classe\": \"ex." + v + ".ItemResource\"", "\"GET\", \"caminho\": \"/app/api/interno/" + v + "/itens/{id}\", \"classe\": \"ex." + v + ".ItemResource\"",
+                    "\"GET\", \"caminho\": \"/app/api/interno/" + v + "/itens/{id}/notas\", \"classe\": \"ex." + v + ".Notas (aberta por ex." + v + ".ItemResource.notas)\", \"metodo\": \"" + v + "\"")) {
+                certo("com nome repetido, acha " + r, j.contains(r), j);
+            }
+        }
+        java.util.function.Function<String, String> rota = c -> {
+            int i = j.indexOf(c);
+            return i < 0 ? "" : j.substring(i, j.indexOf("\"onde\"", i));
+        };
+        String um = rota.apply("\"POST\", \"caminho\": \"/app/api/interno/v1/itens\"");
+        String dois = rota.apply("\"POST\", \"caminho\": \"/app/api/interno/v2/itens\"");
+        certo("cada versao tem os campos da propria classe", um.contains("criado") && um.contains("da1") && !um.contains("da2") && dois.contains("codigo") && dois.contains("da2") && !dois.contains("criado"), um + "\n" + dois);
+        certo("cada versao tem o proprio enum", um.contains("\"A\"") && !um.contains("\"C\"") && dois.contains("\"C\"") && !dois.contains("\"A\""), um + "\n" + dois);
+        String troca = rota.apply("\"POST\", \"caminho\": \"/app/api/trocas\"");
+        certo("o import escolhe a classe, e o nome inteiro tambem", troca.contains("da2") && !troca.contains("da1") && troca.contains("\"retorno\": \"ex.v1.Item\""), troca);
+        certo("classe de dentro, com o nome inteiro", rota.apply("\"PUT\", \"caminho\": \"/app/api/trocas\"").contains("da1"), rota.apply("\"PUT\", \"caminho\": \"/app/api/trocas\""));
+        certo("classe importada de uma lib nao vira a do projeto", rota.apply("\"DELETE\", \"caminho\": \"/app/api/trocas\"").contains("\"tipo\": \"Notas\""), rota.apply("\"DELETE\", \"caminho\": \"/app/api/trocas\""));
+        certo("quando nao da para saber qual e, avisa com o lugar", s.get("tela").contains("Ha mais de uma classe com o nome Item") && s.get("tela").contains("PerdidoResource.java:5"), s.get("tela"));
+        certo("os dois clientes viram dois sistemas", j.contains("\"nome\": \"credito-client-v1\"") && j.contains("\"nome\": \"credito-client-v2\""), j.substring(Math.max(0, j.indexOf("\"saidas\"")), Math.max(0, j.indexOf("\"extensoesJaxrs\""))));
+        liga(s, "B1", "v1/Item.java");
+        certo("o apelido nao vaza", !s.get("json").contains("__igual") && !s.get("tela").contains("__igual") && !Files.readString(p.resolve("openspec/changes/migrar-java25/inventario.md")).contains("__igual"), "");
+    }
+
+    /** O nome do cabecalho, do parametro e da rota pode vir de uma constante de biblioteca: ou a ferramenta acha o valor, ou avisa. Nunca fica vazio. */
+    /** As rotas do inventario como texto: verbo, caminho, tipo de resposta, classe. */
+    static List<String> rotas(String json) {
+        List<String> l = new ArrayList<>();
+        Matcher m = Pattern.compile("\"verbo\": \"(\\w+)\",\\s*\"caminho\": \"([^\"]*)\",\\s*\"classe\": \"([^\"]*)\",\\s*\"metodo\": \"[^\"]*\",\\s*\"consome\": [^\\n]*,\\s*\"produz\": (null|\"[^\"]*\")").matcher(json);
+        while (m.find()) {
+            if (m.group(3).equals("PontoResource")) {
+                continue;
+            }
+            l.add(m.group(1) + " " + m.group(2).replace("/app/api", "") + " " + m.group(4).replace("\"", "") + " " + m.group(3));
+        }
+        return l;
+    }
+
+    /** O que o Liberty 17.0.0.2 respondeu para as mesmas classes, em 25/12/2026. */
+    static void heranca() throws Exception {
+        String rs = "import javax.ws.rs.*;\n";
+        Path p = projeto("heranca");
+        java(p, "Raiz", rs + "public abstract class Raiz { @GET @Path(\"versao\") public String versao() { return \"\"; } }");
+        java(p, "Base", rs + "@Path(\"base\") @Produces(\"text/x-base\") public class Base extends Raiz { @GET @Path(\"ping\") public String ping() { return \"\"; } }");
+        java(p, "Filha", rs + "@Path(\"filha\") public class Filha extends Base { }");
+        java(p, "Filha2", rs + "@Path(\"filha2\") @Produces(\"text/x-2\") public class Filha2 extends Base { @Override @POST public String ping() { return \"\"; } }");
+        java(p, "Contas", rs + "@Path(\"contas\") public interface Contas { @GET @Path(\"{id}\") @Produces(\"text/x-i\") String ler(@PathParam(\"id\") int id); }");
+        java(p, "ContasImpl", "public class ContasImpl implements Contas { public String ler(int id) { return \"\"; } }");
+        java(p, "Contas2", rs + "@Path(\"contas2\") public class Contas2 implements Contas { public String ler(int id) { return \"\"; } }");
+        java(p, "Contas3", rs + "@Path(\"contas3\") public class Contas3 implements Contas { public String ler(@PathParam(\"id\") int id) { return \"\"; } @GET public String oi() { return \"\"; } }");
+        java(p, "Contas4", rs + "@Path(\"contas4\") public class Contas4 implements Contas { @Produces(\"text/x-4\") public String ler(int id) { return \"\"; } @GET public String oi() { return \"\"; } }");
+        java(p, "Crud", rs + "public abstract class Crud<T, K> { @GET @Path(\"{id}\") public T ler(@PathParam(\"id\") K id) { return null; } @POST public void criar(java.util.List<T> t) { } }");
+        java(p, "Meio", "public abstract class Meio<X> extends Crud<X, Long> { }");
+        java(p, "Pedido", "public class Pedido { public Long numero; }");
+        java(p, "Pedidos", rs + "@Path(\"pedidos\") public class Pedidos extends Meio<Pedido> { @Override public void criar(java.util.List<Pedido> p) { } }");
+        java(p, "SuperProduz", "@javax.ws.rs.Produces(\"text/x-super\") public abstract class SuperProduz { }");
+        java(p, "InterProduz", rs + "@Produces(\"text/x-inter\") public interface InterProduz { @GET @Path(\"t\") String t(); }");
+        java(p, "Ordem", rs + "@Path(\"ordem\") public class Ordem extends SuperProduz implements InterProduz { public String t() { return \"\"; } }");
+        java(p, "Pai", rs + "@Path(\"pai\") public class Pai { @Path(\"filho\") public Filho filho() { return null; } @Path(\"conta\") public Contas conta() { return null; } }");
+        java(p, "Filho", "public class Filho extends FilhoBase { }");
+        java(p, "FilhoBase", rs + "public class FilhoBase { @GET public String oi() { return \"\"; } }");
+        java(p, "TrataBase", "import javax.ws.rs.ext.*; import javax.ws.rs.core.*;\npublic abstract class TrataBase<E extends Throwable> implements ExceptionMapper<E> { public Response toResponse(E e) { return null; } }");
+        java(p, "TrataTudo", "@javax.ws.rs.ext.Provider public class TrataTudo extends TrataBase<Exception> { }");
+        Map<String, String> s = sinais(p);
+        String j = s.get("json");
+        List<String> rotas = rotas(j);
+        List<String> certas = List.of("GET /base/ping text/x-base Base", "GET /base/versao text/x-base Base (anotado em Raiz)", "GET /contas/{id} text/x-i Contas", "GET /contas2/{id} text/x-i Contas2 (anotado em Contas)",
+                "GET /contas3 null Contas3", "GET /contas4 null Contas4", "GET /filha/ping text/x-base Filha (anotado em Base)", "GET /filha/versao text/x-base Filha (anotado em Raiz)",
+                "GET /filha2/versao text/x-2 Filha2 (anotado em Raiz)", "GET /ordem/t text/x-super Ordem (anotado em InterProduz)", "GET /pai/conta/{id} text/x-i Contas (aberta por Pai.conta)",
+                "GET /pai/filho null Filho (aberta por Pai.filho) (anotado em FilhoBase)", "GET /pedidos/{id} null Pedidos (anotado em Crud)", "POST /filha2 text/x-2 Filha2", "POST /pedidos null Pedidos (anotado em Crud)");
+        for (String r : certas) {
+            certo("rota herdada: " + r, rotas.contains(r), rotas);
+        }
+        certo("nenhuma rota a mais por heranca", rotas.size() == certas.size(), rotas);
+        String plano = j.replaceAll("\\s+", " ");
+        certo("a letra vira a classe, no retorno, no id e no corpo", plano.contains("\"retorno\": \"Pedido\"") && plano.contains("\"tipo\": \"Long\"") && plano.contains("\"tipo\": \"java.util.List<Pedido>\"") && plano.contains("\"nome\": \"numero\""), plano);
+        certo("avisa da interface com @Path que o Liberty nao publica sozinho", s.get("tela").contains("Contas tem @Path e e interface ou classe abstrata"), s.get("tela"));
+        certo("tratador que herda o contrato aparece, com o erro certo", plano.contains("\"classe\": \"TrataTudo\", \"contratos\": [ \"ExceptionMapper<Exception>\" ]") && !plano.contains("\"classe\": \"TrataBase\""), plano.substring(Math.max(0, plano.indexOf("extensoesJaxrs"))));
+        certo("tratador geral herdado gera o F21", s.containsKey("F21"), s.keySet());
+    }
+
+    /** O Application que lista as classes: o que fica fora da lista nao responde e nao roda. Medido no Liberty 17.0.0.2. */
+    static void aplicacoes() throws Exception {
+        String rs = "import java.util.*; import javax.ws.rs.*; import javax.ws.rs.core.*; import javax.ws.rs.ext.*; import javax.ws.rs.container.*;\n";
+        Path p = projeto("aplicacoes");
+        java(p, "App", rs + "@ApplicationPath(\"/v1\") public class App extends Application { }");
+        java(p, "V2", rs + "@ApplicationPath(\"/v2\") public class V2 extends Application { @Override public Set<Class<?>> getClasses() { Set<Class<?>> s = new HashSet<Class<?>>(); juntar(s); return s; } private void juntar(Set<Class<?>> s) { s.add(ex.A.class); s.add(ContasImpl.class); } }");
+        java(p, "V3", rs + "@ApplicationPath(\"/v3\") public class V3 extends Application { @Override public Set<Object> getSingletons() { return Collections.<Object>singleton(new C()); } }");
+        java(p, "V5", rs + "@ApplicationPath(\"/v5\") public class V5 extends Application { @Override public Set<Class<?>> getClasses() { return Collections.<Class<?>>singleton(A.class); } }");
+        java(p, "V7", rs + "public class V7 extends V5 { }");
+        java(p, "V10", rs + "@ApplicationPath(\"/v10\") public class V10 extends Application { @Override public Set<Class<?>> getClasses() { return null; } }");
+        java(p, "SemEndereco", rs + "public class SemEndereco extends Application { }");
+        java(p, "A", rs + "@Path(\"a\") public class A { @GET public String oi() { return \"\"; } }");
+        java(p, "B", rs + "@Path(\"b\") public class B { @GET public String oi() { return \"\"; } }");
+        java(p, "C", rs + "@Path(\"c\") public class C { @GET public String oi() { return \"\"; } }");
+        java(p, "Contas", rs + "@Path(\"contas\") public interface Contas { @GET String oi(); }");
+        java(p, "ContasImpl", "public class ContasImpl implements Contas { public String oi() { return \"\"; } }");
+        java(p, "TrataErro", rs + "@Provider public class TrataErro implements ExceptionMapper<IllegalStateException> { public Response toResponse(IllegalStateException e) { return null; } }");
+        java(p, "SemAnotacao", rs + "public class SemAnotacao implements ContainerRequestFilter { public void filter(ContainerRequestContext q) { } }");
+        java(p, "PeloFeature", rs + "public class PeloFeature implements ContainerResponseFilter { public void filter(ContainerRequestContext q, ContainerResponseContext r) { } }");
+        java(p, "Ligador", rs + "@Provider public class Ligador implements Feature { public boolean configure(FeatureContext c) { c.register(PeloFeature.class); return true; } }");
+        java(p, "Cliente", "import javax.ws.rs.client.*;\npublic class Cliente implements ClientRequestFilter { public void filter(ClientRequestContext c) { } }");
+        Path web = Files.createDirectories(p.resolve("src/main/webapp/WEB-INF"));
+        Files.writeString(web.resolve("web.xml"), "<web-app><servlet><servlet-name>ex.V5</servlet-name></servlet><servlet-mapping><servlet-name>ex.V5</servlet-name><url-pattern>/w5/*</url-pattern><url-pattern>/x5/*</url-pattern></servlet-mapping>"
+                + "<servlet><servlet-name>rest</servlet-name><servlet-class>com.ibm.websphere.jaxrs.server.IBMRestServlet</servlet-class><init-param><param-name>javax.ws.rs.Application</param-name><param-value>ex.V7</param-value></init-param></servlet>"
+                + "<servlet-mapping><servlet-name>rest</servlet-name><url-pattern>/w7/*</url-pattern></servlet-mapping><servlet-mapping><servlet-name>relatorio</servlet-name><url-pattern>/relatorio</url-pattern></servlet-mapping></web-app>");
+        Map<String, String> s = sinais(p);
+        String j = s.get("json");
+        java.util.Set<String> rotas = rotas(j).stream().map(r -> r.split(" ")[1].replace("/app", "")).collect(java.util.stream.Collectors.toCollection(java.util.TreeSet::new));
+        certo("cada Application com o seu endereco e a sua lista", rotas.equals(new java.util.TreeSet<>(List.of("/v1/a", "/v1/b", "/v1/c", "/v1/contas", "/v10/a", "/v10/b", "/v10/c", "/v10/contas", "/v2/a", "/v2/contas", "/v3/c", "/w5/a", "/w7/a"))), rotas);
+        String plano = j.replaceAll("\\s+", " ");
+        certo("filtro sem @Provider nao roda hoje", plano.contains("\"classe\": \"SemAnotacao\", \"contratos\": [ \"ContainerRequestFilter\" ], \"anotacoes\": [], \"arquivo\": \"src/main/java/ex/SemAnotacao.java\", \"emUso\": \"nao\"".replace("nao", "n\u00e3o")), plano.substring(Math.max(0, plano.indexOf("extensoesJaxrs"))));
+        certo("tratador roda so onde a varredura vale", plano.matches(".*\"classe\": \"TrataErro\".{0,200}\"emUso\": \"s\u00f3 em App, V10\".*"), plano.substring(Math.max(0, plano.indexOf("extensoesJaxrs"))));
+        certo("filtro que um Feature registra pede conferencia", plano.matches(".*\"classe\": \"PeloFeature\".{0,200}\"emUso\": \"confira quem registra\".*"), "");
+        certo("filtro do cliente HTTP nao entra na conta", plano.matches(".*\"classe\": \"Cliente\".{0,200}\"emUso\": \"n\u00e3o se aplica\".*"), "");
+        certo("E22 aponta o filtro que nao roda, e o E19 nao", s.getOrDefault("E22", "").contains("SemAnotacao") && !s.getOrDefault("E19", "").contains("SemAnotacao"), s);
+        certo("avisa do segundo endereco no web.xml", s.get("tela").contains("mais de um endereco") && s.get("tela").contains("/w5 e /x5"), s.get("tela"));
+        certo("servlet que nao e do JAX-RS continua a parte", s.get("tela").contains("/relatorio"), s.get("tela"));
+
+        Path q = projeto("so-lista");
+        java(q, "App", rs + "@ApplicationPath(\"/api\") public class App extends Application { @Override public Set<Class<?>> getClasses() { return new HashSet<Class<?>>(Arrays.asList(A.class, TrataErro.class)); } }");
+        java(q, "A", rs + "@Path(\"a\") public class A { @GET @Produces(\"application/json\") public D oi() { return null; } }");
+        java(q, "D", "public class D { @com.fasterxml.jackson.annotation.JsonProperty(\"outro\") public String x; }");
+        java(q, "Escondida", rs + "@Path(\"escondida\") public class Escondida { @GET public String oi() { return \"\"; } }");
+        java(q, "TrataErro", rs + "public class TrataErro implements ExceptionMapper<IllegalStateException> { public Response toResponse(IllegalStateException e) { return null; } }");
+        java(q, "TrataFora", rs + "@Provider public class TrataFora implements ExceptionMapper<Exception> { public Response toResponse(Exception e) { return null; } }");
+        java(q, "MeuJson", "@javax.ws.rs.ext.Provider public class MeuJson extends com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider { }");
+        Files.writeString(q.resolve("pom.xml"), "<project><dependencies><dependency><groupId>com.fasterxml.jackson.jaxrs</groupId><artifactId>jackson-jaxrs-json-provider</artifactId><version>2.8.11</version></dependency></dependencies></project>");
+        s = sinais(q);
+        certo("classe fora da lista nao vira rota", rotas(s.get("json")).size() == 1, rotas(s.get("json")));
+        certo("e o aviso diz para nao criar", s.get("tela").contains("2 classe(s) com @Path fora da lista do Application") && s.get("tela").contains("Escondida"), s.get("tela"));
+        certo("E22 aponta a rota escondida e o tratador fora da lista", s.getOrDefault("E22", "").contains("Escondida") && s.getOrDefault("E22", "").contains("TrataFora") && !s.getOrDefault("E22", "").contains("TrataErro"), s.get("E22"));
+        certo("tratador fora da lista nao gera o F21", !s.containsKey("F21"), s.keySet());
+        certo("JSON do servidor: a lista nao cita o provider da biblioteca", s.get("json").contains("\"motorJson\": \"do servidor (o WAR traz") && s.containsKey("A11"), s.get("B5"));
+        java(q, "App", rs + "@ApplicationPath(\"/api\") public class App extends Application { @Override public Set<Class<?>> getClasses() { return new HashSet<Class<?>>(Arrays.asList(A.class, com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider.class)); } }");
+        s = sinais(q);
+        certo("com o provider na lista, o JSON e o da biblioteca", s.get("json").contains("\"motorJson\": \"biblioteca do WAR (JacksonJsonProvider, na lista do Application)") && !s.containsKey("A11"), s.get("B5"));
+        java(q, "App", rs + "@ApplicationPath(\"/api\") public class App extends Application { }");
+        java(q, "MeuJson", "public class MeuJson extends com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider { }");
+        s = sinais(q);
+        certo("sem lista, basta o jar no WAR, e a classe sem @Provider nao conta", s.get("json").contains("\"motorJson\": \"biblioteca do WAR (com.fasterxml.jackson.jaxrs:jackson-jaxrs-json-provider:2.8.11:compile); a classe MeuJson"), s.get("B5"));
+    }
+
+    static void constantesDeLib() throws Exception {
+        Path p = projeto("constantes");
+        java(p, "ClienteResource", "import static javax.ws.rs.core.MediaType.APPLICATION_JSON;\nimport javax.ws.rs.*;\nimport javax.ws.rs.core.HttpHeaders;\nimport com.lib.Cabecalhos;\nimport com.lib.*;\n"
+                + "@Path(ClienteResource.RAIZ) @Produces(APPLICATION_JSON) public class ClienteResource {\nstatic final String RAIZ = Rotas.BASE + \"/clientes\";\n"
+                + "@GET public String ler(@HeaderParam(HttpHeaders.AUTHORIZATION) String token, @HeaderParam(HttpHeaders.IF_NONE_MATCH) String marca, @HeaderParam(Cabecalhos.RASTREIO) String rastreio,\n"
+                + "@QueryParam(Cabecalhos.Nomes.CANAL) @DefaultValue(Cabecalhos.PADRAO + \"-1\") String canal) { return \"\"; }\n"
+                + "@POST public void gravar(Corpo c) { } }");
+        java(p, "Corpo", "import javax.xml.bind.annotation.*;\npublic class Corpo { @XmlElement(name = com.lib.Cabecalhos.CAMPO) public String x; }");
+        Map<String, String> s = sinais(p);
+        String j = s.get("json").replaceAll("\\s+", " ");
+        certo("cabecalho do HttpHeaders tem nome", j.contains("\"nome\": \"Authorization\"") && j.contains("\"nome\": \"If-None-Match\""), j);
+        certo("MediaType por import static", j.contains("\"produz\": \"application/json\""), j);
+        for (String c : List.of("Cabecalhos.RASTREIO", "Nomes.CANAL", "Cabecalhos.PADRAO", "Cabecalhos.CAMPO", "ClienteResource.RAIZ")) {
+            certo("avisa da constante sem valor: " + c, s.get("tela").contains("Nao sei o valor de 5 constante(s)") && s.get("tela").contains(c + " (src/main/java/ex/"), s.get("tela"));
+        }
+        certo("o nome que falta vira PREENCHER", j.contains("\"nome\": \"PREENCHER-Cabecalhos.RASTREIO\"") && j.contains("\"nome\": \"PREENCHER-Cabecalhos.Nomes.CANAL\""), j);
+
+        Path fonte = Files.createDirectories(raiz.resolve("lib/fonte/com/lib"));
+        Files.writeString(fonte.resolve("Cabecalhos.java"), "package com.lib; public class Cabecalhos { public static final int N = 7; public static final long L = 9L; public static final double D = 1.5;\n"
+                + "public static final String RASTREIO = \"X-Rastreio-Lib\", PADRAO = \"web\", CAMPO = \"campo_lib\"; public static class Nomes { public static final String CANAL = \"canal-lib\"; } }");
+        Files.writeString(fonte.resolve("Rotas.java"), "package com.lib; public interface Rotas { String BASE = \"interno/v3\"; }");
+        Path classes = Files.createDirectories(raiz.resolve("lib/classes"));
+        javax.tools.ToolProvider.getSystemJavaCompiler().run(null, null, null, "-d", classes.toString(), fonte.resolve("Cabecalhos.java").toString(), fonte.resolve("Rotas.java").toString());
+        Path jars = Files.createDirectories(raiz.resolve("lib/jars"));
+        try (java.util.zip.ZipOutputStream z = new java.util.zip.ZipOutputStream(Files.newOutputStream(jars.resolve("lib.jar")))) {
+            for (String c : List.of("Cabecalhos", "Cabecalhos$Nomes", "Rotas")) {
+                z.putNextEntry(new java.util.zip.ZipEntry("com/lib/" + c + ".class"));
+                z.write(Files.readAllBytes(classes.resolve("com/lib/" + c + ".class")));
+                z.closeEntry();
+            }
+        }
+        s = sinais(p, "--jars", jars.toString());
+        j = s.get("json").replaceAll("\\s+", " ");
+        certo("com o jar, os nomes saem da biblioteca", j.contains("\"nome\": \"X-Rastreio-Lib\"") && j.contains("\"nome\": \"canal-lib\"") && j.contains("\"padrao\": \"web-1\"") && j.contains("\"nome\": \"campo_lib\""), j);
+        certo("com o jar, o caminho sai inteiro", j.contains("\"caminho\": \"/app/api/interno/v3/clientes\""), j);
+        certo("com o jar, nenhum aviso de constante", !s.get("tela").contains("constante"), s.get("tela"));
+
+        Files.writeString(p.resolve("openspec/changes/migrar-java25/constantes.json"), "{\"Cabecalhos.RASTREIO\": \"X-Outro\", \"Nomes.CANAL\": \"c\", \"Cabecalhos.PADRAO\": \"p\", \"Cabecalhos.CAMPO\": \"cp\", \"Rotas.BASE\": \"interno/v4\"}");
+        s = sinais(p);
+        j = s.get("json").replaceAll("\\s+", " ");
+        certo("sem o jar, vale o constantes.json", j.contains("\"nome\": \"X-Outro\"") && j.contains("\"caminho\": \"/app/api/interno/v4/clientes\"") && !s.get("tela").contains("constante"), s.get("tela") + j);
+    }
+
+    static void tabela() throws Exception {
+        Saida s = rodar(Path.of("").toAbsolutePath(), "fontes/Tabela.java", "--conferir");
+        certo("referencias e bloco de sinais em dia com docs/diferencas.md e docs/ajustes.md", s.codigo() == 0, s.texto());
+    }
+}
