@@ -1,0 +1,8 @@
+{
+  "name": "kraken",
+  "description": "Migra serviços REST de Java 8 com JAX-RS e WebSphere Liberty para Java 25 com Spring Boot 4, sem mudar nada para quem chama a API.",
+  "version": "1.0.0",
+  "keywords": ["java", "jax-rs", "websphere-liberty", "spring-boot", "migracao", "spec-driven-development"],
+  "agents": "agents/",
+  "skills": "skills/"
+}
