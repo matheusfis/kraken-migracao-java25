@@ -24,7 +24,7 @@ Os agentes não aprovam, não publicam e não fazem deploy.
 - GitHub Copilot CLI. Os testes foram na versão 1.0.129.
 - JDK (o kit de desenvolvimento do Java) 17 ou mais novo no começo do `PATH`, e o JDK 25 para o serviço novo.
 - O serviço antigo no ar com dados de teste, na mesma versão de produção. Nunca use produção nem dado de cliente.
-- Git e Maven, com o Spring Boot 4 disponível no repositório Maven que a sua máquina usa.
+- Git e Maven, com o Spring Boot 4 disponível no repositório Maven que a sua máquina usa. É por ele que o Kraken consulta as libs da empresa.
 
 As ferramentas são arquivos Java. **O Kraken não usa Node nem Python para funcionar.** Os dois só aparecem no laboratório de testes.
 
@@ -54,12 +54,17 @@ E diga onde está o serviço antigo:
 
 O passo a passo dos três chats, com o que a pessoa faz entre eles, está em [docs/uso.md](docs/uso.md).
 
+## Libs da empresa
+
+Durante a especificação, o agente pergunta se cada lib da empresa fica, é trocada por outra ou sai. Só depois da resposta ele consulta o repositório Maven, como o JFrog, e procura uma versão que sirva. Se nenhuma servir, há uma skill para atualizar a própria lib. Veja [docs/libs.md](docs/libs.md).
+
 ## Documentação
 
 | Página | Responde |
 |---|---|
 | [Instalação](docs/instalacao.md) | Como instalar, atualizar e remover, e o que falta para o ambiente da empresa |
 | [Uso](docs/uso.md) | Como migrar um serviço, do primeiro chat ao pull request |
+| [Libs da empresa](docs/libs.md) | Como escolher a versão de cada lib e como atualizar uma lib |
 | [Agentes](docs/agentes.md) | O que cada agente faz, o que ele não pode fazer e que skills usa |
 | [Arquitetura](docs/arquitetura.md) | Como as peças se encaixam, o que protege quem chama e como mudar o Kraken |
 | [Diferenças](docs/diferencas.md) | O que o Spring Boot 4 responde diferente do Liberty, com a medição |

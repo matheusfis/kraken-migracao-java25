@@ -10,7 +10,7 @@ Esta página separa duas coisas: a instalação que existe hoje, já testada, e 
 | JDK 17 ou mais novo | Rodar as ferramentas e a trava dos agentes | Sim |
 | JDK 25 | Compilar e subir o serviço novo. Também serve para as ferramentas | Sim |
 | JDK 8 e Liberty | Subir o serviço antigo na sua máquina | Só se não houver um ambiente de teste com ele |
-| Git e Maven | Histórico, branches e build do serviço | Sim |
+| Git e Maven | Histórico, branches, build do serviço e consulta das libs da empresa | Sim |
 | `sh`, com Git e JDK 17 ou mais novo | Rodar o `kraken-pr.sh` em cada pull request | Só na máquina do pipeline |
 | Node | Uma das formas de instalar o Copilot CLI, e o laboratório | Não |
 | Python | O laboratório | Não |
@@ -87,7 +87,7 @@ Uma migração em andamento não muda junto. O chat 1 copia as ferramentas para 
 | Como instalar o Copilot CLI: npm pelo JFrog, pacote da empresa ou outro caminho | É a única parte que pode pedir Node | A definir |
 | De onde vêm os JDKs 17 e 25 | Sem o 17, a trava recusa toda edição. Sem o 25, o serviço novo não compila | A definir |
 | Se o Spring Boot 4 está no repositório Maven da empresa | O modelo usa a versão 4.2.1. Se não houver nenhuma 4, a implementação para | A definir |
-| Que endereço do JFrog o Maven usa, e com que credencial | Fica no `settings.xml` de cada máquina, e nunca neste repositório | A definir |
+| Que endereço do JFrog o Maven usa, e com que credencial | O Kraken consulta as libs por ele. Fica no `settings.xml` de cada máquina, e nunca neste repositório. Veja [libs.md](libs.md) | A definir |
 | Se há `parent` obrigatório no `pom.xml` | O modelo aceita, mas muda a forma de trazer o Spring Boot | A definir |
 | Qual é a imagem base com Java 25 | O `Dockerfile` do modelo vem com `TROCAR` | A definir |
 | Se o Windows é usado, e com que terminal | A trava tem versão para PowerShell, ainda não testada em um Windows de verdade | A definir |
