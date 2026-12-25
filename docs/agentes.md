@@ -1,0 +1,70 @@
+# Os agentes
+
+O Kraken tem três agentes. Um **agente** é um papel, com instruções e limites próprios. Uma **skill** é um guia sobre um assunto, com modelos e ferramentas, que o agente só carrega quando chega a hora.
+
+Os três só rodam quando você chama pelo nome. Cada um fica em um chat separado, por dois motivos: a especificação precisa estar completa, porque o chat seguinte não lê a conversa anterior, e quem confere não pode ser quem fez.
+
+| | Especificador | Implementador | Auditor |
+|---|---|---|---|
+| Recebe | O código e o serviço antigo no ar | A especificação aprovada | A migração pronta e os dois serviços no ar |
+| Entrega | A pasta `openspec/changes/migrar-java25/` | O serviço novo, com um commit por tarefa | Um veredito com provas |
+| Pode editar | Só `openspec/`, menos o que as ferramentas geram | O código e, na especificação, só `tasks.md`, `duvidas.md` e `relatorios/` | Nada. Só usa pastas de apoio, que não entram na migração |
+| Para quando | Falta o serviço antigo, massa de teste ou resposta de uma pessoa | A especificação não bate com o código | Falta algo essencial para conferir |
+
+Nenhum deles aprova, faz `git push`, junta pull request ou faz deploy.
+
+## Especificador
+
+Descobre o que o serviço faz hoje e escreve para quem vai implementar. A regra principal: **o contrato é o que o serviço antigo responde de verdade**. Se a documentação ou o código dizem outra coisa, vale a gravação. Defeito antigo também é contrato.
+
+1. Faz o inventário: rotas, filtros, tratadores de erro, configuração e pontos que costumam mudar no Spring.
+2. Escreve os casos e grava as respostas, com variações como campo ausente, vazio, repetido e JSON quebrado.
+3. Escreve as regras de cada rota, citando arquivo e linha.
+4. Preenche as 12 decisões do `design.md`, as dúvidas e as tarefas.
+5. Confere tudo e entrega os passos que só uma pessoa pode dar.
+
+## Implementador
+
+Migra uma tarefa por vez. Em cada uma, carrega a skill indicada, lê a regra e o código antigo, implementa, sobe o serviço e compara com a gravação. Só marca a tarefa quando a comparação passa.
+
+Quando a comparação reprova, quem muda é o serviço novo, nunca a gravação. Ele leva a regra como está, sem melhoria, validação nova ou correção de defeito antigo.
+
+## Auditor
+
+Parte do princípio de que algo mudou e procura a prova. Usa as ferramentas da branch principal, e não as da branch que está auditando.
+
+1. Repete a comparação completa na hora, sem aceitar relatório antigo.
+2. Confere se alguém mexeu na especificação, nas gravações ou nos testes.
+3. Lê os valores ignorados e as diferenças aceitas, e quem assinou cada uma.
+4. Trata um por um os pontos que mudaram no código além da tecnologia.
+5. Procura caminhos sem caso e chama os dois serviços.
+
+Relata como achado só o que tem prova. Suspeita fica separada, com o teste que a confirmaria.
+
+O auditor não tem ferramenta de edição, mas tem terminal. A regra de não alterar arquivos pelo terminal está nas instruções dele, e não em uma trava.
+
+## Skills
+
+| Skill | Assunto | Quem usa |
+|---|---|---|
+| `kraken-especificacao` | O processo, os modelos, as 12 decisões e as ferramentas | Especificador |
+| `kraken-linha-de-base` | Subir o serviço antigo, escrever casos e gravar | Especificador |
+| `kraken-diferencas` | A tabela do que muda e o ajuste de cada ponto | Os três |
+| `kraken-base-spring` | O projeto novo: `pom.xml`, configuração e dependências | Especificador e implementador |
+| `kraken-rotas-mvc` | Rotas no Spring MVC, o caminho padrão, com a camada de compatibilidade | Especificador e implementador |
+| `kraken-rotas-cxf` | Caminho alternativo, que mantém o JAX-RS no Apache CXF | Implementador, só se a especificação escolher |
+| `kraken-json` | O mesmo JSON e XML de antes | Especificador e implementador |
+| `kraken-integracoes` | Injeção, transação, banco, filas e chamadas a outros sistemas | Especificador e implementador |
+| `kraken-seguranca` | Senha e papel que o Liberty conferia | Especificador e implementador, se o serviço usa |
+| `kraken-java25` | O que muda só por sair do Java 8 | Especificador e implementador |
+| `kraken-operacao` | Imagem, porta, saúde, log, memória, virada e volta | Especificador e implementador |
+| `kraken-comparacao` | Ler a comparação, achar a causa e listar o que mudou no código | Implementador e auditor |
+| `kraken-arquitetura` | Limpeza por dentro, no segundo pull request | Implementador |
+
+Uma parte nova, para atualizar bibliotecas da empresa, está em construção e ainda não faz parte desta lista.
+
+## Resultados dos testes
+
+Os agentes estão sendo medidos com modelos menores, em dois serviços de exemplo, com e sem o Kraken. A rodada final ainda não terminou. Os números entram aqui quando ela fechar.
+
+<!-- PENDENTE: resultados finais dos evals, com modelo, serviço, casos iguais e diferentes, com e sem o Kraken. -->
