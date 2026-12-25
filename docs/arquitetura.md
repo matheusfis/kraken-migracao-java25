@@ -50,12 +50,12 @@ Tudo mora em `openspec/changes/migrar-java25/`. As pastas e o formato são do Op
 | `aprovacao.md` | Quem aprovou, quando e o resumo do que foi aprovado | Pessoa, pelo comando `aprovar` |
 | `tasks.md` | As tarefas, cada uma com o comando que a prova | Especificador. O implementador só marca |
 | `duvidas.md` | Perguntas que surgiram na implementação | Implementador, e a pessoa nas respostas |
-| `relatorios/` | O resultado das comparações | Ferramenta |
+| `relatorios/` | O resultado das comparações e da consulta das libs | Ferramenta |
 | `ferramentas/` | Uma cópia das ferramentas | Copiada no começo do chat 1 |
 
 ## As ferramentas
 
-Cada uma é um arquivo Java só, sem biblioteca externa. Rode com `java Arquivo.java` em um JDK 17 ou mais novo.
+Cada uma é um arquivo Java só, sem biblioteca externa. A `Libs` também precisa do Maven. Rode com `java Arquivo.java` em um JDK 17 ou mais novo.
 
 | Ferramenta | O que faz |
 |---|---|
@@ -65,6 +65,7 @@ Cada uma é um arquivo Java só, sem biblioteca externa. Rode com `java Arquivo.
 | `Guarda` | Recusa edição em arquivo que o agente não pode mudar |
 | `Camada` | Copia a camada de compatibilidade para o serviço novo |
 | `Mudancas` | Lista o que mudou no código além da troca de tecnologia |
+| `Libs` | Lista as libs da empresa, consulta o repositório Maven pelo `mvn` e diz se uma versão serve |
 | `Tabela` | Gera as referências da skill `kraken-diferencas`. Só serve para quem muda o Kraken |
 
 ## O que protege quem chama
@@ -95,6 +96,7 @@ Mesmo com todos os ajustes, alguns pontos continuam diferentes. Eles estão na s
 | Spring MVC como caminho padrão, com camada de compatibilidade | É o módulo web padrão do Spring. O Apache CXF fica como alternativa |
 | Formato do OpenSpec sem o programa | Os comandos dele escrevem e apagam arquivos no repositório do serviço |
 | Ferramentas em Java, sem dependência | Quem migra já tem Java, e nada precisa ser baixado |
+| Perguntar sobre a lib antes de consultar o repositório | Uma lib pode ter sido trocada por outra, e isso não aparece no código nem no repositório |
 | Paridade em um pull request e limpeza em outro | Juntas, não dá para saber qual das duas mudou uma resposta |
 | Instalação na pasta do usuário ou como plugin | Em `.github/agents`, a trava não rodou nos testes |
 
@@ -107,6 +109,7 @@ java testes/Copiar.java
 java testes/Testes.java
 java testes/TestesInventario.java
 java testes/TestesMudancas.java
+java testes/TestesLibs.java
 ```
 
 **A tabela de diferenças.** Edite `docs/diferencas.md` ou `docs/ajustes.md` e rode `java fontes/Tabela.java` antes dos comandos acima. Não mude o nome nem o formato desses dois arquivos: a ferramenta depende deles.

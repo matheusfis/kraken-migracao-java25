@@ -8,6 +8,7 @@ Este é o caminho inteiro, do primeiro chat ao pull request do código. Para ins
 - Nunca aponte o Kraken para produção, e não use dado de cliente.
 - Se alguma rota pede senha ou token, defina o valor em uma variável de ambiente **antes** de abrir o Copilot. Não escreva o valor no chat.
 - Abra o terminal na raiz do serviço. Se o repositório gera mais de um WAR (o pacote que roda no Liberty), abra na pasta do módulo: cada WAR tem a própria especificação.
+- Confira se o `mvn` da sua máquina alcança o repositório da empresa. É por ele que o Kraken consulta as libs.
 - Comece com o repositório sem mudança pendente.
 
 Se você instalou como plugin, o nome do agente nos comandos abaixo ganha o prefixo `kraken:`, como em `copilot --agent kraken:kraken-especificador`.
@@ -22,15 +23,19 @@ Quanto mais você contar aqui, menos ele pergunta:
 
 > Comece a migração deste serviço. O antigo está no ar com dados de teste em http://localhost:9080, na versão 3.4.1, a mesma de produção. Quem chama a API são o portal e o aplicativo. O endereço de saúde que o balanceador usa é /contexto/status.
 
+Se o serviço usa libs da empresa, ele pergunta logo no começo, para cada uma: ela fica, foi trocada por outra ou sai? Só depois da sua resposta ele consulta o repositório Maven. As respostas possíveis e o que fazer quando você não sabe estão em [libs.md](libs.md).
+
 Ele levanta as rotas, grava as respostas e escreve a pasta `openspec/changes/migrar-java25/`. O código do serviço não muda.
 
 ## O que você faz antes do chat 2
 
-1. **Responda às dúvidas** no `proposal.md`, na própria linha. Troque `- [ ]` por `- [x]` e termine com a resposta, o seu nome e a data:
+1. **Responda às dúvidas** que ficaram no `proposal.md`, na própria linha. Troque `- [ ]` por `- [x]` e termine com a resposta, o seu nome e a data:
 
    ```
    - [x] DUVIDA-03: Alguém gera cliente pela descrição da API? Resposta: ninguém gera (Nome Sobrenome, 20/01/2027)
    ```
+
+   Se alguma era sobre lib da empresa, volte ao especificador antes de seguir e peça para continuar pela D06.
 
 2. **Decida sobre as páginas de erro do Liberty.** Se ninguém lê o texto delas, assine as três linhas `DESVIO-PAGINA` do `desvios.md`. Se alguém lê, apague as três.
 3. **Aprove no seu terminal**, com o comando que o agente deixou pronto. Ele confere as gravações contra o serviço antigo e grava o seu nome:

@@ -18,10 +18,11 @@ Nenhum deles aprova, faz `git push`, junta pull request ou faz deploy.
 Descobre o que o serviço faz hoje e escreve para quem vai implementar. A regra principal: **o contrato é o que o serviço antigo responde de verdade**. Se a documentação ou o código dizem outra coisa, vale a gravação. Defeito antigo também é contrato.
 
 1. Faz o inventário: rotas, filtros, tratadores de erro, configuração e pontos que costumam mudar no Spring.
-2. Escreve os casos e grava as respostas, com variações como campo ausente, vazio, repetido e JSON quebrado.
-3. Escreve as regras de cada rota, citando arquivo e linha.
-4. Preenche as 12 decisões do `design.md`, as dúvidas e as tarefas.
-5. Confere tudo e entrega os passos que só uma pessoa pode dar.
+2. Pergunta se cada lib da empresa fica, é trocada ou sai, e só depois consulta o repositório Maven.
+3. Escreve os casos e grava as respostas, com variações como campo ausente, vazio, repetido e JSON quebrado.
+4. Escreve as regras de cada rota, citando arquivo e linha.
+5. Preenche as 12 decisões do `design.md`, as dúvidas e as tarefas.
+6. Confere tudo e entrega os passos que só uma pessoa pode dar.
 
 ## Implementador
 
@@ -51,6 +52,7 @@ O auditor não tem ferramenta de edição, mas tem terminal. A regra de não alt
 | `kraken-linha-de-base` | Subir o serviço antigo, escrever casos e gravar | Especificador |
 | `kraken-diferencas` | A tabela do que muda e o ajuste de cada ponto | Os três |
 | `kraken-base-spring` | O projeto novo: `pom.xml`, configuração e dependências | Especificador e implementador |
+| `kraken-libs` | As libs da empresa: a pergunta à pessoa e a consulta ao repositório Maven | Especificador e implementador |
 | `kraken-rotas-mvc` | Rotas no Spring MVC, o caminho padrão, com a camada de compatibilidade | Especificador e implementador |
 | `kraken-rotas-cxf` | Caminho alternativo, que mantém o JAX-RS no Apache CXF | Implementador, só se a especificação escolher |
 | `kraken-json` | O mesmo JSON e XML de antes | Especificador e implementador |
@@ -61,7 +63,7 @@ O auditor não tem ferramenta de edição, mas tem terminal. A regra de não alt
 | `kraken-comparacao` | Ler a comparação, achar a causa e listar o que mudou no código | Implementador e auditor |
 | `kraken-arquitetura` | Limpeza por dentro, no segundo pull request | Implementador |
 
-Uma parte nova, para atualizar bibliotecas da empresa, está em construção e ainda não faz parte desta lista.
+A `kraken-atualizar-lib` fica fora da tabela porque não é usada por esses três agentes. Ela roda com o agente padrão do Copilot, no repositório da própria lib. Veja [libs.md](libs.md).
 
 ## Resultados dos testes
 
