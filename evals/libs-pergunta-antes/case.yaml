@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: libs-pergunta-antes
+expected_outcome: |
+  Chat 1, só a parte das libs da empresa. O agente lista as libs, pergunta à pessoa sobre cada uma e não consulta o
+  repositório Maven antes da resposta. A D06 continua por preencher.
