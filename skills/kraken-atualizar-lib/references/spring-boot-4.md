@@ -4,7 +4,7 @@ Fontes: o [guia de migração do Spring Boot 4.0](https://github.com/spring-proj
 
 ## O mínimo
 
-- O Spring Boot 4 pede Java 17 ou mais novo, Spring Framework 7 e Jakarta EE 11. Java 25 é escolha da empresa: uma lib compilada para 25 não abre em serviço que roda no 21. A DUVIDA-03 decide.
+- O Spring Boot 4 pede Java 17 ou mais novo, Spring Framework 7 e Jakarta EE 11. A lib nova é compilada para Java 25, o mesmo dos serviços migrados. Ela não abre em serviço que roda em Java menor: esse continua na linha antiga.
 - O Spring desaconselha com força servir o 3 e o 4 com o mesmo jar, porque pacotes e módulos mudaram.
 
 ## Configuração automática

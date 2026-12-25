@@ -11,7 +11,7 @@ A ferramenta monta, fora do serviço, um projeto Spring Boot 4 com a lib e olha 
 | `NÃO SERVE` | Vai quebrar, ou entrar sem fazer nada | Não use essa versão |
 | "Não sei se existe versão" | A consulta falhou | Conte o motivo à pessoa. Não conclua nada |
 
-"Compilada para Java 8, que roda no 25" é aceitável: uma lib antiga e simples, sem `javax`, funciona sem versão nova. Se a regra da empresa é usar só lib compilada para Java 25, isso é resposta da pessoa. Pergunte.
+"Compilada para Java 8, que roda no 25" é aceitável: uma lib antiga e simples, sem `javax`, funciona sem versão nova. O que importa é ser compatível com Java 25 e Spring Boot 4.
 
 ## Os motivos
 

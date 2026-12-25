@@ -2,13 +2,13 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
 
-  <!-- Mesmo groupId e artifactId, com versao maior nova. Troque so se a DUVIDA-04 disser. -->
+  <!-- Mesmo groupId e artifactId, com versao maior nova. Troque so se a DUVIDA-03 disser. -->
   <groupId>TROCAR.pelo.mesmo.groupId</groupId>
   <artifactId>trocar-pelo-mesmo-artifactId</artifactId>
   <version>TROCAR</version>
 
   <properties>
-    <!-- O que a DUVIDA-03 decidiu: 25, ou 17 para servir tambem quem esta no 17 e no 21. -->
+    <!-- Os servicos migrados usam o 25. Quem esta em Java menor continua na linha antiga da lib. -->
     <maven.compiler.release>25</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <spring-boot.version>4.2.1</spring-boot.version>

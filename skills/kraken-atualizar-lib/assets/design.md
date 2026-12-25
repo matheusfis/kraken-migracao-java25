@@ -20,7 +20,7 @@ PREENCHER: classe antiga -> classe nova, uma por linha.
 
 ### L02 Nome, versão e Java
 
-PREENCHER: groupId, artifactId, versão nova, Java da versão nova e nome da branch da linha antiga.
+PREENCHER: groupId, artifactId, versão nova e nome da branch da linha antiga.
 
 ### L03 API pública
 
