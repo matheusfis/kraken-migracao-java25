@@ -71,7 +71,7 @@ Faça no repositório da lib, com o agente padrão do Copilot. **Não use os tr�
 
 > Use a skill kraken-atualizar-lib para especificar a atualização desta lib.
 
-Ele pergunta se a lib ainda é a recomendada, quem a usa, que Java a versão nova pede, com que nome ela sai, quem cuida da linha antiga e quem publica. Depois escreve a especificação em `openspec/changes/atualizar-java25/` e para. Você responde às dúvidas, e outra pessoa revisa e junta o pull request.
+Ele pergunta se a lib ainda é a recomendada, quem a usa, com que nome ela sai, quem cuida da linha antiga e quem publica. Depois escreve a especificação em `openspec/changes/atualizar-java25/` e para. Você responde às dúvidas, e outra pessoa revisa e junta o pull request.
 
 **Chat 2.** Com a especificação na branch principal, abra outro chat:
 
@@ -79,7 +79,8 @@ Ele pergunta se a lib ainda é a recomendada, quem a usa, que Java a versão nov
 
 Ele escreve primeiro os testes do comportamento na versão antiga. Só depois troca o código e prova a versão nova em um projeto Spring Boot 4 de teste.
 
-- **A linha antiga continua.** Os serviços em Java 8 seguem com ela, e a nova sai em uma versão maior.
+- **A versão nova exige Java 25 e Spring Boot 4**, como os serviços que vão usá-la.
+- **A linha antiga continua** para todo serviço que ainda não chegou ao Java 25. A nova sai em uma versão maior.
 - **O agente não publica.** Uma pessoa abre o pull request, e a pipeline publica.
 - Depois de publicada, volte ao serviço que esperava a lib e peça a consulta de novo.
 
