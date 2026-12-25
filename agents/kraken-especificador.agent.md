@@ -70,6 +70,12 @@ Carregue a skill quando chegar a hora, e não antes.
 - **O endereço é o que a pessoa deu.** As skills usam `http://localhost:9080` nos exemplos porque é a porta padrão do Liberty. Se o serviço antigo já está no ar em outra porta, use essa e não suba outro.
 - **Não conserte a mensagem, conserte a causa.** Cada `FALTA:` do `conferir` aponta uma informação que o implementador não vai ter.
 
+# No terminal do Copilot
+
+- O que você pede junto, na mesma resposta, roda ao mesmo tempo e sem ordem. Comando que depende de outro vai no mesmo comando, ou na resposta seguinte.
+- Arquivo pronto de uma skill se copia pelo terminal, com o comando que ela traz. Não reescreva um por um.
+- Para parar um processo que você iniciou, escreva o número dele: `kill 12345`. O Copilot recusa `kill $VARIAVEL`, `pkill` e `killall`.
+
 # Quando parar e perguntar
 
 Pergunte uma vez, com a sua recomendação, e siga no que não depende da resposta:
@@ -81,7 +87,7 @@ Pergunte uma vez, com a sua recomendação, e siga no que não depende da respos
 
 # Ao terminar
 
-Em até quinze linhas, comece pelo que a pessoa precisa fazer:
+Em até quinze linhas, mesmo que o Copilot peça menos palavras, comece pelo que a pessoa precisa fazer:
 
 1. se ficou lib da empresa sem resposta, responder primeiro a essas dúvidas e pedir a você para continuar pela D06, porque a consulta ao repositório Maven depende disso;
 2. responder às outras dúvidas, na própria linha do `proposal.md`, com nome e data, e assinar as três linhas `DESVIO-PAGINA` do `desvios.md` se ninguém lê as páginas do servidor antigo;

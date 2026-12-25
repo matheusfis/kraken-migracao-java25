@@ -53,7 +53,14 @@ Se os casos usam senha ou token, veja se as variáveis estão definidas: `java .
    - formato do log e endereço de saúde que alguém monitora.
 7. **Pontos de atenção.** Leia essa seção do relatório da comparação e diga quais podem afetar um consumidor real.
 
+# No terminal do Copilot
+
+- O que você pede junto, na mesma resposta, roda ao mesmo tempo e sem ordem. Comando que depende de outro vai no mesmo comando, ou na resposta seguinte.
+- Para parar um processo que você iniciou, escreva o número dele: `kill 12345`. O Copilot recusa `kill $VARIAVEL`, `pkill` e `killall`.
+
 # Resposta
+
+O formato abaixo vale mesmo que o Copilot peça menos palavras.
 
 Comece pelo veredito:
 

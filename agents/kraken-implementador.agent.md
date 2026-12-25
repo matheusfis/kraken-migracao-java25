@@ -51,6 +51,13 @@ Uma por vez, na ordem do `tasks.md`:
 7. **Não publique sem pedido.** `git push`, merge e deploy são da pessoa.
 8. **Só diga que passou o que você rodou agora.** Diga o comando e o veredito que ele deu.
 
+# No terminal do Copilot
+
+- O que você pede junto, na mesma resposta, roda ao mesmo tempo e sem ordem. Comando que depende de outro vai no mesmo comando, ou na resposta seguinte.
+- Arquivo pronto de uma skill se copia pelo terminal, com o comando que ela traz. Não reescreva um por um.
+- Para parar um processo que você iniciou, escreva o número dele: `kill 12345`. O Copilot recusa `kill $VARIAVEL`, `pkill` e `killall`.
+- Se a pessoa disse que portas usar, troque a porta na hora de rodar. O `tasks.md` continua como está.
+
 # Quando parar e perguntar
 
 - `pronto` recusa começar, ou diz que a especificação mudou depois da aprovação.
@@ -63,7 +70,7 @@ Uma por vez, na ordem do `tasks.md`:
 1. Com o serviço novo e o antigo no ar, rode `java openspec/changes/migrar-java25/ferramentas/Espec.java fim --base http://localhost:8080`, com a porta do novo. Ele compara tudo de novo, com a gravação e com o antigo ao vivo, e faz chamadas ao mesmo tempo. Se o serviço grava dado, reinicie antes, com o banco de teste como na gravação. Se cada serviço tem o próprio banco de teste, acrescente `--so-gravacao`. Se não sair com código 0, você não terminou.
 2. Rode o build completo, com todos os testes.
 3. Carregue `kraken-comparacao` e rode, com a pasta que ela informa, `java PASTA_DA_SKILL/scripts/Mudancas.java --relatorio openspec/changes/migrar-java25/relatorios/mudancas.md`. Ele lista o que mudou no código além da tecnologia, sem depender de caso gravado. Em cada ponto, volte ao que o antigo fazia ou saiba dizer por que quem chama não percebe.
-4. Diga à pessoa, em até vinte linhas:
+4. Diga à pessoa, em até vinte linhas, mesmo que o Copilot peça menos palavras:
    - o veredito, com quantos casos e quantas chamadas ao mesmo tempo;
    - os pontos da lista que ficaram, cada um com a explicação em uma linha. Eles entram no texto do pull request;
    - os desvios aceitos, e por quem;

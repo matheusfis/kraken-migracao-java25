@@ -21,7 +21,7 @@ O Spring escolhe a rota, lê parâmetro vazio, trata erro e escreve cabeçalho c
    - `compatibilidade.idioma`: o valor de `Content-Language` das gravações.
    - `compatibilidade.json=liberty`: só quando `motorJson` é `do servidor` no `inventario.json`.
 
-3. **Porte primeiro os filtros e os tratadores de erro**, com [references/filtros-e-erros.md](references/filtros-e-erros.md), junto com a primeira rota. Eles mudam todas as respostas. Leve só os que o inventário marca com "sim" em **Roda hoje?**. O que não tem `@Provider`, ou está fora da lista do `Application`, nunca rodou, e no Spring passaria a rodar (E22).
+3. **Porte primeiro os filtros e os tratadores de erro**, com [references/filtros-e-erros.md](references/filtros-e-erros.md), junto com a primeira rota. Eles mudam todas as respostas. Leve só os que o inventário marca com "sim" em **Roda hoje?**. O que não tem `@Provider`, ou está fora da lista do `Application`, nunca rodou, e no Spring passaria a rodar (E22). O que tem um `.jar` no lugar do arquivo mora em uma biblioteca e deixa de rodar no Spring (E23): a D06 diz se a versão nova dela faz o mesmo ou se o serviço passa a fazer.
 
 4. **Porte uma classe por vez** com a tabela abaixo. O controller só traduz HTTP: chama a mesma classe de serviço que o endpoint antigo chamava.
 

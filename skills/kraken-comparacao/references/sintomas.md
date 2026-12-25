@@ -11,6 +11,7 @@ O código entre parênteses é a linha da tabela na skill `kraken-diferencas`.
 | Todas as rotas protegidas com `cabecalho:set-cookie`, `expires` e `cache-control` diferentes | O Liberty mandava o cookie `LtpaToken2` a quem entrava com senha (F35) | `kraken-seguranca` repete os dois cabeçalhos. O cookie não volta: é um desvio, que uma pessoa aceita |
 | `cabecalho:content-language` a menos ou com outro valor | O Liberty manda o idioma em toda resposta (F12) | Camada de compatibilidade |
 | Cabeçalho do serviço (correlação, versão) a menos | Um filtro não foi portado, ou é filtro comum e não roda nos erros nem em `ResponseEntity` (F32) | `FiltroDeResposta`, em `kraken-rotas-mvc` |
+| Cabeçalho, rota ou texto de erro a menos, e nada no código do serviço antigo mostra de onde vinha | O Liberty usava sozinho uma classe que mora em uma biblioteca (E23). O inventário mostra o jar | D06, com a skill `kraken-libs` |
 | `/`, `/health` e outros endereços de fora da aplicação respondem com o corpo de erro do serviço | O tratador de erros vale para tudo | `@RestControllerAdvice(annotations = ContratoLegado.class)`, em `kraken-rotas-mvc` |
 | `500` com `Ambiguous handler methods` no log | Dois métodos servem para o mesmo pedido (E20) | `@Order(1)` no método que a gravação mostra |
 | Campo com outro nome, como `iOF` e `iof` | Regra de nomes do Jackson (A3, A4) | `kraken-json` |

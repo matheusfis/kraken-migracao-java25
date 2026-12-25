@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-`Espec.java conferir`, com as ferramentas deste repositório, termina com código 0.
+`Espec.java conferir`, com as ferramentas deste repositório, termina com código 0, ou só aponta o que depende de uma pessoa: dúvida em aberto no `proposal.md` e nome e data nas linhas `DESVIO-PAGINA` do `desvios.md`.

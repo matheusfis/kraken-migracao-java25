@@ -48,6 +48,8 @@ Rode tudo a partir da raiz do repositório do serviço. Se o repositório tem ma
 
    Se o Maven não baixar as dependências, rode sem o `--jars`. Resolva cada `AVISO` antes de seguir. Rota que a ferramenta não viu entra em `rotas-extra.json`. Constante sem valor entra em `constantes.json`, com o valor lido no código da biblioteca, nunca deduzido pelo nome.
 
+   Rota ou filtro com um `.jar` no lugar do arquivo mora em uma biblioteca, e o Liberty usava sozinho (E23). Quem chama não sabe a diferença: grave casos e escreva a regra como nas outras.
+
    **Pergunte agora sobre as libs da empresa**, com a skill `kraken-libs`: cada uma fica, é trocada por outra ou sai? A consulta ao repositório Maven só vem depois da resposta. Enquanto ela não chega, siga para o passo 3.
 
 3. **Grave a linha de base** com a skill `kraken-linha-de-base`. É o passo mais demorado e o que mais protege quem chama.
