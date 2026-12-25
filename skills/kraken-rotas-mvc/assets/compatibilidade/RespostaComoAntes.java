@@ -1,0 +1,154 @@
+package exemplo.compatibilidade;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CompletionStage;
+import java.util.stream.Collectors;
+import org.springframework.core.GenericTypeResolver;
+import org.springframework.core.MethodParameter;
+import org.springframework.core.ResolvableType;
+import org.springframework.core.annotation.AnnotatedElementUtils;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.context.request.NativeWebRequest;
+import org.springframework.web.context.request.async.DeferredResult;
+import org.springframework.web.context.request.async.WebAsyncTask;
+import org.springframework.web.method.support.HandlerMethodReturnValueHandler;
+import org.springframework.web.method.support.ModelAndViewContainer;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter;
+
+/**
+ * Escreve o retorno dos controllers {@link ContratoLegado}, e o dos tratadores de erro deles, com o status, os
+ * cabecalhos e o Content-Type que o JAX-RS usava. Nao responde 304 nem 206 sozinha, porque ele tambem nao respondia.
+ */
+final class RespostaComoAntes implements HandlerMethodReturnValueHandler {
+
+    private static final List<Class<?>> ASSINCRONOS = List.of(DeferredResult.class, CompletionStage.class,
+            Callable.class, WebAsyncTask.class, ResponseBodyEmitter.class);
+
+    private final EscritorComoAntes escritor;
+
+    RespostaComoAntes(EscritorComoAntes escritor) {
+        this.escritor = escritor;
+    }
+
+    /** O retorno assincrono comeca com o Spring e volta para ca quando fica pronto. */
+    @Override
+    public boolean supportsReturnType(MethodParameter retorno) {
+        Class<?> classe = retorno.getContainingClass();
+        boolean nosso = RotasComoAntes.legado(classe) || retorno.hasMethodAnnotation(ExceptionHandler.class);
+        boolean noCorpo = HttpEntity.class.isAssignableFrom(retorno.getParameterType())
+                || AnnotatedElementUtils.hasAnnotation(classe, ResponseBody.class)
+                || retorno.hasMethodAnnotation(ResponseBody.class);
+        return nosso && noCorpo
+                && ASSINCRONOS.stream().noneMatch(tipo -> tipo.isAssignableFrom(retorno.getParameterType()));
+    }
+
+    /** Nulo em um controller vale 204. Nulo em um tratador de erro valia 500. */
+    @Override
+    public void handleReturnValue(Object valor, MethodParameter retorno, ModelAndViewContainer modelo,
+            NativeWebRequest web) throws IOException {
+        modelo.setRequestHandled(true);
+        if (valor == null && retorno.hasMethodAnnotation(ExceptionHandler.class)) {
+            throw new IllegalStateException("O tratador de erro " + retorno.getExecutable() + " devolveu nulo");
+        }
+        HttpServletRequest pedido = web.getNativeRequest(HttpServletRequest.class);
+        HttpServletResponse resposta = web.getNativeResponse(HttpServletResponse.class);
+        HttpEntity<?> inteira = valor instanceof HttpEntity<?> pronta ? pronta : comStatus(valor, resposta);
+        responder(inteira, retorno, pedido, resposta);
+    }
+
+    private static ResponseEntity<?> comStatus(Object corpo, HttpServletResponse resposta) {
+        return ResponseEntity.status(corpo == null ? 204 : resposta.getStatus()).body(corpo);
+    }
+
+    /** @param retorno o retorno do metodo, ou nulo quando a resposta nao veio de um */
+    void responder(HttpEntity<?> valor, MethodParameter retorno, HttpServletRequest pedido,
+            HttpServletResponse resposta) throws IOException {
+        int status = valor instanceof ResponseEntity<?> comStatus ? comStatus.getStatusCode().value() : 200;
+        HttpHeaders cabecalhos = valor.getHeaders();
+        Escolha escolha = RotasComoAntes.escolha(pedido);
+        String declarado = cabecalhos.getFirst(HttpHeaders.CONTENT_TYPE);
+        boolean soCabecalhos = status == 200 && escolha != null && escolha.rota().metodos().equals(Set.of("HEAD"));
+        if (valor.getBody() == null || soCabecalhos) {
+            String tipo = declarado == null && soCabecalhos ? escolha.resposta().toString() : declarado;
+            comecar(status, cabecalhos, tipo, pedido, resposta);
+            if ("OPTIONS".equals(pedido.getMethod())) {
+                resposta.flushBuffer(); // senao o servlet do Spring acrescenta o Allow dele
+            }
+            return;
+        }
+        Tipo daRota = escolha == null ? Tipo.QUALQUER : escolha.resposta();
+        Tipo tipo = declarado == null ? daRota : Tipo.de(declarado);
+        boolean livre = escolha == null || escolha.rota().semProduces();
+        Object corpo = valor.getBody();
+        EscritorComoAntes.Escrita escrita =
+                escritor.preparar(corpo, tipoJava(corpo, retorno), retorno, tipo, livre);
+        if (escrita == null) {
+            comecar(status, cabecalhos, tipo.toString(), pedido, resposta);
+            semEscritor(corpo, tipo, resposta);
+            return;
+        }
+        comecar(status, cabecalhos, escrita.tipo().toString(), pedido, resposta);
+        escrita.gravacao().em(resposta.getOutputStream());
+        resposta.flushBuffer();
+    }
+
+    /** O tipo generico do metodo so valia para retorno direto. Dentro de um Response, valia a classe do objeto. */
+    private static ResolvableType tipoJava(Object corpo, MethodParameter retorno) {
+        if (retorno == null || HttpEntity.class.isAssignableFrom(retorno.getParameterType())) {
+            return ResolvableType.forClass(corpo.getClass());
+        }
+        ResolvableType declarado = ResolvableType.forType(
+                GenericTypeResolver.resolveType(retorno.getGenericParameterType(), retorno.getContainingClass()));
+        return declarado.toClass().isInstance(corpo) ? declarado : ResolvableType.forClass(corpo.getClass());
+    }
+
+    /** O servico antigo juntava com virgula os valores de um mesmo cabecalho, sem repetir, menos nestes dois. */
+    private static void comecar(int status, HttpHeaders cabecalhos, String tipo, HttpServletRequest pedido,
+            HttpServletResponse resposta) {
+        resposta.setStatus(status);
+        cabecalhos.forEach((nome, valores) -> {
+            if (nome.equalsIgnoreCase(HttpHeaders.SET_COOKIE) || nome.equalsIgnoreCase(HttpHeaders.LINK)) {
+                valores.stream().distinct().forEach(valor -> resposta.addHeader(nome, valor));
+            } else if (nome.equalsIgnoreCase(HttpHeaders.LOCATION)) {
+                resposta.setHeader(nome, enderecoInteiro(valores.get(0), pedido));
+            } else if (!nome.equalsIgnoreCase(HttpHeaders.CONTENT_TYPE)) {
+                resposta.setHeader(nome, valores.stream().distinct().collect(Collectors.joining(",")));
+            }
+        });
+        if (tipo != null) {
+            resposta.setContentType(tipo);
+        }
+    }
+
+    /** Um Location relativo contava a partir da aplicacao JAX-RS, e nao a partir do endereco pedido. */
+    private static String enderecoInteiro(String location, HttpServletRequest pedido) {
+        String base = RotasComoAntes.base(pedido);
+        if (base == null || URI.create(location).isAbsolute()) {
+            return location;
+        }
+        String url = pedido.getRequestURL().toString();
+        String servidor = url.substring(0, url.length() - pedido.getRequestURI().length());
+        return servidor + base + (location.startsWith("/") ? "" : "/") + location;
+    }
+
+    /** Os filtros de resposta viam o status original, e so depois ele virava 500. */
+    private static void semEscritor(Object corpo, Tipo tipo, HttpServletResponse resposta) throws IOException {
+        OutputStream saida = resposta.getOutputStream();
+        resposta.setStatus(500);
+        String texto = "No message body writer has been found for class " + corpo.getClass().getName()
+                + ", ContentType: " + tipo;
+        saida.write(texto.getBytes(StandardCharsets.UTF_8));
+    }
+}

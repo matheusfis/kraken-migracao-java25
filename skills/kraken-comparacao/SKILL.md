@@ -1,0 +1,104 @@
+---
+name: kraken-comparacao
+description: Compara o serviço novo com as respostas gravadas do serviço antigo, explica cada diferença pela causa e diz onde corrigir. Inclui a rodada de chamadas ao mesmo tempo, a comparação das chamadas feitas a outros sistemas e a lista do que mudou no código além da tecnologia (Mudancas.java). Use sempre que Contrato.java comparar der DIFERENTE, antes de marcar uma tarefa de rota como pronta, na conferência final, na auditoria da migração ou quando a mesma diferença volta depois de uma correção.
+---
+
+# Comparação: o serviço novo responde igual?
+
+A gravação do serviço antigo está certa por definição. Se a comparação reprova, quem muda é o serviço novo. Nunca edite `contrato/`, nunca regrave contra o serviço novo e nunca crie regra de ruído para uma diferença sumir.
+
+## Passos
+
+1. **Suba o serviço novo** com o mesmo fuso, idioma e codificação da seção `Ambiente da gravação` do `design.md`. Exemplo:
+
+   ```
+   java -Duser.timezone=America/Sao_Paulo -Duser.language=pt -Duser.country=BR -jar target/NOME.jar
+   ```
+
+2. **Compare só o que a tarefa mexeu:**
+
+   ```
+   java openspec/changes/migrar-java25/ferramentas/Contrato.java comparar --base http://localhost:8080 --caso "ROTA-003-*"
+   ```
+
+3. **Leia o relatório** em `relatorios/comparacao.md`, começando pela tabela `Diferenças que reprovam`. Ela junta os casos pela diferença. Comece pela linha com mais casos: uma configuração errada aparece em dezenas deles e se resolve em um lugar só.
+
+4. **Ache a causa** em [references/sintomas.md](references/sintomas.md) antes de mudar código. Ela leva do sintoma para o código da tabela de diferenças e para a skill certa.
+
+5. **Corrija, suba de novo e compare de novo.** Depois de duas correções sem efeito na mesma diferença, pare de tentar por aproximação. Escreva um teste pequeno que isole o caso e leia a referência do código em `kraken-diferencas`.
+
+6. **Antes de marcar a tarefa**, rode também os casos das rotas já prontas. Uma correção global pode quebrar o que estava certo.
+
+7. **No fim, rode tudo, sem `--caso`.** Só a comparação completa vale como prova. Ela termina com uma rodada de chamadas ao mesmo tempo, que acha dado de uma chamada na resposta de outra. Se o serviço grava dado, volte antes o banco de teste ao estado da gravação: os casos que gravam rodam de novo, na mesma ordem.
+
+8. **Feche com o `Espec.java fim`.** Além da gravação, ele chama o serviço antigo ao vivo, no endereço que está em `aprovacao.md`, e compara os dois na hora. Deixe o antigo no ar. Use `--so-gravacao` em dois casos, e conte isso à pessoa: o antigo não sobe mais, ou cada serviço tem o próprio banco de teste, como um banco em memória. No segundo, o antigo não vê o que o novo grava, e toda consulta depois de uma escrita sairia diferente.
+
+## Como ler o veredito
+
+| Veredito | O que quer dizer |
+|---|---|
+| `IGUAL NA PARTE COMPARADA` | A tarefa pode ser marcada. Não prova o serviço inteiro |
+| `IGUAL` | Todos os casos rodaram e nada reprovou |
+| `DIFERENTE` | Há diferença para quem chama. Corrija |
+
+A seção `Pontos de atenção` não reprova. Leia uma vez cada linha. Ordem dos campos e `Content-Length` trocado por `chunked` raramente afetam alguém, mas afetam quem compara texto, assina o corpo ou lê com posição fixa.
+
+Reprovou só caso que grava ou apaga dado? Antes de mexer no código, confira se a massa de teste está como estava na gravação.
+
+O relatório também diz o que mudou no serviço **antigo** desde a gravação. Data do dia e dado do ambiente de teste são esperados. Qualquer outra mudança vai para a pessoa, porque a gravação pode ter ficado velha.
+
+## Chamadas a outros sistemas
+
+Se existe `contrato/saidas-*.json`, a resposta igual não basta. Suba o espião com `--repetir`, compare com `--espiao` e rode `comparar-saidas`. O passo a passo está em `espiao.md`, nas referências da skill `kraken-linha-de-base`.
+
+## Chamada avulsa nos dois serviços
+
+Para um caminho que não tem caso, faça a mesma chamada no antigo e no novo, com `curl -s -i`, e compare status, cabeçalhos e corpo. O `curl` muda o pedido sem avisar:
+
+| Para mandar | Escreva |
+|---|---|
+| Cabeçalho vazio | `-H 'Accept;'`, com ponto e vírgula. `-H 'Accept: '` tira o cabeçalho, e aí o teste é outro |
+| Nenhum `Accept` | `-H 'Accept:'`. Sem isso vai `Accept: */*` |
+| JSON no corpo | `-H 'Content-Type: application/json'`. Com `-d` sozinho vai como formulário |
+| `..` ou `[ ] { }` no endereço | `--path-as-is` e `-g` |
+
+Na dúvida, `-v` mostra o que saiu. Se o caminho muda a resposta, ele merecia um caso: diga isso à pessoa.
+
+## O que mudou no código e nenhum caso mostra
+
+A comparação só enxerga os casos gravados. Um limite trocado em um caminho sem caso passa por ela. Rode, na raiz do repositório e com a pasta desta skill:
+
+```
+java PASTA_DA_SKILL/scripts/Mudancas.java
+```
+
+Ele compara o código da tag `antes-do-java25` com o da pasta, sem subir nada, e numera os pontos. Ignora o que é só tecnologia: pacote, anotação de rota, nome de variável, lugar da constante.
+
+| O ponto diz | O que fazer |
+|---|---|
+| `CAMADA ... ALTERADA`, `PEÇA DA SKILL ALTERADA` ou `falta` | Copie de novo com o `Camada.java`. Ajuste próprio fica fora dessas classes. Uma chamada igual não explica este ponto |
+| `OBJETO QUE NÃO SE DIVIDE`, `CAMPO DIVIDIDO`, `COLEÇÃO DIVIDIDA` | Leve o valor para dentro do método. Prove com chamadas ao mesmo tempo |
+| `CONDIÇÃO`, `CONTA`, `NÚMERO`, `TEXTO` ou `ERRO QUE SUMIU` | Compare com a linha parecida. Igual por dentro? Explique. Diferente? Volte ao texto antigo |
+| `MÉTODO MUDOU` | Leia as linhas. Classe de regra devia ter ficado igual nesta etapa |
+| `CONDIÇÕES ESCRITAS AO CONTRÁRIO` | O `if` e o `else` trocaram de lugar juntos? |
+| `VALIDAÇÃO NOVA`, `CONDIÇÃO NOVA`, `ERRO NOVO` | Quem mandava aquele pedido passa a ser recusado? |
+| `TEMPO LIMITE DIFERENTE`, `TRAVA QUE SUMIU`, `TRANSAÇÃO QUE SUMIU` | Só aparecem com lentidão, carga ou erro. Volte ao valor antigo |
+| `TESTE ENFRAQUECIDO`, `SUMIU` ou `DESLIGADO` | Devolva a verificação que ele fazia |
+
+Ponto não é erro. É uma pergunta: por que quem chama não percebe? Quem não sabe responder corrige. No pull request 2, use `--antes COMMIT`, com o último commit do pull request 1.
+
+## Quando preservar custa caro demais
+
+Isso é decisão de uma pessoa, e não sua. Registre em `duvidas.md` com quatro dados e pare a tarefa:
+
+1. o que muda, com o antes e o depois copiados do relatório;
+2. quem pode perceber;
+3. quanto custa preservar;
+4. o que você recomenda.
+
+A pessoa responde e, se aceitar, preenche a linha em `desvios.md`. Página de erro que mostrava a pilha do servidor antigo é o caso mais comum: a recomendação é não recriar.
+
+## Pronto quando
+
+- Na tarefa: `IGUAL NA PARTE COMPARADA` nos casos dela e nas rotas já prontas.
+- No fim: `java openspec/changes/migrar-java25/ferramentas/Espec.java fim --base http://localhost:8080` termina com código 0, e todo ponto do `Mudancas.java` está corrigido ou explicado.

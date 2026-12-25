@@ -1,0 +1,238 @@
+# E. Endereço e pedido HTTP
+
+Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém faz nada.
+
+## E1 Barra no fim do endereço
+
+- **Procure:** Consumidor que chama `/simulacoes/1/`.
+- **Serviço antigo:** 200.
+- **Spring MVC, sem ajuste:** 404.
+- **Apache CXF, sem ajuste:** Igual.
+- **Ajuste medido:** `@ContratoLegado` já trata. Sem a camada: `UrlHandlerFilter.trailingSlashHandler("/**").wrapRequest()`. Com `"/api/**"` não funcionou, por causa do endereço base da aplicação.
+- **Quem resolve no MVC (D02):** a camada aceita a barra no fim
+- **Quem resolve no CXF:** nada a fazer
+- **Situação:** Testado. Fonte: [Spring 7.0](https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-7.0-Release-Notes); [filtro](https://docs.spring.io/spring-framework/reference/web/webmvc/filters.html)
+
+## E2 Barra dupla
+
+- **Procure:** Consumidor que monta a URL juntando pedaços.
+- **Serviço antigo:** 200.
+- **Spring MVC, sem ajuste:** 404.
+- **Apache CXF, sem ajuste:** Igual.
+- **Ajuste medido:** `@ContratoLegado` já trata. Só a barra repetida logo depois do endereço da aplicação era aceita, e a camada repete isso.
+- **Quem resolve no MVC (D02):** a camada aceita a barra dupla
+- **Quem resolve no CXF:** nada a fazer
+- **Situação:** Testado. Fonte: Medição própria
+
+## E3 `%2F` no caminho
+
+- **Procure:** `@PathParam` que pode ter barra.
+- **Serviço antigo:** 200, com a barra já convertida.
+- **Spring MVC, sem ajuste:** 400.
+- **Apache CXF, sem ajuste:** 400.
+- **Ajuste medido:** `TomcatComoAntes`, na camada, já liga `encodedSolidusHandling=decode`.
+- **Quem resolve no MVC (D02):** a camada configura o Tomcat
+- **Quem resolve no CXF:** configuração do Tomcat da skill kraken-rotas-cxf
+- **Situação:** Testado. Fonte: [Tomcat 11](https://tomcat.apache.org/tomcat-11.0-doc/config/http.html)
+
+## E4 Barra vertical, chaves ou aspas sem codificar
+
+- **Procure:** Consumidor que não codifica a URL.
+- **Serviço antigo:** 200.
+- **Spring MVC, sem ajuste:** 400.
+- **Apache CXF, sem ajuste:** 400.
+- **Ajuste medido:** `TomcatComoAntes`, na camada, já liga `relaxedQueryChars` e `relaxedPathChars`.
+- **Quem resolve no MVC (D02):** a camada configura o Tomcat
+- **Quem resolve no CXF:** configuração do Tomcat da skill kraken-rotas-cxf
+- **Situação:** Testado. Fonte: [Tomcat 11](https://tomcat.apache.org/tomcat-11.0-doc/config/http.html)
+
+## E5 Acento sem codificar na URL
+
+- **Procure:** Consumidor que manda `São` direto na URL.
+- **Serviço antigo:** 200, com o texto trocado (`SÃ£o`).
+- **Spring MVC, sem ajuste:** 400.
+- **Apache CXF, sem ajuste:** 400.
+- **Ajuste medido:** MVC: `compatibilidade.tomcat-tolerante=true`: volta a 200, com o texto trocado de antes. Usa classes internas do Tomcat, então ligue só se o log de acesso mostrar o caso. No CXF não foi testado.
+- **Quem resolve no MVC (D02):** `compatibilidade.tomcat-tolerante=true`, se alguém manda acento sem codificar
+- **Quem resolve no CXF:** leitura tolerante do Tomcat
+- **Situação:** Testado. Fonte: Medição própria
+
+## E6 Cabeçalhos ou URL com mais de 8 KB
+
+- **Procure:** Token grande no `Authorization`, muitos cookies ou consulta longa.
+- **Serviço antigo:** 200 com cabeçalho de 12 KB e de 40 KB e com URL de 10 KB.
+- **Spring MVC, sem ajuste:** 400, ou 414 quando é a URL.
+- **Apache CXF, sem ajuste:** 400, ou 414 quando é a URL.
+- **Ajuste medido:** `server.max-http-request-header-size=64KB`.
+- **Quem resolve no MVC (D02):** `server.max-http-request-header-size=64KB`, já na base
+- **Situação:** Testado. Fonte: [Tomcat 11](https://tomcat.apache.org/tomcat-11.0-doc/config/http.html); [Boot, propriedades](https://docs.spring.io/spring-boot/appendix/application-properties/index.html)
+
+## E7 Sinal `%` solto na URL
+
+- **Procure:** Consumidor que não codifica a URL.
+- **Serviço antigo:** 500 com uma página do Liberty.
+- **Spring MVC, sem ajuste:** 400 com uma página do Tomcat.
+- **Apache CXF, sem ajuste:** 400 com uma página do Tomcat.
+- **Ajuste medido:** Sem ajuste testado. Nos dois casos a chamada falha.
+- **Quem resolve no MVC (D02):** nada a fazer: a chamada falha nos dois
+- **Situação:** Testado. Fonte: Medição própria
+
+## E8 Porta e endereço base
+
+- **Procure:** `httpEndpoint` e `contextRoot` no `server.xml`, `@ApplicationPath` no código.
+- **Serviço antigo:** Porta 9080 e o endereço base do WAR.
+- **Spring MVC, sem ajuste:** Porta 8080 e endereço base vazio.
+- **Apache CXF, sem ajuste:** O mesmo, com `/services` antes dos endpoints.
+- **Ajuste medido:** `server.port`, `server.servlet.context-path` e, no CXF, `cxf.path`.
+- **Quem resolve no MVC (D09):** `server.port` e `server.servlet.context-path` com os valores antigos
+- **Quem resolve no CXF:** `server.port` e `server.servlet.context-path` com os valores antigos, e `cxf.path`
+- **Situação:** Testado em parte. Fonte: [Boot, propriedades](https://docs.spring.io/spring-boot/appendix/application-properties/index.html); [CXF no Boot](https://cxf.apache.org/docs/springboot.html)
+
+## E9 Contrabarra codificada (`%5C`) no caminho
+
+- **Procure:** `@PathParam` com usuário no formato `DOMINIO\usuario`.
+- **Serviço antigo:** 200.
+- **Spring MVC, sem ajuste:** 400.
+- **Apache CXF, sem ajuste:** 400.
+- **Ajuste medido:** `TomcatComoAntes`, na camada, já liga `encodedReverseSolidusHandling=decode` e `allowBackslash`.
+- **Quem resolve no MVC (D02):** a camada configura o Tomcat
+- **Quem resolve no CXF:** configuração do Tomcat da skill kraken-rotas-cxf
+- **Situação:** Testado. Fonte: [Tomcat 11](https://tomcat.apache.org/tomcat-11.0-doc/config/http.html)
+
+## E10 Nome do servidor com sublinhado
+
+- **Procure:** Endereço que os consumidores usam, como `http://srv_simulacao:9080`.
+- **Serviço antigo:** 200.
+- **Spring MVC, sem ajuste:** 400 em toda chamada, com qualquer sublinhado no nome.
+- **Apache CXF, sem ajuste:** 400 em toda chamada, com qualquer sublinhado no nome.
+- **Ajuste medido:** MVC: `compatibilidade.tomcat-tolerante=true`: volta a 200. Usa classes internas do Tomcat. Conferir os nomes em uso antes de migrar. Com Jetty no lugar do Tomcat também responde 200.
+- **Quem resolve no MVC (D09):** `compatibilidade.tomcat-tolerante=true`, se a DUVIDA-01 confirmar
+- **Quem resolve no CXF:** leitura tolerante do Tomcat
+- **Situação:** Testado. Fonte: Medição própria
+
+## E11 Pedido HTTP fora da norma
+
+- **Procure:** Cliente feito à mão, robô de monitoração ou balanceador: sem `Host`, com dois `Host`, com `Content-Length` repetido, com espaço ou `@` no nome do cabeçalho, com mais de 100 cabeçalhos, com `#` cru no endereço.
+- **Serviço antigo:** 200.
+- **Spring MVC, sem ajuste:** 400.
+- **Apache CXF, sem ajuste:** 400.
+- **Ajuste medido:** Só o limite de cabeçalhos tem ajuste (`maxHeaderCount`), e a camada já liga. O resto se corrige em quem chama.
+- **Quem resolve no MVC (D02):** nada a fazer: pedido fora da norma
+- **Situação:** Testado. Fonte: [Tomcat 11](https://tomcat.apache.org/tomcat-11.0-doc/config/http.html)
+
+## E12 `X-HTTP-Method-Override`
+
+- **Procure:** Consumidor que manda `POST` com esse cabeçalho para executar `DELETE` ou `PUT`.
+- **Serviço antigo:** Executa o método do cabeçalho.
+- **Spring MVC, sem ajuste:** 405.
+- **Apache CXF, sem ajuste:** 405.
+- **Ajuste medido:** MVC: `@ContratoLegado` já trata. CXF: propriedade `org.apache.cxf.jaxrs.allow.http.method.override`.
+- **Quem resolve no MVC (D02):** a camada aceita o cabeçalho
+- **Quem resolve no CXF:** propriedade da skill kraken-rotas-cxf
+- **Situação:** Testado. Fonte: Classe `RequestPreprocessor` do CXF 4.2.5
+
+## E13 Verificação de saúde na raiz `/`
+
+- **Procure:** Balanceador ou monitoração que chama `/` na porta do serviço.
+- **Serviço antigo:** 200, com a página de boas-vindas do Liberty.
+- **Spring MVC, sem ajuste:** 404.
+- **Apache CXF, sem ajuste:** 404.
+- **Ajuste medido:** Apontar a verificação para um endereço do serviço, antes da troca.
+- **Quem resolve no MVC (D09):** `EnderecosDoServidor`, da skill kraken-operacao, se a DUVIDA-02 confirmar
+- **Situação:** Testado. Fonte: Medição própria
+
+## E14 Descrição da API em `?_wadl`
+
+- **Procure:** Ferramenta que gera cliente a partir do WADL (arquivo XML que descreve a API).
+- **Serviço antigo:** 200, com o XML.
+- **Spring MVC, sem ajuste:** 404 ou 400.
+- **Apache CXF, sem ajuste:** Ignora o `?_wadl`.
+- **Ajuste medido:** Guardar o XML antes da troca. Conferir no log de acesso se alguém usa.
+- **Quem resolve no MVC (D09):** nada a fazer, ou o XML antigo guardado, conforme a DUVIDA-03
+- **Situação:** Testado. Fonte: Medição própria
+
+## E15 Páginas que não existiam
+
+- **Procure:** Nada a procurar: vale para todos.
+- **Serviço antigo:** 404 em `/services` e em `/error`.
+- **Spring MVC, sem ajuste:** `/error` responde 500 com um JSON do Spring Boot.
+- **Apache CXF, sem ajuste:** `/services` lista os endpoints publicados. `/error`, igual ao Spring MVC.
+- **Ajuste medido:** MVC: `PaginaDeErro`, na camada, devolve 404 sem corpo. CXF: `cxf.servlet.init.hide-service-list-page=true`.
+- **Quem resolve no MVC (D02):** a camada responde 404 sem corpo; a página HTML do servidor antigo vira um desvio para a pessoa aceitar
+- **Quem resolve no CXF:** a lista de serviços do CXF fica desligada
+- **Situação:** Testado. Fonte: [CXF no Boot](https://cxf.apache.org/docs/springboot.html)
+
+## E16 Endereços que o próprio Liberty publica
+
+- **Procure:** `mpHealth`, `mpMetrics`, `mpOpenAPI`, `openapi-3.1`, `restConnector` ou `adminCenter` no `server.xml`. O mais seguro é `grep CWWKT0016I messages.log`.
+- **Serviço antigo:** `/health`, `/metrics`, `/openapi`, `/api/docs` e outros respondem na raiz do servidor, na porta da aplicação. Lista completa em `enderecos-do-liberty.md`.
+- **Spring MVC, sem ajuste:** 404 em todos.
+- **Apache CXF, sem ajuste:** 404 em todos.
+- **Ajuste medido:** Ver no log de acesso quem chama cada um. O que tiver uso precisa de um endpoint no mesmo endereço, com a mesma resposta. O Actuator do Spring Boot publica em outro caminho e com outro formato.
+- **Quem resolve no MVC (D09):** `EnderecosDoServidor`, da skill kraken-operacao, com o corpo da gravação
+- **Situação:** Testado em parte. Fonte: Medição própria; [Liberty, saúde](https://openliberty.io/docs/latest/health-check-microservices.html); [métricas](https://openliberty.io/docs/latest/introduction-monitoring-metrics.html); [OpenAPI](https://openliberty.io/docs/latest/documentation-openapi.html)
+
+## E17 `GET` em classe com `@Consumes`
+
+- **Procure:** `@Consumes` na classe do endpoint, e não em cada método.
+- **Serviço antigo:** O `Content-Type` de um `GET` nunca é olhado: 200.
+- **Spring MVC, sem ajuste:** Com `consumes` na classe, todo `GET` sem `Content-Type` dá 415.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** `@ContratoLegado` já trata. Sem a camada: pôr `consumes` só nos métodos que leem corpo.
+- **Quem resolve no MVC (D02):** a camada não olha o `Content-Type` de um `GET`
+- **Quem resolve no CXF:** nada a fazer
+- **Situação:** Testado. Fonte: Medição própria
+
+## E18 Atalhos do motor antigo na URL
+
+- **Procure:** Log de acesso com `?_method=`, `?_type=` ou `?_ctype=`.
+- **Serviço antigo:** `?_method=DELETE` executa o `DELETE`. `?_type=xml` vale como `Accept`.
+- **Spring MVC, sem ajuste:** Ignora os três: 405 no primeiro, JSON no segundo.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** `@ContratoLegado` já trata.
+- **Quem resolve no MVC (D02):** a camada aceita os atalhos
+- **Quem resolve no CXF:** PREENCHER: medir no CXF novo, se alguém usa
+- **Situação:** Testado. Fonte: [CXF 3.1.11, `RequestPreprocessor`](https://github.com/apache/cxf/tree/cxf-3.1.11/rt/frontend/jaxrs)
+
+## E19 Filtro de pedido em rota que não existe
+
+- **Procure:** `ContainerRequestFilter` sem `@PreMatching`, como o que confere o token.
+- **Serviço antigo:** Não roda em 404, 405, 406 nem 415. O consumidor recebe o erro da rota.
+- **Spring MVC, sem ajuste:** Como `HandlerInterceptor`, roda no 404: a resposta passou de 404 para 403.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** Com `spring.web.resources.add-mappings=false` e `@ContratoLegado`, volta a não rodar. Para barrar: `throw RespostaPronta.barrar(...)`. Filtro com `@PreMatching` vira `OncePerRequestFilter`.
+- **Quem resolve no MVC (D08):** `HandlerInterceptor`, com `spring.web.resources.add-mappings=false`, já na base
+- **Quem resolve no CXF:** nada a fazer
+- **Situação:** Testado. Fonte: [JAX-RS, 6.2](https://jakarta.ee/specifications/restful-ws/4.0/jakarta-restful-ws-spec-4.0)
+
+## E20 Duas rotas que servem para o mesmo endereço
+
+- **Procure:** `/{id}` com número e `/{nome}` com texto na mesma classe, ou dois métodos que só mudam no `@Produces`.
+- **Serviço antigo:** Escolhe uma: `12` vai para a de número e `abc` para a de texto. Letra em rota só de número dá 404 com `Allow`.
+- **Spring MVC, sem ajuste:** 500 na chamada, com `Ambiguous handler methods`. O serviço sobe sem aviso. Letra em rota só de número dá 400.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** `@ContratoLegado` já trata. Em empate total, `@Order` no método fixa a escolha que a gravação mostrar.
+- **Quem resolve no MVC (D02):** a camada escolhe a rota como antes; em empate total, `@Order` no método que a gravação mostra
+- **Quem resolve no CXF:** nada a fazer
+- **Situação:** Testado. Fonte: [Código do Liberty, `JAXRSUtils`](https://github.com/OpenLiberty/open-liberty/tree/gm-18.0.0.2/dev/com.ibm.ws.jaxrs.2.0.common)
+
+## E21 Acento codificado em ISO-8859-1 na URL
+
+- **Procure:** Consumidor antigo que manda `%E7` no lugar de `%C3%A7`.
+- **Serviço antigo:** 200, com o caractere trocado.
+- **Spring MVC, sem ajuste:** 400.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** `TomcatComoAntes`, na camada, já trata.
+- **Quem resolve no MVC (D02):** a camada configura o Tomcat
+- **Quem resolve no CXF:** configuração do Tomcat da skill kraken-rotas-cxf
+- **Situação:** Testado. Fonte: Medição própria
+
+## E22 Classe que o servidor antigo não usa
+
+- **Procure:** `Application` que lista as classes em `getClasses()` ou `getSingletons()`; filtro ou tratador de erro sem `@Provider`.
+- **Serviço antigo:** Só vale o que está na lista: a rota fora dela responde 404, e o tratador ou o filtro fora dela não roda. Sem lista, o filtro sem `@Provider` também não roda.
+- **Spring MVC, sem ajuste:** O Spring publica toda classe anotada: a rota escondida passa a responder 200, e o tratador muda a resposta de erro, de 500 para o status dele.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** Não levar essas classes para o serviço novo. O inventário mostra quais são.
+- **Quem resolve no MVC (D02):** não levar a classe: o inventário mostra quais são
+- **Situação:** Testado. Fonte: [JAX-RS, 2.3.2](https://jakarta.ee/specifications/restful-ws/4.0/jakarta-restful-ws-spec-4.0)
