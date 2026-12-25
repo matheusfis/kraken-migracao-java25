@@ -48,6 +48,8 @@ Rode tudo a partir da raiz do repositório do serviço. Se o repositório tem ma
 
    Se o Maven não baixar as dependências, rode sem o `--jars`. Resolva cada `AVISO` antes de seguir. Rota que a ferramenta não viu entra em `rotas-extra.json`. Constante sem valor entra em `constantes.json`, com o valor lido no código da biblioteca, nunca deduzido pelo nome.
 
+   **Pergunte agora sobre as libs da empresa**, com a skill `kraken-libs`: cada uma fica, é trocada por outra ou sai? A consulta ao repositório Maven só vem depois da resposta. Enquanto ela não chega, siga para o passo 3.
+
 3. **Grave a linha de base** com a skill `kraken-linha-de-base`. É o passo mais demorado e o que mais protege quem chama.
 
 4. **Escreva o caminho em D01** do `design.md`. O padrão é `Caminho: MVC`. Depois gere os textos:
@@ -86,7 +88,7 @@ Rode tudo a partir da raiz do repositório do serviço. Se o repositório tem ma
    java openspec/changes/migrar-java25/ferramentas/Espec.java conferir
    ```
 
-   Cada linha `FALTA:` diz o que corrigir, e `AVISO:` não reprova. A sua parte acaba quando a única `FALTA:` é a das dúvidas em aberto: quem responde é uma pessoa, e não você. Resolva a causa. Trocar `PREENCHER` por uma palavra qualquer não passa, e se passasse o próximo chat trabalharia sem saber o que fazer.
+   Cada linha `FALTA:` diz o que corrigir, e `AVISO:` não reprova. A sua parte acaba quando a única `FALTA:` é a das dúvidas em aberto: quem responde é uma pessoa, e não você. A exceção é a D06 com lib da empresa sem resposta, que continua com o `PREENCHER` dela até a consulta. Resolva a causa. Trocar `PREENCHER` por uma palavra qualquer não passa, e se passasse o próximo chat trabalharia sem saber o que fazer.
 
 10. **Faça commit e passe para a pessoa.** Ela precisa:
     1. responder as dúvidas do `proposal.md`, na própria linha, com nome e data. Se a resposta da DUVIDA-05 é que ninguém lê as páginas do servidor antigo, assinar também as três linhas `DESVIO-PAGINA` do `desvios.md`. Se alguém lê, apagar as três;

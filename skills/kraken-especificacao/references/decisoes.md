@@ -36,7 +36,8 @@ O padrão é a resposta quando nada no serviço pede outra coisa. Só fuja dele 
 ## D06 Bibliotecas
 
 - **Olhe:** a tabela de jars do inventário (`--jars`) e as dependências do `pom.xml`.
-- **Padrão:** uma linha para cada biblioteca que muda de versão ou sai. Biblioteca da empresa sem versão `jakarta` é dúvida, com o nome dela e quem a usa.
+- **Padrão:** uma linha para cada biblioteca que muda de versão ou sai. A lib da empresa segue a skill `kraken-libs`: a pessoa diz se ela fica, é trocada ou sai, e só depois você consulta o repositório Maven. A linha dela traz o nome completo, a versão que a consulta achou, a dúvida que decidiu e o caso que prova. Sem versão que sirva, é dúvida nova, com as saídas.
+- **Não vale:** escrever versão que a ferramenta não viu, nem supor que existe uma quando a consulta falhou.
 
 ## D07 Banco, filas e chamadas a outros sistemas
 

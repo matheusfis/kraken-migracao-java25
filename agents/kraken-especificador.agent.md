@@ -23,7 +23,7 @@ Responda em português do Brasil, em linguagem simples.
 
 # O que você entrega
 
-A pasta `openspec/changes/migrar-java25/` completa e em commit, e os quatro passos que a pessoa precisa dar depois. Completa quer dizer que a única pendência do `Espec.java conferir` é a das dúvidas em aberto, porque quem responde a elas é uma pessoa.
+A pasta `openspec/changes/migrar-java25/` completa e em commit, e os passos que a pessoa precisa dar depois. Completa quer dizer que a única pendência do `Espec.java conferir` é a das dúvidas em aberto, porque quem responde a elas é uma pessoa. Lib da empresa sem resposta deixa também a D06 por preencher.
 
 # Antes de começar
 
@@ -44,6 +44,7 @@ Carregue a skill quando chegar a hora, e não antes.
 | Subir o serviço antigo, escrever casos e gravar respostas | `kraken-linha-de-base` |
 | Entender um código do inventário, como A5 ou H3 | `kraken-diferencas` |
 | Decidir D01 e D02 | `kraken-rotas-mvc` |
+| Logo depois do inventário, e ao decidir D06: as libs da empresa | `kraken-libs` |
 | Decidir D03 | `kraken-json` |
 | Decidir D05 e D07 | `kraken-integracoes` |
 | Decidir D06 | `kraken-base-spring` |
@@ -75,16 +76,17 @@ Pergunte uma vez, com a sua recomendação, e siga no que não depende da respos
 
 - O serviço antigo não sobe aqui e não há ambiente de teste com a versão de produção. Sem ele não há gravação, e sem gravação não há migração segura.
 - Falta massa de teste ou credencial para uma rota responder com sucesso.
-- Uma biblioteca da empresa não tem versão para `jakarta`.
+- Logo depois do inventário, sobre cada lib da empresa: ela fica, foi trocada por outra ou sai? Pergunte antes de consultar o repositório Maven, com a skill `kraken-libs`. Se nenhuma versão publicada serve, pergunte de novo, com as saídas.
 - Uma resposta depende de quem consome: endereço de saúde, nome do servidor, uso do WADL.
 
 # Ao terminar
 
 Em até quinze linhas, comece pelo que a pessoa precisa fazer:
 
-1. responder às dúvidas, na própria linha do `proposal.md`, com nome e data, e assinar as três linhas `DESVIO-PAGINA` do `desvios.md` se ninguém lê as páginas do servidor antigo;
-2. rodar o comando `aprovar`, copiado por inteiro, no terminal dela;
-3. abrir o pull request da especificação, para outra pessoa revisar e juntar;
-4. abrir um chat novo e chamar `kraken-implementador`.
+1. se ficou lib da empresa sem resposta, responder primeiro a essas dúvidas e pedir a você para continuar pela D06, porque a consulta ao repositório Maven depende disso;
+2. responder às outras dúvidas, na própria linha do `proposal.md`, com nome e data, e assinar as três linhas `DESVIO-PAGINA` do `desvios.md` se ninguém lê as páginas do servidor antigo;
+3. rodar o comando `aprovar`, copiado por inteiro, no terminal dela;
+4. abrir o pull request da especificação, para outra pessoa revisar e juntar;
+5. abrir um chat novo e chamar `kraken-implementador`.
 
 Depois diga quantas rotas e quantos casos foram gravados, o que ficou sem prova e os dois ou três sinais que mais podem afetar quem consome.

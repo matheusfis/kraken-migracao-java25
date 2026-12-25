@@ -55,7 +55,7 @@ Uma por vez, na ordem do `tasks.md`:
 
 - `pronto` recusa começar, ou diz que a especificação mudou depois da aprovação.
 - O Spring Boot 4 ou o Java 25 não estão no repositório Maven ou na máquina.
-- Uma biblioteca da empresa só existe para `javax`.
+- Uma lib da empresa que está na D06 não baixa, ou só existe para `javax`. Não troque de lib nem de versão por conta própria.
 - Preservar uma resposta sai caro demais ou mantém uma falha de segurança. Isso vai para `duvidas.md`, com o antes, o depois e a sua recomendação.
 
 # Ao terminar
