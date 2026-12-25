@@ -7,6 +7,8 @@ description: Leva uma lib da empresa de Java 8 e Java EE (javax, JAX-RS, CDI, EJ
 
 Uma lib tem muitos consumidores que você não vê. Alguns continuam em Java 8. Por isso a versão nova nasce ao lado da antiga, e nunca no lugar dela.
 
+A versão nova exige Java 25 e Spring Boot 4, como os serviços que vão usá-la. Isso já está decidido: não pergunte.
+
 São dois chats, no repositório da lib, com o agente padrão do Copilot. No primeiro você escreve a especificação e para. No segundo, depois que uma pessoa aprovou, você implementa. Os agentes do Kraken são para serviços: a trava deles recusa edição aqui.
 
 `BASE` é o "Base directory" desta skill. `LIBS` é o caminho do `Libs.java`, na pasta `scripts` da skill `kraken-libs`.
@@ -20,7 +22,7 @@ São dois chats, no repositório da lib, com o agente padrão do Copilot. No pri
    cp -n "BASE/assets/"*.md openspec/changes/atualizar-java25/
    ```
 
-2. **Pergunte antes de analisar.** O `proposal.md` já traz seis perguntas que o código não responde: se a lib ainda é recomendada, quem a usa, que Java a versão nova pede, com que nome sai, quem cuida da linha antiga e quem publica. Faça todas de uma vez. Se a primeira resposta é "foi trocada por outra", pare: não há lib para atualizar.
+2. **Pergunte antes de analisar.** O `proposal.md` já traz cinco perguntas que o código não responde: se a lib ainda é recomendada, quem a usa, com que nome sai, quem cuida da linha antiga e quem publica. Faça todas de uma vez. Se a primeira resposta é "foi trocada por outra", pare: não há lib para atualizar.
 
 3. **Olhe o que ela é hoje:**
 
