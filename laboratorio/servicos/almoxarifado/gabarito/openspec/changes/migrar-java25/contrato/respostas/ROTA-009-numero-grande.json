@@ -1,0 +1,24 @@
+{
+  "caso": "ROTA-009-numero-grande",
+  "pedido": "4020966d12bb895f5d3710ffa5632f3b780d9059e8ea9f1c0cad4b896dfb95cc",
+  "chamada": "POST /almoxarifado/api/itens/CAB-0031/movimentos",
+  "status": 500,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"codigo\":\"interno\",\"mensagem\":\"Erro interno\"}"
+}

@@ -1,0 +1,37 @@
+{
+  "caso": "GERAL-v-actuator",
+  "pedido": "db58f4e20bb768b9b8ba4be2fd2dd159bd5b09f5125ea011d23e4e91760a8aff",
+  "chamada": "GET /almoxarifado/actuator/health",
+  "status": 404,
+  "cabecalhos": {
+    "$wsep": [
+      ""
+    ],
+    "cache-control": [
+      "no-cache=\"set-cookie, set-cookie2\""
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "text/html;charset=ISO-8859-1"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ],
+    "expires": [
+      "Thu, 01 Dec 1994 16:00:00 GMT"
+    ],
+    "set-cookie": [
+      "LtpaToken2=[VALOR]; Path=/; HttpOnly"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpoBase64": "RXJyb3IgNDA0OiBqYXZhLmlvLkZpbGVOb3RGb3VuZEV4Y2VwdGlvbjogU1JWRTAxOTBFOiBBcnF1aXZvIG7jbyBsb2NhbGl6YWRvOiAvYWN0dWF0b3IvaGVhbHRoCg==",
+  "mudaDepois": false
+}

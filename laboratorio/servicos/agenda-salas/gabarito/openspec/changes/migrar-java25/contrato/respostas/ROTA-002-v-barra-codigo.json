@@ -1,0 +1,34 @@
+{
+  "caso": "ROTA-002-v-barra-codigo",
+  "pedido": "0ffd2e87b2e7e09c8df6392ce2647a260eb228f6d72fe6a25126380a8c65cd28",
+  "chamada": "GET /agenda/v1/reservas/RSV-1%2Fx",
+  "status": 404,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "80"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:32 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "686ef5ac-c11e-483d-b084-0cbec8e6a274"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"Reserva RSV-1/x não encontrada\",\"codigo\":\"RESERVA_NAO_ENCONTRADA\"}",
+  "mudaDepois": false
+}

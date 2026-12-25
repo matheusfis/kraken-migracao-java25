@@ -1,0 +1,30 @@
+{
+  "caso": "ROTA-003-v-com-x-canal",
+  "pedido": "c467d0aa71b86c33ce41777617973e505d7ff94182d0c839e7e79c50416c4698",
+  "chamada": "PUT /agenda/v1/reservas/${novo}/cancelamento",
+  "status": 204,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:33 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "810b523b-5843-41ac-846e-7211b59c0cd7"
+    ]
+  },
+  "corpo": "",
+  "gerados": [
+    "cabecalho:x-rastreio"
+  ]
+}

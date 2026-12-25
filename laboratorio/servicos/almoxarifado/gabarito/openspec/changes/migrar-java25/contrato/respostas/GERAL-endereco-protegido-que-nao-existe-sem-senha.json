@@ -1,0 +1,22 @@
+{
+  "caso": "GERAL-endereco-protegido-que-nao-existe-sem-senha",
+  "pedido": "aa2acc19254f28f8de1134d7858283b4903243ee374a70666b9cf9c13561eaa6",
+  "chamada": "GET /almoxarifado/api/auditoria/nada",
+  "status": 401,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ],
+    "www-authenticate": [
+      "Basic realm=\"Almoxarifado\""
+    ]
+  },
+  "corpo": "",
+  "mudaDepois": false
+}

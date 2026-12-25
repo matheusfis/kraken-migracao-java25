@@ -1,0 +1,22 @@
+{
+  "caso": "ROTA-008-tudo",
+  "pedido": "c0926cde7464dd0e3ea86b1e2e051492c8ab2aa719f4ceb549b1108b2eead5cd",
+  "chamada": "GET /almoxarifado/api/itens/PAR-0017/movimentos",
+  "status": 200,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:46 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "[{\"tipo\":\"ENTRADA\",\"quantidade\":50.000,\"documento\":\"NF 1077\",\"quando\":\"2026-03-01T00:00:00-0300\",\"id\":502},{\"tipo\":\"SAIDA\",\"quantidade\":30.000,\"quando\":\"2026-02-28T23:59:59-0300\",\"id\":501},{\"tipo\":\"ENTRADA\",\"quantidade\":100.000,\"documento\":\"NF 1001\",\"quando\":\"2026-01-15T10:00:00-0300\",\"id\":500}]",
+  "mudaDepois": true
+}

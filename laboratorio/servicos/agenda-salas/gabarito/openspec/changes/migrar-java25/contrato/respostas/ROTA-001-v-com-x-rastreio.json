@@ -1,0 +1,37 @@
+{
+  "caso": "ROTA-001-v-com-x-rastreio",
+  "pedido": "88fedc2326d84666fc71d48f67695f03a4823d4e1007989f1843c6ff353af838",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 201,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "204"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:33 GMT"
+    ],
+    "location": [
+      "{base}/agenda/v1/reservas/RSV-1018"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "teste"
+    ]
+  },
+  "corpo": "{\"fim\":1936378800000,\"salaId\":1,\"inicio\":1936364400000,\"responsavel\":\"Ana Conceição\",\"observacao\":\"Café e pão\",\"codigo\":\"RSV-1018\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":456.00,\"percentualDesconto\":5.0}",
+  "gerados": [
+    "cabecalho:location",
+    "$.codigo"
+  ]
+}

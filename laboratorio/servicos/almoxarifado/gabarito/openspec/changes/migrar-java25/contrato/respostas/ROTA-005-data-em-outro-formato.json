@@ -1,0 +1,21 @@
+{
+  "caso": "ROTA-005-data-em-outro-formato",
+  "pedido": "f1c1324e7a8b77566610ed179b7b01d497d7f023bbe3ecd7b533f081715b593a",
+  "chamada": "POST /almoxarifado/api/itens",
+  "status": 500,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ]
+  },
+  "corpo": ""
+}

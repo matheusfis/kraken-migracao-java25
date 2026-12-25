@@ -1,0 +1,24 @@
+{
+  "caso": "ROTA-009-v-barra-codigo",
+  "pedido": "ad121fc4bc9f8d29464d71b9ca105c84e2516340e4459f24b438bf14dc16231a",
+  "chamada": "POST /almoxarifado/api/itens/PAR-0017%2Fx/movimentos",
+  "status": 404,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"codigo\":\"item.naoEncontrado\",\"mensagem\":\"Item PAR-0017/x não encontrado\"}"
+}

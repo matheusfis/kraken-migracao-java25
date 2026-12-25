@@ -1,0 +1,21 @@
+{
+  "caso": "ROTA-005-v-corpo-vazio",
+  "pedido": "e5e4e44cb089bb47bae71fcb3402554799485d065583b547a2405bb82e435d08",
+  "chamada": "POST /almoxarifado/api/itens",
+  "status": 422,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"erros\":{\"arg0\":\"may not be null\"}}"
+}

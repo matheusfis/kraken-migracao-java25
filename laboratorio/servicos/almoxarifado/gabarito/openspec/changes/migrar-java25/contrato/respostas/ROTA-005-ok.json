@@ -1,0 +1,29 @@
+{
+  "caso": "ROTA-005-ok",
+  "pedido": "3f12f95293444aa4a079202dfd4de73f20bc4e6368da9b967b2262cd10d10cb9",
+  "chamada": "POST /almoxarifado/api/itens",
+  "status": 201,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ],
+    "location": [
+      "{base}/almoxarifado/api/itens/BRO-0062"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"codigo\":\"BRO-0062\",\"descricao\":\"Broca de vídea 10 mm\",\"unidade\":\"UN\",\"saldo\":0.000,\"minimo\":2.5,\"validade\":\"2026-12-31T00:00:00-0300\",\"criado_em\":\"2026-12-25T17:44:47-0300\",\"ativo\":true,\"abaixo_do_minimo\":true,\"versao\":1,\"preco_medio\":12.75}",
+  "gerados": [
+    "cabecalho:location",
+    "$.validade",
+    "$.criado_em"
+  ]
+}

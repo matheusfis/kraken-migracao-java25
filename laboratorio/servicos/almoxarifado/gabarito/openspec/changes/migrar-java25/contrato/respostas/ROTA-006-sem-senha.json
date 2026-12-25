@@ -1,0 +1,21 @@
+{
+  "caso": "ROTA-006-sem-senha",
+  "pedido": "f1134c37cd103ef594d1ce133b9e994c350d4bcc44c560d3ade3cb528979d157",
+  "chamada": "DELETE /almoxarifado/api/itens/LUV-0048",
+  "status": 401,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ],
+    "www-authenticate": [
+      "Basic realm=\"Almoxarifado\""
+    ]
+  },
+  "corpo": ""
+}

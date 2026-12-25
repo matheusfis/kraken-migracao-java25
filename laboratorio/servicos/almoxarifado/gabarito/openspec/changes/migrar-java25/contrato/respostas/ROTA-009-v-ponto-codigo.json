@@ -1,0 +1,24 @@
+{
+  "caso": "ROTA-009-v-ponto-codigo",
+  "pedido": "b86dc67780ccde02cc40616fd04f8eefd660d54809b502395188200c38479ab2",
+  "chamada": "POST /almoxarifado/api/itens/PAR-0017.pdf/movimentos",
+  "status": 404,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"codigo\":\"item.naoEncontrado\",\"mensagem\":\"Item PAR-0017.pdf não encontrado\"}"
+}

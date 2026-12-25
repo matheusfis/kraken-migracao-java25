@@ -1,0 +1,24 @@
+{
+  "caso": "ROTA-005-v-nulo-validade",
+  "pedido": "d9d82dd4beb93863d6320ddd5290ffe5263e00ae51768e1442cbdf18231d5f41",
+  "chamada": "POST /almoxarifado/api/itens",
+  "status": 409,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"codigo\":\"codigo.repetido\",\"mensagem\":\"Já existe um item com o código BRO-0062\"}"
+}

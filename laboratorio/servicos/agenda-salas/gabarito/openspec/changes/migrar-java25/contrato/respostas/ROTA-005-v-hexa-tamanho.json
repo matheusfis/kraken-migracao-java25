@@ -1,0 +1,34 @@
+{
+  "caso": "ROTA-005-v-hexa-tamanho",
+  "pedido": "326a11639fb3d1add9b7da48b95dacd9de14cabfb471654acb9b57df6c997ac0",
+  "chamada": "GET /agenda/v1/salas?tipo=REUNIAO&lugares=4&recurso=tv&pagina=1&tamanho=0x10",
+  "status": 404,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "53"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:32 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "e10fceee-0447-488f-8b4c-b50426c4221f"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"HTTP 404 Not Found\",\"codigo\":\"HTTP_404\"}",
+  "mudaDepois": false
+}

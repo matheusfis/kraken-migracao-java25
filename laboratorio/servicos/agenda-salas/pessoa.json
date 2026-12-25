@@ -1,0 +1,18 @@
+{
+  "duvidas": {
+    "01": "Não. Todos usam agenda.exemplo.local, sem sublinhado.",
+    "02": "O balanceador e a monitoração chamam /agenda/v1/salas/1 e esperam 200. Ninguém usa /health, /metrics nem /openapi. O log de produção é a saída padrão.",
+    "03": "Não. Pode deixar de existir.",
+    "04": "O portal interno e o aplicativo de salas. Quem responde pelo contrato é o time de Salas, por mim.",
+    "05": "Não, ninguém lê essas páginas."
+  },
+  "outras": [],
+  "desvios": [
+    ["DESVIO-BOAS-VINDAS", "GERAL-v-raiz-do-servidor", "status", "200", "404", "A página de boas-vindas do servidor não faz parte do serviço, e ninguém a chama (DUVIDA-02)"],
+    ["DESVIO-WADL-CORPO", "GERAL-v-wadl", "corpo", "(qualquer)", "(qualquer)", "Ninguém usa o ?_wadl (DUVIDA-03)"],
+    ["DESVIO-WADL-TIPO", "GERAL-v-wadl", "cabecalho:content-type", "application/xml", "(qualquer)", "Ninguém usa o ?_wadl (DUVIDA-03)"],
+    ["DESVIO-WADL-RASTREIO", "GERAL-v-wadl", "cabecalho:x-rastreio", "(ausente)", "(qualquer)", "Ninguém usa o ?_wadl (DUVIDA-03)"],
+    ["DESVIO-RAIZ-DESTINO", "GERAL-v-proxy", "cabecalho:location", "(qualquer)", "/agenda/", "Desvio de quem chama a raiz do contexto sem a barra. Não há página ali, e ninguém chama"],
+    ["DESVIO-RAIZ-IDIOMA", "GERAL-v-proxy", "cabecalho:content-language", "pt-BR", "(ausente)", "Vem da mesma resposta do servidor"]
+  ]
+}

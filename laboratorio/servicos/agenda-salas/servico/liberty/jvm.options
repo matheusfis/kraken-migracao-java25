@@ -1,0 +1,4 @@
+-Duser.timezone=America/Sao_Paulo
+-Duser.language=pt
+-Duser.country=BR
+-Dfile.encoding=UTF-8

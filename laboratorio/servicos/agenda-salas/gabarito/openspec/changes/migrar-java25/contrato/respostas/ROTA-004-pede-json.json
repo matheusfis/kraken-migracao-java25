@@ -1,0 +1,31 @@
+{
+  "caso": "ROTA-004-pede-json",
+  "pedido": "6b3ba1b686f03ab2f4852147dfa5f12d5babe5fff17ffcfbe036fdf399b9c356",
+  "chamada": "GET /agenda/v1/reservas/RSV-1/comprovante",
+  "status": 406,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "58"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:31 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"HTTP 406 Not Acceptable\",\"codigo\":\"HTTP_406\"}",
+  "mudaDepois": false
+}

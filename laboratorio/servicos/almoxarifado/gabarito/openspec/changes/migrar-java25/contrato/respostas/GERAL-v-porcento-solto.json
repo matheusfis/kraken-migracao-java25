@@ -1,0 +1,37 @@
+{
+  "caso": "GERAL-v-porcento-solto",
+  "pedido": "63bd5365f09e083453cb0e35e268879000261e993de00aee7c43d92d54b98a0b",
+  "chamada": "GET /almoxarifado/api/auditoria?limite=10&x=100%",
+  "status": 500,
+  "cabecalhos": {
+    "$WSEP": [
+      ""
+    ],
+    "Cache-Control": [
+      "no-cache=\"set-cookie, set-cookie2\""
+    ],
+    "Connection": [
+      "Close"
+    ],
+    "Content-Language": [
+      "pt-BR"
+    ],
+    "Content-Type": [
+      "text/html;charset=ISO-8859-1"
+    ],
+    "Date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ],
+    "Expires": [
+      "Thu, 01 Dec 1994 16:00:00 GMT"
+    ],
+    "Set-Cookie": [
+      "LtpaToken2=[VALOR]; Path=/; HttpOnly"
+    ],
+    "Transfer-Encoding": [
+      "chunked"
+    ]
+  },
+  "corpoBase64": "PCFET0NUWVBFIGh0bWwgUFVCTElDICItLy9XM0MvL0RURCBYSFRNTCAxLjAgVHJhbnNpdGlvbmFsLy9FTiIgImh0dHA6Ly93d3cudzMub3JnL1RSL3hodG1sMS9EVEQveGh0bWwxLXRyYW5zaXRpb25hbC5kdGQiPg0KPGh0bWwgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGh0bWwiIHhtbDpsYW5nPSJlbi1VUyIgbGFuZz0iZW4tVVMiPg0KPGhlYWQ+DQo8bWV0YSBodHRwLWVxdWl2PSJDb250ZW50LVR5cGUiIGNvbnRlbnQ9InRleHQvaHRtbDsgY2hhcnNldD1VVEYtOCI+DQo8c3R5bGU+DQpib2R5ew0KICAgIG1hcmdpbjowcHg7DQogICAgcGFkZGluZzowcHg7DQogICAgYmFja2dyb3VuZC1jb2xvcjogI2ZmZmZmZjsNCiAgICBjb2xvcjojMDAwOw0KICAgIGZvbnQtZmFtaWx5OkFyaWFsLFZlcmRhbmEsSGVsdmV0aWNhLFRhaG9tYSxzYW5zLXNlcmlmOw0KfQ0KI2NvbnRlbnQgew0KICAgIGZvbnQtc2l6ZTogMWVtOw0KICAgIG1hcmdpbi1sZWZ0OiAxZW07DQogICAgbWFyZ2luLXJpZ2h0OiAxZW07DQogICAgcGFkZGluZzogMWVtOw0KfQ0KaDQuYmFzaWNoZWFkIHsNCiAgICBmb250LWZhbWlseTpBcmlhbCxWZXJkYW5hLEhlbHZldGljYSxUYWhvbWEsc2Fucy1zZXJpZjsNCn0NCnAgew0KICAgIHBhZGRpbmctdG9wOiAuNWVtOw0KfQ0KdWwgew0KICAgIGxpbmUtaGVpZ2h0OiAxLjNlbTsNCn0NCmE6bGluayB7IA0KICAgIGNvbG9yOiAjYzAwMDAwIA0KfSANCmE6dmlzaXRlZCB7IA0KICAgIGNvbG9yOiAjYzAwMDAwIA0KfQ0KI3BhZ2UgeyAgDQogICAgYm9yZGVyOiA3cHg7IA0KICAgIHBhZGRpbmc6IDdweA0KfQ0KI2JveCB7ICANCiAgICBtYXJnaW46IDA7ICANCn0NCiN0aXRsZSB7DQogICAgZm9udC1mYW1pbHk6QXJpYWwsVmVyZGFuYSxIZWx2ZXRpY2EsVGFob21hLHNhbnMtc2VyaWY7DQogICAgZm9udC1zaXplOjI0cHg7DQogICAgZm9udC13ZWlnaHQ6IG5vcm1hbDsNCiAgICBjb2xvcjojMjc0YTcxOw0KICAgIHBhZGRpbmctYm90dG9tOjZweDsNCn0NCiNlcnJvciB7ICANCiAgICBjb2xvcnk6ICNjMDAwMDQ7ICANCiAgICBtYXJnaW4tYm90dG9tOiAxMHB4Ow0KfQ0KI2NvZGUgeyAgDQogICAgZm9udC1mYW1pbHk6IG1vbm9zcGFjZTsgIA0KICAgIGZvbnQtc2l6ZTogOHB0Ow0KfQ0KI3N0YWNrIHsgIA0KICAgIG1hcmdpbi1sZWZ0OiAzMHB4Ow0KfQ0KPC9zdHlsZT4NCjwvaGVhZD4NCjxib2R5Pg0KDQo8ZGl2IGlkPSJjb250ZW50Ij4NCiAgPGRpdiBpZD0icGFnZSI+DQogICAgPGRpdiBpZD0iYm94Ij4NCgo8ZGl2IGlkPSJlcnJvciI+IEV4Y2Xn428gbGFu52FkYSBwZWxhIGNsYXNzZSBkZSBhcGxpY2F0aXZvICdvcmcuYXBhY2hlLmN4Zi5jb21tb24udXRpbC5VcmxVdGlscy51cmxEZWNvZGU6MTA5Jwo8L2Rpdj4KPGRpdiBpZD0iY29kZSI+CmphdmEubGFuZy5JbGxlZ2FsQXJndW1lbnRFeGNlcHRpb246IEludmFsaWQgVVJMIGVuY29kaW5nOiBJbmNvbXBsZXRlIHRyYWlsaW5nIGVzY2FwZSAmIzQwOyYjMzc7JiM0MTsgcGF0dGVybjxicj4KPGRpdiBpZD0ic3RhY2siPmF0IG9yZy5hcGFjaGUuY3hmLmNvbW1vbi51dGlsLlVybFV0aWxzLnVybERlY29kZShVcmxVdGlscy5qYXZhOjEwOSk8YnI+YXQgW2ludGVybmFsIGNsYXNzZXNdPGJyPgo8L2Rpdj4KPC9kaXY+CiAgICA8L2Rpdj4NCiAgPC9kaXY+DQo8L2Rpdj4NCg0KPC9ib2R5Pg0KPC9odG1sPg0KCg==",
+  "mudaDepois": false
+}

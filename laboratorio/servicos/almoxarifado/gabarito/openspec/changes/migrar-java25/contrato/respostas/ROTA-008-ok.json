@@ -1,0 +1,22 @@
+{
+  "caso": "ROTA-008-ok",
+  "pedido": "bccb7efd75c401ebf38facc361f01bc8b5a354686e6d4966ed924a96eb222331",
+  "chamada": "GET /almoxarifado/api/itens/PAR-0017/movimentos?periodo=2026-01..2026-02",
+  "status": 200,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:46 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "[{\"tipo\":\"SAIDA\",\"quantidade\":30.000,\"quando\":\"2026-02-28T23:59:59-0300\",\"id\":501},{\"tipo\":\"ENTRADA\",\"quantidade\":100.000,\"documento\":\"NF 1001\",\"quando\":\"2026-01-15T10:00:00-0300\",\"id\":500}]",
+  "mudaDepois": false
+}

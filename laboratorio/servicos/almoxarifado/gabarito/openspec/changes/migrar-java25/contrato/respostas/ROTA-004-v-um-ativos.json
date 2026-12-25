@@ -1,0 +1,25 @@
+{
+  "caso": "ROTA-004-v-um-ativos",
+  "pedido": "ea2bcaae6f3893148498abbf835bd90e022b68af4d0b0e312e709548dc8604e0",
+  "chamada": "GET /almoxarifado/api/itens?texto=a&unidade=UN&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=3&ativos=1",
+  "status": 200,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:48 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ],
+    "x-total": [
+      "0"
+    ]
+  },
+  "corpo": "{\"total\":0,\"itens\":[]}",
+  "mudaDepois": false
+}

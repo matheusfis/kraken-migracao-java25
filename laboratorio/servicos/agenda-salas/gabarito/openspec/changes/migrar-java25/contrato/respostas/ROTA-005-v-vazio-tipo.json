@@ -1,0 +1,34 @@
+{
+  "caso": "ROTA-005-v-vazio-tipo",
+  "pedido": "69690c8479211019f66b68daf5348e45e7740df2c15ebec30156902ab21ed194",
+  "chamada": "GET /agenda/v1/salas?lugares=4&recurso=tv&pagina=1&tamanho=2&tipo=",
+  "status": 404,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "53"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:32 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "7493f0e8-87d4-4914-bca1-b3b238a00c76"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"HTTP 404 Not Found\",\"codigo\":\"HTTP_404\"}",
+  "mudaDepois": false
+}

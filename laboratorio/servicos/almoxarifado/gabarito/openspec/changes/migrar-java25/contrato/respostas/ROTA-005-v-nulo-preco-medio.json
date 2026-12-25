@@ -1,0 +1,24 @@
+{
+  "caso": "ROTA-005-v-nulo-preco-medio",
+  "pedido": "74f000bc0c15506e832e4a741ba549d16af1595b1057ab2b4ff8e134f38f0fd0",
+  "chamada": "POST /almoxarifado/api/itens",
+  "status": 409,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"codigo\":\"codigo.repetido\",\"mensagem\":\"Já existe um item com o código BRO-0062\"}"
+}

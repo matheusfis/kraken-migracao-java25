@@ -1,0 +1,31 @@
+{
+  "caso": "GERAL-v-error",
+  "pedido": "012a0dfa1f9cf5654e13da545e75f81f63835fbc783c30ab261e0a46e4b2e161",
+  "chamada": "GET /agenda/error",
+  "status": 404,
+  "cabecalhos": {
+    "$wsep": [
+      ""
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "text/html;charset=ISO-8859-1"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:33 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ]
+  },
+  "corpoBase64": "RXJyb3IgNDA0OiBqYXZhLmlvLkZpbGVOb3RGb3VuZEV4Y2VwdGlvbjogU1JWRTAxOTBFOiBBcnF1aXZvIG7jbyBsb2NhbGl6YWRvOiAvZXJyb3IK",
+  "mudaDepois": false
+}

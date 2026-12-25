@@ -1,0 +1,30 @@
+{
+  "caso": "ROTA-003-ok",
+  "pedido": "7144fbad82d0c0abc7a8281647f19579b33360087498d96fe968a46b67f00559",
+  "chamada": "PUT /agenda/v1/reservas/${novo}/cancelamento",
+  "status": 204,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:30 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "2ce8943d-b880-4220-a98d-aad6ca1024f6"
+    ]
+  },
+  "corpo": "",
+  "gerados": [
+    "cabecalho:x-rastreio"
+  ]
+}

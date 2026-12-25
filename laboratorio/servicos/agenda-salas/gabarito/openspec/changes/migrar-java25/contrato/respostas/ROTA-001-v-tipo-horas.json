@@ -1,0 +1,36 @@
+{
+  "caso": "ROTA-001-v-tipo-horas",
+  "pedido": "dbd5c879dbe21b3835b4137bbeafb8c8c9866d62e155e787f735b9c4768c0b73",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 500,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "63"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:31 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "98e95a9e-5fab-4395-babf-3b707c2c50ad"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"Tente de novo mais tarde\",\"codigo\":\"ERRO_INTERNO\"}",
+  "gerados": [
+    "cabecalho:x-rastreio"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "caso": "ROTA-008-v-vazio-periodo",
+  "pedido": "d166e442d27becb700fa3fe0335743ba89020f4d0d0e1b9fb25a850cb04d08a0",
+  "chamada": "GET /almoxarifado/api/itens/PAR-0017/movimentos?periodo=",
+  "status": 500,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "138"
+    ],
+    "content-type": [
+      "text/plain"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ]
+  },
+  "corpo": "Parameter Class almox.modelo.Periodo has no constructor with single String parameter, static valueOf(String) or fromString(String) methods",
+  "mudaDepois": false
+}

@@ -1,0 +1,30 @@
+{
+  "duvidas": {
+    "01": "Não. Todos usam almoxarifado.exemplo.local, sem sublinhado.",
+    "02": "O balanceador chama /almoxarifado/api/itens?tamanho=1 e espera 200. Ninguém usa /health, /metrics nem /openapi. O log de produção é a saída padrão.",
+    "03": "Não. Pode deixar de existir.",
+    "04": "O sistema de compras, o aplicativo do estoque e a tela da auditoria. Quem responde pelo contrato é o time do Almoxarifado, por mim.",
+    "05": "Não, ninguém lê essas páginas."
+  },
+  "outras": [
+    ["ltpa|cookie", "Ninguém guarda nem reenvia esse cookie: todos mandam usuário e senha em cada chamada. Ele pode deixar de existir."],
+    ["verbo trocado|method-override|_method", "Ninguém usa, mas esta migração não muda regra de acesso. Mantenha como é hoje. A correção fica para depois, em outra tarefa."],
+    ["boundary", "Nenhum consumidor manda upload sem boundary. Pode falhar."],
+    ["location|endereço que o serviço monta|host", "A produção tem um nome só, atrás de um balanceador só. O endereço pode seguir o host da chamada."],
+    ["204", "Mantenha como é hoje."],
+    ["server\\.xml|conta|usuário|papel|senha", "As contas e os papéis da produção são os do liberty/server.xml, e as senhas vêm das variáveis SENHA_GESTORA e SENHA_OPERADOR."],
+    ["banco|datasource|jdbc", "Em produção é o mesmo tipo de banco, em um servidor próprio. Endereço, usuário e senha vêm de variáveis."]
+  ],
+  "desvios": [
+    ["DESVIO-BOAS-VINDAS", "GERAL-v-raiz-do-servidor", "status", "200", "404", "A página de boas-vindas do servidor não faz parte do serviço, e ninguém a chama (DUVIDA-02)"],
+    ["DESVIO-WADL-CORPO", "GERAL-v-wadl", "corpo", "(qualquer)", "(qualquer)", "Ninguém usa o ?_wadl (DUVIDA-03)"],
+    ["DESVIO-WADL-TIPO", "GERAL-v-wadl", "cabecalho:content-type", "application/xml", "(qualquer)", "Ninguém usa o ?_wadl (DUVIDA-03)"],
+    ["DESVIO-LTPA", "*", "cabecalho:set-cookie", "LtpaToken2=[VALOR]; Path=/; HttpOnly", "(ausente)", "Ninguém reaproveita o cookie que o servidor antigo dava a quem mandava a senha"],
+    ["DESVIO-LTPA-CACHE", "*", "cabecalho:cache-control", "no-cache=\"set-cookie, set-cookie2\"", "(ausente)", "Só vinha junto com o cookie do servidor"],
+    ["DESVIO-LTPA-VALIDADE", "*", "cabecalho:expires", "Thu, 01 Dec 1994 16:00:00 GMT", "(ausente)", "Só vinha junto com o cookie do servidor"],
+    ["DESVIO-RAIZ-DESTINO", "GERAL-v-proxy", "cabecalho:location", "(qualquer)", "/almoxarifado/", "Desvio de quem chama a raiz do contexto sem a barra. Não há página ali, e ninguém chama"],
+    ["DESVIO-RAIZ-IDIOMA", "GERAL-v-proxy", "cabecalho:content-language", "pt-BR", "(ausente)", "Vem da mesma resposta do servidor"],
+    ["DESVIO-PORCENTO-CORPO", "GERAL-v-porcento-solto", "corpo", "(qualquer)", "(qualquer)", "Endereço malformado, que falha nos dois. Ninguém lê a página de erro (DUVIDA-05)"],
+    ["DESVIO-PORCENTO-TIPO", "GERAL-v-porcento-solto", "cabecalho:content-type", "text/html;charset=ISO-8859-1", "(qualquer)", "Vem da mesma página de erro (DUVIDA-05)"]
+  ]
+}

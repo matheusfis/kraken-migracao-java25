@@ -1,0 +1,38 @@
+{
+  "caso": "ROTA-001-oito-horas",
+  "pedido": "1763541e8a836672c7935e6295330db7ac32efe02bcd938f80828d7034d50f11",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 201,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "178"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:30 GMT"
+    ],
+    "location": [
+      "{base}/agenda/v1/reservas/RSV-1004"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "7413b6e8-e15c-4e27-9d15-333ad4bcd15f"
+    ]
+  },
+  "corpo": "{\"fim\":1936393200000,\"salaId\":3,\"inicio\":1936364400000,\"responsavel\":\"Ana Conceição\",\"codigo\":\"RSV-1004\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":2232.72,\"percentualDesconto\":10.0}",
+  "gerados": [
+    "cabecalho:location",
+    "cabecalho:x-rastreio",
+    "$.codigo"
+  ]
+}

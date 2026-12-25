@@ -1,0 +1,22 @@
+{
+  "caso": "ROTA-008-vazio",
+  "pedido": "19c356b94cdd9801e3d8ef375972928b57d3f14dae728d911706c67f4164af7f",
+  "chamada": "GET /almoxarifado/api/itens/LUV-0048/movimentos",
+  "status": 200,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:46 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "[]",
+  "mudaDepois": true
+}

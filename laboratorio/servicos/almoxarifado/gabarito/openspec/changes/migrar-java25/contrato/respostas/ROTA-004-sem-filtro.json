@@ -1,0 +1,28 @@
+{
+  "caso": "ROTA-004-sem-filtro",
+  "pedido": "f2461023337d67de1c63d64c3cc5a0ed14500df161914bd30005aff112a619db",
+  "chamada": "GET /almoxarifado/api/itens",
+  "status": 200,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:46 GMT"
+    ],
+    "link": [
+      "<{base}/almoxarifado/api/itens?pagina=2>;rel=\"next\""
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ],
+    "x-total": [
+      "5"
+    ]
+  },
+  "corpo": "{\"total\":5,\"itens\":[{\"codigo\":\"CAB-0031\",\"descricao\":\"Cabo de aço 6 mm\",\"unidade\":\"KG\",\"saldo\":37.250,\"minimo\":15.000,\"criado_em\":\"2025-06-18T09:00:00-0300\",\"ativo\":true,\"abaixo_do_minimo\":false,\"versao\":7,\"preco_medio\":42.3750},{\"codigo\":\"LUV-0048\",\"descricao\":\"Luva de proteção\",\"unidade\":\"CX\",\"saldo\":0.000,\"minimo\":5.000,\"validade\":\"2026-06-30T00:00:00-0300\",\"criado_em\":\"2025-07-01T00:00:00-0300\",\"ativo\":true,\"abaixo_do_minimo\":true,\"versao\":0},{\"codigo\":\"OLE-0055\",\"descricao\":\"Óleo de corte\",\"unidade\":\"UN\",\"saldo\":9.000,\"criado_em\":\"2024-11-20T16:45:30-0300\",\"ativo\":false,\"abaixo_do_minimo\":false,\"versao\":2,\"preco_medio\":61.0000}]}",
+  "mudaDepois": true
+}

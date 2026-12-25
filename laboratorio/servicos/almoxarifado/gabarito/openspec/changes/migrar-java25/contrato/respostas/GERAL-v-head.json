@@ -1,0 +1,28 @@
+{
+  "caso": "GERAL-v-head",
+  "pedido": "40feed44e6f19f68975d6519c0a3bd168d2ed4685396ff37519acb7c056fc599",
+  "chamada": "HEAD /almoxarifado/api/auditoria?limite=10",
+  "status": 200,
+  "cabecalhos": {
+    "cache-control": [
+      "no-cache=\"set-cookie, set-cookie2\""
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:50 GMT"
+    ],
+    "expires": [
+      "Thu, 01 Dec 1994 16:00:00 GMT"
+    ],
+    "set-cookie": [
+      "LtpaToken2=[VALOR]; Path=/; HttpOnly"
+    ]
+  },
+  "corpo": "",
+  "mudaDepois": false
+}

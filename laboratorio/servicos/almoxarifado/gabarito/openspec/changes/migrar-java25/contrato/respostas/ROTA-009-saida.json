@@ -1,0 +1,29 @@
+{
+  "caso": "ROTA-009-saida",
+  "pedido": "9164f2e6ee7952f9f999470b86497a5eab53bc94edf63bc508b4ef3fb72b8f2f",
+  "chamada": "POST /almoxarifado/api/itens/PAR-0017/movimentos",
+  "status": 201,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ],
+    "location": [
+      "{base}/almoxarifado/api/itens/PAR-0017/movimentos/505"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"tipo\":\"SAIDA\",\"quantidade\":50,\"quando\":\"2026-12-25T17:44:47-0300\",\"id\":505}",
+  "gerados": [
+    "cabecalho:location",
+    "$.quando",
+    "$.id"
+  ]
+}

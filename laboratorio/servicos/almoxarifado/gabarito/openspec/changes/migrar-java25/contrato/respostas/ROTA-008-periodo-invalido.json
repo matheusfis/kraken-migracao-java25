@@ -1,0 +1,22 @@
+{
+  "caso": "ROTA-008-periodo-invalido",
+  "pedido": "e2e68fd2875d57c8b582bfab928413144135da34bbcd8de268774acc1830c278",
+  "chamada": "GET /almoxarifado/api/itens/PAR-0017/movimentos?periodo=janeiro",
+  "status": 404,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ]
+  },
+  "corpo": "",
+  "mudaDepois": false
+}

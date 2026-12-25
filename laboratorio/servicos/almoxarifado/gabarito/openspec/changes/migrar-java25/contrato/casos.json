@@ -1,0 +1,2648 @@
+[
+  {
+    "id": "ROTA-004-ok",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=3"
+  },
+  {
+    "id": "ROTA-004-sem-filtro",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens"
+  },
+  {
+    "id": "ROTA-004-pagina-2",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?pagina=2&tamanho=2"
+  },
+  {
+    "id": "ROTA-004-pagina-ultima",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?pagina=3&tamanho=2"
+  },
+  {
+    "id": "ROTA-004-inativos",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?ativos=false"
+  },
+  {
+    "id": "ROTA-004-acento",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a%C3%A7o&tamanho=10"
+  },
+  {
+    "id": "ROTA-004-por-saldo",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?ordem=-saldo&tamanho=10"
+  },
+  {
+    "id": "ROTA-004-por-validade",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?ordem=validade&tamanho=10"
+  },
+  {
+    "id": "ROTA-004-xml",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?tamanho=10",
+    "cabecalhos": {
+      "Accept": "application/xml"
+    }
+  },
+  {
+    "id": "ROTA-004-prefere-xml",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?tamanho=1",
+    "cabecalhos": {
+      "Accept": "application/json;q=0.5, application/xml"
+    }
+  },
+  {
+    "id": "ROTA-004-origem-da-loja",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?tamanho=1",
+    "cabecalhos": {
+      "Origin": "https://loja.exemplo.local"
+    }
+  },
+  {
+    "id": "ROTA-004-outra-origem",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?tamanho=1",
+    "cabecalhos": {
+      "Origin": "https://outro.exemplo.com"
+    }
+  },
+  {
+    "id": "ROTA-004-com-senha",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?tamanho=1",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:operador:SENHA_OPERADOR}"
+    }
+  },
+  {
+    "id": "ROTA-004-senha-errada",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?tamanho=1",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_OPERADOR}"
+    }
+  },
+  {
+    "id": "ROTA-004-unidade-invalida",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?unidade=LT"
+  },
+  {
+    "id": "ROTA-007-ok",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017"
+  },
+  {
+    "id": "ROTA-007-com-validade",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/LUV-0048"
+  },
+  {
+    "id": "ROTA-007-xml",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/TIN-0024",
+    "cabecalhos": {
+      "Accept": "application/xml"
+    }
+  },
+  {
+    "id": "ROTA-007-com-senha",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:operador:SENHA_OPERADOR}"
+    }
+  },
+  {
+    "id": "ROTA-007-nao-mudou",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017",
+    "cabecalhos": {
+      "If-None-Match": "\"PAR-0017-3\""
+    }
+  },
+  {
+    "id": "ROTA-007-mudou",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017",
+    "cabecalhos": {
+      "If-None-Match": "\"PAR-0017-2\""
+    }
+  },
+  {
+    "id": "ROTA-007-nao-existe",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/XXX-0000"
+  },
+  {
+    "id": "ROTA-007-nao-existe-em-ingles",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/XXX-0000",
+    "cabecalhos": {
+      "Accept-Language": "en"
+    }
+  },
+  {
+    "id": "ROTA-007-nao-existe-em-frances",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/XXX-0000",
+    "cabecalhos": {
+      "Accept-Language": "fr-FR, en;q=0.5"
+    }
+  },
+  {
+    "id": "ROTA-007-nao-existe-xml",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/XXX-0000",
+    "cabecalhos": {
+      "Accept": "application/xml"
+    }
+  },
+  {
+    "id": "ROTA-008-ok",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos?periodo=2026-01..2026-02"
+  },
+  {
+    "id": "ROTA-008-um-mes",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos?periodo=2026-03"
+  },
+  {
+    "id": "ROTA-008-tudo",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos"
+  },
+  {
+    "id": "ROTA-008-vazio",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/LUV-0048/movimentos"
+  },
+  {
+    "id": "ROTA-008-mes-13",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos?periodo=2025-13..2026-02"
+  },
+  {
+    "id": "ROTA-008-periodo-invalido",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos?periodo=janeiro"
+  },
+  {
+    "id": "ROTA-008-nao-existe",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/XXX-0000/movimentos"
+  },
+  {
+    "id": "ROTA-002-ok",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/inventario/exportacao"
+  },
+  {
+    "id": "ROTA-001-ok",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria?limite=10",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "ROTA-001-sem-senha",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria"
+  },
+  {
+    "id": "ROTA-001-senha-errada",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_OPERADOR}"
+    }
+  },
+  {
+    "id": "ROTA-001-outro-esquema",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria",
+    "cabecalhos": {
+      "Authorization": "Bearer ${env:TOKEN_QUALQUER}"
+    }
+  },
+  {
+    "id": "ROTA-001-sem-papel",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:operador:SENHA_OPERADOR}"
+    }
+  },
+  {
+    "id": "ROTA-001-barra-no-fim-sem-senha",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria/"
+  },
+  {
+    "id": "GERAL-endereco-protegido-que-nao-existe-sem-senha",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria/nada"
+  },
+  {
+    "id": "GERAL-endereco-protegido-que-nao-existe",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria/nada",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-verbo-errado-sem-senha",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/auditoria",
+    "repetir": false
+  },
+  {
+    "id": "GERAL-options-sem-senha",
+    "metodo": "OPTIONS",
+    "caminho": "/almoxarifado/api/auditoria"
+  },
+  {
+    "id": "ROTA-006-sem-senha",
+    "metodo": "DELETE",
+    "caminho": "/almoxarifado/api/itens/LUV-0048",
+    "repetir": false
+  },
+  {
+    "id": "ROTA-006-sem-papel",
+    "metodo": "DELETE",
+    "caminho": "/almoxarifado/api/itens/LUV-0048",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:operador:SENHA_OPERADOR}"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-006-nao-existe",
+    "metodo": "DELETE",
+    "caminho": "/almoxarifado/api/itens/XXX-0000",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-006-com-movimento",
+    "metodo": "DELETE",
+    "caminho": "/almoxarifado/api/itens/PAR-0017",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-ok",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-007-criado",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/BRO-0062"
+  },
+  {
+    "id": "ROTA-005-repetido",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-repetido-em-ingles",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "Accept-Language": "en-US"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-so-o-obrigatorio",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0079",
+      "descricao": "Broca",
+      "unidade": "CX"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-xml",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "Accept": "application/xml"
+    },
+    "corpo": {
+      "codigo": "BRO-0086",
+      "descricao": "Broca longa",
+      "unidade": "CX",
+      "minimo": 1
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-invalido",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0063",
+      "descricao": "X",
+      "minimo": -1,
+      "preco_medio": 0
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-sem-corpo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-corpo-em-xml",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/xml"
+    },
+    "corpoTexto": "<item codigo=\"BRO-0093\"/>",
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-data-em-outro-formato",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0093",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "2026-12-31"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-ok",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": 30.5,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-007-depois-da-entrada",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017"
+  },
+  {
+    "id": "ROTA-009-saida",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "SAIDA",
+      "quantidade": 50
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-ajuste",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/LUV-0048/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "AJUSTE",
+      "quantidade": 1250.5,
+      "documento": "CONTAGEM"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-007-depois-do-ajuste",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/LUV-0048"
+  },
+  {
+    "id": "ROTA-009-sem-saldo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/TIN-0024/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "SAIDA",
+      "quantidade": 4.001
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-007-saldo-que-nao-mudou",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/TIN-0024"
+  },
+  {
+    "id": "ROTA-008-movimento-desfeito",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/TIN-0024/movimentos"
+  },
+  {
+    "id": "ROTA-009-inativo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/OLE-0055/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": 1
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-nao-existe",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/XXX-0000/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": 1
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-sem-tipo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "quantidade": 1
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-numero-grande",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/CAB-0031/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "AJUSTE",
+      "quantidade": 999999999999
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-008-depois-das-escritas",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos"
+  },
+  {
+    "id": "ROTA-003-ok",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/inventario/importacao",
+    "partes": [
+      {
+        "nome": "arquivo",
+        "arquivo": "arquivos/contagem.csv",
+        "nomeDoArquivo": "contagem.csv",
+        "tipo": "text/csv"
+      }
+    ],
+    "repetir": false
+  },
+  {
+    "id": "ROTA-003-com-outro-campo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/inventario/importacao",
+    "partes": [
+      {
+        "nome": "origem",
+        "valor": "balança"
+      },
+      {
+        "nome": "arquivo",
+        "valor": "TIN-0024;8",
+        "nomeDoArquivo": "contagem.csv"
+      }
+    ],
+    "repetir": false
+  },
+  {
+    "id": "ROTA-003-sem-arquivo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/inventario/importacao",
+    "partes": [
+      {
+        "nome": "outro",
+        "valor": "x"
+      }
+    ],
+    "repetir": false
+  },
+  {
+    "id": "ROTA-003-vazio",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/inventario/importacao",
+    "partes": [
+      {
+        "nome": "arquivo",
+        "valor": "",
+        "nomeDoArquivo": "vazio.csv",
+        "tipo": "text/csv"
+      }
+    ],
+    "repetir": false
+  },
+  {
+    "id": "ROTA-003-outro-tipo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/inventario/importacao",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "arquivo": "x"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-003-muitas-partes",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/inventario/importacao",
+    "partes": [
+      {
+        "nome": "campo0",
+        "valor": "x"
+      },
+      {
+        "nome": "campo1",
+        "valor": "x"
+      },
+      {
+        "nome": "campo2",
+        "valor": "x"
+      },
+      {
+        "nome": "campo3",
+        "valor": "x"
+      },
+      {
+        "nome": "campo4",
+        "valor": "x"
+      },
+      {
+        "nome": "campo5",
+        "valor": "x"
+      },
+      {
+        "nome": "campo6",
+        "valor": "x"
+      },
+      {
+        "nome": "campo7",
+        "valor": "x"
+      },
+      {
+        "nome": "campo8",
+        "valor": "x"
+      },
+      {
+        "nome": "campo9",
+        "valor": "x"
+      },
+      {
+        "nome": "campo10",
+        "valor": "x"
+      },
+      {
+        "nome": "campo11",
+        "valor": "x"
+      },
+      {
+        "nome": "campo12",
+        "valor": "x"
+      },
+      {
+        "nome": "campo13",
+        "valor": "x"
+      },
+      {
+        "nome": "campo14",
+        "valor": "x"
+      },
+      {
+        "nome": "campo15",
+        "valor": "x"
+      },
+      {
+        "nome": "campo16",
+        "valor": "x"
+      },
+      {
+        "nome": "campo17",
+        "valor": "x"
+      },
+      {
+        "nome": "campo18",
+        "valor": "x"
+      },
+      {
+        "nome": "campo19",
+        "valor": "x"
+      },
+      {
+        "nome": "campo20",
+        "valor": "x"
+      },
+      {
+        "nome": "campo21",
+        "valor": "x"
+      },
+      {
+        "nome": "campo22",
+        "valor": "x"
+      },
+      {
+        "nome": "campo23",
+        "valor": "x"
+      },
+      {
+        "nome": "campo24",
+        "valor": "x"
+      },
+      {
+        "nome": "campo25",
+        "valor": "x"
+      },
+      {
+        "nome": "campo26",
+        "valor": "x"
+      },
+      {
+        "nome": "campo27",
+        "valor": "x"
+      },
+      {
+        "nome": "campo28",
+        "valor": "x"
+      },
+      {
+        "nome": "campo29",
+        "valor": "x"
+      },
+      {
+        "nome": "campo30",
+        "valor": "x"
+      },
+      {
+        "nome": "campo31",
+        "valor": "x"
+      },
+      {
+        "nome": "campo32",
+        "valor": "x"
+      },
+      {
+        "nome": "campo33",
+        "valor": "x"
+      },
+      {
+        "nome": "campo34",
+        "valor": "x"
+      },
+      {
+        "nome": "campo35",
+        "valor": "x"
+      },
+      {
+        "nome": "campo36",
+        "valor": "x"
+      },
+      {
+        "nome": "campo37",
+        "valor": "x"
+      },
+      {
+        "nome": "campo38",
+        "valor": "x"
+      },
+      {
+        "nome": "campo39",
+        "valor": "x"
+      },
+      {
+        "nome": "campo40",
+        "valor": "x"
+      },
+      {
+        "nome": "campo41",
+        "valor": "x"
+      },
+      {
+        "nome": "campo42",
+        "valor": "x"
+      },
+      {
+        "nome": "campo43",
+        "valor": "x"
+      },
+      {
+        "nome": "campo44",
+        "valor": "x"
+      },
+      {
+        "nome": "campo45",
+        "valor": "x"
+      },
+      {
+        "nome": "campo46",
+        "valor": "x"
+      },
+      {
+        "nome": "campo47",
+        "valor": "x"
+      },
+      {
+        "nome": "campo48",
+        "valor": "x"
+      },
+      {
+        "nome": "campo49",
+        "valor": "x"
+      },
+      {
+        "nome": "campo50",
+        "valor": "x"
+      },
+      {
+        "nome": "campo51",
+        "valor": "x"
+      },
+      {
+        "nome": "campo52",
+        "valor": "x"
+      },
+      {
+        "nome": "campo53",
+        "valor": "x"
+      },
+      {
+        "nome": "campo54",
+        "valor": "x"
+      },
+      {
+        "nome": "campo55",
+        "valor": "x"
+      },
+      {
+        "nome": "campo56",
+        "valor": "x"
+      },
+      {
+        "nome": "campo57",
+        "valor": "x"
+      },
+      {
+        "nome": "campo58",
+        "valor": "x"
+      },
+      {
+        "nome": "campo59",
+        "valor": "x"
+      },
+      {
+        "nome": "arquivo",
+        "valor": "TIN-0024;8",
+        "nomeDoArquivo": "contagem.csv",
+        "tipo": "text/csv"
+      }
+    ],
+    "repetir": false
+  },
+  {
+    "id": "ROTA-003-nome-longo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/inventario/importacao",
+    "partes": [
+      {
+        "nome": "arquivo",
+        "valor": "TIN-0024;8",
+        "nomeDoArquivo": "contagem-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.csv",
+        "tipo": "text/csv"
+      }
+    ],
+    "repetir": false
+  },
+  {
+    "id": "ROTA-003-grande",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/inventario/importacao",
+    "partes": [
+      {
+        "nome": "arquivo",
+        "valor": "TIN-0024;8\r\n;;;;\r\n${repetir:1100000: }",
+        "nomeDoArquivo": "grande.csv",
+        "tipo": "text/csv"
+      }
+    ],
+    "repetir": false
+  },
+  {
+    "id": "ROTA-006-ok",
+    "metodo": "DELETE",
+    "caminho": "/almoxarifado/api/itens/BRO-0079",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-007-apagado",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/BRO-0079"
+  },
+  {
+    "id": "ROTA-004-depois-das-escritas",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?tamanho=20"
+  },
+  {
+    "id": "ROTA-004-depois-das-escritas-xml",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?tamanho=20",
+    "cabecalhos": {
+      "Accept": "application/xml"
+    }
+  },
+  {
+    "id": "ROTA-002-depois-das-escritas",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/inventario/exportacao"
+  },
+  {
+    "id": "ROTA-001-depois-das-escritas",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-verbo-trocado-sem-senha",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/BRO-0086",
+    "cabecalhos": {
+      "X-HTTP-Method-Override": "DELETE"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-007-apagado-pelo-verbo-trocado",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/BRO-0086"
+  },
+  {
+    "id": "GERAL-verbo-trocado-na-consulta",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017?_method=DELETE",
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-sem-limite",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "ROTA-001-v-vazio-limite",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria?limite=",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "ROTA-001-v-invalido-limite",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria?limite=abc",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "ROTA-001-v-negativo-limite",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria?limite=-1",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "ROTA-001-v-repetido-limite",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria?limite=10&limite=2",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "ROTA-001-v-espaco-limite",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria?limite=%2010",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "ROTA-001-v-hexa-limite",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria?limite=0x10",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "ROTA-003-v-proxy",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/inventario/importacao",
+    "partes": [
+      {
+        "nome": "arquivo",
+        "arquivo": "arquivos/contagem.csv",
+        "nomeDoArquivo": "contagem.csv",
+        "tipo": "text/csv"
+      }
+    ],
+    "repetir": false,
+    "cabecalhos": {
+      "X-Forwarded-Proto": "https",
+      "X-Forwarded-Host": "kraken.exemplo",
+      "X-Forwarded-Port": "443",
+      "Forwarded": "proto=https;host=kraken.exemplo"
+    }
+  },
+  {
+    "id": "ROTA-003-v-upload-grande",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/inventario/importacao",
+    "partes": [
+      {
+        "nome": "arquivo",
+        "nomeDoArquivo": "contagem.csv",
+        "tipo": "text/csv",
+        "valor": "${repetir:11534336:a}"
+      }
+    ],
+    "repetir": false
+  },
+  {
+    "id": "ROTA-004-v-sem-texto",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=3"
+  },
+  {
+    "id": "ROTA-004-v-vazio-texto",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=3&texto="
+  },
+  {
+    "id": "ROTA-004-v-repetido-texto",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=3&texto=a&texto=b"
+  },
+  {
+    "id": "ROTA-004-v-acento-texto",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=3&texto=a%C3%A7%C3%A3o+b%2Bc%20d"
+  },
+  {
+    "id": "ROTA-004-v-sem-unidade",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&ativos=true&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=3"
+  },
+  {
+    "id": "ROTA-004-v-vazio-unidade",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&ativos=true&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=3&unidade="
+  },
+  {
+    "id": "ROTA-004-v-caixa-unidade",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&ativos=true&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=3&unidade=un"
+  },
+  {
+    "id": "ROTA-004-v-invalido-unidade",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&ativos=true&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=3&unidade=NAO_EXISTE"
+  },
+  {
+    "id": "ROTA-004-v-sem-ativos",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=3"
+  },
+  {
+    "id": "ROTA-004-v-vazio-ativos",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=3&ativos="
+  },
+  {
+    "id": "ROTA-004-v-um-ativos",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=3&ativos=1"
+  },
+  {
+    "id": "ROTA-004-v-caixa-ativos",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=3&ativos=TRUE"
+  },
+  {
+    "id": "ROTA-004-v-invalido-ativos",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=3&ativos=talvez"
+  },
+  {
+    "id": "ROTA-004-v-sem-abaixo-do-minimo",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&ordem=codigo&pagina=1&tamanho=3"
+  },
+  {
+    "id": "ROTA-004-v-vazio-abaixo-do-minimo",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&ordem=codigo&pagina=1&tamanho=3&abaixo_do_minimo="
+  },
+  {
+    "id": "ROTA-004-v-um-abaixo-do-minimo",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&ordem=codigo&pagina=1&tamanho=3&abaixo_do_minimo=1"
+  },
+  {
+    "id": "ROTA-004-v-caixa-abaixo-do-minimo",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&ordem=codigo&pagina=1&tamanho=3&abaixo_do_minimo=TRUE"
+  },
+  {
+    "id": "ROTA-004-v-invalido-abaixo-do-minimo",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&ordem=codigo&pagina=1&tamanho=3&abaixo_do_minimo=talvez"
+  },
+  {
+    "id": "ROTA-004-v-sem-ordem",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&pagina=1&tamanho=3"
+  },
+  {
+    "id": "ROTA-004-v-vazio-ordem",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&pagina=1&tamanho=3&ordem="
+  },
+  {
+    "id": "ROTA-004-v-repetido-ordem",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&pagina=1&tamanho=3&ordem=codigo&ordem=b"
+  },
+  {
+    "id": "ROTA-004-v-acento-ordem",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&pagina=1&tamanho=3&ordem=a%C3%A7%C3%A3o+b%2Bc%20d"
+  },
+  {
+    "id": "ROTA-004-v-sem-pagina",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&tamanho=3"
+  },
+  {
+    "id": "ROTA-004-v-vazio-pagina",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&tamanho=3&pagina="
+  },
+  {
+    "id": "ROTA-004-v-invalido-pagina",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&tamanho=3&pagina=abc"
+  },
+  {
+    "id": "ROTA-004-v-negativo-pagina",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&tamanho=3&pagina=-1"
+  },
+  {
+    "id": "ROTA-004-v-repetido-pagina",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&tamanho=3&pagina=1&pagina=2"
+  },
+  {
+    "id": "ROTA-004-v-espaco-pagina",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&tamanho=3&pagina=%201"
+  },
+  {
+    "id": "ROTA-004-v-hexa-pagina",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&tamanho=3&pagina=0x10"
+  },
+  {
+    "id": "ROTA-004-v-sem-tamanho",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&pagina=1"
+  },
+  {
+    "id": "ROTA-004-v-vazio-tamanho",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho="
+  },
+  {
+    "id": "ROTA-004-v-invalido-tamanho",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=abc"
+  },
+  {
+    "id": "ROTA-004-v-negativo-tamanho",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=-1"
+  },
+  {
+    "id": "ROTA-004-v-repetido-tamanho",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=3&tamanho=2"
+  },
+  {
+    "id": "ROTA-004-v-espaco-tamanho",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=%203"
+  },
+  {
+    "id": "ROTA-004-v-hexa-tamanho",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=0x10"
+  },
+  {
+    "id": "ROTA-005-v-proxy",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Forwarded-Proto": "https",
+      "X-Forwarded-Host": "kraken.exemplo",
+      "X-Forwarded-Port": "443",
+      "Forwarded": "proto=https;host=kraken.exemplo"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-json-quebrado",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "repetir": false,
+    "corpoTexto": "{\"codigo\":\"BRO-0062\",\"descricao\":\" Broca de vídea 10 mm \",\"unidade\":\"UN\",\"minimo\":2.5,\"preco_medio\":12.75,\"validade\":\"31/12/2026\""
+  },
+  {
+    "id": "ROTA-005-v-corpo-vazio",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "repetir": false,
+    "corpoTexto": ""
+  },
+  {
+    "id": "ROTA-005-v-corpo-nulo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "repetir": false,
+    "corpoTexto": "null"
+  },
+  {
+    "id": "ROTA-005-v-texto-depois",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "repetir": false,
+    "corpoTexto": "{\"codigo\":\"BRO-0062\",\"descricao\":\" Broca de vídea 10 mm \",\"unidade\":\"UN\",\"minimo\":2.5,\"preco_medio\":12.75,\"validade\":\"31/12/2026\"} x"
+  },
+  {
+    "id": "ROTA-005-v-tipo-texto",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "text/plain"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-tipo-malformado",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "json"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-sem-tipo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-accept-xml",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "Accept": "application/xml"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-campo-desconhecido",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026",
+      "campoQueNaoExiste": 1
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-sem-codigo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-nulo-codigo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": null,
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-vazio-codigo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-sem-descricao",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-nulo-descricao",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": null,
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-vazio-descricao",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": "",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-sem-unidade",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-nulo-unidade",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": null,
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-vazio-unidade",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-invalido-unidade",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "NAO_EXISTE",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-sem-minimo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-nulo-minimo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": null,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-tipo-minimo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": "abc",
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-sem-preco-medio",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-nulo-preco-medio",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": null,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-tipo-preco-medio",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": "abc",
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-sem-validade",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-nulo-validade",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": null
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-vazio-validade",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": ""
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-006-v-inexistente-codigo",
+    "metodo": "DELETE",
+    "caminho": "/almoxarifado/api/itens/nao-existe-999",
+    "repetir": false
+  },
+  {
+    "id": "ROTA-006-v-ponto-codigo",
+    "metodo": "DELETE",
+    "caminho": "/almoxarifado/api/itens/LUV-0048.pdf",
+    "repetir": false
+  },
+  {
+    "id": "ROTA-006-v-espaco-codigo",
+    "metodo": "DELETE",
+    "caminho": "/almoxarifado/api/itens/LUV-0048%20",
+    "repetir": false
+  },
+  {
+    "id": "ROTA-006-v-barra-codigo",
+    "metodo": "DELETE",
+    "caminho": "/almoxarifado/api/itens/LUV-0048%2Fx",
+    "repetir": false
+  },
+  {
+    "id": "ROTA-007-v-inexistente-codigo",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/nao-existe-999"
+  },
+  {
+    "id": "ROTA-007-v-ponto-codigo",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017.pdf"
+  },
+  {
+    "id": "ROTA-007-v-espaco-codigo",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017%20"
+  },
+  {
+    "id": "ROTA-007-v-barra-codigo",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017%2Fx"
+  },
+  {
+    "id": "ROTA-008-v-inexistente-codigo",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/nao-existe-999/movimentos?periodo=2026-01..2026-02"
+  },
+  {
+    "id": "ROTA-008-v-ponto-codigo",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017.pdf/movimentos?periodo=2026-01..2026-02"
+  },
+  {
+    "id": "ROTA-008-v-espaco-codigo",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017%20/movimentos?periodo=2026-01..2026-02"
+  },
+  {
+    "id": "ROTA-008-v-barra-codigo",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017%2Fx/movimentos?periodo=2026-01..2026-02"
+  },
+  {
+    "id": "ROTA-008-v-sem-periodo",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos"
+  },
+  {
+    "id": "ROTA-008-v-vazio-periodo",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos?periodo="
+  },
+  {
+    "id": "ROTA-008-v-repetido-periodo",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos?periodo=2026-01..2026-02&periodo=b"
+  },
+  {
+    "id": "ROTA-008-v-acento-periodo",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos?periodo=a%C3%A7%C3%A3o+b%2Bc%20d"
+  },
+  {
+    "id": "ROTA-009-v-inexistente-codigo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/nao-existe-999/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": 30.5,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-ponto-codigo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017.pdf/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": 30.5,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-espaco-codigo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017%20/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": 30.5,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-barra-codigo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017%2Fx/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": 30.5,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-proxy",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Forwarded-Proto": "https",
+      "X-Forwarded-Host": "kraken.exemplo",
+      "X-Forwarded-Port": "443",
+      "Forwarded": "proto=https;host=kraken.exemplo"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": 30.5,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-json-quebrado",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "repetir": false,
+    "corpoTexto": "{\"tipo\":\"ENTRADA\",\"quantidade\":30.5,\"documento\":\"NF 2001\""
+  },
+  {
+    "id": "ROTA-009-v-corpo-vazio",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "repetir": false,
+    "corpoTexto": ""
+  },
+  {
+    "id": "ROTA-009-v-corpo-nulo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "repetir": false,
+    "corpoTexto": "null"
+  },
+  {
+    "id": "ROTA-009-v-texto-depois",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "repetir": false,
+    "corpoTexto": "{\"tipo\":\"ENTRADA\",\"quantidade\":30.5,\"documento\":\"NF 2001\"} x"
+  },
+  {
+    "id": "ROTA-009-v-tipo-texto",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "text/plain"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": 30.5,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-tipo-malformado",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": 30.5,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-sem-tipo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": 30.5,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-accept-xml",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "Accept": "application/xml"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": 30.5,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-campo-desconhecido",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": 30.5,
+      "documento": "NF 2001",
+      "campoQueNaoExiste": 1
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-nulo-tipo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": null,
+      "quantidade": 30.5,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-vazio-tipo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "",
+      "quantidade": 30.5,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-invalido-tipo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "NAO_EXISTE",
+      "quantidade": 30.5,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-sem-quantidade",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-nulo-quantidade",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": null,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-tipo-quantidade",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": "abc",
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-sem-documento",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": 30.5
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-nulo-documento",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": 30.5,
+      "documento": null
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-vazio-documento",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": 30.5,
+      "documento": ""
+    },
+    "repetir": false
+  },
+  {
+    "id": "GERAL-v-barra-final",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria/?limite=10",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-barra-dupla",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api//auditoria?limite=10",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-ponto-e-virgula",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria;v=2?limite=10",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-caractere-cru",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria?limite=10&x={a|b}",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-acento-cru",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria?limite=10&x=São",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-porcento-solto",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria?limite=10&x=100%",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-endereco-grande",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria?limite=10&x=${repetir:10000:a}",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-rota-inexistente",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/nao-existe",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-raiz-das-rotas",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-raiz-do-contexto",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-fora-do-contexto",
+    "metodo": "GET",
+    "caminho": "/nao-existe",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-raiz-do-servidor",
+    "metodo": "GET",
+    "caminho": "/",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-error",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/error",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-services",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/services",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-actuator",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/actuator/health",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-wadl",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria?_wadl",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-health",
+    "metodo": "GET",
+    "caminho": "/health",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-health-live",
+    "metodo": "GET",
+    "caminho": "/health/live",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-health-ready",
+    "metodo": "GET",
+    "caminho": "/health/ready",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-metrics",
+    "metodo": "GET",
+    "caminho": "/metrics",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-openapi",
+    "metodo": "GET",
+    "caminho": "/openapi",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-ibm-api",
+    "metodo": "GET",
+    "caminho": "/ibm/api",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-proxy",
+    "metodo": "GET",
+    "caminho": "/almoxarifado",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}",
+      "X-Forwarded-Proto": "https",
+      "X-Forwarded-Host": "kraken.exemplo",
+      "X-Forwarded-Port": "443",
+      "Forwarded": "proto=https;host=kraken.exemplo"
+    }
+  },
+  {
+    "id": "GERAL-v-accept-malformado",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria?limite=10",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}",
+      "Accept": "json"
+    }
+  },
+  {
+    "id": "GERAL-v-accept-xml",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria?limite=10",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}",
+      "Accept": "application/xml"
+    }
+  },
+  {
+    "id": "GERAL-v-accept-charset",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria?limite=10",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}",
+      "Accept": "application/json;charset=ISO-8859-1"
+    }
+  },
+  {
+    "id": "GERAL-v-cabecalho-grande",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria?limite=10",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}",
+      "X-Grande": "${repetir:12000:a}"
+    }
+  },
+  {
+    "id": "GERAL-v-metodo-errado",
+    "metodo": "PUT",
+    "caminho": "/almoxarifado/api/auditoria?limite=10",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    },
+    "repetir": false
+  },
+  {
+    "id": "GERAL-v-options",
+    "metodo": "OPTIONS",
+    "caminho": "/almoxarifado/api/auditoria?limite=10",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-head",
+    "metodo": "HEAD",
+    "caminho": "/almoxarifado/api/auditoria?limite=10",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-metodo-trocado",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/auditoria?limite=10",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}",
+      "X-HTTP-Method-Override": "GET"
+    },
+    "repetir": false
+  },
+  {
+    "id": "GERAL-v-nome-longo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/inventario/importacao",
+    "partes": [
+      {
+        "nome": "arquivo",
+        "arquivo": "arquivos/contagem.csv",
+        "nomeDoArquivo": "${repetir:600:a}.txt",
+        "tipo": "text/csv"
+      }
+    ],
+    "repetir": false
+  },
+  {
+    "id": "GERAL-v-muitos-parametros",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/auditoria?limite=10${repetir:1200:&k=1}",
+    "cabecalhos": {
+      "Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"
+    }
+  },
+  {
+    "id": "GERAL-v-muitas-partes",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/inventario/importacao",
+    "partes": [
+      {
+        "nome": "arquivo",
+        "arquivo": "arquivos/contagem.csv",
+        "nomeDoArquivo": "contagem.csv",
+        "tipo": "text/csv"
+      },
+      {
+        "nome": "kraken-2",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-3",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-4",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-5",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-6",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-7",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-8",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-9",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-10",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-11",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-12",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-13",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-14",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-15",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-16",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-17",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-18",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-19",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-20",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-21",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-22",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-23",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-24",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-25",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-26",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-27",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-28",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-29",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-30",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-31",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-32",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-33",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-34",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-35",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-36",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-37",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-38",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-39",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-40",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-41",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-42",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-43",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-44",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-45",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-46",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-47",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-48",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-49",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-50",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-51",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-52",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-53",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-54",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-55",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-56",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-57",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-58",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-59",
+        "valor": "1"
+      },
+      {
+        "nome": "kraken-60",
+        "valor": "1"
+      }
+    ],
+    "repetir": false
+  },
+  {
+    "id": "ROTA-003-sem-limite",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/inventario/importacao",
+    "cabecalhos": {
+      "Content-Type": "multipart/form-data"
+    },
+    "corpoTexto": "--x\r\nContent-Disposition: form-data; name=\"arquivo\"; filename=\"contagem.csv\"\r\nContent-Type: text/csv\r\n\r\nTIN-0024;8\r\n--x--\r\n",
+    "repetir": false
+  }
+]

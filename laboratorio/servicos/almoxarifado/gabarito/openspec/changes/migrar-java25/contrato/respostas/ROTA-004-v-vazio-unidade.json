@@ -1,0 +1,22 @@
+{
+  "caso": "ROTA-004-v-vazio-unidade",
+  "pedido": "10b520a593934cf374a27a78beb677f11c583ba437c0736016443177b1cd4b36",
+  "chamada": "GET /almoxarifado/api/itens?texto=a&ativos=true&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=3&unidade=",
+  "status": 404,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:48 GMT"
+    ]
+  },
+  "corpo": "",
+  "mudaDepois": false
+}

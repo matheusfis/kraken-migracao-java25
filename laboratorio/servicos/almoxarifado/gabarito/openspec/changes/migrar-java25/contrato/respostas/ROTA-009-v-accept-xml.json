@@ -1,0 +1,21 @@
+{
+  "caso": "ROTA-009-v-accept-xml",
+  "pedido": "234e349f6c337b6cd29095b4ca3e35eea95daa8c86929dbaf4ae75ce8f44706e",
+  "chamada": "POST /almoxarifado/api/itens/PAR-0017/movimentos",
+  "status": 406,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ]
+  },
+  "corpo": ""
+}

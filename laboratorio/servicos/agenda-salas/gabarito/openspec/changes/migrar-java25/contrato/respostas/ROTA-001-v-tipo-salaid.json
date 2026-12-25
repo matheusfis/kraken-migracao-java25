@@ -1,0 +1,36 @@
+{
+  "caso": "ROTA-001-v-tipo-salaid",
+  "pedido": "c2081380c628baa26946e323cf6b211a1f797a8545efe6dcf995185f4714bd49",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 500,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "63"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:31 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "f0e2bd2e-e2d7-4ffe-a5cd-882868bc4b66"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"Tente de novo mais tarde\",\"codigo\":\"ERRO_INTERNO\"}",
+  "gerados": [
+    "cabecalho:x-rastreio"
+  ]
+}

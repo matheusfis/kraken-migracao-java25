@@ -1,0 +1,38 @@
+{
+  "caso": "ROTA-001-data-numero",
+  "pedido": "5f474a74e77407c8586457ba030bd499217325c02ac451e5bb9a9610c927b60f",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 201,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "176"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:30 GMT"
+    ],
+    "location": [
+      "{base}/agenda/v1/reservas/RSV-1008"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "c3411fa8-3e8c-4f68-8c6c-e3220840672c"
+    ]
+  },
+  "corpo": "{\"fim\":1936458000000,\"salaId\":1,\"inicio\":1936450800000,\"responsavel\":\"Ana Conceição\",\"codigo\":\"RSV-1008\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":240.00,\"percentualDesconto\":0.0}",
+  "gerados": [
+    "cabecalho:location",
+    "cabecalho:x-rastreio",
+    "$.codigo"
+  ]
+}

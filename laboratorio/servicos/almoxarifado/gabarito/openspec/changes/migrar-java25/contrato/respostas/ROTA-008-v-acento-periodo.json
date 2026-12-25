@@ -1,0 +1,22 @@
+{
+  "caso": "ROTA-008-v-acento-periodo",
+  "pedido": "8bfb6cdc204c9eb5539e06c3eeee4bb926026c94bc49e2861703e0787b0281e4",
+  "chamada": "GET /almoxarifado/api/itens/PAR-0017/movimentos?periodo=a%C3%A7%C3%A3o+b%2Bc%20d",
+  "status": 404,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ]
+  },
+  "corpo": "",
+  "mudaDepois": false
+}

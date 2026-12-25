@@ -1,0 +1,21 @@
+{
+  "caso": "ROTA-003-sem-arquivo",
+  "pedido": "f34498fa945663ffc75d9c017ffd0667bae5e7f008680be6f94cbf6cea5eadc2",
+  "chamada": "POST /almoxarifado/api/inventario/importacao",
+  "status": 400,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ]
+  },
+  "corpo": ""
+}

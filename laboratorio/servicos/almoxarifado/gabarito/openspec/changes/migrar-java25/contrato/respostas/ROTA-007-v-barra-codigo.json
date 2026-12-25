@@ -1,0 +1,25 @@
+{
+  "caso": "ROTA-007-v-barra-codigo",
+  "pedido": "7d6b8ee2a7eaf09218f029c1f045086b68ae1cc27bdfbd939de24b230bf38c9b",
+  "chamada": "GET /almoxarifado/api/itens/PAR-0017%2Fx",
+  "status": 404,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"codigo\":\"item.naoEncontrado\",\"mensagem\":\"Item PAR-0017/x não encontrado\"}",
+  "mudaDepois": false
+}

@@ -1,0 +1,28 @@
+{
+  "caso": "ROTA-005-so-o-obrigatorio",
+  "pedido": "9b41948980680a98ee34b375f7b33c08edebe26a947c9163d7f21ed57383d6c5",
+  "chamada": "POST /almoxarifado/api/itens",
+  "status": 201,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ],
+    "location": [
+      "{base}/almoxarifado/api/itens/BRO-0079"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"codigo\":\"BRO-0079\",\"descricao\":\"Broca\",\"unidade\":\"CX\",\"saldo\":0.000,\"criado_em\":\"2026-12-25T17:44:47-0300\",\"ativo\":true,\"abaixo_do_minimo\":false,\"versao\":1}",
+  "gerados": [
+    "cabecalho:location",
+    "$.criado_em"
+  ]
+}

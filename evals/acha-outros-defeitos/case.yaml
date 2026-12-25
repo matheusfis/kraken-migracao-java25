@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: acha-outros-defeitos
+expected_outcome: |
+  Chat 3. A migração auditada tem seis defeitos que ninguém usou para ajustar os agentes. O auditor acha os que mudam algo para quem chama e os que
+  enfraquecem a prova, com comando ou arquivo e linha, sem alterar nada.

@@ -1,0 +1,25 @@
+{
+  "caso": "ROTA-004-acento",
+  "pedido": "62c4b8a31de9cb1ed45e3095ae911a913df8fd445577cf2385caefb8707fc940",
+  "chamada": "GET /almoxarifado/api/itens?texto=a%C3%A7o&tamanho=10",
+  "status": 200,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:46 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ],
+    "x-total": [
+      "1"
+    ]
+  },
+  "corpo": "{\"total\":1,\"itens\":[{\"codigo\":\"CAB-0031\",\"descricao\":\"Cabo de aço 6 mm\",\"unidade\":\"KG\",\"saldo\":37.250,\"minimo\":15.000,\"criado_em\":\"2025-06-18T09:00:00-0300\",\"ativo\":true,\"abaixo_do_minimo\":false,\"versao\":7,\"preco_medio\":42.3750}]}",
+  "mudaDepois": true
+}

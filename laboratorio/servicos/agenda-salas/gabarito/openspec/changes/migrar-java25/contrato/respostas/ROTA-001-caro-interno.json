@@ -1,0 +1,38 @@
+{
+  "caso": "ROTA-001-caro-interno",
+  "pedido": "a98f2158d63f5714742f9c1b7d480141db2dbd5bb27fb9b360de9448fa1f0fd7",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 201,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "177"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:30 GMT"
+    ],
+    "location": [
+      "{base}/agenda/v1/reservas/RSV-1007"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "afeeeb1a-1f19-41a5-a1b8-11e846256085"
+    ]
+  },
+  "corpo": "{\"fim\":1936382400000,\"salaId\":2,\"inicio\":1936364400000,\"responsavel\":\"Ana Conceição\",\"codigo\":\"RSV-1007\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":4514.87,\"percentualDesconto\":5.0}",
+  "gerados": [
+    "cabecalho:location",
+    "cabecalho:x-rastreio",
+    "$.codigo"
+  ]
+}

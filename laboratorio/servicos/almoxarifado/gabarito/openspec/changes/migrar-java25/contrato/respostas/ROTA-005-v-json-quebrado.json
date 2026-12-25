@@ -1,0 +1,21 @@
+{
+  "caso": "ROTA-005-v-json-quebrado",
+  "pedido": "e4a4fbe9d442429078a0cb2958c42f164c74a128bf044de1813a84f6cc25755a",
+  "chamada": "POST /almoxarifado/api/itens",
+  "status": 500,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ]
+  },
+  "corpo": ""
+}

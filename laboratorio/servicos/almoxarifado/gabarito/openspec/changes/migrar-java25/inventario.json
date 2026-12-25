@@ -1,0 +1,1233 @@
+{
+  "motorJaxrs": "jaxrs-2.0",
+  "motorJpa": "EclipseLink, do servidor",
+  "motorJson": "biblioteca do WAR (Json em src/main/java/almox/rest/Json.java)",
+  "projeto": "servico",
+  "contexto": "/almoxarifado",
+  "applicationPath": "/api",
+  "aplicacoes": [
+    {
+      "classe": "Aplicacao",
+      "endereco": "/api",
+      "publica": [
+        "ItensResource",
+        "InventarioResource",
+        "AuditoriaResource",
+        "Json",
+        "PeriodoConverter",
+        "CorsFilter",
+        "ItemNaoEncontradoMapper",
+        "EjbMapper",
+        "ValidacaoMapper"
+      ]
+    }
+  ],
+  "rotas": [
+    {
+      "id": "ROTA-001",
+      "verbo": "GET",
+      "caminho": "/almoxarifado/api/auditoria",
+      "classe": "AuditoriaResource",
+      "metodo": "ultimos",
+      "consome": null,
+      "produz": "application/json",
+      "retorno": "List<Map<String, Object>>",
+      "parametros": [
+        {
+          "nome": "limite",
+          "padrao": "10",
+          "origem": "QueryParam",
+          "tipo": "int"
+        }
+      ],
+      "onde": "src/main/java/almox/rest/AuditoriaResource.java:24"
+    },
+    {
+      "id": "ROTA-002",
+      "verbo": "GET",
+      "caminho": "/almoxarifado/api/inventario/exportacao",
+      "classe": "InventarioResource",
+      "metodo": "exportar",
+      "consome": null,
+      "produz": "text/csv; charset=ISO-8859-1",
+      "retorno": "Response",
+      "parametros": [],
+      "onde": "src/main/java/almox/rest/InventarioResource.java:52"
+    },
+    {
+      "id": "ROTA-003",
+      "verbo": "POST",
+      "caminho": "/almoxarifado/api/inventario/importacao",
+      "classe": "InventarioResource",
+      "metodo": "importar",
+      "consome": "multipart/form-data",
+      "produz": "application/json",
+      "retorno": "ResumoDaImportacao",
+      "parametros": [
+        {
+          "origem": "corpo",
+          "tipo": "IMultipartBody"
+        }
+      ],
+      "onde": "src/main/java/almox/rest/InventarioResource.java:38"
+    },
+    {
+      "id": "ROTA-004",
+      "verbo": "GET",
+      "caminho": "/almoxarifado/api/itens",
+      "classe": "ItensResource",
+      "metodo": "listar",
+      "consome": null,
+      "produz": "application/json, application/xml",
+      "retorno": "Response",
+      "parametros": [
+        {
+          "nome": "texto",
+          "origem": "QueryParam",
+          "tipo": "String",
+          "grupo": "FiltroDeItens"
+        },
+        {
+          "nome": "unidade",
+          "origem": "QueryParam",
+          "tipo": "Unidade",
+          "valores": [
+            "UN",
+            "CX",
+            "KG"
+          ],
+          "grupo": "FiltroDeItens"
+        },
+        {
+          "nome": "ativos",
+          "origem": "QueryParam",
+          "tipo": "Boolean",
+          "grupo": "FiltroDeItens"
+        },
+        {
+          "nome": "abaixo_do_minimo",
+          "origem": "QueryParam",
+          "tipo": "boolean",
+          "grupo": "FiltroDeItens"
+        },
+        {
+          "nome": "ordem",
+          "padrao": "codigo",
+          "origem": "QueryParam",
+          "tipo": "String",
+          "grupo": "FiltroDeItens"
+        },
+        {
+          "nome": "pagina",
+          "padrao": "1",
+          "origem": "QueryParam",
+          "tipo": "int",
+          "grupo": "FiltroDeItens"
+        },
+        {
+          "nome": "tamanho",
+          "padrao": "3",
+          "origem": "QueryParam",
+          "tipo": "int",
+          "grupo": "FiltroDeItens"
+        }
+      ],
+      "onde": "src/main/java/almox/rest/ItensResource.java:40"
+    },
+    {
+      "id": "ROTA-005",
+      "verbo": "POST",
+      "caminho": "/almoxarifado/api/itens",
+      "classe": "ItensResource",
+      "metodo": "criar",
+      "consome": "application/json",
+      "produz": "application/json, application/xml",
+      "retorno": "Response",
+      "parametros": [
+        {
+          "valida": true,
+          "origem": "corpo",
+          "tipo": "ItemNovo",
+          "regras": "@NotNull",
+          "campos": [
+            {
+              "nome": "codigo",
+              "tipo": "String",
+              "regras": "@NotNull @CodigoDeItem"
+            },
+            {
+              "nome": "descricao",
+              "tipo": "String",
+              "regras": "@NotNull @Size"
+            },
+            {
+              "nome": "unidade",
+              "tipo": "Unidade",
+              "regras": "@NotNull",
+              "valores": [
+                "UN",
+                "CX",
+                "KG"
+              ]
+            },
+            {
+              "nome": "minimo",
+              "tipo": "BigDecimal",
+              "regras": "@DecimalMin @Digits"
+            },
+            {
+              "nome": "preco_medio",
+              "tipo": "BigDecimal",
+              "regras": "@DecimalMin"
+            },
+            {
+              "nome": "validade",
+              "tipo": "Date",
+              "regras": "@JsonFormat(dd/MM/yyyy)"
+            }
+          ]
+        }
+      ],
+      "onde": "src/main/java/almox/rest/ItensResource.java:74"
+    },
+    {
+      "id": "ROTA-006",
+      "verbo": "DELETE",
+      "caminho": "/almoxarifado/api/itens/{codigo}",
+      "classe": "ItensResource",
+      "metodo": "excluir",
+      "consome": null,
+      "produz": "application/json, application/xml",
+      "retorno": "void",
+      "parametros": [
+        {
+          "nome": "codigo",
+          "origem": "PathParam",
+          "tipo": "String"
+        }
+      ],
+      "onde": "src/main/java/almox/rest/ItensResource.java:81"
+    },
+    {
+      "id": "ROTA-007",
+      "verbo": "GET",
+      "caminho": "/almoxarifado/api/itens/{codigo}",
+      "classe": "ItensResource",
+      "metodo": "buscar",
+      "consome": null,
+      "produz": "application/json, application/xml",
+      "retorno": "Response",
+      "parametros": [
+        {
+          "nome": "codigo",
+          "origem": "PathParam",
+          "tipo": "String"
+        },
+        {
+          "nome": null,
+          "origem": "Context",
+          "tipo": "Request"
+        }
+      ],
+      "onde": "src/main/java/almox/rest/ItensResource.java:59"
+    },
+    {
+      "id": "ROTA-008",
+      "verbo": "GET",
+      "caminho": "/almoxarifado/api/itens/{codigo}/movimentos",
+      "classe": "MovimentosResource (aberta por ItensResource.movimentos)",
+      "metodo": "listar",
+      "consome": null,
+      "produz": "application/json",
+      "retorno": "List<MovimentoDto>",
+      "parametros": [
+        {
+          "nome": "codigo",
+          "origem": "PathParam",
+          "tipo": "String"
+        },
+        {
+          "nome": "periodo",
+          "origem": "QueryParam",
+          "tipo": "Periodo",
+          "campos": [
+            {
+              "nome": "inicio",
+              "tipo": "Date"
+            },
+            {
+              "nome": "fim",
+              "tipo": "Date"
+            }
+          ]
+        }
+      ],
+      "onde": "src/main/java/almox/rest/MovimentosResource.java:31"
+    },
+    {
+      "id": "ROTA-009",
+      "verbo": "POST",
+      "caminho": "/almoxarifado/api/itens/{codigo}/movimentos",
+      "classe": "MovimentosResource (aberta por ItensResource.movimentos)",
+      "metodo": "lancar",
+      "consome": "application/json",
+      "produz": "application/json",
+      "retorno": "Response",
+      "parametros": [
+        {
+          "nome": "codigo",
+          "origem": "PathParam",
+          "tipo": "String"
+        },
+        {
+          "origem": "corpo",
+          "tipo": "MovimentoNovo",
+          "campos": [
+            {
+              "nome": "tipo",
+              "tipo": "TipoDeMovimento",
+              "valores": [
+                "ENTRADA",
+                "SAIDA",
+                "AJUSTE"
+              ]
+            },
+            {
+              "nome": "quantidade",
+              "tipo": "BigDecimal"
+            },
+            {
+              "nome": "documento",
+              "tipo": "String"
+            }
+          ]
+        }
+      ],
+      "onde": "src/main/java/almox/rest/MovimentosResource.java:40"
+    }
+  ],
+  "sinais": [
+    {
+      "codigo": "A6",
+      "muda": "Booleano escrito de outro jeito",
+      "decisao": "D02",
+      "ajuste": "a camada só trata `true` como verdadeiro",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-um-*`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-004 src/main/java/almox/rest/ItensResource.java:40 (ativos)",
+        "ROTA-004 src/main/java/almox/rest/ItensResource.java:40 (abaixo_do_minimo)"
+      ]
+    },
+    {
+      "codigo": "A9",
+      "muda": "Parâmetro ou cabeçalho de texto repetido",
+      "decisao": "D02",
+      "ajuste": "a camada usa o mesmo valor que o motor antigo quando o parâmetro se repete",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-repetido-*`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-004 src/main/java/almox/rest/ItensResource.java:40 (texto)",
+        "ROTA-004 src/main/java/almox/rest/ItensResource.java:40 (ordem)"
+      ]
+    },
+    {
+      "codigo": "A14",
+      "muda": "Download que passa de 30 segundos",
+      "decisao": "D02",
+      "ajuste": "a camada não corta o download",
+      "ajusteCxf": "nada a fazer se o download continua com `StreamingOutput`",
+      "provas": "PREENCHER: caso com o maior arquivo que o serviço devolve",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/rest/InventarioResource.java:28"
+      ]
+    },
+    {
+      "codigo": "B1",
+      "muda": "`java.util.Date`",
+      "decisao": "D03",
+      "ajuste": "a camada escreve a data em milissegundos",
+      "ajusteCxf": "configuração de JSON da skill kraken-rotas-cxf",
+      "provas": "casos `*-ok` das rotas com esse campo",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/modelo/Auditoria.java:17 (Auditoria.quando)",
+        "src/main/java/almox/modelo/Item.java:25 (Item.validade)",
+        "src/main/java/almox/modelo/Item.java:27 (Item.criadoEm)",
+        "src/main/java/almox/modelo/Movimento.java:29 (Movimento.quando)",
+        "src/main/java/almox/modelo/Periodo.java:12 (Periodo.inicio)",
+        "src/main/java/almox/modelo/Periodo.java:13 (Periodo.fim)",
+        "src/main/java/almox/rest/ItemDto.java:25 (ItemDto.validade)",
+        "src/main/java/almox/rest/ItemDto.java:26 (ItemDto.criadoEm)",
+        "src/main/java/almox/rest/ItemNovo.java:27 (ItemNovo.validade)"
+      ]
+    },
+    {
+      "codigo": "B5",
+      "muda": "Campo nulo",
+      "decisao": "D03",
+      "ajuste": "`compatibilidade.json=liberty` se o JSON vinha do servidor; sem essa linha se vinha do WAR",
+      "ajusteCxf": "nulos ligados ou desligados na configuração de JSON",
+      "provas": "PREENCHER: caso com um campo nulo na resposta",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "biblioteca do WAR (Json em src/main/java/almox/rest/Json.java)"
+      ]
+    },
+    {
+      "codigo": "B8",
+      "muda": "`ObjectMapper` configurado pelo serviço",
+      "decisao": "D03",
+      "ajuste": "cada opção do `ObjectMapper` antigo em um `JsonMapperBuilderCustomizer`, com a tabela do `references/jackson-3.md` da skill kraken-json",
+      "ajusteCxf": "o mesmo mapper no provider de JSON do CXF, com o pacote `jakarta`",
+      "provas": "casos `*-ok` de todas as rotas com corpo",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/rest/Json.java:23 (setPropertyNamingStrategy)",
+        "src/main/java/almox/rest/Json.java:24 (setSerializationInclusion)",
+        "src/main/java/almox/rest/Json.java:25 (disable FAIL_ON_UNKNOWN_PROPERTIES)",
+        "src/main/java/almox/rest/Json.java:26 (disable WRITE_DATES_AS_TIMESTAMPS)",
+        "src/main/java/almox/rest/Json.java:27 (setDateFormat)"
+      ]
+    },
+    {
+      "codigo": "C1",
+      "muda": "Campo que a classe não conhece",
+      "decisao": "D03",
+      "ajuste": "a camada recusa o campo desconhecido com o status antigo",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-campo-desconhecido`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-005 src/main/java/almox/rest/ItensResource.java:74",
+        "ROTA-009 src/main/java/almox/rest/MovimentosResource.java:40"
+      ]
+    },
+    {
+      "codigo": "C2",
+      "muda": "JSON quebrado, tipo errado, enum inválido ou vazio",
+      "decisao": "D04",
+      "ajuste": "a camada entrega o erro ao tratador do serviço, como antes; sem tratador, sai o status antigo sem corpo",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-json-quebrado`, `*-v-tipo-*`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-005 src/main/java/almox/rest/ItensResource.java:74",
+        "ROTA-009 src/main/java/almox/rest/MovimentosResource.java:40"
+      ]
+    },
+    {
+      "codigo": "C4",
+      "muda": "Texto sobrando depois do JSON",
+      "decisao": "D03",
+      "ajuste": "a camada ignora o texto depois do JSON",
+      "ajusteCxf": "configuração de JSON da skill kraken-rotas-cxf",
+      "provas": "`*-v-texto-depois`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-005 src/main/java/almox/rest/ItensResource.java:74",
+        "ROTA-009 src/main/java/almox/rest/MovimentosResource.java:40"
+      ]
+    },
+    {
+      "codigo": "C5",
+      "muda": "Corpo vazio",
+      "decisao": "D02",
+      "ajuste": "a camada trata o corpo vazio como o motor antigo",
+      "ajusteCxf": "configuração de JSON da skill kraken-rotas-cxf",
+      "provas": "`*-v-corpo-vazio`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-005 src/main/java/almox/rest/ItensResource.java:74",
+        "ROTA-009 src/main/java/almox/rest/MovimentosResource.java:40"
+      ]
+    },
+    {
+      "codigo": "C6",
+      "muda": "Corpo com o texto `null`",
+      "decisao": "D02",
+      "ajuste": "a camada entrega nulo ao método",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-corpo-nulo`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-005 src/main/java/almox/rest/ItensResource.java:74",
+        "ROTA-009 src/main/java/almox/rest/MovimentosResource.java:40"
+      ]
+    },
+    {
+      "codigo": "C14",
+      "muda": "Upload sem `boundary`",
+      "decisao": "D02",
+      "ajuste": "nada a fazer: o pedido está fora da norma, e a mudança vira um desvio para a pessoa aceitar",
+      "ajusteCxf": "nada a fazer",
+      "provas": "nenhum, a não ser que o log de acesso mostre upload sem `boundary`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-003 src/main/java/almox/rest/InventarioResource.java:38"
+      ]
+    },
+    {
+      "codigo": "C15",
+      "muda": "JSON ilegível em rota aberta por outra classe",
+      "decisao": "D02",
+      "ajuste": "`subRecurso = true` no `@ContratoLegado` do controller da classe filha, e uma dúvida para a pessoa: hoje o consumidor recebe 204 sem nada ter sido feito",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-json-quebrado` da rota",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-009 src/main/java/almox/rest/MovimentosResource.java:40"
+      ]
+    },
+    {
+      "codigo": "C16",
+      "muda": "Upload grande, com muitas partes ou com nome de arquivo longo",
+      "decisao": "D02",
+      "ajuste": "limites do multipart no `application.properties`, já na base; se o `server.xml` ou o código tinham um limite, o mesmo número",
+      "ajusteCxf": "`server.tomcat.max-part-count` e `max-part-header-size` altos, já na base",
+      "provas": "`*-v-upload-grande`, `GERAL-v-muitas-partes`, `GERAL-v-nome-longo`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-003 src/main/java/almox/rest/InventarioResource.java:38"
+      ]
+    },
+    {
+      "codigo": "C17",
+      "muda": "Pedido grande recusado antes de ser lido",
+      "decisao": "D02",
+      "ajuste": "`server.tomcat.max-swallow-size=-1`, já na base",
+      "ajusteCxf": "`server.tomcat.max-swallow-size=-1`, já na base",
+      "provas": "não se prova na comparação",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-003 src/main/java/almox/rest/InventarioResource.java:38"
+      ]
+    },
+    {
+      "codigo": "C18",
+      "muda": "Mais de 1.000 parâmetros em um pedido",
+      "decisao": "D02",
+      "ajuste": "`server.tomcat.max-parameter-count=10000`, já na base",
+      "ajusteCxf": "`server.tomcat.max-parameter-count=10000`, já na base",
+      "provas": "`GERAL-v-muitos-parametros`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-003 src/main/java/almox/rest/InventarioResource.java:38"
+      ]
+    },
+    {
+      "codigo": "D1",
+      "muda": "Parâmetro que não veio",
+      "decisao": "D02",
+      "ajuste": "a camada não obriga parâmetro e aplica o padrão antigo",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-sem-*`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-004 src/main/java/almox/rest/ItensResource.java:40 (texto)",
+        "ROTA-004 src/main/java/almox/rest/ItensResource.java:40 (unidade)",
+        "ROTA-004 src/main/java/almox/rest/ItensResource.java:40 (ativos)",
+        "ROTA-004 src/main/java/almox/rest/ItensResource.java:40 (abaixo_do_minimo)",
+        "ROTA-008 src/main/java/almox/rest/MovimentosResource.java:31 (periodo)"
+      ]
+    },
+    {
+      "codigo": "D2",
+      "muda": "Valor que não converte",
+      "decisao": "D02",
+      "ajuste": "a camada devolve o status antigo para valor que não converte",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-invalido-*`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-001 src/main/java/almox/rest/AuditoriaResource.java:24 (limite)",
+        "ROTA-004 src/main/java/almox/rest/ItensResource.java:40 (unidade)",
+        "ROTA-004 src/main/java/almox/rest/ItensResource.java:40 (ativos)",
+        "ROTA-004 src/main/java/almox/rest/ItensResource.java:40 (abaixo_do_minimo)",
+        "ROTA-004 src/main/java/almox/rest/ItensResource.java:40 (pagina)",
+        "ROTA-004 src/main/java/almox/rest/ItensResource.java:40 (tamanho)",
+        "ROTA-008 src/main/java/almox/rest/MovimentosResource.java:31 (periodo)"
+      ]
+    },
+    {
+      "codigo": "D3",
+      "muda": "Número vazio, como `pagina=`",
+      "decisao": "D02",
+      "ajuste": "a camada lê número vazio como antes",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-vazio-*`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-001 src/main/java/almox/rest/AuditoriaResource.java:24 (limite)",
+        "ROTA-004 src/main/java/almox/rest/ItensResource.java:40 (pagina)",
+        "ROTA-004 src/main/java/almox/rest/ItensResource.java:40 (tamanho)"
+      ]
+    },
+    {
+      "codigo": "D4",
+      "muda": "Enum vazio ou em minúsculas",
+      "decisao": "D02",
+      "ajuste": "a camada converte o enum como antes",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-caixa-*`, `*-v-invalido-*`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-004 src/main/java/almox/rest/ItensResource.java:40 (unidade)"
+      ]
+    },
+    {
+      "codigo": "D5",
+      "muda": "Tipo próprio com `fromString`",
+      "decisao": "D02",
+      "ajuste": "a camada acha o `fromString`, o `valueOf` ou o construtor",
+      "ajusteCxf": "nada a fazer",
+      "provas": "casos `*-ok` das rotas com esse parâmetro",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-008 src/main/java/almox/rest/MovimentosResource.java:31 (periodo)"
+      ]
+    },
+    {
+      "codigo": "D8",
+      "muda": "Número com espaço ou em hexadecimal",
+      "decisao": "D02",
+      "ajuste": "a camada recusa espaço e hexadecimal, como antes",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-espaco-*`, `*-v-hexa-*`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-001 src/main/java/almox/rest/AuditoriaResource.java:24 (limite)",
+        "ROTA-004 src/main/java/almox/rest/ItensResource.java:40 (pagina)",
+        "ROTA-004 src/main/java/almox/rest/ItensResource.java:40 (tamanho)"
+      ]
+    },
+    {
+      "codigo": "D9",
+      "muda": "Texto vazio com valor padrão",
+      "decisao": "D02",
+      "ajuste": "a camada mantém o texto vazio e não aplica o padrão",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-vazio-*`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-004 src/main/java/almox/rest/ItensResource.java:40 (ordem)"
+      ]
+    },
+    {
+      "codigo": "D10",
+      "muda": "`Boolean`, `Date` e `Character` como parâmetro",
+      "decisao": "D02",
+      "ajuste": "a camada converte como antes",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-vazio-*`, `*-v-invalido-*`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-004 src/main/java/almox/rest/ItensResource.java:40 (ativos)"
+      ]
+    },
+    {
+      "codigo": "F2",
+      "muda": "Método `void`",
+      "decisao": "D02",
+      "ajuste": "a camada responde 204",
+      "ajusteCxf": "nada a fazer",
+      "provas": "casos `*-ok` da rota",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-006 src/main/java/almox/rest/ItensResource.java:81"
+      ]
+    },
+    {
+      "codigo": "F3",
+      "muda": "Cabeçalho `Location`",
+      "decisao": "D02",
+      "ajuste": "a camada completa o endereço do `Location`",
+      "ajusteCxf": "nada a fazer",
+      "provas": "casos `*-ok` da rota",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/rest/ItensResource.java:78",
+        "src/main/java/almox/rest/MovimentosResource.java:44"
+      ]
+    },
+    {
+      "codigo": "F11",
+      "muda": "Texto padrão das validações",
+      "decisao": "D04",
+      "ajuste": "textos do motor antigo em `ValidationMessages.properties`, da skill kraken-base-spring",
+      "ajusteCxf": "textos do motor antigo em `ValidationMessages.properties`, da skill kraken-base-spring",
+      "provas": "PREENCHER: caso que viola cada regra com texto padrão",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/rest/ItemNovo.java:14",
+        "src/main/java/almox/rest/ItemNovo.java:17",
+        "src/main/java/almox/rest/ItemNovo.java:20",
+        "src/main/java/almox/rest/ItemNovo.java:22",
+        "src/main/java/almox/rest/ItemNovo.java:25",
+        "ROTA-005 src/main/java/almox/rest/ItensResource.java:74 (corpo)"
+      ]
+    },
+    {
+      "codigo": "F16",
+      "muda": "Presença do Spring Security",
+      "decisao": "D08",
+      "ajuste": "",
+      "ajusteCxf": "",
+      "provas": "PREENCHER: caso sem credencial e caso sem o papel exigido",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "o serviço antigo tem segurança declarada; confira filtros e papéis"
+      ]
+    },
+    {
+      "codigo": "F17",
+      "muda": "`Content-Disposition` que ninguém pediu",
+      "decisao": "D02",
+      "ajuste": "a camada não deixa o cabeçalho sair",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-ponto-*`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-006 src/main/java/almox/rest/ItensResource.java:81 (codigo)",
+        "ROTA-007 src/main/java/almox/rest/ItensResource.java:59 (codigo)"
+      ]
+    },
+    {
+      "codigo": "F19",
+      "muda": "Caminho do campo no erro de validação",
+      "decisao": "D04",
+      "ajuste": "`ErrosComoAntes.caminho(violacao)`, da camada, devolve o caminho antigo, com `arg0`",
+      "ajusteCxf": "compilar sem `-parameters`",
+      "provas": "PREENCHER: caso que viola uma regra em um campo do corpo",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/rest/ValidacaoMapper.java:20"
+      ]
+    },
+    {
+      "codigo": "F22",
+      "muda": "Erro que já leva a resposta pronta",
+      "decisao": "D04",
+      "ajuste": "`throw new RespostaPronta(resposta)`, da camada; nas filhas, com `.daClasse(...)`",
+      "ajusteCxf": "nada a fazer",
+      "provas": "PREENCHER: caso que provoca cada erro com resposta pronta",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/rest/InventarioResource.java:49"
+      ]
+    },
+    {
+      "codigo": "F26",
+      "muda": "`ETag` e `Last-Modified`",
+      "decisao": "D02",
+      "ajuste": "a camada não responde 304 sozinha",
+      "ajusteCxf": "nada a fazer",
+      "provas": "PREENCHER: caso com `If-None-Match` igual ao `ETag` gravado",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/rest/ItensResource.java:67",
+        "src/main/java/almox/rest/ItensResource.java:69"
+      ]
+    },
+    {
+      "codigo": "F32",
+      "muda": "Cabeçalho posto por filtro de resposta",
+      "decisao": "D08",
+      "ajuste": "`FiltroDeResposta`, da camada",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`GERAL-v-rota-inexistente` e casos `*-ok` de todas as rotas",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/rest/CorsFilter.java:8 (CorsFilter)"
+      ]
+    },
+    {
+      "codigo": "F33",
+      "muda": "Senha conferida pelo servidor",
+      "decisao": "D08",
+      "ajuste": "peças da skill kraken-seguranca, com uma linha para cada regra do `web.xml`",
+      "ajusteCxf": "peças da skill kraken-seguranca, com uma linha para cada regra do `web.xml`",
+      "provas": "PREENCHER: em uma rota protegida, casos com usuário certo, sem o papel, com senha errada e sem senha",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/webapp/WEB-INF/web.xml (/api/auditoria/*)",
+        "src/main/webapp/WEB-INF/web.xml (/api/itens/*)"
+      ]
+    },
+    {
+      "codigo": "F34",
+      "muda": "Papel e verbo trocado",
+      "decisao": "D08",
+      "ajuste": "`verboTrocadoPassa()` ou `verboTrocadoConfere()`, conforme a resposta da pessoa",
+      "ajusteCxf": "`verboTrocadoPassa()` ou `verboTrocadoConfere()`, conforme a resposta da pessoa",
+      "provas": "PREENCHER: caso com `X-HTTP-Method-Override` em rota com regra que cita verbo",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/webapp/WEB-INF/web.xml (/api/auditoria/*)",
+        "src/main/webapp/WEB-INF/web.xml (/api/itens/*)"
+      ]
+    },
+    {
+      "codigo": "F35",
+      "muda": "Cookie de sessão do servidor",
+      "decisao": "D08",
+      "ajuste": "nada a fazer: o cookie não existe no serviço novo, e isso é um desvio para a pessoa aceitar depois de contar quem usa",
+      "ajusteCxf": "nada a fazer: o cookie não existe no serviço novo, e isso é um desvio para a pessoa aceitar depois de contar quem usa",
+      "provas": "PREENCHER: caso com usuário e senha certos",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/webapp/WEB-INF/web.xml (/api/auditoria/*)",
+        "src/main/webapp/WEB-INF/web.xml (/api/itens/*)"
+      ]
+    },
+    {
+      "codigo": "F36",
+      "muda": "Servidor que aparece no `Location`",
+      "decisao": "D02",
+      "ajuste": "nada a fazer: o endereço passa a trazer o nome que o consumidor chamou. Escrever em `duvidas.md` a pergunta: qual nome aparece no `Location` em produção?",
+      "ajusteCxf": "nada a fazer",
+      "provas": "casos `*-ok` das rotas com `Location` ou `Link`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/rest/ItensResource.java:51",
+        "src/main/java/almox/rest/ItensResource.java:54",
+        "src/main/java/almox/rest/ItensResource.java:78",
+        "src/main/java/almox/rest/MovimentosResource.java:44"
+      ]
+    },
+    {
+      "codigo": "F37",
+      "muda": "Endereço e cabeçalho montados pelas classes do JAX-RS",
+      "decisao": "D02",
+      "ajuste": "`EnderecoDoPedido`, da camada, no lugar do `UriInfo`; nos outros cabeçalhos, o texto copiado da gravação",
+      "ajusteCxf": "nada a fazer",
+      "provas": "casos `*-ok` das rotas com esses cabeçalhos",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/rest/ItensResource.java:51",
+        "src/main/java/almox/rest/ItensResource.java:54",
+        "src/main/java/almox/rest/ItensResource.java:64",
+        "src/main/java/almox/rest/ItensResource.java:78",
+        "src/main/java/almox/rest/MovimentosResource.java:44"
+      ]
+    },
+    {
+      "codigo": "F38",
+      "muda": "Cabeçalhos da resposta com mais de 8 KB",
+      "decisao": "D02",
+      "ajuste": "`server.tomcat.max-http-response-header-size=64KB`, já na base",
+      "ajusteCxf": "`server.tomcat.max-http-response-header-size=64KB`, já na base",
+      "provas": "não se prova na comparação, a não ser em rota que devolve a consulta no `Link`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/rest/ItensResource.java:51",
+        "src/main/java/almox/rest/ItensResource.java:54"
+      ]
+    },
+    {
+      "codigo": "G3",
+      "muda": "Texto convertido sem dizer o charset",
+      "decisao": "D10",
+      "ajuste": "charset escrito no código, igual ao do Ambiente da gravação",
+      "ajusteCxf": "charset escrito no código, igual ao do Ambiente da gravação",
+      "provas": "PREENCHER: caso com acento",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/rest/InventarioResource.java:46",
+        "src/main/java/almox/rest/InventarioResource.java:61",
+        "src/main/java/almox/rest/InventarioResource.java:63"
+      ]
+    },
+    {
+      "codigo": "G7",
+      "muda": "Horário de verão que não existe mais",
+      "decisao": "D10",
+      "ajuste": "",
+      "ajusteCxf": "",
+      "provas": "PREENCHER: caso com data entre novembro e fevereiro",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/rest/Json.java:28",
+        "liberty/jvm.options"
+      ]
+    },
+    {
+      "codigo": "G8",
+      "muda": "Partes que saíram do Java",
+      "decisao": "D06",
+      "ajuste": "dependências `jakarta` da skill kraken-base-spring",
+      "ajusteCxf": "dependências `jakarta` da skill kraken-base-spring",
+      "provas": "`mvn package` termina sem erro",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/rest/ItemDto.java:7",
+        "src/main/java/almox/rest/ItemDto.java:8",
+        "src/main/java/almox/rest/ItemDto.java:9",
+        "src/main/java/almox/rest/ItemDto.java:10",
+        "src/main/java/almox/rest/ItemDto.java:11",
+        "src/main/java/almox/rest/ItensResource.java:8",
+        "src/main/java/almox/rest/ListaDeItens.java:4",
+        "src/main/java/almox/rest/ListaDeItens.java:5",
+        "src/main/java/almox/rest/ListaDeItens.java:6",
+        "src/main/java/almox/rest/ListaDeItens.java:7",
+        "src/main/java/almox/rest/ListaDeItens.java:8"
+      ]
+    },
+    {
+      "codigo": "H4",
+      "muda": "Transação que o EJB abria sozinho",
+      "decisao": "D05",
+      "ajuste": "`@Transactional` na classe",
+      "ajusteCxf": "`@Transactional` na classe",
+      "provas": "PREENCHER: caso que grava, força o erro e lê de novo",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/servico/Estoque.java:18 (Estoque)",
+        "src/main/java/almox/servico/Importacao.java:16 (Importacao)",
+        "src/main/java/almox/servico/Registro.java:11 (Registro)"
+      ]
+    },
+    {
+      "codigo": "H7",
+      "muda": "Exceção que sai de um EJB",
+      "decisao": "D05",
+      "ajuste": "`@EjbAntigo` e `EjbException`, da skill kraken-integracoes, se o código trata `EJBException` ou se a gravação do erro mostra 500",
+      "ajusteCxf": "`@EjbAntigo` e `EjbException`, da skill kraken-integracoes, se o código trata `EJBException` ou se a gravação do erro mostra 500",
+      "provas": "PREENCHER: caso que força a exceção dentro do EJB",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/servico/Importacao.java:52 (EJBException)",
+        "src/main/java/almox/rest/EjbMapper.java:13 (EJBException)"
+      ]
+    },
+    {
+      "codigo": "H9",
+      "muda": "Isolamento da transação",
+      "decisao": "D07",
+      "ajuste": "",
+      "ajusteCxf": "",
+      "provas": "PREENCHER: como o isolamento é conferido (application.properties e teste de integração)",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "liberty/server.xml (jdbc/almox, isolationLevel TRANSACTION_READ_COMMITTED)"
+      ]
+    },
+    {
+      "codigo": "H10",
+      "muda": "Quantidade de conexões com o banco",
+      "decisao": "D07",
+      "ajuste": "",
+      "ajusteCxf": "",
+      "provas": "rodada de chamadas ao mesmo tempo; PREENCHER: tempo com o mesmo número de conexões",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "liberty/server.xml (jdbc/almox, maxPoolSize 8)"
+      ]
+    },
+    {
+      "codigo": "H11",
+      "muda": "Valor ou `DataSource` buscado por JNDI",
+      "decisao": "D07",
+      "ajuste": "valor em `application.properties`, lido com `@Value` ou `@ConfigurationProperties`",
+      "ajusteCxf": "valor em `application.properties`, lido com `@Value` ou `@ConfigurationProperties`",
+      "provas": "todos os casos: o serviço sobe e responde",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/rest/ItensResource.java:35 (ItensResource.tamanhoMaximo)",
+        "liberty/server.xml (jndiEntry)"
+      ]
+    },
+    {
+      "codigo": "H13",
+      "muda": "Motor do JPA",
+      "decisao": "D07",
+      "ajuste": "manter o EclipseLink, com a peça `assets/eclipselink` da skill kraken-integracoes",
+      "ajusteCxf": "manter o EclipseLink, com a peça `assets/eclipselink` da skill kraken-integracoes",
+      "provas": "casos `*-ok` das rotas que leem do banco, e um com coluna `CHAR`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/servico/Estoque.java:22",
+        "src/main/java/almox/servico/Registro.java:13"
+      ]
+    }
+  ],
+  "saidas": [],
+  "extensoesJaxrs": [
+    {
+      "classe": "CorsFilter",
+      "contratos": [
+        "ContainerResponseFilter"
+      ],
+      "anotacoes": [
+        "Provider"
+      ],
+      "arquivo": "src/main/java/almox/rest/CorsFilter.java",
+      "emUso": "sim"
+    },
+    {
+      "classe": "EjbMapper",
+      "contratos": [
+        "ExceptionMapper<EJBException>"
+      ],
+      "anotacoes": [
+        "Provider"
+      ],
+      "arquivo": "src/main/java/almox/rest/EjbMapper.java",
+      "emUso": "sim"
+    },
+    {
+      "classe": "ItemNaoEncontradoMapper",
+      "contratos": [
+        "ExceptionMapper<ItemNaoEncontrado>"
+      ],
+      "anotacoes": [
+        "Provider"
+      ],
+      "arquivo": "src/main/java/almox/rest/ItemNaoEncontradoMapper.java",
+      "emUso": "sim"
+    },
+    {
+      "classe": "PeriodoConverter",
+      "contratos": [
+        "ParamConverterProvider"
+      ],
+      "anotacoes": [
+        "Provider"
+      ],
+      "arquivo": "src/main/java/almox/rest/PeriodoConverter.java",
+      "emUso": "sim"
+    },
+    {
+      "classe": "ValidacaoMapper",
+      "contratos": [
+        "ExceptionMapper<ConstraintViolationException>"
+      ],
+      "anotacoes": [
+        "Provider"
+      ],
+      "arquivo": "src/main/java/almox/rest/ValidacaoMapper.java",
+      "emUso": "sim"
+    }
+  ],
+  "configuracao": {
+    "liberty/jvm.options": [
+      "-Duser.timezone=America/Sao_Paulo",
+      "-Duser.language=pt",
+      "-Duser.country=BR",
+      "-Xmx384m",
+      "-Dfile.encoding=ISO-8859-1"
+    ],
+    "contexto": "/almoxarifado",
+    "liberty/server.xml": {
+      "features": [
+        "jaxrs-2.0",
+        "cdi-1.2",
+        "ejbLite-3.2",
+        "jpa-2.1",
+        "jdbc-4.1",
+        "jndi-1.0",
+        "beanValidation-1.1",
+        "appSecurity-2.0"
+      ],
+      "elementos": {
+        "application": 1,
+        "basicRegistry": 1,
+        "dataSource": 1,
+        "featureManager": 1,
+        "httpEndpoint": 1,
+        "jndiEntry": 1,
+        "library": 1,
+        "webContainer": 1
+      },
+      "parentLast": true,
+      "bancos": [
+        {
+          "nome": "jdbc/almox",
+          "banco": "derby.embedded",
+          "maxPoolSize": "8",
+          "connectionTimeout": "5s",
+          "isolationLevel": "TRANSACTION_READ_COMMITTED"
+        }
+      ]
+    },
+    "pom.xml": {
+      "empacotamento": "war",
+      "maven.compiler.source": "1.8",
+      "maven.compiler.target": "1.8",
+      "dependencias": [
+        "javax:javaee-api:7.0:provided",
+        "com.ibm.websphere.appserver.api:com.ibm.websphere.appserver.api.jaxrs20:1.0.17:provided",
+        "com.fasterxml.jackson.jaxrs:jackson-jaxrs-json-provider:2.8.11:compile",
+        "org.apache.derby:derby:10.14.2.0:provided",
+        "junit:junit:4.12:test",
+        "org.mockito:mockito-core:1.10.19:test",
+        "org.glassfish:javax.el:3.0.0:test"
+      ]
+    },
+    "src/main/webapp/WEB-INF/web.xml": {
+      "security-constraint": 2,
+      "protegido": [
+        {
+          "enderecos": [
+            "/api/auditoria/*"
+          ],
+          "verbos": "todos",
+          "papeis": [
+            "gestor"
+          ]
+        },
+        {
+          "enderecos": [
+            "/api/itens/*"
+          ],
+          "verbos": [
+            "DELETE"
+          ],
+          "papeis": [
+            "gestor"
+          ]
+        }
+      ],
+      "auth-method": "BASIC"
+    },
+    "outrosArquivos": {
+      "src/main/resources/META-INF/persistence.xml": "presente",
+      "src/main/webapp/WEB-INF/beans.xml": "presente"
+    }
+  },
+  "imports": {
+    "com.fasterxml.jackson": 8,
+    "com.ibm": 2,
+    "javax.annotation": 1,
+    "javax.ejb": 14,
+    "javax.enterprise": 3,
+    "javax.persistence": 34,
+    "javax.validation": 12,
+    "javax.ws.rs": 70,
+    "javax.xml.bind": 10
+  },
+  "anotacoes": {
+    "EJB": [
+      "src/main/java/almox/rest/AuditoriaResource.java:21",
+      "src/main/java/almox/rest/InventarioResource.java:33",
+      "src/main/java/almox/rest/InventarioResource.java:35",
+      "src/main/java/almox/rest/ItensResource.java:33",
+      "src/main/java/almox/servico/Estoque.java:24",
+      "src/main/java/almox/servico/Importacao.java:19"
+    ],
+    "Entity": [
+      "src/main/java/almox/modelo/Auditoria.java:12",
+      "src/main/java/almox/modelo/Item.java:15",
+      "src/main/java/almox/modelo/Movimento.java:17"
+    ],
+    "JsonFormat": [
+      "src/main/java/almox/rest/ItemNovo.java:27"
+    ],
+    "JsonProperty": [
+      "src/main/java/almox/rest/ItemDto.java:22"
+    ],
+    "PersistenceContext": [
+      "src/main/java/almox/servico/Estoque.java:22",
+      "src/main/java/almox/servico/Registro.java:13"
+    ],
+    "Produces": [
+      "src/main/java/almox/rest/AuditoriaResource.java:25",
+      "src/main/java/almox/rest/InventarioResource.java:41",
+      "src/main/java/almox/rest/InventarioResource.java:54",
+      "src/main/java/almox/rest/ItensResource.java:31",
+      "src/main/java/almox/rest/Json.java:18",
+      "src/main/java/almox/rest/MovimentosResource.java:19"
+    ],
+    "RequestScoped": [
+      "src/main/java/almox/rest/AuditoriaResource.java:19",
+      "src/main/java/almox/rest/InventarioResource.java:31",
+      "src/main/java/almox/rest/ItensResource.java:30"
+    ],
+    "Resource": [
+      "src/main/java/almox/rest/ItensResource.java:35"
+    ],
+    "Stateless": [
+      "src/main/java/almox/servico/Estoque.java:18",
+      "src/main/java/almox/servico/Importacao.java:16",
+      "src/main/java/almox/servico/Registro.java:11"
+    ],
+    "TransactionAttribute": [
+      "src/main/java/almox/servico/Importacao.java:17",
+      "src/main/java/almox/servico/Registro.java:17"
+    ],
+    "XmlAccessorType": [
+      "src/main/java/almox/rest/ItemDto.java:14",
+      "src/main/java/almox/rest/ListaDeItens.java:11"
+    ],
+    "XmlAttribute": [
+      "src/main/java/almox/rest/ItemDto.java:16",
+      "src/main/java/almox/rest/ListaDeItens.java:13"
+    ],
+    "XmlElement": [
+      "src/main/java/almox/rest/ItemDto.java:23",
+      "src/main/java/almox/rest/ListaDeItens.java:15"
+    ],
+    "XmlRootElement": [
+      "src/main/java/almox/rest/ItemDto.java:13",
+      "src/main/java/almox/rest/ListaDeItens.java:10"
+    ]
+  },
+  "riscos": {
+    "Classe do WebSphere (não existe fora do Liberty)": [
+      "src/main/java/almox/rest/InventarioResource.java:7",
+      "src/main/java/almox/rest/InventarioResource.java:8"
+    ]
+  },
+  "avisos": []
+}

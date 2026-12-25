@@ -1,0 +1,22 @@
+{
+  "caso": "ROTA-001-outro-esquema",
+  "pedido": "e8774de4e861362007c21256dda195b05ca342b3fcaedf8f1ab6610d1e8fd088",
+  "chamada": "GET /almoxarifado/api/auditoria",
+  "status": 401,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ],
+    "www-authenticate": [
+      "Basic realm=\"Almoxarifado\""
+    ]
+  },
+  "corpo": "",
+  "mudaDepois": false
+}

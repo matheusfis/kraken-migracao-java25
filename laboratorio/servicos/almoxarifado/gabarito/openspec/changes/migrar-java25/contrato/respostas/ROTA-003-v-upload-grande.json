@@ -1,0 +1,21 @@
+{
+  "caso": "ROTA-003-v-upload-grande",
+  "pedido": "9f72ed068a037bdf9fc1b60f80e69d01acb4e8ae9065aec2f4d4c3a042bd9b1d",
+  "chamada": "POST /almoxarifado/api/inventario/importacao",
+  "status": 200,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:48 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"lidas\":1,\"rejeitadas\":[{\"linha\":1,\"motivo\":\"FORMATO\"}],\"aplicadas\":0}"
+}

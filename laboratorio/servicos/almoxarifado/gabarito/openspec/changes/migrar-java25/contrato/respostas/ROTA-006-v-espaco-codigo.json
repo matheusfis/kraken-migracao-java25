@@ -1,0 +1,21 @@
+{
+  "caso": "ROTA-006-v-espaco-codigo",
+  "pedido": "bf4292cbfc662baccdd572751d18b5b9917ef4edc9e075bba08023765adf311c",
+  "chamada": "DELETE /almoxarifado/api/itens/LUV-0048%20",
+  "status": 401,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ],
+    "www-authenticate": [
+      "Basic realm=\"Almoxarifado\""
+    ]
+  },
+  "corpo": ""
+}

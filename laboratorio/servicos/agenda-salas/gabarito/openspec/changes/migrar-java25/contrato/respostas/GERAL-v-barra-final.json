@@ -1,0 +1,31 @@
+{
+  "caso": "GERAL-v-barra-final",
+  "pedido": "892e373a9ac80ca96c2368a78ae8b81f637430248f727095fb3e34244a66fdf3",
+  "chamada": "GET /agenda/v1/reservas/RSV-1/",
+  "status": 200,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "208"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:32 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "fc9f9d9f-60fc-425c-a833-d3b603463c20"
+    ]
+  },
+  "corpo": "{\"fim\":1930917600000,\"salaId\":1,\"inicio\":1930910400000,\"responsavel\":\"Marina Araújo\",\"observacao\":\"Café para 8 pessoas\",\"codigo\":\"RSV-1\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":240.00,\"percentualDesconto\":0.0}",
+  "mudaDepois": false
+}

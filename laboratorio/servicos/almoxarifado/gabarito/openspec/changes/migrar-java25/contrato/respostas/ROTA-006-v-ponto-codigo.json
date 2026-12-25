@@ -1,0 +1,21 @@
+{
+  "caso": "ROTA-006-v-ponto-codigo",
+  "pedido": "59408aee23f0caecc1bfe9e320b9138c9572610dbb7d22b000ebcac8e05e8f40",
+  "chamada": "DELETE /almoxarifado/api/itens/LUV-0048.pdf",
+  "status": 401,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ],
+    "www-authenticate": [
+      "Basic realm=\"Almoxarifado\""
+    ]
+  },
+  "corpo": ""
+}

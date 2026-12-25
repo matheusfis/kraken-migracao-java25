@@ -1,0 +1,25 @@
+{
+  "caso": "ROTA-007-nao-existe-em-frances",
+  "pedido": "c5bfe68ff88ec06795107264d6cac727246c2116ee2d8ff7383cd5e91439a122",
+  "chamada": "GET /almoxarifado/api/itens/XXX-0000",
+  "status": 404,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:46 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"codigo\":\"item.naoEncontrado\",\"mensagem\":\"Item XXX-0000 não encontrado\"}",
+  "mudaDepois": false
+}

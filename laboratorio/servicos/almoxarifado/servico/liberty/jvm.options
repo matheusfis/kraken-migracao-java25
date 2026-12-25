@@ -1,0 +1,5 @@
+-Duser.timezone=America/Sao_Paulo
+-Duser.language=pt
+-Duser.country=BR
+-Xmx384m
+-Dfile.encoding=ISO-8859-1

@@ -1,0 +1,33 @@
+{
+  "caso": "ROTA-001-v-vazio-inicio",
+  "pedido": "869f29a414eb781efa067c35844413a10f4ca125367d3ce6c7bf4f7496006ba4",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 422,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "109"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:31 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "610752af-a1a0-4534-90d1-72ee83187448"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"Confira os campos\",\"detalhes\":[\"criar.arg0.inicio: may not be null\"],\"codigo\":\"PEDIDO_INVALIDO\"}",
+  "gerados": [
+    "cabecalho:x-rastreio"
+  ]
+}

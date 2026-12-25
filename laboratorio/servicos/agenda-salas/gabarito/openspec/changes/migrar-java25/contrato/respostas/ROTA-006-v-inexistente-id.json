@@ -1,0 +1,28 @@
+{
+  "caso": "ROTA-006-v-inexistente-id",
+  "pedido": "5312d2abed53c9746275dd8041441f22a1502275f2924a2eb827e37bd1caf0d2",
+  "chamada": "GET /agenda/v1/salas/999999999",
+  "status": 204,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:32 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "d9b9f612-290c-4eec-a6f4-080a6e3af162"
+    ]
+  },
+  "corpo": "",
+  "mudaDepois": false
+}

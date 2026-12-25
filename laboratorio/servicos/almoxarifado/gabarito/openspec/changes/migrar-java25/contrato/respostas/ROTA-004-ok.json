@@ -1,0 +1,25 @@
+{
+  "caso": "ROTA-004-ok",
+  "pedido": "ce89a63947be8463aac284aea754ea4c5a37816b41432e9a885f69cbd0c5551a",
+  "chamada": "GET /almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=3",
+  "status": 200,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:46 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ],
+    "x-total": [
+      "1"
+    ]
+  },
+  "corpo": "{\"total\":1,\"itens\":[{\"codigo\":\"TIN-0024\",\"descricao\":\"Tinta acrílica branca\",\"unidade\":\"UN\",\"saldo\":4.000,\"minimo\":10.000,\"validade\":\"2027-01-31T00:00:00-0300\",\"criado_em\":\"2025-05-02T14:05:12-0300\",\"ativo\":true,\"abaixo_do_minimo\":true,\"versao\":1,\"preco_medio\":89.5000}]}",
+  "mudaDepois": true
+}

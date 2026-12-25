@@ -1,0 +1,38 @@
+{
+  "caso": "ROTA-001-balcao-pequena",
+  "pedido": "c2ada64c06d1dcb109e7fdb7d2560e8caa4a0bf89d299ff24017a84792dbfc7b",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 201,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "220"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:30 GMT"
+    ],
+    "location": [
+      "{base}/agenda/v1/reservas/RSV-1005"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "ebcb8114-373b-421e-8ec9-7fb7b9b2a137"
+    ]
+  },
+  "corpo": "{\"fim\":1936371600000,\"avisos\":[\"Sala Aroeira tem só 4 lugares\"],\"salaId\":4,\"inicio\":1936364400000,\"responsavel\":\"Ana Conceição\",\"codigo\":\"RSV-1005\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":160.00,\"percentualDesconto\":0.0}",
+  "gerados": [
+    "cabecalho:location",
+    "cabecalho:x-rastreio",
+    "$.codigo"
+  ]
+}

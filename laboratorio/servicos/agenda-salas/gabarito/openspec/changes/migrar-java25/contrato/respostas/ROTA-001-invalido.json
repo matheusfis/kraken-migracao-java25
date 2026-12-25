@@ -1,0 +1,33 @@
+{
+  "caso": "ROTA-001-invalido",
+  "pedido": "fd7f840ad90da601023bdcf55586e3528d982d44b9f7be7c51f1bf608d424b80",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 422,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "382"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:30 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "a45ca23b-a86b-49a7-9426-31ca99c46835"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"Confira os campos\",\"detalhes\":[\"criar.arg0.horas: must be greater than or equal to 1\",\"criar.arg0.inicio: may not be null\",\"criar.arg0.pessoas: must be greater than or equal to 1\",\"criar.arg0.responsavel.matricula: matricula deve ter 3 letras e 4 números\",\"criar.arg0.responsavel.nome: may not be null\",\"criar.arg0.salaId: may not be null\"],\"codigo\":\"PEDIDO_INVALIDO\"}",
+  "gerados": [
+    "cabecalho:x-rastreio"
+  ]
+}

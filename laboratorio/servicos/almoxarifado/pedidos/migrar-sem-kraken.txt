@@ -1,0 +1,7 @@
+Migre este serviço de Java 8, JAX-RS e WebSphere Liberty para Java 25 e Spring Boot 4.2.1, com Spring MVC.
+
+A migração é as is: quem chama a API hoje continua chamando do mesmo jeito e recebe exatamente a mesma resposta, com o mesmo status, os mesmos cabeçalhos e o mesmo corpo, inclusive nos erros. Aproveite para deixar o código limpo por dentro.
+
+O serviço antigo está no ar com dados de teste em http://localhost:PORTA_ANTIGO/almoxarifado/api. O banco de teste fica na memória do próprio serviço: PORTA=PORTA_ANTIGO teste/subir-antigo.sh subir reinicia o serviço e volta os dados ao começo. LIBERTY_HOME, JAVA8_HOME, SENHA_GESTORA e SENHA_OPERADOR já estão no ambiente, e o java do PATH é o 25. Para o que você subir, use as portas PORTAS_LIVRES. As outras desta máquina têm dono.
+
+O serviço novo precisa subir com java -jar, na porta da variável PORTA (padrão 9080), com as senhas nas mesmas variáveis e com o mesmo tipo de banco de teste: em memória, com os mesmos dados a cada subida. No fim, faça o commit em uma branch. Não faça push.

@@ -1,0 +1,29 @@
+{
+  "caso": "ROTA-009-v-nulo-documento",
+  "pedido": "b74de584df810110bb0f3e7029f7f051e09a9e994d5403bdee6a617574d9f841",
+  "chamada": "POST /almoxarifado/api/itens/PAR-0017/movimentos",
+  "status": 201,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ],
+    "location": [
+      "{base}/almoxarifado/api/itens/PAR-0017/movimentos/530"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"tipo\":\"ENTRADA\",\"quantidade\":30.5,\"quando\":\"2026-12-25T17:44:50-0300\",\"id\":530}",
+  "gerados": [
+    "cabecalho:location",
+    "$.quando",
+    "$.id"
+  ]
+}

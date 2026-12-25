@@ -1,0 +1,22 @@
+{
+  "caso": "ROTA-001-senha-errada",
+  "pedido": "e5d60dbfc530855b9cf03def17366ba81b40c429f3b4c040c3d2c4fd1f397f14",
+  "chamada": "GET /almoxarifado/api/auditoria",
+  "status": 401,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ],
+    "www-authenticate": [
+      "Basic realm=\"Almoxarifado\""
+    ]
+  },
+  "corpo": "",
+  "mudaDepois": false
+}

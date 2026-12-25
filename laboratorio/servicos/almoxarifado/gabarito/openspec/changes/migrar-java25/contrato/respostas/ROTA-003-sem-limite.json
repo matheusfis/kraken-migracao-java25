@@ -1,0 +1,21 @@
+{
+  "caso": "ROTA-003-sem-limite",
+  "pedido": "05573fbf1102005cff91d5779816b31669b7f543cfe11cee50bacd8c280b7bcd",
+  "chamada": "POST /almoxarifado/api/inventario/importacao",
+  "status": 200,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:50 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"lidas\":1,\"rejeitadas\":[],\"aplicadas\":1}"
+}

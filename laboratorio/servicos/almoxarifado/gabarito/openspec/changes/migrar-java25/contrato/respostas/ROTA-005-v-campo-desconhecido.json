@@ -1,0 +1,24 @@
+{
+  "caso": "ROTA-005-v-campo-desconhecido",
+  "pedido": "a3aae1475482eb29e31b203a4633e2a554bf85f50f44998723df1f9b73909399",
+  "chamada": "POST /almoxarifado/api/itens",
+  "status": 409,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"codigo\":\"codigo.repetido\",\"mensagem\":\"Já existe um item com o código BRO-0062\"}"
+}

@@ -1,0 +1,21 @@
+{
+  "caso": "ROTA-003-nome-longo",
+  "pedido": "088c80ce4c007762bb73d818b2d5e9bfb98db37906ca2a2bb915bd6d31914e6e",
+  "chamada": "POST /almoxarifado/api/inventario/importacao",
+  "status": 200,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"lidas\":1,\"rejeitadas\":[],\"aplicadas\":1}"
+}

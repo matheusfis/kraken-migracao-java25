@@ -1,0 +1,24 @@
+{
+  "caso": "ROTA-009-sem-tipo",
+  "pedido": "7a6e35c907dc3d3adcd33185158c3567b0273eed181b63cf6a0a1efb3e8f20da",
+  "chamada": "POST /almoxarifado/api/itens/PAR-0017/movimentos",
+  "status": 500,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"codigo\":\"interno\",\"mensagem\":\"Erro interno\"}"
+}

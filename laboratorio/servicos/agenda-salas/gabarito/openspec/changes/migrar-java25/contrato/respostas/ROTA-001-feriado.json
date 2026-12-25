@@ -1,0 +1,38 @@
+{
+  "caso": "ROTA-001-feriado",
+  "pedido": "e753f70dce9841eee41c4e27419955a267401903bfdfc9a6ec55ac1f2a8ee39f",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 201,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "209"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:30 GMT"
+    ],
+    "location": [
+      "{base}/agenda/v1/reservas/RSV-1002"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "239671e9-a89e-4c87-9f9f-b793c413acf7"
+    ]
+  },
+  "corpo": "{\"fim\":1934553600000,\"avisos\":[\"Feriado: Tiradentes\"],\"salaId\":1,\"inicio\":1934550000000,\"responsavel\":\"Ana Conceição\",\"codigo\":\"RSV-1002\",\"situacao\":\"EM_ANALISE\",\"valorTotal\":180.00,\"percentualDesconto\":0.0}",
+  "gerados": [
+    "cabecalho:location",
+    "cabecalho:x-rastreio",
+    "$.codigo"
+  ]
+}

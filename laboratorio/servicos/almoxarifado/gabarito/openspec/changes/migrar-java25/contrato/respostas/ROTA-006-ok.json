@@ -1,0 +1,27 @@
+{
+  "caso": "ROTA-006-ok",
+  "pedido": "34eeb0dbaf466b1e05c43632ef97acdc48f8c4f262b89bb63dcc15bc79f26d2a",
+  "chamada": "DELETE /almoxarifado/api/itens/BRO-0079",
+  "status": 204,
+  "cabecalhos": {
+    "cache-control": [
+      "no-cache=\"set-cookie, set-cookie2\""
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ],
+    "expires": [
+      "Thu, 01 Dec 1994 16:00:00 GMT"
+    ],
+    "set-cookie": [
+      "LtpaToken2=[VALOR]; Path=/; HttpOnly"
+    ]
+  },
+  "corpo": ""
+}

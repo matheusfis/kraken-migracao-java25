@@ -1,0 +1,37 @@
+{
+  "caso": "ROTA-003-v-ponto-codigo",
+  "pedido": "fb06ef814766b7ad6096af656db2aafff61f2dd94edf981a150d5828e68f218f",
+  "chamada": "PUT /agenda/v1/reservas/${novo}.pdf/cancelamento",
+  "status": 404,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "85"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:32 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "eb2f25ed-af7d-4f6e-a2f7-b3dd9d47aa5f"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"Reserva RSV-1001.pdf não encontrada\",\"codigo\":\"RESERVA_NAO_ENCONTRADA\"}",
+  "gerados": [
+    "cabecalho:x-rastreio",
+    "$.mensagem"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "caso": "ROTA-001-barra-no-fim-sem-senha",
+  "pedido": "63a099ac446314fd050d94986b5ac6b9d4ca4b1a1b0693a79c87501ed6ca2626",
+  "chamada": "GET /almoxarifado/api/auditoria/",
+  "status": 401,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ],
+    "www-authenticate": [
+      "Basic realm=\"Almoxarifado\""
+    ]
+  },
+  "corpo": "",
+  "mudaDepois": false
+}

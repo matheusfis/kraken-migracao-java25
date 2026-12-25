@@ -1,0 +1,33 @@
+{
+  "caso": "ROTA-006-com-movimento",
+  "pedido": "1ce81c7cf433de28ce321e2e7fbea6ce1e803934d85b2529740d5649e084c8b3",
+  "chamada": "DELETE /almoxarifado/api/itens/PAR-0017",
+  "status": 409,
+  "cabecalhos": {
+    "cache-control": [
+      "no-cache=\"set-cookie, set-cookie2\""
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ],
+    "expires": [
+      "Thu, 01 Dec 1994 16:00:00 GMT"
+    ],
+    "set-cookie": [
+      "LtpaToken2=[VALOR]; Path=/; HttpOnly"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"codigo\":\"item.comMovimento\",\"mensagem\":\"O item PAR-0017 tem movimento e não pode ser excluído\"}"
+}

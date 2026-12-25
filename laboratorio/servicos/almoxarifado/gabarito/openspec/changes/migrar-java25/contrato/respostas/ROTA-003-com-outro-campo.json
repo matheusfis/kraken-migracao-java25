@@ -1,0 +1,21 @@
+{
+  "caso": "ROTA-003-com-outro-campo",
+  "pedido": "2a1038372df72859f2f00f087ea1d5cae23729bf10e057f003924166be55303e",
+  "chamada": "POST /almoxarifado/api/inventario/importacao",
+  "status": 200,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"lidas\":1,\"rejeitadas\":[],\"aplicadas\":1}"
+}

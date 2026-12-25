@@ -1,0 +1,31 @@
+{
+  "caso": "ROTA-004-v-vazio-x-rastreio",
+  "pedido": "0666571c96aba8262eb3f55cad5e5319b886490bb5598066bfad6619c5cc2ad8",
+  "chamada": "GET /agenda/v1/reservas/RSV-1/comprovante",
+  "status": 200,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "141"
+    ],
+    "content-type": [
+      "text/plain"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:33 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "255bfadd-9796-4c85-81e4-f7cea73e567c"
+    ]
+  },
+  "corpo": "Comprovante da reserva RSV-1\nSala: Ipê\nData: 10/03/2031\nResponsável: Marina Araújo\nSituação: Confirmada\nValor: R$ 240,00\nDesconto: 0.0%\n",
+  "mudaDepois": false
+}

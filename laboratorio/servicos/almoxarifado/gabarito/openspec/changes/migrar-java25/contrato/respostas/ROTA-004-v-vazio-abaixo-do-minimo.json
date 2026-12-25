@@ -1,0 +1,28 @@
+{
+  "caso": "ROTA-004-v-vazio-abaixo-do-minimo",
+  "pedido": "da010a72756bde731ee9b8128c0aba0cc305eb96254fc2e5ad79e7563c049c73",
+  "chamada": "GET /almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&ordem=codigo&pagina=1&tamanho=3&abaixo_do_minimo=",
+  "status": 200,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:48 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ],
+    "x-total": [
+      "2"
+    ]
+  },
+  "corpo": "{\"total\":2,\"itens\":[{\"codigo\":\"BRO-0062\",\"descricao\":\"Broca de vídea 10 mm\",\"unidade\":\"UN\",\"saldo\":0.000,\"minimo\":2.5,\"validade\":\"2026-12-31T00:00:00-0300\",\"criado_em\":\"2026-12-25T17:44:47-0300\",\"ativo\":true,\"abaixo_do_minimo\":true,\"versao\":1,\"preco_medio\":12.75},{\"codigo\":\"TIN-0024\",\"descricao\":\"Tinta acrílica branca\",\"unidade\":\"UN\",\"saldo\":8,\"minimo\":10.000,\"validade\":\"2027-01-31T00:00:00-0300\",\"criado_em\":\"2025-05-02T14:05:12-0300\",\"ativo\":true,\"abaixo_do_minimo\":true,\"versao\":2,\"preco_medio\":89.5000}]}",
+  "gerados": [
+    "$.itens[*].criado_em"
+  ],
+  "mudaDepois": false
+}

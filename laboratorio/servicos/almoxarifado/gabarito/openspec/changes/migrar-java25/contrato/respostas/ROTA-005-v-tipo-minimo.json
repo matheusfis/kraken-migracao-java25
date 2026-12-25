@@ -1,0 +1,21 @@
+{
+  "caso": "ROTA-005-v-tipo-minimo",
+  "pedido": "3c5c6b0e52420bd2d2e9c6d1e0946f7d5da910dfc944c5824ca5cdd14f4d4c47",
+  "chamada": "POST /almoxarifado/api/itens",
+  "status": 500,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ]
+  },
+  "corpo": ""
+}

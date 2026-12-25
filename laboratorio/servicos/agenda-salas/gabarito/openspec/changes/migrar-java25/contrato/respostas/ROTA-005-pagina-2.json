@@ -1,0 +1,34 @@
+{
+  "caso": "ROTA-005-pagina-2",
+  "pedido": "e5ef79768b7114cb6d143ac64b87618ecfdf75ef45157e2764c458f5b2886a79",
+  "chamada": "GET /agenda/v1/salas?pagina=2",
+  "status": 200,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "221"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:31 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "c6923677-a11c-4a72-b58d-cf7be7971856"
+    ],
+    "x-total": [
+      "5"
+    ]
+  },
+  "corpo": "[{\"valorHora\":80.00,\"tipo\":\"REUNIAO\",\"qlugares\":4,\"nome\":\"Aroeira\",\"recursos\":[],\"andar\":\"2º andar\",\"id\":4},{\"valorHora\":150.00,\"tipo\":\"REUNIAO\",\"qlugares\":12,\"nome\":\"Cedro\",\"recursos\":[\"tv\"],\"andar\":\"3º andar\",\"id\":5}]",
+  "mudaDepois": false
+}

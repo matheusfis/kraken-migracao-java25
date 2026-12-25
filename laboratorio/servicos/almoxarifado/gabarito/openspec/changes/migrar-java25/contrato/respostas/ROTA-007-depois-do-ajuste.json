@@ -1,0 +1,31 @@
+{
+  "caso": "ROTA-007-depois-do-ajuste",
+  "pedido": "9ce8f768d1479053896b51c889b05dbdfd09ac3cae541ee5c1c9a365e6e729e0",
+  "chamada": "GET /almoxarifado/api/itens/LUV-0048",
+  "status": 200,
+  "cabecalhos": {
+    "cache-control": [
+      "private,no-transform,max-age=60"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ],
+    "etag": [
+      "\"LUV-0048-1\""
+    ],
+    "last-modified": [
+      "Tue, 01 Jul 2025 03:00:00 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"codigo\":\"LUV-0048\",\"descricao\":\"Luva de proteção\",\"unidade\":\"CX\",\"saldo\":1250.5,\"minimo\":5.000,\"validade\":\"2026-06-30T00:00:00-0300\",\"criado_em\":\"2025-07-01T00:00:00-0300\",\"ativo\":true,\"abaixo_do_minimo\":false,\"versao\":1}",
+  "mudaDepois": true
+}

@@ -1,0 +1,33 @@
+{
+  "caso": "ROTA-001-v-sem-salaid",
+  "pedido": "9fe44188f23da8a91d8234c45bf8e87c191abb023fbc4235a778a4f2338ecc20",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 422,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "109"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:31 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "72adbae8-c0de-4bfd-a471-c063836fe3a7"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"Confira os campos\",\"detalhes\":[\"criar.arg0.salaId: may not be null\"],\"codigo\":\"PEDIDO_INVALIDO\"}",
+  "gerados": [
+    "cabecalho:x-rastreio"
+  ]
+}

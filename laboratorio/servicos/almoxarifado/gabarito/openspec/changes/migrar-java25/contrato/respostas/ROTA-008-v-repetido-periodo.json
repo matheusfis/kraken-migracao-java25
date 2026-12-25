@@ -1,0 +1,22 @@
+{
+  "caso": "ROTA-008-v-repetido-periodo",
+  "pedido": "34b21252f713c8b2bd7f7b5a23e1a961088b4aa7305af659ccd3fe4016471081",
+  "chamada": "GET /almoxarifado/api/itens/PAR-0017/movimentos?periodo=2026-01..2026-02&periodo=b",
+  "status": 200,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "[{\"tipo\":\"SAIDA\",\"quantidade\":30.000,\"quando\":\"2026-02-28T23:59:59-0300\",\"id\":501},{\"tipo\":\"ENTRADA\",\"quantidade\":100.000,\"documento\":\"NF 1001\",\"quando\":\"2026-01-15T10:00:00-0300\",\"id\":500}]",
+  "mudaDepois": false
+}

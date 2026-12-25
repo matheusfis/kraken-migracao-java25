@@ -1,0 +1,22 @@
+{
+  "caso": "ROTA-004-v-caixa-unidade",
+  "pedido": "e635c907514549396a275db87dda28573736a9a133e6b2a2a1e92572c302081a",
+  "chamada": "GET /almoxarifado/api/itens?texto=a&ativos=true&abaixo_do_minimo=true&ordem=codigo&pagina=1&tamanho=3&unidade=un",
+  "status": 404,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:48 GMT"
+    ]
+  },
+  "corpo": "",
+  "mudaDepois": false
+}

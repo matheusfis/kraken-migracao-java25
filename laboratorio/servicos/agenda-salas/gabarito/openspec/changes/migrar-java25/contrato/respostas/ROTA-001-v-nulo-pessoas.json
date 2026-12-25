@@ -1,0 +1,33 @@
+{
+  "caso": "ROTA-001-v-nulo-pessoas",
+  "pedido": "2a4d788b03c2f57982fad18359338e994245f707ba69c59fc12e518085be426e",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 422,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "129"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:31 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "1a75bc05-fc27-4ef9-a62c-7bc3bcc7c759"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"Confira os campos\",\"detalhes\":[\"criar.arg0.pessoas: must be greater than or equal to 1\"],\"codigo\":\"PEDIDO_INVALIDO\"}",
+  "gerados": [
+    "cabecalho:x-rastreio"
+  ]
+}

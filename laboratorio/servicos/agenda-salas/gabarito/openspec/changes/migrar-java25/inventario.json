@@ -1,0 +1,873 @@
+{
+  "motorJaxrs": "jaxrs-2.0",
+  "motorJson": "do servidor (nenhum provider de JSON no código nem no pom)",
+  "projeto": "servico",
+  "contexto": "/agenda",
+  "applicationPath": "/v1",
+  "rotas": [
+    {
+      "id": "ROTA-001",
+      "verbo": "POST",
+      "caminho": "/agenda/v1/reservas",
+      "classe": "ReservaResource",
+      "metodo": "criar",
+      "consome": "application/json",
+      "produz": "application/json",
+      "retorno": "Response",
+      "parametros": [
+        {
+          "nome": "X-Canal",
+          "origem": "HeaderParam",
+          "tipo": "String"
+        },
+        {
+          "nome": "X-Rastreio",
+          "origem": "HeaderParam",
+          "tipo": "String"
+        },
+        {
+          "valida": true,
+          "origem": "corpo",
+          "tipo": "PedidoReserva",
+          "campos": [
+            {
+              "nome": "salaId",
+              "tipo": "Integer",
+              "regras": "@NotNull"
+            },
+            {
+              "nome": "inicio",
+              "tipo": "Date",
+              "regras": "@NotNull"
+            },
+            {
+              "nome": "horas",
+              "tipo": "int",
+              "regras": "@Min @Max"
+            },
+            {
+              "nome": "pessoas",
+              "tipo": "int",
+              "regras": "@Min"
+            },
+            {
+              "nome": "responsavel",
+              "tipo": "Responsavel",
+              "regras": "@NotNull",
+              "campos": [
+                {
+                  "nome": "nome",
+                  "tipo": "String",
+                  "regras": "@NotNull"
+                },
+                {
+                  "nome": "matricula",
+                  "tipo": "String",
+                  "regras": "@Pattern"
+                }
+              ]
+            },
+            {
+              "nome": "observacao",
+              "tipo": "String",
+              "regras": "@Size"
+            }
+          ]
+        }
+      ],
+      "onde": "src/main/java/agenda/rest/ReservaResource.java:61"
+    },
+    {
+      "id": "ROTA-002",
+      "verbo": "GET",
+      "caminho": "/agenda/v1/reservas/{codigo}",
+      "classe": "ReservaResource",
+      "metodo": "consultar",
+      "consome": "application/json",
+      "produz": "application/json",
+      "retorno": "Reserva",
+      "parametros": [
+        {
+          "nome": "X-Canal",
+          "origem": "HeaderParam",
+          "tipo": "String"
+        },
+        {
+          "nome": "X-Rastreio",
+          "origem": "HeaderParam",
+          "tipo": "String"
+        },
+        {
+          "nome": "codigo",
+          "origem": "PathParam",
+          "tipo": "String"
+        }
+      ],
+      "onde": "src/main/java/agenda/rest/ReservaResource.java:104"
+    },
+    {
+      "id": "ROTA-003",
+      "verbo": "PUT",
+      "caminho": "/agenda/v1/reservas/{codigo}/cancelamento",
+      "classe": "ReservaResource",
+      "metodo": "cancelar",
+      "consome": "*/*",
+      "produz": "application/json",
+      "retorno": "void",
+      "parametros": [
+        {
+          "nome": "X-Canal",
+          "origem": "HeaderParam",
+          "tipo": "String"
+        },
+        {
+          "nome": "X-Rastreio",
+          "origem": "HeaderParam",
+          "tipo": "String"
+        },
+        {
+          "nome": "codigo",
+          "origem": "PathParam",
+          "tipo": "String"
+        }
+      ],
+      "onde": "src/main/java/agenda/rest/ReservaResource.java:110"
+    },
+    {
+      "id": "ROTA-004",
+      "verbo": "GET",
+      "caminho": "/agenda/v1/reservas/{codigo}/comprovante",
+      "classe": "ReservaResource",
+      "metodo": "comprovante",
+      "consome": "application/json",
+      "produz": "text/plain",
+      "retorno": "String",
+      "parametros": [
+        {
+          "nome": "X-Canal",
+          "origem": "HeaderParam",
+          "tipo": "String"
+        },
+        {
+          "nome": "X-Rastreio",
+          "origem": "HeaderParam",
+          "tipo": "String"
+        },
+        {
+          "nome": "codigo",
+          "origem": "PathParam",
+          "tipo": "String"
+        }
+      ],
+      "onde": "src/main/java/agenda/rest/ReservaResource.java:117"
+    },
+    {
+      "id": "ROTA-005",
+      "verbo": "GET",
+      "caminho": "/agenda/v1/salas",
+      "classe": "SalaResource",
+      "metodo": "listar",
+      "consome": "application/json",
+      "produz": "application/json",
+      "retorno": "Response",
+      "parametros": [
+        {
+          "nome": "tipo",
+          "origem": "QueryParam",
+          "tipo": "TipoSala",
+          "valores": [
+            "REUNIAO",
+            "AUDITORIO",
+            "TREINAMENTO"
+          ]
+        },
+        {
+          "nome": "lugares",
+          "origem": "QueryParam",
+          "tipo": "int"
+        },
+        {
+          "nome": "recurso",
+          "origem": "QueryParam",
+          "tipo": "List<String>"
+        },
+        {
+          "nome": "pagina",
+          "padrao": "1",
+          "origem": "QueryParam",
+          "tipo": "int"
+        },
+        {
+          "nome": "tamanho",
+          "padrao": "3",
+          "origem": "QueryParam",
+          "tipo": "Integer"
+        }
+      ],
+      "onde": "src/main/java/agenda/rest/SalaResource.java:26"
+    },
+    {
+      "id": "ROTA-006",
+      "verbo": "GET",
+      "caminho": "/agenda/v1/salas/{id}",
+      "classe": "SalaResource",
+      "metodo": "consultar",
+      "consome": "application/json",
+      "produz": "application/json",
+      "retorno": "Sala",
+      "parametros": [
+        {
+          "nome": "id",
+          "origem": "PathParam",
+          "tipo": "int"
+        }
+      ],
+      "onde": "src/main/java/agenda/rest/SalaResource.java:48"
+    }
+  ],
+  "sinais": [
+    {
+      "codigo": "A1",
+      "muda": "Dado guardado em campo da classe do endpoint",
+      "decisao": "D05",
+      "ajuste": "",
+      "ajusteCxf": "",
+      "provas": "rodada de chamadas ao mesmo tempo",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/rest/ReservaResource.java:53 (ReservaResource.canal)",
+        "src/main/java/agenda/rest/ReservaResource.java:55 (ReservaResource.rastreio)",
+        "src/main/java/agenda/rest/ReservaResource.java:58 (ReservaResource.avisos)",
+        "src/main/java/agenda/rest/ReservaResource.java:59 (ReservaResource.nomeFeriado)"
+      ]
+    },
+    {
+      "codigo": "A4",
+      "muda": "Getter que começa com sigla ou letra maiúscula dupla",
+      "decisao": "D03",
+      "ajuste": "a camada usa a regra de nomes antiga",
+      "ajusteCxf": "nada a fazer",
+      "provas": "casos `*-ok` das rotas com esse campo",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/modelo/Sala.java:34 (Sala.getQLugares)"
+      ]
+    },
+    {
+      "codigo": "A5",
+      "muda": "Vírgula dentro de um parâmetro de lista",
+      "decisao": "D02",
+      "ajuste": "a camada não separa a lista na vírgula",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-virgula-*`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-005 src/main/java/agenda/rest/SalaResource.java:26 (recurso)"
+      ]
+    },
+    {
+      "codigo": "A9",
+      "muda": "Parâmetro ou cabeçalho de texto repetido",
+      "decisao": "D02",
+      "ajuste": "a camada usa o mesmo valor que o motor antigo quando o parâmetro se repete",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-repetido-*`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-001 src/main/java/agenda/rest/ReservaResource.java:61 (X-Canal)",
+        "ROTA-001 src/main/java/agenda/rest/ReservaResource.java:61 (X-Rastreio)",
+        "ROTA-002 src/main/java/agenda/rest/ReservaResource.java:104 (X-Canal)",
+        "ROTA-002 src/main/java/agenda/rest/ReservaResource.java:104 (X-Rastreio)",
+        "ROTA-003 src/main/java/agenda/rest/ReservaResource.java:110 (X-Canal)",
+        "ROTA-003 src/main/java/agenda/rest/ReservaResource.java:110 (X-Rastreio)",
+        "ROTA-004 src/main/java/agenda/rest/ReservaResource.java:117 (X-Canal)",
+        "ROTA-004 src/main/java/agenda/rest/ReservaResource.java:117 (X-Rastreio)"
+      ]
+    },
+    {
+      "codigo": "B1",
+      "muda": "`java.util.Date`",
+      "decisao": "D03",
+      "ajuste": "a camada escreve a data em milissegundos",
+      "ajusteCxf": "configuração de JSON da skill kraken-rotas-cxf",
+      "provas": "casos `*-ok` das rotas com esse campo",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/modelo/PedidoReserva.java:13 (PedidoReserva.inicio)",
+        "src/main/java/agenda/modelo/Reserva.java:10 (Reserva.inicio)",
+        "src/main/java/agenda/modelo/Reserva.java:11 (Reserva.fim)"
+      ]
+    },
+    {
+      "codigo": "B3",
+      "muda": "Enum com `toString` próprio",
+      "decisao": "D03",
+      "ajuste": "a camada usa o nome da constante",
+      "ajusteCxf": "nada a fazer",
+      "provas": "casos `*-ok` das rotas com esse campo",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/modelo/SituacaoReserva.java:3 (SituacaoReserva)"
+      ]
+    },
+    {
+      "codigo": "B5",
+      "muda": "Campo nulo",
+      "decisao": "D03",
+      "ajuste": "`compatibilidade.json=liberty` se o JSON vinha do servidor; sem essa linha se vinha do WAR",
+      "ajusteCxf": "nulos ligados ou desligados na configuração de JSON",
+      "provas": "PREENCHER: caso com um campo nulo na resposta",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "do servidor (nenhum provider de JSON no código nem no pom)"
+      ]
+    },
+    {
+      "codigo": "C1",
+      "muda": "Campo que a classe não conhece",
+      "decisao": "D03",
+      "ajuste": "a camada recusa o campo desconhecido com o status antigo",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-campo-desconhecido`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-001 src/main/java/agenda/rest/ReservaResource.java:61"
+      ]
+    },
+    {
+      "codigo": "C2",
+      "muda": "JSON quebrado, tipo errado, enum inválido ou vazio",
+      "decisao": "D04",
+      "ajuste": "a camada entrega o erro ao tratador do serviço, como antes; sem tratador, sai o status antigo sem corpo",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-json-quebrado`, `*-v-tipo-*`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-001 src/main/java/agenda/rest/ReservaResource.java:61"
+      ]
+    },
+    {
+      "codigo": "C3",
+      "muda": "`null` em campo `int`, `boolean` ou outro primitivo",
+      "decisao": "D03",
+      "ajuste": "a camada aceita nulo em primitivo",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-nulo-*`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-001 src/main/java/agenda/rest/ReservaResource.java:61 (PedidoReserva)"
+      ]
+    },
+    {
+      "codigo": "C4",
+      "muda": "Texto sobrando depois do JSON",
+      "decisao": "D03",
+      "ajuste": "a camada ignora o texto depois do JSON",
+      "ajusteCxf": "configuração de JSON da skill kraken-rotas-cxf",
+      "provas": "`*-v-texto-depois`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-001 src/main/java/agenda/rest/ReservaResource.java:61"
+      ]
+    },
+    {
+      "codigo": "C5",
+      "muda": "Corpo vazio",
+      "decisao": "D02",
+      "ajuste": "a camada trata o corpo vazio como o motor antigo",
+      "ajusteCxf": "configuração de JSON da skill kraken-rotas-cxf",
+      "provas": "`*-v-corpo-vazio`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-001 src/main/java/agenda/rest/ReservaResource.java:61"
+      ]
+    },
+    {
+      "codigo": "C6",
+      "muda": "Corpo com o texto `null`",
+      "decisao": "D02",
+      "ajuste": "a camada entrega nulo ao método",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-corpo-nulo`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-001 src/main/java/agenda/rest/ReservaResource.java:61"
+      ]
+    },
+    {
+      "codigo": "D1",
+      "muda": "Parâmetro que não veio",
+      "decisao": "D02",
+      "ajuste": "a camada não obriga parâmetro e aplica o padrão antigo",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-sem-*`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-001 src/main/java/agenda/rest/ReservaResource.java:61 (X-Canal)",
+        "ROTA-001 src/main/java/agenda/rest/ReservaResource.java:61 (X-Rastreio)",
+        "ROTA-002 src/main/java/agenda/rest/ReservaResource.java:104 (X-Canal)",
+        "ROTA-002 src/main/java/agenda/rest/ReservaResource.java:104 (X-Rastreio)",
+        "ROTA-003 src/main/java/agenda/rest/ReservaResource.java:110 (X-Canal)",
+        "ROTA-003 src/main/java/agenda/rest/ReservaResource.java:110 (X-Rastreio)",
+        "ROTA-004 src/main/java/agenda/rest/ReservaResource.java:117 (X-Canal)",
+        "ROTA-004 src/main/java/agenda/rest/ReservaResource.java:117 (X-Rastreio)",
+        "ROTA-005 src/main/java/agenda/rest/SalaResource.java:26 (tipo)",
+        "ROTA-005 src/main/java/agenda/rest/SalaResource.java:26 (lugares)",
+        "ROTA-005 src/main/java/agenda/rest/SalaResource.java:26 (recurso)"
+      ]
+    },
+    {
+      "codigo": "D2",
+      "muda": "Valor que não converte",
+      "decisao": "D02",
+      "ajuste": "a camada devolve o status antigo para valor que não converte",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-invalido-*`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-005 src/main/java/agenda/rest/SalaResource.java:26 (tipo)",
+        "ROTA-005 src/main/java/agenda/rest/SalaResource.java:26 (lugares)",
+        "ROTA-005 src/main/java/agenda/rest/SalaResource.java:26 (pagina)",
+        "ROTA-005 src/main/java/agenda/rest/SalaResource.java:26 (tamanho)",
+        "ROTA-006 src/main/java/agenda/rest/SalaResource.java:48 (id)"
+      ]
+    },
+    {
+      "codigo": "D3",
+      "muda": "Número vazio, como `pagina=`",
+      "decisao": "D02",
+      "ajuste": "a camada lê número vazio como antes",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-vazio-*`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-005 src/main/java/agenda/rest/SalaResource.java:26 (lugares)",
+        "ROTA-005 src/main/java/agenda/rest/SalaResource.java:26 (pagina)",
+        "ROTA-005 src/main/java/agenda/rest/SalaResource.java:26 (tamanho)"
+      ]
+    },
+    {
+      "codigo": "D6",
+      "muda": "Enum com `fromString` próprio",
+      "decisao": "D02",
+      "ajuste": "a camada tenta `fromString` antes de `valueOf`",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-caixa-*`, `*-v-invalido-*`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-005 src/main/java/agenda/rest/SalaResource.java:26 (tipo)"
+      ]
+    },
+    {
+      "codigo": "D8",
+      "muda": "Número com espaço ou em hexadecimal",
+      "decisao": "D02",
+      "ajuste": "a camada recusa espaço e hexadecimal, como antes",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-espaco-*`, `*-v-hexa-*`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-005 src/main/java/agenda/rest/SalaResource.java:26 (lugares)",
+        "ROTA-005 src/main/java/agenda/rest/SalaResource.java:26 (pagina)",
+        "ROTA-005 src/main/java/agenda/rest/SalaResource.java:26 (tamanho)",
+        "ROTA-006 src/main/java/agenda/rest/SalaResource.java:48 (id)"
+      ]
+    },
+    {
+      "codigo": "D9",
+      "muda": "Texto vazio com valor padrão",
+      "decisao": "D02",
+      "ajuste": "a camada mantém o texto vazio e não aplica o padrão",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-vazio-*`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-005 src/main/java/agenda/rest/SalaResource.java:26 (tamanho)"
+      ]
+    },
+    {
+      "codigo": "E17",
+      "muda": "`GET` em classe com `@Consumes`",
+      "decisao": "D02",
+      "ajuste": "a camada não olha o `Content-Type` de um `GET`",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-sem-tipo`, casos `*-ok` dos `GET`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-002 src/main/java/agenda/rest/ReservaResource.java:104",
+        "ROTA-004 src/main/java/agenda/rest/ReservaResource.java:117",
+        "ROTA-005 src/main/java/agenda/rest/SalaResource.java:26",
+        "ROTA-006 src/main/java/agenda/rest/SalaResource.java:48"
+      ]
+    },
+    {
+      "codigo": "E19",
+      "muda": "Filtro de pedido em rota que não existe",
+      "decisao": "D08",
+      "ajuste": "`HandlerInterceptor`, com `spring.web.resources.add-mappings=false`, já na base",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`GERAL-v-rota-inexistente`, `GERAL-v-metodo-errado`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/rest/RastreioFilter.java:10 (RastreioFilter)"
+      ]
+    },
+    {
+      "codigo": "F2",
+      "muda": "Método `void`",
+      "decisao": "D02",
+      "ajuste": "a camada responde 204",
+      "ajusteCxf": "nada a fazer",
+      "provas": "casos `*-ok` da rota",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-003 src/main/java/agenda/rest/ReservaResource.java:110"
+      ]
+    },
+    {
+      "codigo": "F3",
+      "muda": "Cabeçalho `Location`",
+      "decisao": "D02",
+      "ajuste": "a camada completa o endereço do `Location`",
+      "ajusteCxf": "nada a fazer",
+      "provas": "casos `*-ok` da rota",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/rest/ReservaResource.java:97"
+      ]
+    },
+    {
+      "codigo": "F5",
+      "muda": "Resposta em `text/plain`",
+      "decisao": "D02",
+      "ajuste": "a camada não acrescenta charset",
+      "ajusteCxf": "nada a fazer",
+      "provas": "casos `*-ok` da rota",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-004 src/main/java/agenda/rest/ReservaResource.java:117"
+      ]
+    },
+    {
+      "codigo": "F11",
+      "muda": "Texto padrão das validações",
+      "decisao": "D04",
+      "ajuste": "textos do motor antigo em `ValidationMessages.properties`, da skill kraken-base-spring",
+      "ajusteCxf": "textos do motor antigo em `ValidationMessages.properties`, da skill kraken-base-spring",
+      "provas": "PREENCHER: caso que viola cada regra com texto padrão",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/modelo/PedidoReserva.java:11",
+        "src/main/java/agenda/modelo/PedidoReserva.java:13",
+        "src/main/java/agenda/modelo/PedidoReserva.java:15",
+        "src/main/java/agenda/modelo/PedidoReserva.java:18",
+        "src/main/java/agenda/modelo/PedidoReserva.java:20",
+        "src/main/java/agenda/modelo/PedidoReserva.java:23",
+        "src/main/java/agenda/modelo/Responsavel.java:7",
+        "src/main/java/agenda/modelo/Responsavel.java:9"
+      ]
+    },
+    {
+      "codigo": "F17",
+      "muda": "`Content-Disposition` que ninguém pediu",
+      "decisao": "D02",
+      "ajuste": "a camada não deixa o cabeçalho sair",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-ponto-*`",
+      "cxf": "igual",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-002 src/main/java/agenda/rest/ReservaResource.java:104 (codigo)"
+      ]
+    },
+    {
+      "codigo": "F19",
+      "muda": "Caminho do campo no erro de validação",
+      "decisao": "D04",
+      "ajuste": "`ErrosComoAntes.caminho(violacao)`, da camada, devolve o caminho antigo, com `arg0`",
+      "ajusteCxf": "compilar sem `-parameters`",
+      "provas": "PREENCHER: caso que viola uma regra em um campo do corpo",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/rest/ValidacaoMapper.java:17"
+      ]
+    },
+    {
+      "codigo": "F21",
+      "muda": "Tratador geral que pega os erros do framework",
+      "decisao": "D04",
+      "ajuste": "ler o erro com `ErrosComoAntes`, da camada",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`GERAL-v-rota-inexistente`, `GERAL-v-metodo-errado`, `*-v-json-quebrado`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/rest/ErroGeralMapper.java:12 (ErroGeralMapper)"
+      ]
+    },
+    {
+      "codigo": "F23",
+      "muda": "Dois tratadores que servem para o mesmo erro",
+      "decisao": "D04",
+      "ajuste": "a camada escolhe o tratador do tipo mais próximo",
+      "ajusteCxf": "nada a fazer",
+      "provas": "PREENCHER: caso que provoca cada erro com tratador",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/rest/ErroGeralMapper.java:12 (ErroGeralMapper)"
+      ]
+    },
+    {
+      "codigo": "F32",
+      "muda": "Cabeçalho posto por filtro de resposta",
+      "decisao": "D08",
+      "ajuste": "`FiltroDeResposta`, da camada",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`GERAL-v-rota-inexistente` e casos `*-ok` de todas as rotas",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/rest/RastreioFilter.java:10 (RastreioFilter)"
+      ]
+    },
+    {
+      "codigo": "F36",
+      "muda": "Servidor que aparece no `Location`",
+      "decisao": "D02",
+      "ajuste": "nada a fazer: o endereço passa a trazer o nome que o consumidor chamou. Escrever em `duvidas.md` a pergunta: qual nome aparece no `Location` em produção?",
+      "ajusteCxf": "nada a fazer",
+      "provas": "casos `*-ok` das rotas com `Location` ou `Link`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/rest/ReservaResource.java:97"
+      ]
+    },
+    {
+      "codigo": "G1",
+      "muda": "Moeda em português",
+      "decisao": "D10",
+      "ajuste": "`FormatosComoAntes.moeda()`, da skill kraken-java25",
+      "ajusteCxf": "`FormatosComoAntes.moeda()`, da skill kraken-java25",
+      "provas": "PREENCHER: caso com valor em reais na resposta",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/rest/ReservaResource.java:132"
+      ]
+    },
+    {
+      "codigo": "G4",
+      "muda": "`double` e `float` viram texto",
+      "decisao": "D10",
+      "ajuste": "nada a fazer para valor de dinheiro comum; valor acima de 10 milhões pede um caso",
+      "ajusteCxf": "nada a fazer para valor de dinheiro comum; valor acima de 10 milhões pede um caso",
+      "provas": "PREENCHER: caso com o maior valor que o serviço devolve",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/modelo/Reserva.java:15 (Reserva.percentualDesconto)",
+        "src/main/java/agenda/servico/CalculadoraDePreco.java:9 (CalculadoraDePreco.desconto)"
+      ]
+    },
+    {
+      "codigo": "G7",
+      "muda": "Horário de verão que não existe mais",
+      "decisao": "D10",
+      "ajuste": "",
+      "ajusteCxf": "",
+      "provas": "PREENCHER: caso com data entre novembro e fevereiro",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "liberty/jvm.options"
+      ]
+    },
+    {
+      "codigo": "G8",
+      "muda": "Partes que saíram do Java",
+      "decisao": "D06",
+      "ajuste": "dependências `jakarta` da skill kraken-base-spring",
+      "ajusteCxf": "dependências `jakarta` da skill kraken-base-spring",
+      "provas": "`mvn package` termina sem erro",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/servico/FeriadosCliente.java:9",
+        "src/main/java/agenda/servico/ReservaService.java:8"
+      ]
+    },
+    {
+      "codigo": "H1",
+      "muda": "Classe injetada sem escopo declarado",
+      "decisao": "D05",
+      "ajuste": "",
+      "ajusteCxf": "",
+      "provas": "rodada de chamadas ao mesmo tempo",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/servico/CalculadoraDePreco.java:8 (CalculadoraDePreco.total)",
+        "src/main/java/agenda/servico/CalculadoraDePreco.java:9 (CalculadoraDePreco.desconto)"
+      ]
+    },
+    {
+      "codigo": "H11",
+      "muda": "Valor ou `DataSource` buscado por JNDI",
+      "decisao": "D07",
+      "ajuste": "valor em `application.properties`, lido com `@Value` ou `@ConfigurationProperties`",
+      "ajusteCxf": "valor em `application.properties`, lido com `@Value` ou `@ConfigurationProperties`",
+      "provas": "todos os casos: o serviço sobe e responde",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/servico/FeriadosCliente.java:19 (FeriadosCliente.url)",
+        "src/main/java/agenda/servico/ReservaService.java:17 (ReservaService.antecedenciaHoras)",
+        "liberty/server.xml (jndiEntry)"
+      ]
+    }
+  ],
+  "saidas": [
+    {
+      "nome": "feriados-cliente",
+      "onde": "src/main/java/agenda/servico/FeriadosCliente.java:25 (openConnection)"
+    }
+  ],
+  "extensoesJaxrs": [
+    {
+      "classe": "ErroGeralMapper",
+      "contratos": [
+        "ExceptionMapper<Exception>"
+      ],
+      "anotacoes": [
+        "Provider"
+      ],
+      "arquivo": "src/main/java/agenda/rest/ErroGeralMapper.java",
+      "emUso": "sim"
+    },
+    {
+      "classe": "RastreioFilter",
+      "contratos": [
+        "ContainerRequestFilter",
+        "ContainerResponseFilter"
+      ],
+      "anotacoes": [
+        "Provider"
+      ],
+      "arquivo": "src/main/java/agenda/rest/RastreioFilter.java",
+      "emUso": "sim"
+    },
+    {
+      "classe": "ValidacaoMapper",
+      "contratos": [
+        "ExceptionMapper<ConstraintViolationException>"
+      ],
+      "anotacoes": [
+        "Provider"
+      ],
+      "arquivo": "src/main/java/agenda/rest/ValidacaoMapper.java",
+      "emUso": "sim"
+    }
+  ],
+  "configuracao": {
+    "liberty/jvm.options": [
+      "-Duser.timezone=America/Sao_Paulo",
+      "-Duser.language=pt",
+      "-Duser.country=BR",
+      "-Dfile.encoding=UTF-8"
+    ],
+    "contexto": "/agenda",
+    "liberty/server.xml": {
+      "features": [
+        "jaxrs-2.0",
+        "beanValidation-1.1",
+        "cdi-1.2",
+        "jndi-1.0"
+      ],
+      "elementos": {
+        "featureManager": 1,
+        "httpEndpoint": 1,
+        "jndiEntry": 2,
+        "webApplication": 1
+      },
+      "parentLast": false
+    },
+    "pom.xml": {
+      "empacotamento": "war",
+      "maven.compiler.source": "1.8",
+      "maven.compiler.target": "1.8",
+      "dependencias": [
+        "javax:javaee-api:7.0:provided",
+        "org.slf4j:slf4j-api:1.7.25:compile",
+        "ch.qos.logback:logback-classic:1.2.3:compile",
+        "junit:junit:4.12:test"
+      ]
+    },
+    "outrosArquivos": {
+      "src/main/webapp/WEB-INF/beans.xml": "presente"
+    }
+  },
+  "imports": {
+    "com.sun": 1,
+    "javax.annotation": 2,
+    "javax.enterprise": 4,
+    "javax.inject": 3,
+    "javax.validation": 10,
+    "javax.ws.rs": 35
+  },
+  "anotacoes": {
+    "ApplicationScoped": [
+      "src/main/java/agenda/repositorio/Reservas.java:13",
+      "src/main/java/agenda/repositorio/Salas.java:13",
+      "src/main/java/agenda/servico/FeriadosCliente.java:15",
+      "src/main/java/agenda/servico/ReservaService.java:12"
+    ],
+    "Inject": [
+      "src/main/java/agenda/rest/ReservaResource.java:42",
+      "src/main/java/agenda/rest/ReservaResource.java:44",
+      "src/main/java/agenda/rest/ReservaResource.java:46",
+      "src/main/java/agenda/rest/ReservaResource.java:48",
+      "src/main/java/agenda/rest/ReservaResource.java:50",
+      "src/main/java/agenda/rest/SalaResource.java:23",
+      "src/main/java/agenda/servico/ReservaService.java:14"
+    ],
+    "Produces": [
+      "src/main/java/agenda/rest/ReservaResource.java:36",
+      "src/main/java/agenda/rest/ReservaResource.java:119",
+      "src/main/java/agenda/rest/SalaResource.java:20"
+    ],
+    "Resource": [
+      "src/main/java/agenda/servico/FeriadosCliente.java:19",
+      "src/main/java/agenda/servico/ReservaService.java:17"
+    ]
+  },
+  "riscos": {},
+  "avisos": []
+}

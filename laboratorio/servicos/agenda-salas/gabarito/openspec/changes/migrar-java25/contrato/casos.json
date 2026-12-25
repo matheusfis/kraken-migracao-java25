@@ -1,0 +1,1729 @@
+[
+  {
+    "id": "ROTA-001-ok",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false,
+    "guarda": {
+      "novo": "$.codigo"
+    }
+  },
+  {
+    "id": "ROTA-002-ok",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1"
+  },
+  {
+    "id": "ROTA-003-ok",
+    "metodo": "PUT",
+    "caminho": "/agenda/v1/reservas/${novo}/cancelamento",
+    "repetir": false
+  },
+  {
+    "id": "ROTA-004-ok",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1/comprovante"
+  },
+  {
+    "id": "ROTA-005-ok",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&recurso=tv&pagina=1&tamanho=2"
+  },
+  {
+    "id": "ROTA-006-ok",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas/1"
+  },
+  {
+    "id": "ROTA-002-criada",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/${novo}"
+  },
+  {
+    "id": "ROTA-001-feriado",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-04-21T12:00:00-03:00",
+      "horas": 1,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      }
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-feriado-acento",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-09-07T09:00:00-03:00",
+      "horas": 3,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      }
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-oito-horas",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "salaId": 3,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 8,
+      "pessoas": 30,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      }
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-balcao-pequena",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 4,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 2,
+      "pessoas": 9,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      }
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-pequena",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "APP"
+    },
+    "corpo": {
+      "salaId": 4,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 2,
+      "pessoas": 9,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      }
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-sala-invalida",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "salaId": 77,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 2,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      }
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-caro",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "salaId": 2,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 5,
+      "pessoas": 100,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      }
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-caro-interno",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "INTERNO"
+    },
+    "corpo": {
+      "salaId": 2,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 5,
+      "pessoas": 100,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      }
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-invalido",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "horas": 0,
+      "responsavel": {
+        "matricula": "x"
+      }
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-treze-horas",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 13,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      }
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-obs-grande",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 2,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-sem-responsavel",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 2,
+      "pessoas": 5
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-data-numero",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": 1936450800000,
+      "horas": 2,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      }
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-data-ruim",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "12/05/2031",
+      "horas": 2,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      }
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-rastreio",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Rastreio": "rastro-7"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 2,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      }
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-002-sem-obs",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-2"
+  },
+  {
+    "id": "ROTA-002-404",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/NADA"
+  },
+  {
+    "id": "ROTA-002-acento",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/caf%C3%A9"
+  },
+  {
+    "id": "ROTA-002-rastreio",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-3",
+    "cabecalhos": {
+      "X-Rastreio": "rastro-9"
+    }
+  },
+  {
+    "id": "ROTA-003-fora-do-prazo",
+    "metodo": "PUT",
+    "caminho": "/agenda/v1/reservas/RSV-3/cancelamento"
+  },
+  {
+    "id": "ROTA-003-ja-cancelada",
+    "metodo": "PUT",
+    "caminho": "/agenda/v1/reservas/RSV-4/cancelamento"
+  },
+  {
+    "id": "ROTA-003-404",
+    "metodo": "PUT",
+    "caminho": "/agenda/v1/reservas/NADA/cancelamento"
+  },
+  {
+    "id": "ROTA-004-analise",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-2/comprovante"
+  },
+  {
+    "id": "ROTA-004-desconto",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-5/comprovante"
+  },
+  {
+    "id": "ROTA-004-404",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/NADA/comprovante"
+  },
+  {
+    "id": "ROTA-004-pede-json",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1/comprovante",
+    "cabecalhos": {
+      "Accept": "application/json"
+    }
+  },
+  {
+    "id": "ROTA-005-tudo",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas"
+  },
+  {
+    "id": "ROTA-005-pagina-2",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?pagina=2"
+  },
+  {
+    "id": "ROTA-005-pagina-longe",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?pagina=9"
+  },
+  {
+    "id": "ROTA-005-codigo",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=a"
+  },
+  {
+    "id": "ROTA-005-minusculo",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=treinamento"
+  },
+  {
+    "id": "ROTA-005-tipo-ruim",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=xyz"
+  },
+  {
+    "id": "ROTA-005-dois-recursos",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?recurso=projetor&recurso=quadro"
+  },
+  {
+    "id": "ROTA-005-recurso-virgula",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?recurso=som,%20palco"
+  },
+  {
+    "id": "ROTA-005-tamanho-vazio",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tamanho="
+  },
+  {
+    "id": "ROTA-005-tamanho-zero",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tamanho=0"
+  },
+  {
+    "id": "ROTA-005-tamanho-negativo",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tamanho=-1"
+  },
+  {
+    "id": "ROTA-006-sem-andar",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas/2"
+  },
+  {
+    "id": "ROTA-006-nao-existe",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas/99"
+  },
+  {
+    "id": "ROTA-006-texto",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas/abc"
+  },
+  {
+    "id": "ROTA-001-v-json-quebrado",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "repetir": false,
+    "corpoTexto": "{\"salaId\":1,\"inicio\":\"2031-05-12T12:00:00-03:00\",\"horas\":4,\"pessoas\":5,\"responsavel\":{\"nome\":\"Ana Conceição\",\"matricula\":\"ABC1234\"},\"observacao\":\"Café e pão\""
+  },
+  {
+    "id": "ROTA-001-v-corpo-vazio",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "repetir": false,
+    "corpoTexto": ""
+  },
+  {
+    "id": "ROTA-001-v-corpo-nulo",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "repetir": false,
+    "corpoTexto": "null"
+  },
+  {
+    "id": "ROTA-001-v-texto-depois",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "repetir": false,
+    "corpoTexto": "{\"salaId\":1,\"inicio\":\"2031-05-12T12:00:00-03:00\",\"horas\":4,\"pessoas\":5,\"responsavel\":{\"nome\":\"Ana Conceição\",\"matricula\":\"ABC1234\"},\"observacao\":\"Café e pão\"} x"
+  },
+  {
+    "id": "ROTA-001-v-tipo-texto",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "X-Canal": "BALCAO",
+      "Content-Type": "text/plain"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-tipo-malformado",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "X-Canal": "BALCAO",
+      "Content-Type": "json"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-sem-tipo",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-accept-xml",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO",
+      "Accept": "application/xml"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-campo-desconhecido",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão",
+      "campoQueNaoExiste": 1
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-sem-salaid",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-nulo-salaid",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": null,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-tipo-salaid",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": "abc",
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-sem-inicio",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-nulo-inicio",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": null,
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-vazio-inicio",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-sem-horas",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-nulo-horas",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": null,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-tipo-horas",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": "abc",
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-sem-pessoas",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-nulo-pessoas",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": null,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-tipo-pessoas",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": "abc",
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-sem-responsavel",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-nulo-responsavel",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": null,
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-tipo-responsavel",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": 1,
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-sem-observacao",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      }
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-nulo-observacao",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": null
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-vazio-observacao",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": ""
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-002-v-inexistente-codigo",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/nao-existe-999"
+  },
+  {
+    "id": "ROTA-002-v-ponto-codigo",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1.pdf"
+  },
+  {
+    "id": "ROTA-002-v-espaco-codigo",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1%20"
+  },
+  {
+    "id": "ROTA-002-v-barra-codigo",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1%2Fx"
+  },
+  {
+    "id": "ROTA-003-v-inexistente-codigo",
+    "metodo": "PUT",
+    "caminho": "/agenda/v1/reservas/nao-existe-999/cancelamento",
+    "repetir": false
+  },
+  {
+    "id": "ROTA-003-v-ponto-codigo",
+    "metodo": "PUT",
+    "caminho": "/agenda/v1/reservas/${novo}.pdf/cancelamento",
+    "repetir": false
+  },
+  {
+    "id": "ROTA-003-v-espaco-codigo",
+    "metodo": "PUT",
+    "caminho": "/agenda/v1/reservas/${novo}%20/cancelamento",
+    "repetir": false
+  },
+  {
+    "id": "ROTA-003-v-barra-codigo",
+    "metodo": "PUT",
+    "caminho": "/agenda/v1/reservas/${novo}%2Fx/cancelamento",
+    "repetir": false
+  },
+  {
+    "id": "ROTA-004-v-inexistente-codigo",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/nao-existe-999/comprovante"
+  },
+  {
+    "id": "ROTA-004-v-ponto-codigo",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1.pdf/comprovante"
+  },
+  {
+    "id": "ROTA-004-v-espaco-codigo",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1%20/comprovante"
+  },
+  {
+    "id": "ROTA-004-v-barra-codigo",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1%2Fx/comprovante"
+  },
+  {
+    "id": "ROTA-005-v-sem-tipo",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?lugares=4&recurso=tv&pagina=1&tamanho=2"
+  },
+  {
+    "id": "ROTA-005-v-vazio-tipo",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?lugares=4&recurso=tv&pagina=1&tamanho=2&tipo="
+  },
+  {
+    "id": "ROTA-005-v-caixa-tipo",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?lugares=4&recurso=tv&pagina=1&tamanho=2&tipo=reuniao"
+  },
+  {
+    "id": "ROTA-005-v-invalido-tipo",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?lugares=4&recurso=tv&pagina=1&tamanho=2&tipo=NAO_EXISTE"
+  },
+  {
+    "id": "ROTA-005-v-sem-lugares",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&recurso=tv&pagina=1&tamanho=2"
+  },
+  {
+    "id": "ROTA-005-v-vazio-lugares",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&recurso=tv&pagina=1&tamanho=2&lugares="
+  },
+  {
+    "id": "ROTA-005-v-invalido-lugares",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&recurso=tv&pagina=1&tamanho=2&lugares=abc"
+  },
+  {
+    "id": "ROTA-005-v-negativo-lugares",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&recurso=tv&pagina=1&tamanho=2&lugares=-1"
+  },
+  {
+    "id": "ROTA-005-v-repetido-lugares",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&recurso=tv&pagina=1&tamanho=2&lugares=4&lugares=2"
+  },
+  {
+    "id": "ROTA-005-v-espaco-lugares",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&recurso=tv&pagina=1&tamanho=2&lugares=%204"
+  },
+  {
+    "id": "ROTA-005-v-hexa-lugares",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&recurso=tv&pagina=1&tamanho=2&lugares=0x10"
+  },
+  {
+    "id": "ROTA-005-v-sem-recurso",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&pagina=1&tamanho=2"
+  },
+  {
+    "id": "ROTA-005-v-vazio-recurso",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&pagina=1&tamanho=2&recurso="
+  },
+  {
+    "id": "ROTA-005-v-virgula-recurso",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&pagina=1&tamanho=2&recurso=tv,tv"
+  },
+  {
+    "id": "ROTA-005-v-repetido-recurso",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&pagina=1&tamanho=2&recurso=tv&recurso=tv2"
+  },
+  {
+    "id": "ROTA-005-v-sem-pagina",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&recurso=tv&tamanho=2"
+  },
+  {
+    "id": "ROTA-005-v-vazio-pagina",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&recurso=tv&tamanho=2&pagina="
+  },
+  {
+    "id": "ROTA-005-v-invalido-pagina",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&recurso=tv&tamanho=2&pagina=abc"
+  },
+  {
+    "id": "ROTA-005-v-negativo-pagina",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&recurso=tv&tamanho=2&pagina=-1"
+  },
+  {
+    "id": "ROTA-005-v-repetido-pagina",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&recurso=tv&tamanho=2&pagina=1&pagina=2"
+  },
+  {
+    "id": "ROTA-005-v-espaco-pagina",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&recurso=tv&tamanho=2&pagina=%201"
+  },
+  {
+    "id": "ROTA-005-v-hexa-pagina",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&recurso=tv&tamanho=2&pagina=0x10"
+  },
+  {
+    "id": "ROTA-005-v-sem-tamanho",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&recurso=tv&pagina=1"
+  },
+  {
+    "id": "ROTA-005-v-vazio-tamanho",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&recurso=tv&pagina=1&tamanho="
+  },
+  {
+    "id": "ROTA-005-v-invalido-tamanho",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&recurso=tv&pagina=1&tamanho=abc"
+  },
+  {
+    "id": "ROTA-005-v-negativo-tamanho",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&recurso=tv&pagina=1&tamanho=-1"
+  },
+  {
+    "id": "ROTA-005-v-repetido-tamanho",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&recurso=tv&pagina=1&tamanho=2&tamanho=2"
+  },
+  {
+    "id": "ROTA-005-v-espaco-tamanho",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&recurso=tv&pagina=1&tamanho=%202"
+  },
+  {
+    "id": "ROTA-005-v-hexa-tamanho",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&recurso=tv&pagina=1&tamanho=0x10"
+  },
+  {
+    "id": "ROTA-006-v-invalido-id",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas/abc"
+  },
+  {
+    "id": "ROTA-006-v-inexistente-id",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas/999999999"
+  },
+  {
+    "id": "ROTA-006-v-barra-id",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas/1%2Fx"
+  },
+  {
+    "id": "GERAL-v-barra-final",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1/"
+  },
+  {
+    "id": "GERAL-v-barra-dupla",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas//RSV-1"
+  },
+  {
+    "id": "GERAL-v-ponto-e-virgula",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1;v=2"
+  },
+  {
+    "id": "GERAL-v-caractere-cru",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1?x={a|b}"
+  },
+  {
+    "id": "GERAL-v-acento-cru",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1?x=São"
+  },
+  {
+    "id": "GERAL-v-porcento-solto",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1?x=100%"
+  },
+  {
+    "id": "GERAL-v-endereco-grande",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1?x=${repetir:10000:a}"
+  },
+  {
+    "id": "GERAL-v-rota-inexistente",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/nao-existe"
+  },
+  {
+    "id": "GERAL-v-raiz-das-rotas",
+    "metodo": "GET",
+    "caminho": "/agenda/v1"
+  },
+  {
+    "id": "GERAL-v-raiz-do-contexto",
+    "metodo": "GET",
+    "caminho": "/agenda/"
+  },
+  {
+    "id": "GERAL-v-fora-do-contexto",
+    "metodo": "GET",
+    "caminho": "/nao-existe"
+  },
+  {
+    "id": "GERAL-v-raiz-do-servidor",
+    "metodo": "GET",
+    "caminho": "/"
+  },
+  {
+    "id": "GERAL-v-error",
+    "metodo": "GET",
+    "caminho": "/agenda/error"
+  },
+  {
+    "id": "GERAL-v-services",
+    "metodo": "GET",
+    "caminho": "/agenda/services"
+  },
+  {
+    "id": "GERAL-v-actuator",
+    "metodo": "GET",
+    "caminho": "/agenda/actuator/health"
+  },
+  {
+    "id": "GERAL-v-wadl",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1?_wadl"
+  },
+  {
+    "id": "GERAL-v-health",
+    "metodo": "GET",
+    "caminho": "/health"
+  },
+  {
+    "id": "GERAL-v-health-live",
+    "metodo": "GET",
+    "caminho": "/health/live"
+  },
+  {
+    "id": "GERAL-v-health-ready",
+    "metodo": "GET",
+    "caminho": "/health/ready"
+  },
+  {
+    "id": "GERAL-v-metrics",
+    "metodo": "GET",
+    "caminho": "/metrics"
+  },
+  {
+    "id": "GERAL-v-openapi",
+    "metodo": "GET",
+    "caminho": "/openapi"
+  },
+  {
+    "id": "GERAL-v-ibm-api",
+    "metodo": "GET",
+    "caminho": "/ibm/api"
+  },
+  {
+    "id": "GERAL-v-accept-malformado",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1",
+    "cabecalhos": {
+      "Accept": "json"
+    }
+  },
+  {
+    "id": "GERAL-v-accept-xml",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1",
+    "cabecalhos": {
+      "Accept": "application/xml"
+    }
+  },
+  {
+    "id": "GERAL-v-accept-charset",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1",
+    "cabecalhos": {
+      "Accept": "application/json;charset=ISO-8859-1"
+    }
+  },
+  {
+    "id": "GERAL-v-cabecalho-grande",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1",
+    "cabecalhos": {
+      "X-Grande": "${repetir:12000:a}"
+    }
+  },
+  {
+    "id": "GERAL-v-metodo-errado",
+    "metodo": "PUT",
+    "caminho": "/agenda/v1/reservas/RSV-1",
+    "repetir": false
+  },
+  {
+    "id": "GERAL-v-options",
+    "metodo": "OPTIONS",
+    "caminho": "/agenda/v1/reservas/RSV-1"
+  },
+  {
+    "id": "GERAL-v-head",
+    "metodo": "HEAD",
+    "caminho": "/agenda/v1/reservas/RSV-1"
+  },
+  {
+    "id": "GERAL-v-metodo-trocado",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas/RSV-1",
+    "cabecalhos": {
+      "X-HTTP-Method-Override": "GET"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-sem-x-canal",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-vazio-x-canal",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": ""
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-repetido-x-canal",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": [
+        "BALCAO",
+        "2"
+      ]
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-com-x-rastreio",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO",
+      "X-Rastreio": "teste"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-vazio-x-rastreio",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO",
+      "X-Rastreio": ""
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-repetido-x-rastreio",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO",
+      "X-Rastreio": [
+        "1",
+        "2"
+      ]
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-proxy",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO",
+      "X-Forwarded-Proto": "https",
+      "X-Forwarded-Host": "kraken.exemplo",
+      "X-Forwarded-Port": "443",
+      "Forwarded": "proto=https;host=kraken.exemplo"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-002-v-com-x-canal",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1",
+    "cabecalhos": {
+      "X-Canal": "teste"
+    }
+  },
+  {
+    "id": "ROTA-002-v-vazio-x-canal",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1",
+    "cabecalhos": {
+      "X-Canal": ""
+    }
+  },
+  {
+    "id": "ROTA-002-v-repetido-x-canal",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1",
+    "cabecalhos": {
+      "X-Canal": [
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "ROTA-002-v-com-x-rastreio",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1",
+    "cabecalhos": {
+      "X-Rastreio": "teste"
+    }
+  },
+  {
+    "id": "ROTA-002-v-vazio-x-rastreio",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1",
+    "cabecalhos": {
+      "X-Rastreio": ""
+    }
+  },
+  {
+    "id": "ROTA-002-v-repetido-x-rastreio",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1",
+    "cabecalhos": {
+      "X-Rastreio": [
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "ROTA-003-v-com-x-canal",
+    "metodo": "PUT",
+    "caminho": "/agenda/v1/reservas/${novo}/cancelamento",
+    "repetir": false,
+    "cabecalhos": {
+      "X-Canal": "teste"
+    }
+  },
+  {
+    "id": "ROTA-003-v-vazio-x-canal",
+    "metodo": "PUT",
+    "caminho": "/agenda/v1/reservas/${novo}/cancelamento",
+    "repetir": false,
+    "cabecalhos": {
+      "X-Canal": ""
+    }
+  },
+  {
+    "id": "ROTA-003-v-repetido-x-canal",
+    "metodo": "PUT",
+    "caminho": "/agenda/v1/reservas/${novo}/cancelamento",
+    "repetir": false,
+    "cabecalhos": {
+      "X-Canal": [
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "ROTA-003-v-com-x-rastreio",
+    "metodo": "PUT",
+    "caminho": "/agenda/v1/reservas/${novo}/cancelamento",
+    "repetir": false,
+    "cabecalhos": {
+      "X-Rastreio": "teste"
+    }
+  },
+  {
+    "id": "ROTA-003-v-vazio-x-rastreio",
+    "metodo": "PUT",
+    "caminho": "/agenda/v1/reservas/${novo}/cancelamento",
+    "repetir": false,
+    "cabecalhos": {
+      "X-Rastreio": ""
+    }
+  },
+  {
+    "id": "ROTA-003-v-repetido-x-rastreio",
+    "metodo": "PUT",
+    "caminho": "/agenda/v1/reservas/${novo}/cancelamento",
+    "repetir": false,
+    "cabecalhos": {
+      "X-Rastreio": [
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "ROTA-003-v-proxy",
+    "metodo": "PUT",
+    "caminho": "/agenda/v1/reservas/${novo}/cancelamento",
+    "repetir": false,
+    "cabecalhos": {
+      "X-Forwarded-Proto": "https",
+      "X-Forwarded-Host": "kraken.exemplo",
+      "X-Forwarded-Port": "443",
+      "Forwarded": "proto=https;host=kraken.exemplo"
+    }
+  },
+  {
+    "id": "ROTA-004-v-com-x-canal",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1/comprovante",
+    "cabecalhos": {
+      "X-Canal": "teste"
+    }
+  },
+  {
+    "id": "ROTA-004-v-vazio-x-canal",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1/comprovante",
+    "cabecalhos": {
+      "X-Canal": ""
+    }
+  },
+  {
+    "id": "ROTA-004-v-repetido-x-canal",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1/comprovante",
+    "cabecalhos": {
+      "X-Canal": [
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "ROTA-004-v-com-x-rastreio",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1/comprovante",
+    "cabecalhos": {
+      "X-Rastreio": "teste"
+    }
+  },
+  {
+    "id": "ROTA-004-v-vazio-x-rastreio",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1/comprovante",
+    "cabecalhos": {
+      "X-Rastreio": ""
+    }
+  },
+  {
+    "id": "ROTA-004-v-repetido-x-rastreio",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/reservas/RSV-1/comprovante",
+    "cabecalhos": {
+      "X-Rastreio": [
+        "1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "GERAL-v-proxy",
+    "metodo": "GET",
+    "caminho": "/agenda",
+    "cabecalhos": {
+      "X-Forwarded-Proto": "https",
+      "X-Forwarded-Host": "kraken.exemplo",
+      "X-Forwarded-Port": "443",
+      "Forwarded": "proto=https;host=kraken.exemplo"
+    }
+  },
+  {
+    "id": "GERAL-v-muitos-parametros",
+    "metodo": "GET",
+    "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&recurso=tv&pagina=1&tamanho=2${repetir:1200:&k=1}"
+  }
+]

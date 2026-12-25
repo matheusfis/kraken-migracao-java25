@@ -1,0 +1,34 @@
+{
+  "caso": "ROTA-005-tamanho-zero",
+  "pedido": "3c1dbbf4713d37be70959edf6c55fb7374998b808a188e57728da86678d2314a",
+  "chamada": "GET /agenda/v1/salas?tamanho=0",
+  "status": 200,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "2"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:31 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "b0f2471d-73cf-403c-a421-8d9b1571fb70"
+    ],
+    "x-total": [
+      "5"
+    ]
+  },
+  "corpo": "[]",
+  "mudaDepois": false
+}

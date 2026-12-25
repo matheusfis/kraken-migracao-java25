@@ -1,0 +1,34 @@
+{
+  "caso": "ROTA-004-v-inexistente-codigo",
+  "pedido": "d5d2d053afafc3fa5c3177f8f6013d468450ee258ea64f57e1c78ac2b5d58a91",
+  "chamada": "GET /agenda/v1/reservas/nao-existe-999/comprovante",
+  "status": 404,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "87"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:32 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "9df06601-f010-40b2-a9cf-a3d8e61ca716"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"Reserva nao-existe-999 não encontrada\",\"codigo\":\"RESERVA_NAO_ENCONTRADA\"}",
+  "mudaDepois": false
+}

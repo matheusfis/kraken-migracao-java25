@@ -1,0 +1,34 @@
+{
+  "caso": "ROTA-001-v-negativo-limite",
+  "pedido": "5136c97fad4d5e87aa2c0242d6c66a9965280a74fe084aab09c05314fa86029f",
+  "chamada": "GET /almoxarifado/api/auditoria?limite=-1",
+  "status": 500,
+  "cabecalhos": {
+    "cache-control": [
+      "no-cache=\"set-cookie, set-cookie2\""
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:48 GMT"
+    ],
+    "expires": [
+      "Thu, 01 Dec 1994 16:00:00 GMT"
+    ],
+    "set-cookie": [
+      "LtpaToken2=[VALOR]; Path=/; HttpOnly"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"codigo\":\"interno\",\"mensagem\":\"Erro interno\"}",
+  "mudaDepois": false
+}

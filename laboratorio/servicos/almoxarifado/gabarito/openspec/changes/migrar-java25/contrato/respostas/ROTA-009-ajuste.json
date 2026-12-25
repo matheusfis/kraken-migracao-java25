@@ -1,0 +1,29 @@
+{
+  "caso": "ROTA-009-ajuste",
+  "pedido": "46bab331f8f2a5d2eea5cd8c62a8007b18f46287a298cb7defdfee7c2178574f",
+  "chamada": "POST /almoxarifado/api/itens/LUV-0048/movimentos",
+  "status": 201,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ],
+    "location": [
+      "{base}/almoxarifado/api/itens/LUV-0048/movimentos/506"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"tipo\":\"AJUSTE\",\"quantidade\":1250.5,\"documento\":\"CONTAGEM\",\"quando\":\"2026-12-25T17:44:47-0300\",\"id\":506}",
+  "gerados": [
+    "cabecalho:location",
+    "$.quando",
+    "$.id"
+  ]
+}

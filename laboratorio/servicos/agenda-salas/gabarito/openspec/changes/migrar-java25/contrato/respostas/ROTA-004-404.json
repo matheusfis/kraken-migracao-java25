@@ -1,0 +1,34 @@
+{
+  "caso": "ROTA-004-404",
+  "pedido": "e5efc7c4189fab0b7318a7e5be91e56646f53b653ef46718f2da0291ad04898f",
+  "chamada": "GET /agenda/v1/reservas/NADA/comprovante",
+  "status": 404,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "77"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:31 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "09599f3b-380a-40a5-858f-7c55605ea268"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"Reserva NADA não encontrada\",\"codigo\":\"RESERVA_NAO_ENCONTRADA\"}",
+  "mudaDepois": false
+}

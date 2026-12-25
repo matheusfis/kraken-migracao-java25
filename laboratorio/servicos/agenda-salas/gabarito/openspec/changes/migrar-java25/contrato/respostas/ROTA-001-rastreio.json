@@ -1,0 +1,37 @@
+{
+  "caso": "ROTA-001-rastreio",
+  "pedido": "55769ad988622fe03f65f4f4a224b89e1dd44760cc6c23100a61261efb18fa96",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 201,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "176"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:30 GMT"
+    ],
+    "location": [
+      "{base}/agenda/v1/reservas/RSV-1009"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "rastro-7"
+    ]
+  },
+  "corpo": "{\"fim\":1936371600000,\"salaId\":1,\"inicio\":1936364400000,\"responsavel\":\"Ana Conceição\",\"codigo\":\"RSV-1009\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":240.00,\"percentualDesconto\":0.0}",
+  "gerados": [
+    "cabecalho:location",
+    "$.codigo"
+  ]
+}

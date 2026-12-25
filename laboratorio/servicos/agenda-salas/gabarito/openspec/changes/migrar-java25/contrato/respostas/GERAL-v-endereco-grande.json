@@ -1,0 +1,31 @@
+{
+  "caso": "GERAL-v-endereco-grande",
+  "pedido": "3c01352d6dea7711128c2778bd153e102747101f92ae75ca40bf5faec960bbea",
+  "chamada": "GET /agenda/v1/reservas/RSV-1?x=${repetir:10000:a}",
+  "status": 200,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "208"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:32 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "d1c1b2ec-fb33-4301-9feb-eb0034c025bd"
+    ]
+  },
+  "corpo": "{\"fim\":1930917600000,\"salaId\":1,\"inicio\":1930910400000,\"responsavel\":\"Marina Araújo\",\"observacao\":\"Café para 8 pessoas\",\"codigo\":\"RSV-1\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":240.00,\"percentualDesconto\":0.0}",
+  "mudaDepois": false
+}

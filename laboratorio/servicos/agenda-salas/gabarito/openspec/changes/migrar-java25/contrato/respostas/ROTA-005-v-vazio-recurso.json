@@ -1,0 +1,34 @@
+{
+  "caso": "ROTA-005-v-vazio-recurso",
+  "pedido": "4c915736329e3e577e55919c649efea4e7cc3ffd486458a02f583718ea9241c3",
+  "chamada": "GET /agenda/v1/salas?tipo=REUNIAO&lugares=4&pagina=1&tamanho=2&recurso=",
+  "status": 200,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "2"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:32 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "6fa24914-96ab-4daa-9cd8-895fb19398be"
+    ],
+    "x-total": [
+      "0"
+    ]
+  },
+  "corpo": "[]",
+  "mudaDepois": false
+}

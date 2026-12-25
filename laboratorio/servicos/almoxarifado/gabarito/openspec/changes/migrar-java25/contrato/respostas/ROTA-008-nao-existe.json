@@ -1,0 +1,25 @@
+{
+  "caso": "ROTA-008-nao-existe",
+  "pedido": "ebac23b599f34268613b2c315cd8ccf6712110927098321364cc7bfc3a77c0c6",
+  "chamada": "GET /almoxarifado/api/itens/XXX-0000/movimentos",
+  "status": 404,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"codigo\":\"item.naoEncontrado\",\"mensagem\":\"Item XXX-0000 não encontrado\"}",
+  "mudaDepois": false
+}

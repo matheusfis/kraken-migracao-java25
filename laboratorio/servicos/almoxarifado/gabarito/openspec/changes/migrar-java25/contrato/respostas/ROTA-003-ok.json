@@ -1,0 +1,24 @@
+{
+  "caso": "ROTA-003-ok",
+  "pedido": "0316020c0eafc66a6ddbeb78c7bd415ad4fc987b9c2c3016744bf45039aa1355",
+  "chamada": "POST /almoxarifado/api/inventario/importacao",
+  "arquivos": {
+    "arquivos/contagem.csv": "d952178680fce94efeaf7a003624a767fcf0e4e78c00992f37d43c5b03ec4daf"
+  },
+  "status": 200,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"lidas\":6,\"rejeitadas\":[{\"linha\":3,\"motivo\":\"QUANTIDADE\"},{\"linha\":4,\"motivo\":\"ITEM_NAO_ENCONTRADO\"},{\"linha\":5,\"motivo\":\"RECUSADO\"},{\"linha\":6,\"motivo\":\"FORMATO\"}],\"aplicadas\":2}"
+}

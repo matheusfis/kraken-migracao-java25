@@ -1,0 +1,18 @@
+{
+  "caso": "ROTA-009-v-vazio-tipo",
+  "pedido": "a0eb3cd1bf2a757c66680c9b361104563b386d09acde0169b59df7636f8d4d3b",
+  "chamada": "POST /almoxarifado/api/itens/PAR-0017/movimentos",
+  "status": 204,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ]
+  },
+  "corpo": ""
+}

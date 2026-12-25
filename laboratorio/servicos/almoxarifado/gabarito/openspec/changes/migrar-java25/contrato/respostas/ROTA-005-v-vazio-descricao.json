@@ -1,0 +1,21 @@
+{
+  "caso": "ROTA-005-v-vazio-descricao",
+  "pedido": "00f66102f947ec8f80643e3c66372b95a336a709261466cbf61e8ea731f06a9c",
+  "chamada": "POST /almoxarifado/api/itens",
+  "status": 422,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"erros\":{\"descricao\":\"size must be between 3 and 80\"}}"
+}

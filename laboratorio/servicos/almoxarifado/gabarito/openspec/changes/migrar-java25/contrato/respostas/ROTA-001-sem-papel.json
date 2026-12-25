@@ -1,0 +1,37 @@
+{
+  "caso": "ROTA-001-sem-papel",
+  "pedido": "4150dfc869d560318342606a5bd49759f0ffd637f58978d87a1409319a2d7b6c",
+  "chamada": "GET /almoxarifado/api/auditoria",
+  "status": 403,
+  "cabecalhos": {
+    "$wsep": [
+      ""
+    ],
+    "cache-control": [
+      "no-cache=\"set-cookie, set-cookie2\""
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "text/html;charset=ISO-8859-1"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ],
+    "expires": [
+      "Thu, 01 Dec 1994 16:00:00 GMT"
+    ],
+    "set-cookie": [
+      "LtpaToken2=[VALOR]; Path=/; HttpOnly"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "Error 403: AuthorizationFailed\n",
+  "mudaDepois": false
+}

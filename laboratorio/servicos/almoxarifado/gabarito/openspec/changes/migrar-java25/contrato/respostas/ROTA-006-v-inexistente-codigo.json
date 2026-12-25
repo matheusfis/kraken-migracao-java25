@@ -1,0 +1,21 @@
+{
+  "caso": "ROTA-006-v-inexistente-codigo",
+  "pedido": "8602a640c2db3228850d412ff388571f817c439680a88542b8bf1cf7a0e06b15",
+  "chamada": "DELETE /almoxarifado/api/itens/nao-existe-999",
+  "status": 401,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ],
+    "www-authenticate": [
+      "Basic realm=\"Almoxarifado\""
+    ]
+  },
+  "corpo": ""
+}

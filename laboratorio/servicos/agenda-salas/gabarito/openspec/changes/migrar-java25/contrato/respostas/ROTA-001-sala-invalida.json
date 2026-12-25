@@ -1,0 +1,36 @@
+{
+  "caso": "ROTA-001-sala-invalida",
+  "pedido": "460146e00a1347a8e88841babd1765721e9483261b5173b09380ef5f21e194e7",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 400,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "59"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:30 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "5a56c899-0475-4380-9aab-c65474d8684a"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"Sala 77 não existe\",\"codigo\":\"SALA_INVALIDA\"}",
+  "gerados": [
+    "cabecalho:x-rastreio"
+  ]
+}

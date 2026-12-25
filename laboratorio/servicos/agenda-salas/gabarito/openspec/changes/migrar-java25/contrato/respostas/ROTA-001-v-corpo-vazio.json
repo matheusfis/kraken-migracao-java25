@@ -1,0 +1,36 @@
+{
+  "caso": "ROTA-001-v-corpo-vazio",
+  "pedido": "0358dbb84adb845e113631b65c521206c6beea04144d4768bab3a3865a9b2ed4",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 500,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "63"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:31 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "4bac7912-9104-412d-8e09-4c8c9c15172f"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"Tente de novo mais tarde\",\"codigo\":\"ERRO_INTERNO\"}",
+  "gerados": [
+    "cabecalho:x-rastreio"
+  ]
+}

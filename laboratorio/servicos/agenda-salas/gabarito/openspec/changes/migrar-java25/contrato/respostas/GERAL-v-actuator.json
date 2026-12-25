@@ -1,0 +1,31 @@
+{
+  "caso": "GERAL-v-actuator",
+  "pedido": "4baefe3a4896538f3ccc34632704320ad331946dbeaad5fd48ee766acaa179f4",
+  "chamada": "GET /agenda/actuator/health",
+  "status": 404,
+  "cabecalhos": {
+    "$wsep": [
+      ""
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "text/html;charset=ISO-8859-1"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:33 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ]
+  },
+  "corpoBase64": "RXJyb3IgNDA0OiBqYXZhLmlvLkZpbGVOb3RGb3VuZEV4Y2VwdGlvbjogU1JWRTAxOTBFOiBBcnF1aXZvIG7jbyBsb2NhbGl6YWRvOiAvYWN0dWF0b3IvaGVhbHRoCg==",
+  "mudaDepois": false
+}

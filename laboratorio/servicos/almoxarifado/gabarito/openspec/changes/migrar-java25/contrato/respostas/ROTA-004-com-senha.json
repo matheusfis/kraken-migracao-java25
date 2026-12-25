@@ -1,0 +1,37 @@
+{
+  "caso": "ROTA-004-com-senha",
+  "pedido": "d47a52045b6acc02d83b984c2d7a8b2305563a3b05203d0bee9446a90f06fa26",
+  "chamada": "GET /almoxarifado/api/itens?tamanho=1",
+  "status": 200,
+  "cabecalhos": {
+    "cache-control": [
+      "no-cache=\"set-cookie, set-cookie2\""
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:46 GMT"
+    ],
+    "expires": [
+      "Thu, 01 Dec 1994 16:00:00 GMT"
+    ],
+    "link": [
+      "<{base}/almoxarifado/api/itens?tamanho=1&pagina=2>;rel=\"next\""
+    ],
+    "set-cookie": [
+      "LtpaToken2=[VALOR]; Path=/; HttpOnly"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ],
+    "x-total": [
+      "5"
+    ]
+  },
+  "corpo": "{\"total\":5,\"itens\":[{\"codigo\":\"CAB-0031\",\"descricao\":\"Cabo de aço 6 mm\",\"unidade\":\"KG\",\"saldo\":37.250,\"minimo\":15.000,\"criado_em\":\"2025-06-18T09:00:00-0300\",\"ativo\":true,\"abaixo_do_minimo\":false,\"versao\":7,\"preco_medio\":42.3750}]}",
+  "mudaDepois": true
+}

@@ -1,0 +1,31 @@
+{
+  "caso": "GERAL-v-porcento-solto",
+  "pedido": "6bea11fc0f52cfdd497a7248a65308b101188f2ed388885b899fb278b06ad5ca",
+  "chamada": "GET /agenda/v1/reservas/RSV-1?x=100%",
+  "status": 500,
+  "cabecalhos": {
+    "Cache-Control": [
+      "no-store"
+    ],
+    "Connection": [
+      "Close"
+    ],
+    "Content-Language": [
+      "pt-BR"
+    ],
+    "Content-Length": [
+      "63"
+    ],
+    "Content-Type": [
+      "application/json"
+    ],
+    "Date": [
+      "Fri, 25 Dec 2026 20:43:32 GMT"
+    ],
+    "X-Powered-By": [
+      "Servlet/3.1"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"Tente de novo mais tarde\",\"codigo\":\"ERRO_INTERNO\"}",
+  "mudaDepois": false
+}

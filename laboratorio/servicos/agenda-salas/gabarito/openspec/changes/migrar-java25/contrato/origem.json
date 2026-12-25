@@ -1,0 +1,36 @@
+{
+  "base": "http://localhost:9280",
+  "quando": "2026-12-25T20:43:34Z",
+  "versao": "3.4.1",
+  "commit": null,
+  "arvoreLimpa": null,
+  "servidor": [
+    "X-Powered-By: Servlet/3.1"
+  ],
+  "gravados": 176,
+  "completa": true,
+  "anteriores": [
+    {
+      "base": "http://localhost:9280",
+      "quando": "2026-12-25T05:28:11Z",
+      "versao": "3.4.1",
+      "commit": "609f7e44f1b7b1025705d89074c277be91a29e49",
+      "arvoreLimpa": true,
+      "servidor": [
+        "X-Powered-By: Servlet/3.1"
+      ],
+      "gravados": 101
+    },
+    {
+      "base": "http://localhost:9280",
+      "quando": "2026-12-25T05:27:55Z",
+      "versao": "3.4.1",
+      "commit": "609f7e44f1b7b1025705d89074c277be91a29e49",
+      "arvoreLimpa": true,
+      "servidor": [
+        "X-Powered-By: Servlet/3.1"
+      ],
+      "gravados": 47
+    }
+  ]
+}

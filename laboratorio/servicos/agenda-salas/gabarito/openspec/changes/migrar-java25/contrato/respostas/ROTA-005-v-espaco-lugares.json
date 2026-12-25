@@ -1,0 +1,34 @@
+{
+  "caso": "ROTA-005-v-espaco-lugares",
+  "pedido": "82da9da05a1bbc34048bcc9406c5b18b91667afbaf9f25d6f9cc78140e15f107",
+  "chamada": "GET /agenda/v1/salas?tipo=REUNIAO&recurso=tv&pagina=1&tamanho=2&lugares=%204",
+  "status": 404,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "53"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:32 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "64c8a9be-2598-4708-a84c-38bcc2d0bc37"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"HTTP 404 Not Found\",\"codigo\":\"HTTP_404\"}",
+  "mudaDepois": false
+}

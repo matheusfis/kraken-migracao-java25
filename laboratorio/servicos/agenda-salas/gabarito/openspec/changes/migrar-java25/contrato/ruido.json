@@ -1,0 +1,7 @@
+[
+ {"caso":"*","onde":"cabecalho:X-Rastreio","formato":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","motivo":"código aleatório, gerado quando o pedido não traz X-Rastreio (RastreioFilter)"},
+ {"caso":"ROTA-001-*","onde":"cabecalho:Location","formato":"^\\{base\\}/agenda/v1/reservas/RSV-\\d{4,}$","motivo":"número da sequência em memória (Reservas.incluir)"},
+ {"caso":"ROTA-001-*","onde":"$.codigo","formato":"^RSV-\\d{4,}$","motivo":"número da sequência em memória (Reservas.incluir)"},
+ {"caso":"ROTA-002-criada","onde":"$.codigo","formato":"^RSV-\\d{4,}$","motivo":"número da sequência em memória (Reservas.incluir)"},
+ {"caso":"ROTA-003-v-*","onde":"$.mensagem","formato":"^Reserva RSV-\\d{4,}.* não encontrada$","motivo":"o caso usa a reserva criada antes, com número da sequência em memória"}
+]

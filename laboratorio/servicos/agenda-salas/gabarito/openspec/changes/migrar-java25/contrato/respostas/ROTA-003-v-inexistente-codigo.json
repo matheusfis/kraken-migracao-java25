@@ -1,0 +1,36 @@
+{
+  "caso": "ROTA-003-v-inexistente-codigo",
+  "pedido": "4de7f3217b17fb2b29f621b5aee559cf487bb587e0ffabb60dd1aec8fa4b1b67",
+  "chamada": "PUT /agenda/v1/reservas/nao-existe-999/cancelamento",
+  "status": 404,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "87"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:32 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "87663698-31d1-4e84-a51d-4484b77f6be7"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"Reserva nao-existe-999 não encontrada\",\"codigo\":\"RESERVA_NAO_ENCONTRADA\"}",
+  "gerados": [
+    "cabecalho:x-rastreio"
+  ]
+}

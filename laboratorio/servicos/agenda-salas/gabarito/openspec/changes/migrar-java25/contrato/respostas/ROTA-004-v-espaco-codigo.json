@@ -1,0 +1,34 @@
+{
+  "caso": "ROTA-004-v-espaco-codigo",
+  "pedido": "f8a8f3cec70e131377b9eef1e725b23247a92a884699ca1020d00a3449f751d6",
+  "chamada": "GET /agenda/v1/reservas/RSV-1%20/comprovante",
+  "status": 404,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "79"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:32 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "436641cd-6b51-423e-ae45-35712530edf4"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"Reserva RSV-1  não encontrada\",\"codigo\":\"RESERVA_NAO_ENCONTRADA\"}",
+  "mudaDepois": false
+}

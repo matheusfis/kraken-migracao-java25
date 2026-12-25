@@ -1,0 +1,21 @@
+{
+  "caso": "ROTA-003-muitas-partes",
+  "pedido": "9f8e077710ba40ef554d8d9428d60aa01cbfc166fd6ff3eb5409b131a65365c5",
+  "chamada": "POST /almoxarifado/api/inventario/importacao",
+  "status": 200,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:47 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"lidas\":1,\"rejeitadas\":[],\"aplicadas\":1}"
+}

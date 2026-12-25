@@ -1,0 +1,31 @@
+{
+  "caso": "ROTA-002-v-repetido-x-canal",
+  "pedido": "7c7bd04a3d23adcdbb446a0bd5c60c51d8710498f01937e20036395807641e95",
+  "chamada": "GET /agenda/v1/reservas/RSV-1",
+  "status": 200,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "208"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:33 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "05755e93-919c-41b8-b783-4e77a70747ac"
+    ]
+  },
+  "corpo": "{\"fim\":1930917600000,\"salaId\":1,\"inicio\":1930910400000,\"responsavel\":\"Marina Araújo\",\"observacao\":\"Café para 8 pessoas\",\"codigo\":\"RSV-1\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":240.00,\"percentualDesconto\":0.0}",
+  "mudaDepois": false
+}

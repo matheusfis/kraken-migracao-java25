@@ -1,0 +1,28 @@
+{
+  "caso": "ROTA-006-nao-existe",
+  "pedido": "42ba470b309ee47420b6c43aaed62f70c3ca3b247fc2993268718a6ff9846a64",
+  "chamada": "GET /agenda/v1/salas/99",
+  "status": 204,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:31 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "a5a82840-4ea3-4064-8087-63d90b43251b"
+    ]
+  },
+  "corpo": "",
+  "mudaDepois": false
+}

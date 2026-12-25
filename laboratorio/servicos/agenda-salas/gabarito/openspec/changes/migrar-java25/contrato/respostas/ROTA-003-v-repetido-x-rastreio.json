@@ -1,0 +1,27 @@
+{
+  "caso": "ROTA-003-v-repetido-x-rastreio",
+  "pedido": "73d63e1f539397151973d04caa095c59cdb2b373eb08ca614c854dd6a286626c",
+  "chamada": "PUT /agenda/v1/reservas/${novo}/cancelamento",
+  "status": 204,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:43:33 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "1,2"
+    ]
+  },
+  "corpo": ""
+}

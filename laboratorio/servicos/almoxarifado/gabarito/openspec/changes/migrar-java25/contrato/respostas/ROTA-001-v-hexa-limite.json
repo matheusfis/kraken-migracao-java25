@@ -1,0 +1,31 @@
+{
+  "caso": "ROTA-001-v-hexa-limite",
+  "pedido": "82b2390cfee8cc0029cffc3d67dc209cef807f0e8ab115d89660de9a83c149d7",
+  "chamada": "GET /almoxarifado/api/auditoria?limite=0x10",
+  "status": 404,
+  "cabecalhos": {
+    "cache-control": [
+      "no-cache=\"set-cookie, set-cookie2\""
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:48 GMT"
+    ],
+    "expires": [
+      "Thu, 01 Dec 1994 16:00:00 GMT"
+    ],
+    "set-cookie": [
+      "LtpaToken2=[VALOR]; Path=/; HttpOnly"
+    ]
+  },
+  "corpo": "",
+  "mudaDepois": false
+}

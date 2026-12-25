@@ -1,0 +1,21 @@
+{
+  "caso": "ROTA-005-v-sem-codigo",
+  "pedido": "04c6a1f72127a825acd24f3b4a089276d567a55f5e8bf784ae35f30ca78c8700",
+  "chamada": "POST /almoxarifado/api/itens",
+  "status": 422,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Fri, 25 Dec 2026 20:44:49 GMT"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"erros\":{\"codigo\":\"may not be null\"}}"
+}
