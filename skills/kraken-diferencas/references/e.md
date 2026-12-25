@@ -236,3 +236,13 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Ajuste medido:** Não levar essas classes para o serviço novo. O inventário mostra quais são.
 - **Quem resolve no MVC (D02):** não levar a classe: o inventário mostra quais são
 - **Situação:** Testado. Fonte: [JAX-RS, 2.3.2](https://jakarta.ee/specifications/restful-ws/4.0/jakarta-restful-ws-spec-4.0)
+
+## E23 Classe de biblioteca que o servidor usa sozinho
+
+- **Procure:** Biblioteca dentro do WAR com `@Path`, `@Provider`, `@WebFilter`, `@WebServlet`, `@Interceptor`, `web-fragment.xml` ou `ServletContainerInitializer`.
+- **Serviço antigo:** A rota da biblioteca responde, o filtro põe o cabeçalho, o tratador muda o erro e o interceptador muda o corpo, sem nada escrito no código do serviço. Com lista no `Application`, as do JAX-RS só valem se estiverem nela; as de servlet valem sempre.
+- **Spring MVC, sem ajuste:** Nada disso roda, nem com a biblioteca já em `jakarta`: a rota responde 404, o cabeçalho some e o erro volta a ser 500. O serviço sobe sem aviso.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** Decidir com o dono da biblioteca. Se não houver versão para o Spring, levar a classe para o serviço.
+- **Quem resolve no MVC (D06):** ninguém sozinho: olhe o código do serviço e escreva a decisão
+- **Situação:** Testado. Fonte: [JAX-RS, 2.3.2](https://jakarta.ee/specifications/restful-ws/4.0/jakarta-restful-ws-spec-4.0)

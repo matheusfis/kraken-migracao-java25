@@ -131,3 +131,13 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Ajuste medido:** Manter o EclipseLink, com a peça da skill `kraken-integracoes`: as 222 respostas ficaram iguais nesses pontos.
 - **Quem resolve no MVC (D07):** manter o EclipseLink, com a peça `assets/eclipselink` da skill kraken-integracoes
 - **Situação:** Testado. Fonte: Medição própria
+
+## H14 Interceptador de CDI ou EJB
+
+- **Procure:** `@Interceptor` com `@AroundInvoke`, ou `@Interceptors` na classe ou no método.
+- **Serviço antigo:** Roda em volta do método: pode trocar a resposta, a exceção ou barrar a chamada. Medido com CDI.
+- **Spring MVC, sem ajuste:** Não roda, e nada avisa: com as anotações em `jakarta`, o código compila e o serviço sobe.
+- **Apache CXF, sem ajuste:** O mesmo.
+- **Ajuste medido:** `@Aspect` com `@Around`, da skill kraken-integracoes.
+- **Quem resolve no MVC (D05):** `@Aspect` com `@Around`, da skill kraken-integracoes
+- **Situação:** Testado. Fonte: Medição própria

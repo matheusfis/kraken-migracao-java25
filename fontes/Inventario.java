@@ -17,9 +17,11 @@ import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.text.Normalizer;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -37,6 +39,7 @@ import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
+import javax.lang.model.SourceVersion;
 import javax.lang.model.element.Modifier;
 import javax.tools.JavaCompiler;
 import javax.tools.JavaFileObject;
@@ -58,7 +61,7 @@ public class Inventario {
         Uso, na raiz do repositório: java Inventario.java [opções]
           --projeto DIR      o serviço antigo (padrão: a pasta atual)
           --contexto /raiz   raiz do contexto web, quando a ferramenta não achar sozinha
-          --jars DIR         pasta com as dependências copiadas, para achar libs presas ao javax
+          --jars DIR         pasta com as dependências copiadas: mostra o que cada lib publica sozinha e as presas ao javax
                              (mvn dependency:copy-dependencies "-DoutputDirectory=target/libs")
           --pasta DIR        pasta da mudança (padrão openspec/changes/migrar-java25)
         Escreve inventario.json e inventario.md na pasta da mudança. Rodar de novo mantém os códigos ROTA-000.
@@ -79,7 +82,7 @@ public class Inventario {
             "WriterInterceptor", "DynamicFeature", "Feature", "ClientRequestFilter", "ClientResponseFilter");
     static final Set<String> ANOTACOES = Set.of("Stateless", "Stateful", "Singleton", "Startup", "Schedule", "MessageDriven", "EJB",
             "Asynchronous", "TransactionAttribute", "Transactional", "Inject", "Named", "Produces", "Qualifier", "RequestScoped", "SessionScoped",
-            "ApplicationScoped", "Dependent", "Interceptor", "AroundInvoke", "Decorator", "Observes", "Resource", "PersistenceContext",
+            "ApplicationScoped", "Dependent", "Interceptor", "Interceptors", "AroundInvoke", "Decorator", "Observes", "Resource", "PersistenceContext",
             "PostConstruct", "PreDestroy", "RolesAllowed", "PermitAll", "DenyAll", "ServletSecurity", "WebServlet", "WebFilter", "WebListener", "NameBinding",
             "PreMatching", "Priority", "Entity", "JsonProperty", "JsonFormat", "JsonInclude", "JsonIgnore", "JsonIgnoreProperties",
             "JsonPropertyOrder", "JsonSerialize", "JsonDeserialize", "JsonRootName", "XmlRootElement", "XmlElement", "XmlAccessorType",
@@ -176,6 +179,7 @@ public class Inventario {
         E20|Duas rotas que servem para o mesmo endereço|muda|muda|D02|a camada escolhe a rota como antes; em empate total, `@Order` no método que a gravação mostra|nada a fazer|casos `*-ok` das rotas parecidas
         E21|Acento codificado em ISO-8859-1 na URL|muda|muda|D02|a camada configura o Tomcat|configuração do Tomcat da skill kraken-rotas-cxf|PREENCHER: caso com `%E7` no endereço, se alguém manda
         E22|Classe que o servidor antigo não usa|muda|muda|D02|não levar a classe: o inventário mostra quais são|não levar a classe: o inventário mostra quais são|PREENCHER: chamada à rota fora da lista, que hoje dá 404, e caso com o erro que o tratador fora da lista pegaria
+        E23|Classe de biblioteca que o servidor usa sozinho|muda|muda|D06|||PREENCHER: chamada à rota da biblioteca, caso com o cabeçalho que o filtro dela põe e caso com o erro que o tratador dela pega
         F1|Método que devolve nulo|igual|muda|D02|a camada responde 204|nada a fazer|PREENCHER: caso que faz o método devolver nulo
         F2|Método `void`|igual|muda|D02|a camada responde 204|nada a fazer|casos `*-ok` da rota
         F3|Cabeçalho `Location`|igual|muda|D02|a camada completa o endereço do `Location`|nada a fazer|casos `*-ok` da rota
@@ -240,6 +244,7 @@ public class Inventario {
         H11|Valor ou `DataSource` buscado por JNDI|muda|muda|D07|valor em `application.properties`, lido com `@Value` ou `@ConfigurationProperties`|valor em `application.properties`, lido com `@Value` ou `@ConfigurationProperties`|todos os casos: o serviço sobe e responde
         H12|Objeto criado antes da hora|muda|muda|D05|`@Lazy` na classe e em quem a recebe|`@Lazy` na classe e em quem a recebe|PREENCHER: subir o serviço novo com o sistema chamado fora do ar
         H13|Motor do JPA|muda|muda|D07|manter o EclipseLink, com a peça `assets/eclipselink` da skill kraken-integracoes|manter o EclipseLink, com a peça `assets/eclipselink` da skill kraken-integracoes|casos `*-ok` das rotas que leem do banco, e um com coluna `CHAR`
+        H14|Interceptador de CDI ou EJB|muda|muda|D05|`@Aspect` com `@Around`, da skill kraken-integracoes|`@Aspect` com `@Around`, da skill kraken-integracoes|casos `*-ok` das rotas que passam pelo interceptador
         """;
 
     static final Map<String, Object> INV = new LinkedHashMap<>();
@@ -264,6 +269,8 @@ public class Inventario {
     record App(String nome, String endereco, Set<String> lista) { }
     static final List<App> APPS = new ArrayList<>();
     static final Set<String> JARS_DO_WAR = new TreeSet<>();
+    /** Os jars do --jars e os guardados no projeto, em WEB-INF/lib. */
+    static final List<Path> JARS = new ArrayList<>();
     /** O endereco que o web.xml da a cada Application, que vale no lugar do @ApplicationPath. A chave vazia e a do servlet geral do JAX-RS. */
     static final Map<String, String> MAPEADOS = new LinkedHashMap<>();
     static Path projeto;
@@ -271,6 +278,8 @@ public class Inventario {
     static class Tipo {
         String nome;
         String arquivo;
+        /** O jar da biblioteca de onde a classe veio. Null quando e do servico. */
+        String jar;
         boolean interfaceJava;
         boolean abstrata;
         boolean aplicacao;
@@ -362,7 +371,8 @@ public class Inventario {
         List<Path> arquivos = listar(projeto);
         List<Path> fontes = arquivos.stream().filter(p -> p.toString().endsWith(".java"))
                 .filter(p -> !rel(p).contains("src/test/")).collect(Collectors.toList());
-        lerJava(fontes, op.containsKey("jars") ? Path.of(op.get("jars")) : null, pasta.resolve("constantes.json"));
+        acharJars(op.get("jars"), arquivos);
+        lerJava(fontes, pasta.resolve("constantes.json"));
         Map<String, Object> config = lerConfiguracao(arquivos);
         String contexto = op.getOrDefault("contexto", (String) config.get("contexto"));
         if (contexto == null) {
@@ -370,11 +380,6 @@ public class Inventario {
             contexto = "";
         }
         aplicacoes();
-        if (op.containsKey("jars") && Files.isDirectory(Path.of(op.get("jars")))) {
-            try (Stream<Path> s = Files.walk(Path.of(op.get("jars")))) {
-                s.map(j -> j.getFileName().toString()).filter(j -> j.endsWith(".jar")).forEach(JARS_DO_WAR::add);
-            }
-        }
         jsonDoServidor = motorDeJson(config).startsWith("do servidor");
         motorDeRotas(config);
         motorDeJpa(arquivos, config);
@@ -384,8 +389,8 @@ public class Inventario {
         List<String> sumiram = numerar(rotas, pasta.resolve("inventario.json"));
         avisarSemDono(rotas);
         avisarOutrasEntradas(arquivos);
-        if (op.containsKey("jars")) {
-            INV.put("jars", jars(Path.of(op.get("jars"))));
+        if (op.containsKey("jars") || !JARS.isEmpty()) {
+            INV.put("jars", jars());
         }
         List<Map<String, Object>> sinais = sinais(rotas, config, arquivos);
 
@@ -556,7 +561,7 @@ public class Inventario {
 
     // -------------------------------------------------------------------- Java
 
-    static void lerJava(List<Path> fontes, Path jars, Path declaradas) throws IOException {
+    static void lerJava(List<Path> fontes, Path declaradas) throws IOException {
         if (fontes.isEmpty()) {
             AVISOS.add("Nenhum arquivo Java encontrado fora de src/test.");
             return;
@@ -569,11 +574,12 @@ public class Inventario {
             JavacTask t = (JavacTask) jc.getTask(null, fm, d -> { }, List.of("-proc:none"), null, fm.getJavaFileObjectsFromPaths(fontes));
             List<CompilationUnitTree> unidades = new ArrayList<>();
             t.parse().forEach(unidades::add);
+            unidades.addAll(dasBibliotecas(jc, fm, unidades));
             separarIguais(jc, fm, unidades);
             for (int volta = 0; volta < 3; volta++) {
                 unidades.forEach(u -> new Constantes().scan(u, null));
                 if (volta == 0) {
-                    constantesDeFora(unidades, jars, declaradas);
+                    constantesDeFora(unidades, declaradas);
                 }
             }
             avisarSemValor(unidades);
@@ -610,7 +616,7 @@ public class Inventario {
                     Stream.concat(Stream.ofNullable(c.getExtendsClause()), c.getImplementsClause().stream()).forEach(s -> pais.computeIfAbsent(n, k -> new LinkedHashSet<>()).add(curto(s.toString())));
                     if (!n.isEmpty()) {
                         List<Declarada> l = todas.computeIfAbsent(n, k -> new ArrayList<>());
-                        l.add(new Declarada(pacote(u), cadeia(getCurrentPath()), rel(Path.of(u.getSourceFile().toUri())), n + "__igual" + (l.size() + 1)));
+                        l.add(new Declarada(pacote(u), cadeia(getCurrentPath()), arquivo(u), n + "__igual" + (l.size() + 1)));
                     }
                     return super.visitClass(c, x);
                 }
@@ -630,12 +636,7 @@ public class Inventario {
             if (!a.trocas.isEmpty()) {
                 StringBuilder sb = new StringBuilder(a.texto);
                 a.trocas.descendingMap().forEach((pos, t) -> sb.replace(pos, pos + t[0].length(), t[1]));
-                novos.add(new SimpleJavaFileObject(u.getSourceFile().toUri(), JavaFileObject.Kind.SOURCE) {
-                    @Override
-                    public CharSequence getCharContent(boolean ignora) {
-                        return sb;
-                    }
-                });
+                novos.add(emMemoria(u.getSourceFile().toUri(), sb));
                 lugares.add(i);
             }
         }
@@ -652,6 +653,26 @@ public class Inventario {
         String j = json(rotas, 0);
         SEM_DONO.entrySet().stream().filter(e -> Pattern.compile("(?<![\\w.])" + e.getKey() + "\\b(?!\")|\"" + e.getKey() + "\"").matcher(j).find()).forEach(e ->
                 AVISOS.add("Há mais de uma classe com o nome " + e.getKey() + ", e não sei qual delas é a usada em " + poucos(new ArrayList<>(e.getValue())) + ". Confira à mão os campos das rotas que passam por ela."));
+    }
+
+    /** De onde veio o codigo lido: o caminho no projeto, ou o nome do jar. */
+    static String arquivo(CompilationUnitTree u) {
+        return jar(u) != null ? jar(u) : rel(Path.of(u.getSourceFile().toUri()));
+    }
+
+    /** O jar de onde a classe veio. Null quando e codigo do servico. */
+    static String jar(CompilationUnitTree u) {
+        URI i = u.getSourceFile().toUri();
+        return "lib".equals(i.getScheme()) ? i.getPath().replaceFirst("^/", "").replaceFirst("!/.*", "") : null;
+    }
+
+    static JavaFileObject emMemoria(URI onde, CharSequence texto) {
+        return new SimpleJavaFileObject(onde, JavaFileObject.Kind.SOURCE) {
+            @Override
+            public CharSequence getCharContent(boolean ignora) {
+                return texto;
+            }
+        };
     }
 
     static String pacote(CompilationUnitTree u) {
@@ -683,7 +704,7 @@ public class Inventario {
         Apelidador(CompilationUnitTree u, Map<String, List<Declarada>> todas, Map<String, Set<String>> pais) throws IOException {
             this.u = u;
             this.texto = u.getSourceFile().getCharContent(true).toString();
-            this.arquivo = rel(Path.of(u.getSourceFile().toUri()));
+            this.arquivo = arquivo(u);
             this.todas = todas;
             this.pais = pais;
             for (ImportTree i : u.getImports()) {
@@ -838,35 +859,15 @@ public class Inventario {
      * A anotacao pode citar uma constante que nao esta no projeto, como HttpHeaders.AUTHORIZATION ou a de uma biblioteca da empresa.
      * Sem o valor, a rota, o parametro ou o campo ficaria sem nome. O valor vem do JAX-RS, dos jars ou do constantes.json; se nao vier, vira aviso.
      */
-    static void constantesDeFora(List<CompilationUnitTree> unidades, Path jars, Path declaradas) throws IOException {
+    static void constantesDeFora(List<CompilationUnitTree> unidades, Path declaradas) throws IOException {
         if (Files.exists(declaradas)) {
             Matcher m = Pattern.compile("\"([\\w.]+)\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(Files.readString(declaradas));
             while (m.find()) {
                 CONSTANTES.put(m.group(1), m.group(2).replace("\\/", "/").replace("\\\"", "\""));
             }
         }
-        List<ZipFile> abertos = new ArrayList<>();
-        if (jars != null && Files.isDirectory(jars)) {
-            try (Stream<Path> s = Files.walk(jars)) {
-                for (Path p : s.filter(p -> p.toString().endsWith(".jar")).sorted().collect(Collectors.toList())) {
-                    try {
-                        abertos.add(new ZipFile(p.toFile()));
-                    } catch (IOException e) {
-                        AVISOS.add("Não consegui abrir o jar " + p.getFileName() + ".");
-                    }
-                }
-            }
-        }
-        Set<String> doProjeto = new HashSet<>();
-        for (CompilationUnitTree u : unidades) {
-            new TreePathScanner<Void, Void>() {
-                @Override
-                public Void visitClass(ClassTree c, Void x) {
-                    doProjeto.add((pacote(u).isEmpty() ? "" : pacote(u) + ".") + cadeia(getCurrentPath()));
-                    return super.visitClass(c, x);
-                }
-            }.scan(u, null);
-        }
+        List<ZipFile> abertos = abrirJars();
+        Set<String> doProjeto = declaradasEm(unidades);
         Map<String, Map<String, String>> lidas = new HashMap<>();
         for (CompilationUnitTree u : unidades) {
             new Citadas(u) {
@@ -923,7 +924,7 @@ public class Inventario {
         abstract void citada(ExpressionTree e, String chave, List<String> donas, String nome, boolean emAnotacao);
 
         String lugar(Tree t) {
-            return rel(Path.of(u.getSourceFile().toUri())) + ":" + u.getLineMap().getLineNumber(POS.getStartPosition(u, t));
+            return arquivo(u) + ":" + u.getLineMap().getLineNumber(POS.getStartPosition(u, t));
         }
 
         @Override
@@ -1012,15 +1013,8 @@ public class Inventario {
             conhecida = CABECALHOS.getOrDefault(nome, Stream.of(nome.split("_")).map(p -> p.charAt(0) + p.substring(1).toLowerCase(Locale.ROOT)).collect(Collectors.joining("-")));
         }
         String valor = lidas.computeIfAbsent(classe, k -> {
-            // a.b.Fora.Dentro vira a/b/Fora$Dentro.class
-            StringBuilder sb = new StringBuilder();
-            boolean dentro = false;
-            for (String p : k.split("\\.")) {
-                sb.append(sb.length() == 0 ? "" : dentro ? "$" : "/").append(p);
-                dentro |= Character.isUpperCase(p.charAt(0));
-            }
             for (ZipFile z : jars) {
-                ZipEntry e = z.getEntry(sb + ".class");
+                ZipEntry e = z.getEntry(arquivoDaClasse(k));
                 if (e != null) {
                     try (InputStream in = z.getInputStream(e)) {
                         return constantesDaClasse(in.readAllBytes());
@@ -1036,10 +1030,8 @@ public class Inventario {
 
     static final Map<String, String> CABECALHOS = Map.of("ETAG", "ETag", "WWW_AUTHENTICATE", "WWW-Authenticate", "CONTENT_ID", "Content-ID", "LAST_EVENT_ID_HEADER", "Last-Event-ID");
 
-    /** Os valores que o compilador guarda na classe para cada constante. */
-    static Map<String, String> constantesDaClasse(byte[] b) throws IOException {
-        DataInputStream in = new DataInputStream(new ByteArrayInputStream(b));
-        in.skipBytes(8);
+    /** A tabela de constantes da classe compilada. A de texto e a de classe guardam o numero de outra; a de classe leva um 7 junto. */
+    static Object[] constantes(DataInputStream in) throws IOException {
         Object[] cp = new Object[in.readUnsignedShort()];
         for (int i = 1; i < cp.length; i++) {
             int tag = in.readUnsignedByte();
@@ -1049,13 +1041,22 @@ public class Inventario {
                 case 4 -> cp[i] = in.readFloat();
                 case 5 -> cp[i++] = in.readLong();
                 case 6 -> cp[i++] = in.readDouble();
+                case 7 -> cp[i] = new int[] {in.readUnsignedShort(), 7};
                 case 8 -> cp[i] = new int[] {in.readUnsignedShort()};
                 case 9, 10, 11, 12, 17, 18 -> in.skipBytes(4);
-                case 7, 16, 19, 20 -> in.skipBytes(2);
+                case 16, 19, 20 -> in.skipBytes(2);
                 case 15 -> in.skipBytes(3);
                 default -> throw new IOException("constante desconhecida " + tag);
             }
         }
+        return cp;
+    }
+
+    /** Os valores que o compilador guarda na classe para cada constante. */
+    static Map<String, String> constantesDaClasse(byte[] b) throws IOException {
+        DataInputStream in = new DataInputStream(new ByteArrayInputStream(b));
+        in.skipBytes(8);
+        Object[] cp = constantes(in);
         in.skipBytes(6);
         in.skipBytes(2 * in.readUnsignedShort());
         Map<String, String> m = new HashMap<>();
@@ -1152,17 +1153,22 @@ public class Inventario {
     static class Leitor extends TreePathScanner<Void, Void> {
         final CompilationUnitTree u;
         final String arquivo;
+        final String jar;
         final boolean importaEjb;
         final boolean importaApplication;
 
         Leitor(CompilationUnitTree u) {
             this.u = u;
-            this.arquivo = rel(Path.of(u.getSourceFile().toUri()));
+            this.arquivo = arquivo(u);
+            this.jar = jar(u);
             this.importaEjb = u.getImports().stream().map(i -> i.getQualifiedIdentifier().toString()).anyMatch(n -> n.equals("javax.ejb.Singleton") || n.equals("javax.ejb.*"));
             this.importaApplication = u.getImports().stream().map(i -> i.getQualifiedIdentifier().toString()).anyMatch(n -> n.endsWith(".ws.rs.core.Application") || n.endsWith(".ws.rs.core.*"));
         }
 
         String onde(Tree t) {
+            if (jar != null) {
+                return t instanceof MethodTree m ? jar + " (" + classeAtual() + "." + m.getName() + ")" : t instanceof AnnotationTree ? jar + " (" + classeAtual() + ")" : jar;
+            }
             long pos = POS.getStartPosition(u, t);
             return arquivo + ":" + (pos < 0 ? "?" : u.getLineMap().getLineNumber(pos));
         }
@@ -1197,6 +1203,7 @@ public class Inventario {
             Tipo t = new Tipo();
             t.nome = c.getSimpleName().toString();
             t.arquivo = arquivo;
+            t.jar = jar;
             t.onde = onde(c);
             t.enumeracao = c.getKind() == Tree.Kind.ENUM;
             t.interfaceJava = c.getKind() == Tree.Kind.INTERFACE;
@@ -1456,7 +1463,7 @@ public class Inventario {
             t.toStringProprio |= ps == 0 && n.equals("toString");
             t.construtorDeTexto |= umTexto && n.equals("<init>");
             if (!fixo && ps == 0 && n.matches("(get|is).+") && !n.equals("getClass") && m.getReturnType() != null && !m.getReturnType().toString().equals("void")) {
-                t.leitores.put(n, onde(m));
+                t.leitores.put(n, jar != null ? jar : onde(m));
             }
             boolean nasce = n.equals("<init>") || m.getModifiers().getAnnotations().stream().anyMatch(a -> curto(a.getAnnotationType().toString()).equals("PostConstruct"));
             if (!nasce && m.getBody() != null) {
@@ -1672,8 +1679,11 @@ public class Inventario {
         for (App app : APPS) {
             for (Tipo dono : TIPOS.values()) {
                 String caminho = app.lista() == null ? dono.path : app.lista().contains(dono.nome) ? caminhoDaClasse(dono) : null;
-                if (caminho == null) {
+                if (caminho == null || dono.jar != null && dono.abstrata && semFilhaConcreta(dono)) {
                     continue;
+                }
+                if (dono.jar != null && !dono.abstrata) {
+                    sinal("E23", dono.onde + " (" + dono.nome + ")");
                 }
                 heranca(dono).forEach(l -> publicadas.add(l.get(l.size() - 1)));
                 if (heranca(dono).stream().allMatch(l -> l.get(l.size() - 1).metodos.isEmpty())) {
@@ -1686,14 +1696,14 @@ public class Inventario {
                 }
             }
         }
-        List<Tipo> escondidas = TIPOS.values().stream().filter(t -> t.path != null && !t.abstrata && !publicadas.contains(t) && !usadas.contains(t)).collect(Collectors.toList());
+        List<Tipo> escondidas = TIPOS.values().stream().filter(t -> t.path != null && t.jar == null && !t.abstrata && !publicadas.contains(t) && !usadas.contains(t)).collect(Collectors.toList());
         if (!escondidas.isEmpty()) {
             avisar(escondidas.size() + " classe(s) com @Path fora da lista do Application, que o servidor antigo não publica: " + poucos(escondidas.stream().map(t -> t.nome + " (" + t.arquivo + ")").collect(Collectors.toList()))
                     + ". Não crie rota para elas no serviço novo. Se o log de acesso mostrar chamada que deu certo, declare as rotas em rotas-extra.json.");
             escondidas.forEach(t -> sinal("E22", t.onde + " (" + t.nome + ")"));
         }
         // Metodo herdado conta como usado quando alguma classe que o herda atende uma rota.
-        TIPOS.values().stream().filter(t -> !t.metodos.isEmpty() && t.path == null && !usadas.contains(t)).forEach(t -> AVISOS.add("A classe " + t.nome
+        TIPOS.values().stream().filter(t -> !t.metodos.isEmpty() && t.jar == null && t.path == null && !usadas.contains(t)).forEach(t -> AVISOS.add("A classe " + t.nome
                 + " tem método HTTP, não tem @Path, e nenhum método com @Path a devolve (" + t.arquivo + "). Se algum consumidor chega nela, declare as rotas, com o caminho inteiro, em rotas-extra.json."));
         if (appPath == null) {
             AVISOS.add("Nenhum @ApplicationPath e nenhum mapeamento no web.xml. Confira a URL real antes de confiar nos caminhos.");
@@ -1775,6 +1785,10 @@ public class Inventario {
     }
 
     /** Interface e classe abstrata com @Path so atendem por meio de quem as implementa sem um @Path proprio. */
+    static boolean semFilhaConcreta(Tipo t) {
+        return TIPOS.values().stream().noneMatch(f -> f != t && !f.abstrata && heranca(f).stream().anyMatch(l -> l.get(l.size() - 1) == t));
+    }
+
     static boolean atende(Tipo t) {
         List<Tipo> filhas = TIPOS.values().stream().filter(f -> f != t && heranca(f).stream().anyMatch(l -> l.get(l.size() - 1) == t)).collect(Collectors.toList());
         return !t.abstrata || filhas.stream().noneMatch(f -> f.path != null) || filhas.stream().anyMatch(f -> f.path == null && !f.abstrata);
@@ -1968,6 +1982,7 @@ public class Inventario {
         tratadoresEFiltros(rotas);
         ROTAS_DO_SERVIDOR.forEach(r -> sinal("E16", r.get("caminho") + ", " + r.get("onde")));
         transacoes();
+        Stream.of("AroundInvoke", "Interceptors").flatMap(x -> USOS.getOrDefault(x, List.of()).stream()).forEach(o -> sinal("H14", o));
         String motor = motorDeJson(config);
         INV.put("motorJson", motor);
         sinal("B5", motor);
@@ -2034,12 +2049,23 @@ public class Inventario {
         for (Tipo t : TIPOS.values()) {
             String quem = t.onde + " (" + t.nome + ")";
             List<String> cs = contratos(t);
+            if (t.jar != null && t.anotacoes.stream().anyMatch(Set.of("WebServlet", "WebFilter", "WebListener", "Interceptor")::contains)) {
+                sinal("E23", quem);
+            }
             if (t.abstrata || cs.isEmpty()) {
                 continue;
             }
             if (emUso(t, cs).equals("não")) {
-                sinal("E22", quem);
+                if (t.jar == null) {
+                    sinal("E22", quem);
+                }
                 continue;
+            }
+            if (t.jar != null && !emUso(t, cs).startsWith("não")) {
+                sinal("E23", quem);
+                if (cs.stream().anyMatch(a -> a.matches(".*ContextResolver<(.*\\.)?ObjectMapper>")) && !jsonDoServidor) {
+                    sinal("B8", quem);
+                }
             }
             for (String a : cs) {
                 Matcher m = Pattern.compile("(?:.*\\.)?ExceptionMapper<(?:.*\\.)?(\\w+)>").matcher(a);
@@ -2463,7 +2489,7 @@ public class Inventario {
         for (Tipo t : TIPOS.values()) {
             List<String> cs = contratos(t);
             boolean temFilha = t.abstrata && TIPOS.values().stream().anyMatch(f -> !f.abstrata && heranca(f).stream().anyMatch(o -> o.get(o.size() - 1) == t));
-            if (!cs.isEmpty() && !temFilha) {
+            if (!cs.isEmpty() && !temFilha && (t.jar == null || !t.abstrata && !emUso(t, cs).startsWith("não"))) {
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("classe", t.nome);
                 m.put("contratos", cs);
@@ -2788,23 +2814,428 @@ public class Inventario {
 
     // -------------------------------------------------------------------- jars
 
+    static void acharJars(String pasta, List<Path> arquivos) throws IOException {
+        if (pasta != null && !Files.isDirectory(Path.of(pasta))) {
+            AVISOS.add("Pasta de jars não existe: " + pasta);
+        } else if (pasta != null) {
+            try (Stream<Path> s = Files.walk(Path.of(pasta))) {
+                s.filter(p -> p.toString().endsWith(".jar")).sorted().forEach(JARS::add);
+            }
+        }
+        arquivos.stream().filter(p -> rel(p).matches("(.*/)?WEB-INF/lib/[^/]+\\.jar")).filter(p -> JARS.stream().noneMatch(j -> j.getFileName().equals(p.getFileName()))).forEach(JARS::add);
+        JARS.forEach(j -> JARS_DO_WAR.add(j.getFileName().toString()));
+        if (pasta == null && arquivos.stream().anyMatch(p -> p.getFileName().toString().matches("pom\\.xml|build\\.gradle(\\.kts)?"))) {
+            AVISOS.add("As bibliotecas do WAR não foram lidas. No Liberty, uma delas pode publicar rota, filtro ou tratador de erro sozinha, e isso some no Spring. Copie as dependências e rode de novo com --jars.");
+        }
+    }
+
+    static List<ZipFile> abrirJars() {
+        List<ZipFile> l = new ArrayList<>();
+        for (Path p : JARS) {
+            try {
+                l.add(new ZipFile(p.toFile()));
+            } catch (IOException e) {
+                avisar("Não consegui abrir o jar " + p.getFileName() + ".");
+            }
+        }
+        return l;
+    }
+
+    /** O nome completo de cada classe destas unidades. */
+    static Set<String> declaradasEm(List<CompilationUnitTree> unidades) {
+        Set<String> nomes = new HashSet<>();
+        for (CompilationUnitTree u : unidades) {
+            new TreePathScanner<Void, Void>() {
+                @Override
+                public Void visitClass(ClassTree c, Void x) {
+                    nomes.add((pacote(u).isEmpty() ? "" : pacote(u) + ".") + cadeia(getCurrentPath()));
+                    return super.visitClass(c, x);
+                }
+            }.scan(u, null);
+        }
+        return nomes;
+    }
+
+    /** O motor de rotas, o de JSON e as APIs: o inventario trata cada um em outro lugar. */
+    static final Pattern DO_MOTOR = Pattern.compile("(javax?|jakarta|sun|com/sun|com/ibm|org/(glassfish|jboss|springframework|codehaus/jackson|apache/(cxf|wink|tomcat|catalina|logging)|eclipse/persistence)|com/fasterxml/jackson)/.*");
+
+    /**
+     * As classes das bibliotecas que entram no contrato, escritas de volta como codigo, para passar pela mesma leitura das classes do servico:
+     * as que tem anotacao do JAX-RS, de servlet ou de interceptador, e aquelas de que uma classe lida herda.
+     * Medido no Liberty 17.0.0.2: a classe anotada dentro de um jar do WAR funciona sem nada no codigo do servico.
+     */
+    static List<CompilationUnitTree> dasBibliotecas(JavaCompiler jc, StandardJavaFileManager fm, List<CompilationUnitTree> unidades) throws IOException {
+        List<JavaFileObject> cascas = new ArrayList<>();
+        Set<String> jaLidas = declaradasEm(unidades);
+        Deque<String> herdadas = new ArrayDeque<>();
+        for (CompilationUnitTree u : unidades) {
+            new TreePathScanner<Void, Void>() {
+                @Override
+                public Void visitClass(ClassTree c, Void x) {
+                    Stream.concat(Stream.ofNullable(c.getExtendsClause()), c.getImplementsClause().stream()).forEach(s -> herdadas.addAll(donas(u, s.toString().replaceAll("<.*", ""))));
+                    return super.visitClass(c, x);
+                }
+            }.scan(u, null);
+        }
+        List<ZipFile> abertos = abrirJars();
+        for (ZipFile z : abertos) {
+            String jar = Path.of(z.getName()).getFileName().toString();
+            for (ZipEntry e : z.stream().collect(Collectors.toList())) {
+                String n = e.getName();
+                if (n.equals("META-INF/web-fragment.xml") || n.equals("META-INF/services/javax.servlet.ServletContainerInitializer")) {
+                    peloServidor(jar, n, new String(ler(z, e), StandardCharsets.UTF_8));
+                }
+                if (!n.endsWith(".class") || n.startsWith("META-INF/") || DO_MOTOR.matcher(n).matches()) {
+                    continue;
+                }
+                byte[] b = ler(z, e);
+                String bruto = new String(b, StandardCharsets.ISO_8859_1);
+                if (bruto.contains("javax/ws/rs/") || bruto.contains("javax/servlet/annotation/") || bruto.contains("javax/interceptor/Interceptor")) {
+                    incluir(cascas, jar, b, jaLidas, herdadas, true);
+                }
+            }
+        }
+        while (!herdadas.isEmpty()) {
+            String n = herdadas.poll();
+            for (ZipFile z : abertos) {
+                ZipEntry e = jaLidas.contains(n) || DO_MOTOR.matcher(n.replace('.', '/')).matches() ? null : z.getEntry(arquivoDaClasse(n));
+                if (e != null) {
+                    incluir(cascas, Path.of(z.getName()).getFileName().toString(), ler(z, e), jaLidas, herdadas, false);
+                }
+            }
+        }
+        for (ZipFile z : abertos) {
+            z.close();
+        }
+        List<CompilationUnitTree> l = new ArrayList<>();
+        if (!cascas.isEmpty()) {
+            ((JavacTask) jc.getTask(null, fm, d -> { }, List.of("-proc:none"), null, cascas)).parse().forEach(l::add);
+        }
+        return l;
+    }
+
+    static byte[] ler(ZipFile z, ZipEntry e) throws IOException {
+        try (InputStream in = z.getInputStream(e)) {
+            return in.readAllBytes();
+        }
+    }
+
+    static void incluir(List<JavaFileObject> cascas, String jar, byte[] b, Set<String> jaLidas, Deque<String> herdadas, boolean soAnotada) {
+        try {
+            Compilada c = new Compilada(b);
+            String nome = c.nome.replace('/', '.').replace('$', '.');
+            if ((c.anotada || !soAnotada) && SourceVersion.isName(nome) && jaLidas.add(nome)) {
+                herdadas.addAll(c.supertipos);
+                cascas.add(emMemoria(new URI("lib", null, "/" + jar + "!/" + c.nome.replace('$', '.') + ".java", null), c.casca));
+            }
+        } catch (IOException | RuntimeException | java.net.URISyntaxException e) {
+            avisar("Não consegui ler uma classe do jar " + jar + " que tem anotação do servidor. Abra o jar e confira se ele publica rota ou filtro.");
+        }
+    }
+
+    /** O servlet, o filtro ou a classe de inicio que o jar declara em arquivo, e nao em anotacao. */
+    static void peloServidor(String jar, String arquivo, String texto) {
+        List<String> nomes = new ArrayList<>();
+        Matcher m = Pattern.compile("<(?:servlet|filter|listener)-class>\\s*([\\w.$]+)").matcher(texto);
+        while (m.find()) {
+            nomes.add(m.group(1));
+        }
+        if (!arquivo.endsWith(".xml")) {
+            texto.lines().map(l -> l.replaceAll("#.*", "").trim()).filter(l -> !l.isEmpty()).forEach(nomes::add);
+        }
+        nomes.removeIf(n -> DO_MOTOR.matcher(n.replace('.', '/')).matches());
+        if (!nomes.isEmpty()) {
+            sinal("E23", jar + " (" + arquivo + ": " + poucos(nomes) + ")");
+        }
+    }
+
+    /** O caminho da classe no jar: a.b.Fora.Dentro vira a/b/Fora$Dentro.class. */
+    static String arquivoDaClasse(String nome) {
+        StringBuilder sb = new StringBuilder();
+        boolean dentro = false;
+        for (String p : nome.split("\\.")) {
+            sb.append(sb.length() == 0 ? "" : dentro ? "$" : "/").append(p);
+            dentro |= !p.isEmpty() && Character.isUpperCase(p.charAt(0));
+        }
+        return sb + ".class";
+    }
+
+    /** Uma classe compilada, escrita como codigo Java sem os corpos: heranca, anotacoes, campos e metodos. */
+    static class Compilada {
+        final DataInputStream in;
+        final Object[] cp;
+        final String nome;
+        final String casca;
+        final List<String> supertipos = new ArrayList<>();
+        /** Tem anotacao que o servidor procura sozinho, ou estende o Application. */
+        boolean anotada;
+
+        /** O que o arquivo guarda junto da classe, do campo e do metodo. */
+        static class Junto {
+            String assinatura;
+            final List<String> anotacoes = new ArrayList<>();
+            final List<List<String>> dosParametros = new ArrayList<>();
+        }
+
+        Compilada(byte[] b) throws IOException {
+            in = new DataInputStream(new ByteArrayInputStream(b));
+            in.skipBytes(8);
+            cp = constantes(in);
+            int marcas = in.readUnsignedShort();
+            nome = classe(in.readUnsignedShort());
+            int pai = in.readUnsignedShort();
+            List<String> tipos = new ArrayList<>(List.of(pai == 0 ? "java.lang.Object" : comPontos(classe(pai))));
+            for (int n = in.readUnsignedShort(); n > 0; n--) {
+                tipos.add(comPontos(classe(in.readUnsignedShort())));
+            }
+            supertipos.addAll(tipos);
+            boolean interfaceJava = (marcas & 0x0200) != 0;
+            boolean enumeracao = (marcas & 0x4000) != 0;
+            String simples = nome.substring(Math.max(nome.lastIndexOf('/'), nome.lastIndexOf('$')) + 1);
+            List<String> valores = new ArrayList<>();
+            StringBuilder membros = new StringBuilder();
+            for (int n = in.readUnsignedShort(); n > 0; n--) {
+                int m = in.readUnsignedShort();
+                String campo = texto(in.readUnsignedShort());
+                String tipo = texto(in.readUnsignedShort());
+                Junto j = junto();
+                if ((m & 0x4000) != 0) {
+                    valores.add(campo);
+                } else if ((m & 0x1008) == 0 && SourceVersion.isIdentifier(campo)) {
+                    membros.append(linha(j.anotacoes)).append(modificadores(m)).append(new Assinatura(j.assinatura == null ? tipo : j.assinatura).tipo()).append(' ').append(campo).append(";\n");
+                }
+            }
+            for (int n = in.readUnsignedShort(); n > 0; n--) {
+                int m = in.readUnsignedShort();
+                String metodo = texto(in.readUnsignedShort());
+                String tipo = texto(in.readUnsignedShort());
+                Junto j = junto();
+                boolean nasce = metodo.equals("<init>");
+                if ((m & 0x1040) == 0 && (nasce ? !interfaceJava && !enumeracao : SourceVersion.isIdentifier(metodo) && !(enumeracao && metodo.matches("values|valueOf")))) {
+                    membros.append(linha(j.anotacoes)).append(modificadores(m)).append(metodo(j, tipo, nasce ? simples : metodo, nasce)).append(nasce ? " { }\n" : ";\n");
+                }
+            }
+            Junto j = junto();
+            String genericos = "";
+            if (j.assinatura != null) {
+                Assinatura a = new Assinatura(j.assinatura);
+                genericos = a.declarados();
+                tipos.clear();
+                while (a.i < j.assinatura.length()) {
+                    tipos.add(a.tipo());
+                }
+            }
+            anotada |= tipos.get(0).equals("javax.ws.rs.core.Application") || j.anotacoes.stream().anyMatch(a -> a.matches("@javax\\.(servlet\\.annotation\\.Web|interceptor\\.Interceptor).*"));
+            String estende = tipos.remove(0);
+            StringBuilder sb = new StringBuilder(nome.contains("/") ? "package " + comPontos(nome.substring(0, nome.lastIndexOf('/'))) + ";\n" : "").append(linha(j.anotacoes)).append("public ");
+            if ((marcas & 0x2000) != 0) {
+                sb.append("@interface ").append(simples);
+            } else {
+                sb.append(interfaceJava ? "interface " : enumeracao ? "enum " : (marcas & 0x0400) != 0 ? "abstract class " : "class ").append(simples).append(genericos);
+                sb.append(interfaceJava || enumeracao || estende.matches("java\\.lang\\.(Object|Record)") ? "" : " extends " + estende);
+                sb.append(tipos.isEmpty() ? "" : (interfaceJava ? " extends " : " implements ") + String.join(", ", tipos));
+            }
+            sb.append(" {\n").append(enumeracao ? String.join(", ", valores) + ";\n" : "").append(membros);
+            if (!interfaceJava) {
+                // As classes citadas dizem o que um Application ou um Feature registra.
+                sb.append("{ Object cita = new Class<?>[] {").append(Stream.of(cp).filter(c -> c instanceof int[] i && i.length == 2).map(c -> texto(((int[]) c)[0]))
+                        .filter(c -> !c.startsWith("[") && !c.startsWith("java/") && !c.equals(nome) && SourceVersion.isName(comPontos(c))).map(c -> comPontos(c) + ".class").collect(Collectors.joining(", "))).append("}; }\n");
+            }
+            casca = sb.append("}\n").toString();
+        }
+
+        String texto(int i) {
+            return (String) cp[i];
+        }
+
+        String classe(int i) {
+            return texto(((int[]) cp[i])[0]);
+        }
+
+        static String comPontos(String s) {
+            return s.replace('/', '.').replace('$', '.');
+        }
+
+        static String linha(List<String> anotacoes) {
+            return anotacoes.isEmpty() ? "" : String.join(" ", anotacoes) + " ";
+        }
+
+        static String modificadores(int m) {
+            return ((m & 1) != 0 ? "public " : (m & 2) != 0 ? "private " : (m & 4) != 0 ? "protected " : "") + ((m & 8) != 0 ? "static " : "") + ((m & 0x10) != 0 ? "final " : "") + ((m & 0x0400) != 0 ? "abstract " : "");
+        }
+
+        static String metodo(Junto j, String tipo, String nome, boolean nasce) {
+            Assinatura a = new Assinatura(tipo);
+            List<String> ps = a.parametros();
+            if (j.assinatura != null) {
+                // Em construtor de classe interna, a assinatura com genericos nao conta os parametros que o compilador acrescenta.
+                Assinatura g = new Assinatura(j.assinatura);
+                g.declarados();
+                List<String> comGenericos = g.parametros();
+                if (comGenericos.size() == ps.size()) {
+                    ps = comGenericos;
+                    a = g;
+                }
+            }
+            String volta = a.tipo();
+            int pulados = ps.size() - j.dosParametros.size();
+            StringBuilder sb = new StringBuilder(nasce ? "" : volta + " ").append(nome).append('(');
+            for (int i = 0; i < ps.size(); i++) {
+                sb.append(i == 0 ? "" : ", ").append(!j.dosParametros.isEmpty() && i >= pulados ? linha(j.dosParametros.get(i - pulados)) : "").append(ps.get(i)).append(" p").append(i);
+            }
+            return sb.append(')').toString();
+        }
+
+        Junto junto() throws IOException {
+            Junto j = new Junto();
+            for (int n = in.readUnsignedShort(); n > 0; n--) {
+                String qual = texto(in.readUnsignedShort());
+                int tamanho = in.readInt();
+                if (qual.equals("Signature")) {
+                    j.assinatura = texto(in.readUnsignedShort());
+                } else if (qual.equals("RuntimeVisibleAnnotations")) {
+                    j.anotacoes.addAll(anotacoes());
+                } else if (qual.equals("RuntimeVisibleParameterAnnotations")) {
+                    for (int p = in.readUnsignedByte(); p > 0; p--) {
+                        j.dosParametros.add(anotacoes());
+                    }
+                } else {
+                    in.skipBytes(tamanho);
+                }
+            }
+            return j;
+        }
+
+        List<String> anotacoes() throws IOException {
+            List<String> l = new ArrayList<>();
+            for (int n = in.readUnsignedShort(); n > 0; n--) {
+                l.add(anotacao());
+            }
+            return l;
+        }
+
+        String anotacao() throws IOException {
+            String tipo = new Assinatura(texto(in.readUnsignedShort())).tipo();
+            anotada |= tipo.startsWith("javax.ws.rs.");
+            List<String> l = new ArrayList<>();
+            for (int n = in.readUnsignedShort(); n > 0; n--) {
+                l.add(texto(in.readUnsignedShort()) + " = " + valor());
+            }
+            return "@" + tipo + (l.isEmpty() ? "" : "(" + String.join(", ", l) + ")");
+        }
+
+        String valor() throws IOException {
+            char tipo = (char) in.readUnsignedByte();
+            switch (tipo) {
+                case '@':
+                    return anotacao();
+                case '[':
+                    List<String> l = new ArrayList<>();
+                    for (int n = in.readUnsignedShort(); n > 0; n--) {
+                        l.add(valor());
+                    }
+                    return "{" + String.join(", ", l) + "}";
+                case 'e':
+                    return new Assinatura(texto(in.readUnsignedShort())).tipo() + "." + texto(in.readUnsignedShort());
+                case 'c':
+                    return new Assinatura(texto(in.readUnsignedShort())).tipo() + ".class";
+                default:
+                    Object v = cp[in.readUnsignedShort()];
+                    return tipo == 's' ? "\"" + ((String) v).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r") + "\"" : tipo == 'Z' ? String.valueOf(v.equals(1)) : v + (tipo == 'J' ? "L" : tipo == 'F' ? "f" : "");
+            }
+        }
+    }
+
+    /** Le Ljava/util/List&lt;Lcom/x/Y;&gt;; como java.util.List&lt;com.x.Y&gt;. */
+    static class Assinatura {
+        static final Map<Character, String> SIMPLES = Map.of('B', "byte", 'C', "char", 'D', "double", 'F', "float", 'I', "int", 'J', "long", 'S', "short", 'Z', "boolean", 'V', "void");
+        final String s;
+        int i;
+
+        Assinatura(String s) {
+            this.s = s;
+        }
+
+        String tipo() {
+            char c = s.charAt(i++);
+            if (c == '[') {
+                return tipo() + "[]";
+            }
+            if (c == 'T') {
+                return ate(';');
+            }
+            if (c != 'L') {
+                return SIMPLES.get(c);
+            }
+            StringBuilder sb = new StringBuilder();
+            for (char d = s.charAt(i++); d != ';'; d = s.charAt(i++)) {
+                if (d != '<') {
+                    sb.append(d == '/' || d == '$' ? '.' : d);
+                    continue;
+                }
+                List<String> dentro = new ArrayList<>();
+                while (s.charAt(i) != '>') {
+                    char e = s.charAt(i);
+                    i += e == '*' || e == '+' || e == '-' ? 1 : 0;
+                    dentro.add(e == '*' ? "?" : (e == '+' ? "? extends " : e == '-' ? "? super " : "") + tipo());
+                }
+                i++;
+                sb.append('<').append(String.join(", ", dentro)).append('>');
+            }
+            return sb.toString();
+        }
+
+        String ate(char fim) {
+            int f = s.indexOf(fim, i);
+            String t = s.substring(i, f);
+            i = f + 1;
+            return t;
+        }
+
+        /** Os genericos que a classe ou o metodo declara: &lt;T:Ljava/lang/Object;R::Lx/Y;&gt; vira &lt;T, R extends x.Y&gt;. */
+        String declarados() {
+            if (s.charAt(i) != '<') {
+                return "";
+            }
+            i++;
+            List<String> l = new ArrayList<>();
+            while (s.charAt(i) != '>') {
+                String n = ate(':');
+                List<String> limites = new ArrayList<>();
+                if (s.charAt(i) != ':') {
+                    limites.add(tipo());
+                }
+                while (s.charAt(i) == ':') {
+                    i++;
+                    limites.add(tipo());
+                }
+                limites.remove("java.lang.Object");
+                l.add(n + (limites.isEmpty() ? "" : " extends " + String.join(" & ", limites)));
+            }
+            i++;
+            return "<" + String.join(", ", l) + ">";
+        }
+
+        List<String> parametros() {
+            List<String> l = new ArrayList<>();
+            i++;
+            while (s.charAt(i) != ')') {
+                l.add(tipo());
+            }
+            i++;
+            return l;
+        }
+    }
+
     /** Pacotes que somem ou mudam de nome no caminho para o Java 25 e o Jakarta EE 11. */
     static final String[] PRESOS = {"javax/ws/rs/", "javax/servlet/", "javax/validation/", "javax/inject/", "javax/enterprise/", "javax/ejb/",
         "javax/persistence/", "javax/transaction/", "javax/jms/", "javax/xml/bind/", "javax/xml/ws/", "javax/jws/", "javax/json/", "javax/mail/",
         "javax/interceptor/", "javax/annotation/", "javax/activation/", "sun/misc/", "sun/reflect/", "com/ibm/websphere/", "com/ibm/ws/",
         "org/hibernate/validator/constraints/NotEmpty", "org/hibernate/validator/constraints/NotBlank", "org/hibernate/validator/constraints/Email"};
 
-    static List<Object> jars(Path dir) throws IOException {
+    static List<Object> jars() throws IOException {
         List<Object> l = new ArrayList<>();
-        if (!Files.isDirectory(dir)) {
-            AVISOS.add("Pasta de jars não existe: " + dir);
-            return l;
-        }
-        List<Path> js;
-        try (Stream<Path> s = Files.walk(dir)) {
-            js = s.filter(p -> p.toString().endsWith(".jar")).sorted().collect(Collectors.toList());
-        }
-        for (Path p : js) {
+        for (Path p : JARS) {
             Set<String> usa = new TreeSet<>();
             int maior = 0;
             boolean propria = false;

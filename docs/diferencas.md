@@ -2,9 +2,9 @@
 
 Versão 4, de 25/12/2026. Assunto: levar um serviço REST de Java 8, JAX-RS e WebSphere Liberty direto para Java 25 e Spring Boot 4.2.1, sem mudar nada para quem chama.
 
-São 139 linhas. Em 136, os dois lados foram executados e comparados. Em 3, só uma parte foi executada. Nenhum código do banco foi visto: tudo aqui saiu de serviços de exemplo.
+São 141 linhas. Em 138, os dois lados foram executados e comparados. Em 3, só uma parte foi executada. Nenhum código do banco foi visto: tudo aqui saiu de serviços de exemplo.
 
-**O caminho escolhido é o Spring MVC**, com a camada de compatibilidade da pasta `camada-mvc/`. Sem ajuste, ele muda 137 das 139 linhas. Com a camada e as peças das outras skills, sobram 14, explicadas no fim.
+**O caminho escolhido é o Spring MVC**, com a camada de compatibilidade da pasta `camada-mvc/`. Sem ajuste, ele muda 139 das 141 linhas. Com a camada e as peças das outras skills, sobram 14, explicadas no fim.
 
 O que mudou da versão 3 para a 4: entraram B8, C14 a C18, D13, E22, F33 a F38 e H13, medidas em um segundo serviço de exemplo, com banco, senha, XML e upload, e em serviços pequenos feitos para uma dúvida só.
 
@@ -151,6 +151,7 @@ Das 10 que sobram nas 187, 8 são de pedido HTTP fora da norma (E11), 1 é o `%`
 | E20 | Duas rotas que servem para o mesmo endereço | `/{id}` com número e `/{nome}` com texto na mesma classe, ou dois métodos que só mudam no `@Produces`. | Escolhe uma: `12` vai para a de número e `abc` para a de texto. Letra em rota só de número dá 404 com `Allow`. | 500 na chamada, com `Ambiguous handler methods`. O serviço sobe sem aviso. Letra em rota só de número dá 400. | Não medido. | `@ContratoLegado` já trata. Em empate total, `@Order` no método fixa a escolha que a gravação mostrar. | [Código do Liberty, `JAXRSUtils`][olsrc] | Testado |
 | E21 | Acento codificado em ISO-8859-1 na URL | Consumidor antigo que manda `%E7` no lugar de `%C3%A7`. | 200, com o caractere trocado. | 400. | Não medido. | `TomcatComoAntes`, na camada, já trata. | Medição própria | Testado |
 | E22 | Classe que o servidor antigo não usa | `Application` que lista as classes em `getClasses()` ou `getSingletons()`; filtro ou tratador de erro sem `@Provider`. | Só vale o que está na lista: a rota fora dela responde 404, e o tratador ou o filtro fora dela não roda. Sem lista, o filtro sem `@Provider` também não roda. | O Spring publica toda classe anotada: a rota escondida passa a responder 200, e o tratador muda a resposta de erro, de 500 para o status dele. | Não medido. | Não levar essas classes para o serviço novo. O inventário mostra quais são. | [JAX-RS, 2.3.2][jaxrs] | Testado |
+| E23 | Classe de biblioteca que o servidor usa sozinho | Biblioteca dentro do WAR com `@Path`, `@Provider`, `@WebFilter`, `@WebServlet`, `@Interceptor`, `web-fragment.xml` ou `ServletContainerInitializer`. | A rota da biblioteca responde, o filtro põe o cabeçalho, o tratador muda o erro e o interceptador muda o corpo, sem nada escrito no código do serviço. Com lista no `Application`, as do JAX-RS só valem se estiverem nela; as de servlet valem sempre. | Nada disso roda, nem com a biblioteca já em `jakarta`: a rota responde 404, o cabeçalho some e o erro volta a ser 500. O serviço sobe sem aviso. | Não medido. | Decidir com o dono da biblioteca. Se não houver versão para o Spring, levar a classe para o serviço. | [JAX-RS, 2.3.2][jaxrs] | Testado |
 
 ### F. Resposta HTTP
 
@@ -230,6 +231,7 @@ Das 10 que sobram nas 187, 8 são de pedido HTTP fora da norma (E11), 1 é o `%`
 | H11 | Valor ou `DataSource` buscado por JNDI | `@Resource(lookup = ...)`, `new InitialContext()`, `jndiEntry` no `server.xml`. | Funciona. | Com `@Resource`, o serviço não sobe. Com `InitialContext`, o erro só aparece na chamada: `NoInitialContextException`. | O mesmo. | Passar o valor para `application.properties` ou variável de ambiente e ler com `@Value` ou `@ConfigurationProperties`. | Medição própria | Testado |
 | H12 | Objeto criado antes da hora | `@ApplicationScoped` com `@PostConstruct` que chama banco, arquivo ou outro serviço. | Criado no primeiro uso. | Criado quando o serviço sobe. Se o outro lado estiver fora do ar, o serviço não sobe. | O mesmo. | `@Lazy` na classe e em quem a recebe. | [Spring, `@Lazy`][lazy] | Testado |
 | H13 | Motor do JPA | `EntityManager` com `jpa-2.1` ou `jpa-2.2` no `server.xml` e sem `<provider>` no `persistence.xml`. | EclipseLink: corta os espaços do fim de coluna `CHAR`, começa `@Version` em 1 e trata `setMaxResults(0)` como sem limite. | Hibernate: `CHAR(80)` volta com 80 letras, `@Version` começa em 0, `setMaxResults(0)` não traz nada e `2.5` vira `2.500`. Tudo com status 200. | O mesmo. | Manter o EclipseLink, com a peça da skill `kraken-integracoes`: as 222 respostas ficaram iguais nesses pontos. | Medição própria | Testado |
+| H14 | Interceptador de CDI ou EJB | `@Interceptor` com `@AroundInvoke`, ou `@Interceptors` na classe ou no método. | Roda em volta do método: pode trocar a resposta, a exceção ou barrar a chamada. Medido com CDI. | Não roda, e nada avisa: com as anotações em `jakarta`, o código compila e o serviço sobe. | O mesmo. | `@Aspect` com `@Around`, da skill kraken-integracoes. | Medição própria | Testado |
 
 ## O que continua diferente com a camada
 

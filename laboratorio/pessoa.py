@@ -2,7 +2,7 @@
 """Faz o papel da pessoa nas rodadas de teste. Só serve para o laboratório: em uma migração de verdade, quem aprova é gente.
 
   pessoa.py responder PASTA_DO_REPOSITORIO                      responde às dúvidas previstas em servicos/NOME/pessoa.json, assina os desvios dela e mostra as dúvidas que sobraram
-  pessoa.py aprovar PASTA_DO_REPOSITORIO URL_DO_ANTIGO [JAVA]   roda o Espec.java aprovar em um terminal de mentira e responde às perguntas
+  pessoa.py aprovar PASTA_DO_REPOSITORIO URL_DO_ANTIGO [JAVA] [--tudo]   roda o Espec.java aprovar em um terminal de mentira e responde às perguntas
   pessoa.py juntar PASTA_DO_REPOSITORIO                         faz commit do que mudou e leva a branch atual para a main da origem, como o merge do pull request
 """
 import datetime, json, os, pty, re, subprocess, sys
@@ -44,13 +44,13 @@ def responder(repo):
     return 0
 
 
-def aprovar(repo, antigo, java="java"):
+def aprovar(repo, antigo, java="java", *mais):
     pid, fd = pty.fork()
     if pid == 0:
         os.chdir(repo)
         for v in ("JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS"):
             os.environ.pop(v, None)
-        os.execvp(java, [java, ESPEC, "aprovar", "--antigo", antigo])
+        os.execvp(java, [java, ESPEC, "aprovar", "--antigo", antigo, *mais])
     faltam, visto = list(RESPOSTAS), b""
     while True:
         try:
@@ -75,6 +75,8 @@ def git(repo, *args):
 
 
 def juntar(repo):
+    if not os.path.exists(os.path.join(repo, MUDANCA, "aprovacao.md")):
+        sys.exit("A especificação ainda não foi aprovada: rode pessoa.py aprovar e veja se ele gravou a aprovação.")
     ramo = git(repo, "rev-parse", "--abbrev-ref", "HEAD")
     if git(repo, "status", "--short"):
         git(repo, "add", "-A")

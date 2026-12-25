@@ -84,6 +84,7 @@ Uma linha para cada código de `diferencas.md`. O `fontes/Tabela.java` junta as 
 | E20 | D02 | a camada escolhe a rota como antes; em empate total, `@Order` no método que a gravação mostra | nada a fazer | casos `*-ok` das rotas parecidas |
 | E21 | D02 | a camada configura o Tomcat | configuração do Tomcat da skill kraken-rotas-cxf | PREENCHER: caso com `%E7` no endereço, se alguém manda |
 | E22 | D02 | não levar a classe: o inventário mostra quais são | o mesmo | PREENCHER: chamada à rota fora da lista, que hoje dá 404, e caso com o erro que o tratador fora da lista pegaria |
+| E23 | D06 | | | PREENCHER: chamada à rota da biblioteca, caso com o cabeçalho que o filtro dela põe e caso com o erro que o tratador dela pega |
 | F1 | D02 | a camada responde 204 | nada a fazer | PREENCHER: caso que faz o método devolver nulo |
 | F2 | D02 | a camada responde 204 | nada a fazer | casos `*-ok` da rota |
 | F3 | D02 | a camada completa o endereço do `Location` | nada a fazer | casos `*-ok` da rota |
@@ -148,3 +149,4 @@ Uma linha para cada código de `diferencas.md`. O `fontes/Tabela.java` junta as 
 | H11 | D07 | valor em `application.properties`, lido com `@Value` ou `@ConfigurationProperties` | o mesmo | todos os casos: o serviço sobe e responde |
 | H12 | D05 | `@Lazy` na classe e em quem a recebe | o mesmo | PREENCHER: subir o serviço novo com o sistema chamado fora do ar |
 | H13 | D07 | manter o EclipseLink, com a peça `assets/eclipselink` da skill kraken-integracoes | o mesmo | casos `*-ok` das rotas que leem do banco, e um com coluna `CHAR` |
+| H14 | D05 | `@Aspect` com `@Around`, da skill kraken-integracoes | o mesmo | casos `*-ok` das rotas que passam pelo interceptador |

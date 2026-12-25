@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 /**
  * Testa os sinais de injecao, EJB, banco, chamadas a outros sistemas e enderecos do servidor no Inventario.java,
  * e confere que as referencias da skill kraken-diferencas estao em dia. Cada sinal tem um caso que liga e um parecido que nao pode ligar.
- * Uso, na raiz deste repositorio: java testes/TestesInventario.java
+ * Uso, na raiz deste repositorio: java testes/TestesInventario.java [grupo...], por exemplo classesDeLib
  */
 public class TestesInventario {
 
@@ -28,6 +28,12 @@ public class TestesInventario {
     public static void main(String[] args) throws Exception {
         raiz = Files.createTempDirectory("kraken-inventario");
         try {
+            if (args.length > 0) {
+                for (String g : args) {
+                    TestesInventario.class.getDeclaredMethod(g).invoke(null);
+                }
+                return;
+            }
             injecaoEEjb();
             semEjb();
             banco();
@@ -41,6 +47,7 @@ public class TestesInventario {
             segundoServico();
             mesmoNome();
             constantesDeLib();
+            classesDeLib();
             heranca();
             aplicacoes();
             tabela();
@@ -48,9 +55,9 @@ public class TestesInventario {
             try (Stream<Path> s = Files.walk(raiz)) {
                 s.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
             }
+            FALHAS.forEach(f -> System.out.println("FALHOU " + f));
+            System.out.println(certos + " certos, " + FALHAS.size() + " falhas.");
         }
-        FALHAS.forEach(f -> System.out.println("FALHOU " + f));
-        System.out.println(certos + " certos, " + FALHAS.size() + " falhas.");
         System.exit(FALHAS.isEmpty() ? 0 : 1);
     }
 
@@ -593,6 +600,116 @@ public class TestesInventario {
     }
 
     /** O Application que lista as classes: o que fica fora da lista nao responde e nao roda. Medido no Liberty 17.0.0.2. */
+    /** Compila as fontes (nome completo e corpo) contra uma API de mentira e poe num jar so as que nao sao dela. */
+    static Path jar(String nome, Map<String, String> outros, String... fontes) throws Exception {
+        Path base = Files.createDirectories(raiz.resolve("jar-" + nome));
+        List<String> todas = new ArrayList<>(List.of("javax.ws.rs.HttpMethod|@Retention(RetentionPolicy.RUNTIME) public @interface HttpMethod { String value(); }",
+                "javax.ws.rs.NameBinding|@Retention(RetentionPolicy.RUNTIME) public @interface NameBinding { }", "javax.ws.rs.ext.Provider|@Retention(RetentionPolicy.RUNTIME) public @interface Provider { }",
+                "javax.ws.rs.ext.ExceptionMapper|public interface ExceptionMapper<E extends Throwable> { Object toResponse(E e); }", "javax.ws.rs.ext.ContextResolver|public interface ContextResolver<T> { T getContext(Class<?> c); }",
+                "javax.ws.rs.container.ContainerRequestFilter|public interface ContainerRequestFilter { }", "javax.ws.rs.container.ContainerResponseFilter|public interface ContainerResponseFilter { }",
+                "com.fasterxml.jackson.databind.ObjectMapper|public class ObjectMapper { }", "javax.interceptor.Interceptor|@Retention(RetentionPolicy.RUNTIME) public @interface Interceptor { }",
+                "javax.interceptor.AroundInvoke|@Retention(RetentionPolicy.RUNTIME) public @interface AroundInvoke { }"));
+        for (String a : List.of("Path", "Produces", "Consumes", "QueryParam", "PathParam", "HeaderParam", "DefaultValue")) {
+            todas.add("javax.ws.rs." + a + "|@Retention(RetentionPolicy.RUNTIME) public @interface " + a + " { String" + (a.endsWith("es") ? "[]" : "") + " value(); }");
+        }
+        todas.add("javax.ws.rs.GET|@HttpMethod(\"GET\") @Retention(RetentionPolicy.RUNTIME) public @interface GET { }");
+        for (String a : List.of("WebServlet", "WebFilter")) {
+            todas.add("javax.servlet.annotation." + a + "|@Retention(RetentionPolicy.RUNTIME) public @interface " + a + " { String[] value() default {}; }");
+        }
+        todas.addAll(List.of(fontes));
+        List<String> arqs = new ArrayList<>();
+        for (String f : todas) {
+            String classe = f.substring(0, f.indexOf('|'));
+            Path arq = base.resolve("fonte/" + classe.replace('.', '/') + ".java");
+            Files.createDirectories(arq.getParent());
+            Files.writeString(arq, "package " + classe.substring(0, classe.lastIndexOf('.')) + "; import java.lang.annotation.*; import java.util.*; import javax.ws.rs.*; import javax.ws.rs.ext.*; import javax.ws.rs.container.*; import javax.servlet.annotation.*;\n"
+                    + f.substring(f.indexOf('|') + 1));
+            arqs.add(arq.toString());
+        }
+        arqs.addAll(0, List.of("-nowarn", "-proc:none", "-d", Files.createDirectories(base.resolve("classes")).toString()));
+        int saiu = javax.tools.ToolProvider.getSystemJavaCompiler().run(null, null, null, arqs.toArray(new String[0]));
+        certo("a lib de teste compila: " + nome, saiu == 0, saiu);
+        Path pasta = Files.createDirectories(base.resolve("jars"));
+        try (java.util.zip.ZipOutputStream z = new java.util.zip.ZipOutputStream(Files.newOutputStream(pasta.resolve(nome + ".jar"))); Stream<Path> cs = Files.walk(base.resolve("classes"))) {
+            for (Path c : cs.filter(c -> c.toString().endsWith(".class")).sorted().collect(java.util.stream.Collectors.toList())) {
+                String n = base.resolve("classes").relativize(c).toString().replace('\\', '/');
+                if (!n.startsWith("javax/") && !n.startsWith("com/fasterxml/")) {
+                    z.putNextEntry(new java.util.zip.ZipEntry(n));
+                    z.write(Files.readAllBytes(c));
+                    z.closeEntry();
+                }
+            }
+            for (Map.Entry<String, String> o : outros.entrySet()) {
+                z.putNextEntry(new java.util.zip.ZipEntry(o.getKey()));
+                z.write(o.getValue().getBytes(StandardCharsets.UTF_8));
+                z.closeEntry();
+            }
+        }
+        return pasta;
+    }
+
+    /** O Liberty usa sozinho a classe anotada que mora em um jar do WAR. Medido na 17.0.0.2. */
+    static void classesDeLib() throws Exception {
+        Path jars = jar("empresa-comum-1.2", Map.of("META-INF/web-fragment.xml", "<web-fragment><filter><filter-name>a</filter-name><filter-class>com.lib.Auditoria</filter-class></filter></web-fragment>"),
+                "com.lib.Versao|@Path(\"versao\") @Produces({\"text/plain\", \"application/json\"}) public class Versao { private java.text.SimpleDateFormat f;\n@GET public String ler() { return null; }\n"
+                        + "@GET @Path(\"saude/{n}\") public Map<String, List<int[]>> saude(@PathParam(\"n\") int n, @DefaultValue(\"a\\\"b\") @QueryParam(\"modo\") String modo) { return null; } }",
+                "com.lib.Carimbo|@Provider public class Carimbo implements ContainerResponseFilter { }",
+                "com.lib.TrataTudo|@Provider public class TrataTudo implements ExceptionMapper<Exception> { public Object toResponse(Exception e) { return null; } }",
+                "com.lib.Mapeador|@Provider public class Mapeador implements ContextResolver<com.fasterxml.jackson.databind.ObjectMapper> { public com.fasterxml.jackson.databind.ObjectMapper getContext(Class<?> c) { return null; } }",
+                "com.lib.SemAnotacao|public class SemAnotacao implements ContainerRequestFilter { }",
+                "com.lib.RecursoBase|public abstract class RecursoBase<T extends java.io.Serializable> { @GET @Path(\"base\") public List<T> base() { return null; } }",
+                "com.lib.FiltroBase|public abstract class FiltroBase implements ContainerRequestFilter { }",
+                "com.lib.ContratoApi|@Path(\"contrato\") public interface ContratoApi { @GET String contrato(); }",
+                "com.lib.SoCliente|@Path(\"outro-sistema\") public interface SoCliente { @GET String ler(); }",
+                "com.lib.Paginacao|public class Paginacao { @QueryParam(\"pagina\") @DefaultValue(\"1\") public int pagina; @QueryParam(\"tamanho\") public Integer tamanho; }",
+                "com.lib.Serv|@WebServlet(\"/serv\") public class Serv { }", "com.lib.Web|@WebFilter(\"/*\") public class Web { }",
+                "com.lib.Audita|@javax.interceptor.Interceptor public class Audita { @javax.interceptor.AroundInvoke public Object em(Object c) { return c; } }",
+                "com.lib.Fora|public class Fora { @Path(\"dentro\") public static class Dentro { @GET public String ler() { return null; } } public enum Tipo { A, B { }; } }",
+                "ex.Copia|@Path(\"copia\") public class Copia { @GET public String ler() { return null; } }",
+                "org.glassfish.jersey.Wadl|@Path(\"application.wadl\") public class Wadl { @GET public String ler() { return null; } }");
+        Path p = projeto("classes-de-lib");
+        String rs = "import javax.ws.rs.*; import javax.ws.rs.core.*; import javax.ws.rs.ext.*; import com.lib.*;\n";
+        java(p, "App", rs + "@ApplicationPath(\"/api\") public class App extends Application { }");
+        java(p, "Conta", "public class Conta implements java.io.Serializable { public String nome; }");
+        java(p, "ContaResource", rs + "@Path(\"contas\") public class ContaResource extends RecursoBase<Conta> { @GET public Conta ler(@BeanParam Paginacao p) { return new Conta(); } }");
+        java(p, "ContratoImpl", rs + "public class ContratoImpl implements ContratoApi { public String contrato() { return \"\"; } }");
+        java(p, "MeuFiltro", rs + "@Provider public class MeuFiltro extends FiltroBase { }");
+        java(p, "Copia", rs + "@Path(\"copia\") public class Copia { @GET public String ler() { return \"\"; } }");
+        Files.writeString(p.resolve("pom.xml"), "<project><packaging>war</packaging></project>");
+        Map<String, String> s = sinais(p);
+        certo("sem --jars, avisa que as libs nao foram lidas", s.get("tela").contains("As bibliotecas do WAR nao foram lidas") && !s.containsKey("E23"), s.get("tela"));
+
+        s = sinais(p, "--jars", jars.toString());
+        String j = s.get("json").replaceAll("\\s+", " ");
+        List<String> rotas = rotas(s.get("json")).stream().map(r -> r.replaceAll("^(\\w+ \\S+) .*", "$1")).collect(java.util.stream.Collectors.toList());
+        certo("a rota da lib entra na lista, e a do cliente, a do motor e a copia nao", new java.util.TreeSet<>(rotas).equals(new java.util.TreeSet<>(List.of("GET /versao", "GET /versao/saude/{n}", "GET /dentro",
+                "GET /contas", "GET /contas/base", "GET /contrato", "GET /copia"))) && rotas.size() == 7, rotas);
+        certo("a rota da lib diz o jar, o metodo e os parametros", j.contains("\"onde\": \"empresa-comum-1.2.jar (Versao.saude)\"") && j.contains("\"nome\": \"modo\"") && j.contains("\"padrao\": \"a\\\"b\"")
+                && j.contains("\"produz\": \"text/plain, application/json\""), j);
+        certo("o metodo herdado da lib vem com o tipo do servico", j.contains("\"retorno\": \"java.util.List<Conta>\"") && j.contains("ContaResource (anotado em RecursoBase)"), j);
+        certo("o @BeanParam da lib abre os parametros", j.contains("\"nome\": \"pagina\"") && j.contains("\"nome\": \"tamanho\""), j);
+        String e23 = s.getOrDefault("E23", "");
+        for (String c : List.of("(Versao)", "(Dentro)", "(Carimbo)", "(TrataTudo)", "(Mapeador)", "(Serv)", "(Web)", "(Audita)", "(META-INF/web-fragment.xml: com.lib.Auditoria)")) {
+            certo("E23 aponta " + c, e23.contains("empresa-comum-1.2.jar " + c), e23);
+        }
+        certo("E23 nao aponta o que ninguem usa nem a base", !e23.contains("SemAnotacao") && !e23.contains("SoCliente") && !e23.contains("Base") && !e23.contains("Wadl") && !e23.contains("Copia"), e23);
+        certo("o filtro que herda da lib e reconhecido", s.getOrDefault("E19", "").contains("MeuFiltro") && s.getOrDefault("F32", "").contains("Carimbo") && s.getOrDefault("F21", "").contains("TrataTudo"), s.keySet());
+        certo("H14 aponta o interceptador da lib", s.getOrDefault("H14", "").contains("empresa-comum-1.2.jar (Audita)"), s.get("H14"));
+        certo("avisa do servlet da lib", s.get("tela").contains("@WebServlet em empresa-comum-1.2.jar (Serv)"), s.get("tela"));
+        certo("as extensoes da lib em uso entram na tabela, e a parada nao", j.contains("\"classe\": \"Carimbo\"") && !j.contains("\"classe\": \"SemAnotacao\""), j);
+
+        java(p, "App", rs + "@ApplicationPath(\"/api\") public class App extends Application { @Override public java.util.Set<Class<?>> getClasses() { return new java.util.HashSet<Class<?>>(java.util.Arrays.asList(ContaResource.class, Carimbo.class)); } }");
+        s = sinais(p, "--jars", jars.toString());
+        certo("com lista, so vale a classe da lib que esta nela", rotas(s.get("json")).size() == 2 && s.getOrDefault("E23", "").contains("(Carimbo)") && s.getOrDefault("E23", "").contains("(Web)") && !s.getOrDefault("E23", "").contains("(Versao)")
+                && !s.getOrDefault("E23", "").contains("(TrataTudo)") && !s.getOrDefault("E22", "").contains("jar"), s.get("E23") + " " + s.get("E22") + rotas(s.get("json")));
+
+        java(p, "App", rs + "@ApplicationPath(\"/api\") public class App extends Application { }");
+        Files.createDirectories(p.resolve("src/main/webapp/WEB-INF/lib"));
+        Files.copy(jars.resolve("empresa-comum-1.2.jar"), p.resolve("src/main/webapp/WEB-INF/lib/empresa-comum-1.2.jar"));
+        s = sinais(p);
+        certo("o jar guardado no projeto e lido sem --jars", s.getOrDefault("E23", "").contains("(Versao)"), s.get("tela"));
+    }
+
     static void aplicacoes() throws Exception {
         String rs = "import java.util.*; import javax.ws.rs.*; import javax.ws.rs.core.*; import javax.ws.rs.ext.*; import javax.ws.rs.container.*;\n";
         Path p = projeto("aplicacoes");
