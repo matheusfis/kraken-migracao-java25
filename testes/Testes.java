@@ -2620,6 +2620,7 @@ public class Testes {
                 String desc = campo(t, "description");
                 certo("pacote: descricao da skill " + nome, desc != null && desc.length() > 60 && desc.length() <= 1024, desc);
                 certo("pacote: tamanho da skill " + nome, t.lines().count() <= 220, t.lines().count() + " linhas");
+                certo("pacote: o cabecalho da skill " + nome + " abre como YAML", yamlQueQuebra(t) == null, yamlQueQuebra(t));
                 Matcher m = Pattern.compile("`((?:references|assets|scripts)/[\\w./-]+)`").matcher(t);
                 while (m.find()) {
                     certo("pacote: " + nome + " aponta para " + m.group(1), Files.exists(d.resolve(m.group(1))), "nao existe");
@@ -2635,6 +2636,7 @@ public class Testes {
                 certo("pacote: nome do agente " + nome, nome.equals(campo(t, "name")), campo(t, "name"));
                 certo("pacote: descricao do agente " + nome, campo(t, "description") != null && campo(t, "description").length() <= 1024, campo(t, "description"));
                 certo("pacote: tamanho do agente " + nome, t.length() < 30000, t.length() + " caracteres");
+                certo("pacote: o cabecalho do agente " + nome + " abre como YAML", yamlQueQuebra(t) == null, yamlQueQuebra(t));
             }
         }
         // toda skill citada existe, e toda skill e citada por um agente ou por outra skill
@@ -2675,6 +2677,13 @@ public class Testes {
         Set<String> r = new TreeSet<>(a);
         r.removeAll(b);
         return r;
+    }
+
+    /** A linha do cabecalho que o YAML do Copilot CLI recusa: texto sem aspas com ": " ou " #" dentro. A skill some da lista e o agente nem fica sabendo. */
+    static String yamlQueQuebra(String t) {
+        String cabeca = t.startsWith("---") ? t.substring(3, Math.max(3, t.indexOf("\n---", 3))) : "";
+        return cabeca.lines().filter(l -> l.matches("[\\w-]+:[ \\t]+[^\"'\\[{|>\\s].*")).filter(l -> l.replaceFirst("^[\\w-]+:[ \\t]+", "").matches(".*(:\\s|\\s#|:$).*|[@`%*&!].*"))
+                .findFirst().orElse(null);
     }
 
     static String campo(String t, String nome) {

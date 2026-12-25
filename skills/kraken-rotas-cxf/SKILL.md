@@ -1,6 +1,6 @@
 ---
 name: kraken-rotas-cxf
-description: Caminho alternativo da migração, em que as classes JAX-RS continuam JAX-RS, com jakarta no lugar de javax, e rodam no Apache CXF dentro do Spring Boot 4. É o mesmo motor que o WebSphere Liberty usava. Use só quando o design.md do serviço diz "Caminho: CXF" na decisão D01, ou quando a comparação não fecha no Spring MVC por causa de MessageBodyWriter, ReaderInterceptor, SSE ou sub-recurso escolhido em tempo de execução. Para o caminho padrão, use kraken-rotas-mvc.
+description: Caminho alternativo da migração, em que as classes JAX-RS continuam JAX-RS, com jakarta no lugar de javax, e rodam no Apache CXF dentro do Spring Boot 4. É o mesmo motor que o WebSphere Liberty usava. Use só quando a decisão D01 do design.md do serviço escolhe o CXF, ou quando a comparação não fecha no Spring MVC por causa de MessageBodyWriter, ReaderInterceptor, SSE ou sub-recurso escolhido em tempo de execução. Para o caminho padrão, use kraken-rotas-mvc.
 ---
 
 # Rotas no Apache CXF

@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "kraken",
-      "description": "Três agentes e doze skills que especificam, implementam e auditam a migração, sem mudar nada para quem chama a API.",
+      "description": "Agentes e skills que especificam, implementam e auditam a migração, sem mudar nada para quem chama a API.",
       "version": "1.0.0",
       "source": "."
     }
