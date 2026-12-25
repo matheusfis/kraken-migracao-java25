@@ -67,6 +67,10 @@ No almoxarifado, a pasta da rodada termina em `almoxarifado` no lugar de `agenda
 - `gravar-gabarito.sh` grava o gabarito de novo. Só é preciso quando muda o serviço de exemplo ou o jeito de gravar.
 - O que pede leitura (uma regra bem descrita, um achado explicado) está nos arquivos de `evals/*/graders/`.
 
+## As libs da empresa
+
+`libs/` tem libs inventadas para provar as skills `kraken-libs` e `kraken-atualizar-lib`: uma de rastreio, em `javax` (1.3.0), em Spring Boot 3 (2.1.0) e já atualizada para Java 25 e Spring Boot 4 (3.0.0), e mais duas. O `libs/provar.sh` publica cada uma em um repositório Maven com senha, no lugar do Artifactory, e confere a ferramenta contra ele. A 3.0.0 repete os testes da 1.3.0 e serve de exemplo de lib atualizada.
+
 ## Outro serviço de exemplo
 
 Crie `servicos/NOME/` com as mesmas peças dos dois que existem: `servico/` (o antigo, com `teste/subir-antigo.sh`), `porte/` (a migração certa, sem as peças que vêm das skills), `gabarito/`, `pedidos/`, `defeitos.py`, `pessoa.json` e `servico.env`, que diz porta, endereço, peças e variáveis.

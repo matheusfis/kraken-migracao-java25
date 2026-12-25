@@ -31,10 +31,8 @@ Versão: deixe o Spring Boot escolher (sem `<version>`) tudo o que ele gerencia.
 
 ## Bibliotecas da empresa
 
-`Inventario.java --jars DIR` lista os jars que usam `javax` do Java EE, classes internas do JDK ou classes do WebSphere. Para cada um:
+A D06 do `design.md` já diz que lib entra, em que versão e por quê. Use essa, e nenhuma outra. Quem escreveu perguntou antes a uma pessoa e consultou o repositório Maven, com a skill `kraken-libs`.
 
-1. Existe versão nova com `jakarta`? Use.
-2. Não existe, e o jar só tem anotações ou classes simples? Converta o jar com o Eclipse Transformer ou com a ferramenta de migração do Tomcat, e publique com outro nome de versão.
-3. Usa API do Liberty, do WebSphere ou do JAX-RS por dentro? Não tem conversão automática. Registre a dúvida com o nome do jar, quem o usa e o que ele faz.
-
-Não copie o código de uma biblioteca da empresa para dentro do serviço sem uma pessoa decidir.
+- **Não baixou, ou só existe para `javax`:** registre em `duvidas.md`, com o nome da lib e o erro. Não troque de versão nem converta o jar por conta própria.
+- **A lib precisa de versão nova:** é trabalho no repositório dela, com a skill `kraken-atualizar-lib`.
+- **Não copie o código** de uma biblioteca da empresa para dentro do serviço sem uma pessoa decidir.
