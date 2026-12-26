@@ -17,6 +17,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Properties;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -486,6 +487,9 @@ public class Libs {
                 Busca b = buscar(alvo);
                 erros += b.erro != null ? 1 : 0;
                 sb.append(relato(b)).append("\n");
+                if (b.erro != null && r.tipo.equals("manter")) {
+                    sb.append("O projeto já usa essa lib. Se o build dele passa nesta máquina, ela vem de um repositório que a consulta não viu.\n");
+                }
             }
         }
         Path rel = pasta.resolve("relatorios/libs.md");
@@ -564,8 +568,12 @@ public class Libs {
             prepararPasta(dir);
             Files.writeString(dir.resolve("pom.xml"), pomDeConsulta("", ""));
             // O -X so serve para saber onde fica o repositorio local. A saida fica na memoria: ela pode trazer endereco.
+            long inicio = System.currentTimeMillis();
             Saida s = maven(dir, List.of("-X", "-U", "dependency:get", "-Dartifact=" + ga + ":LATEST:pom", "-Dtransitive=false"));
             String caminho = ga.split(":")[0].replace('.', '/') + "/" + ga.split(":")[1] + "/";
+            Path guardado = repositorioLocal(s.texto).resolve(caminho);
+            Set<String> semEla = new TreeSet<>();
+            consultados(guardado, inicio, b.repositorios, semEla);
             Matcher m = Pattern.compile("Downloaded from ([^\\s:]+): \\S*/" + Pattern.quote(caminho) + "maven-metadata\\.xml").matcher(s.texto);
             while (m.find()) {
                 b.repositorios.add(m.group(1));
@@ -578,13 +586,13 @@ public class Libs {
                 return b;
             }
             if (b.repositorios.isEmpty()) {
-                boolean procurou = s.texto.contains("Could not find metadata " + ga);
-                b.erro = procurou ? "O repositório respondeu que não tem essa lib com esse nome. Confira o groupId e o artifactId com a pessoa: ela pode ter mudado de nome." : motivo(s.texto);
+                b.erro = semEla.isEmpty() ? motivo(s.texto) : "Nenhum repositório consultado tem uma lib com esse nome. Consultados, pelo id do Maven: " + String.join(", ", semEla)
+                        + ". Se o repositório da empresa não está nessa lista, o Maven desta máquina não sabe dele, e a lib pode existir: confira o settings.xml com a pessoa. Se está, confira o groupId e o artifactId: a lib pode ter mudado de nome.";
                 return b;
             }
             Set<String> versoes = new LinkedHashSet<>();
             for (String id : b.repositorios) {
-                Path f = repositorioLocal(s.texto).resolve(caminho).resolve("maven-metadata-" + id + ".xml");
+                Path f = guardado.resolve("maven-metadata-" + id + ".xml");
                 if (Files.exists(f)) {
                     NodeList l = pom(f).getElementsByTagName("version");
                     for (int i = 0; i < l.getLength(); i++) {
@@ -613,6 +621,33 @@ public class Libs {
             apagar(dir);
         }
         return b;
+    }
+
+    /**
+     * O que cada repositorio respondeu agora, pelo arquivo que o Maven guarda ao lado da lista de versoes. A tela nao serve para isso:
+     * com -ntp no .mvn/maven.config ou no MAVEN_ARGS, comum em empresa, a linha "Downloaded from" some e a lib pareceria nao existir.
+     */
+    static void consultados(Path guardado, long inicio, Set<String> tem, Set<String> naoTem) throws IOException {
+        Path f = guardado.resolve("resolver-status.properties");
+        if (!Files.exists(f)) {
+            return;
+        }
+        Properties p = new Properties();
+        try (InputStream in = Files.newInputStream(f)) {
+            p.load(in);
+        }
+        for (String nome : p.stringPropertyNames()) {
+            Matcher m = Pattern.compile("maven-metadata-(.+)\\.xml\\.lastUpdated").matcher(nome);
+            if (!m.matches() || !p.getProperty(nome).matches("\\d{1,18}") || Long.parseLong(p.getProperty(nome)) < inicio) {
+                continue;
+            }
+            String erro = p.getProperty("maven-metadata-" + m.group(1) + ".xml.error");
+            if (erro == null) {
+                tem.add(m.group(1));
+            } else if (erro.isEmpty()) {
+                naoTem.add(m.group(1));
+            }
+        }
     }
 
     /** Baixa uma versao, olha o jar e, se nada a derruba, monta com ela um projeto Spring Boot 4 de mentira e procura o que falta. */

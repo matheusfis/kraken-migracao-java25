@@ -193,7 +193,15 @@ public class TestesLibs {
         Path bin = Files.createDirectories(raiz.resolve("bin"));
         Path mvn = bin.resolve("mvn");
         String arvore = "corp.app:app:war:1\n+- corp.a:um:jar:1.2:compile\n|  +- corp.a:dois:jar:2:compile\n|  \\- corp.b:tres:jar:3:runtime\n\\- org.fora:lib:jar:sources:9:provided\n";
-        Files.writeString(mvn, "#!/bin/sh\nfor a in \"$@\"; do case \"$a\" in -DoutputFile=*) cat '" + raiz.resolve("arvore.txt") + "' > \"${a#-DoutputFile=}\";; esac; done\n");
+        // O de verdade escreve, ao lado da lista de versoes, o que cada repositorio respondeu. Aqui ele nao mostra "Downloaded from", como acontece com -ntp.
+        Path local = Files.createDirectories(raiz.resolve("m2/corp/a/um"));
+        Files.createDirectories(raiz.resolve("m2/corp/a/nada"));
+        Files.writeString(local.resolve("maven-metadata-corp.xml"), "<metadata><versioning><versions><version>1.2</version><version>2.0</version></versions></versioning></metadata>");
+        Files.writeString(mvn, "#!/bin/sh\nM='" + raiz.resolve("m2") + "'; echo \"[DEBUG] Using local repository at $M\"; H=$(date +%s)999\nfor a in \"$@\"; do case \"$a\" in"
+                + " -DoutputFile=*) cat '" + raiz.resolve("arvore.txt") + "' > \"${a#-DoutputFile=}\";;"
+                + " -Dartifact=corp.a:um:LATEST:pom) printf 'maven-metadata-corp.xml.lastUpdated=%s\\nmaven-metadata-central.xml.lastUpdated=%s\\nmaven-metadata-central.xml.error=\\n' $H $H > $M/corp/a/um/resolver-status.properties;;"
+                + " -Dartifact=corp.a:nada:LATEST:pom) printf 'maven-metadata-velho.xml.lastUpdated=1000\\nmaven-metadata-central.xml.lastUpdated=%s\\nmaven-metadata-central.xml.error=\\n' $H > $M/corp/a/nada/resolver-status.properties; echo 'Could not find metadata corp.a:nada/maven-metadata.xml in local';;"
+                + " esac; done\n");
         Files.writeString(raiz.resolve("arvore.txt"), arvore);
         mvn.toFile().setExecutable(true);
 
@@ -220,6 +228,12 @@ public class TestesLibs {
         Files.writeString(mudanca.resolve("tasks.md"), "- [ ] 1.1 PREENCHER\n");
         s = libs(p, "pronta", "--empresa", "corp.a");
         certo("pronta cobra o que falta preencher e as outras duvidas", s.codigo == 1 && s.texto.contains("tasks.md tem 1 linha(s) com PREENCHER") && s.texto.contains("DUVIDA-05"), s.texto);
+        s = libs(p, "consultar", "--artefato", "corp.a:um");
+        certo("acha as versoes sem a linha Downloaded", s.codigo == 0 && s.texto.contains("Publicadas: 2, a mais nova é a 2.0. Repositório consultado, pelo id do Maven: corp"), s.texto);
+        s = libs(p, "consultar", "--artefato", "corp.a:nada");
+        certo("sem a lib, diz que repositorios olhou", s.codigo == 1 && s.texto.contains("Consultados, pelo id do Maven: central. Se o repositório da empresa não está nessa lista"), s.texto);
+        s = libs(p, "consultar", "--artefato", "corp.a:outra");
+        certo("sem resposta de nenhum repositorio, nao diz que a lib nao existe", s.codigo == 1 && !s.texto.contains("Nenhum repositório consultado"), s.texto);
         s = libs(p, "listar", "--nada");
         certo("opcao errada", s.codigo == 2, s.texto);
     }

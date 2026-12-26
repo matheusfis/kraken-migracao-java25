@@ -44,7 +44,7 @@ Escreva uma dúvida nova com as saídas, a que você recomenda e quem decide:
 | Sem permissão (403) | Se o usuário dela lê o repositório onde a lib é publicada |
 | Não consegui falar com o repositório | VPN, rede e proxy |
 | O Java não confia no certificado | O certificado da empresa no JDK que roda o Maven |
-| O repositório não tem essa lib | Nome certo, e se o `settings.xml` aponta para o repositório das libs internas |
+| Nenhum repositório consultado tem a lib | A lista de repositórios que o relatório mostra. Se falta o da empresa, o `settings.xml` usado não é o do build. Se ele está lá, o nome da lib |
 
 Se o time usa outro `settings.xml`, passe `--settings CAMINHO`. O `.mvn/maven.config` do projeto e os repositórios do `pom.xml` já são usados.
 
