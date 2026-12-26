@@ -62,6 +62,8 @@ Uma lib da empresa pode ter mudado de nome, sido trocada por outra ou deixado de
 
 ## Se a pessoa não responder agora
 
+Se a sessão não deixa perguntar no meio, a sua mensagem final é a pergunta. Escreva uma linha por lib: o nome, onde é usada, o que ela publica sozinha e as três respostas possíveis. Dizer só que há dúvidas no arquivo não basta, porque a pessoa lê o chat e não abre o `proposal.md`.
+
 Deixe `PREENCHER-D06-NOVO` no `design.md` e siga nos outros passos da especificação. Assim o `Espec.java conferir` não deixa aprovar sem a consulta. No fim, avise: "Quando responder às libs, volte a este agente e peça para continuar pela D06". Essa é a única pendência que pode sobrar além das dúvidas.
 
 ## Na implementação

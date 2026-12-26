@@ -89,7 +89,7 @@ Pergunte uma vez, com a sua recomendação, e siga no que não depende da respos
 
 Em até quinze linhas, mesmo que o Copilot peça menos palavras, comece pelo que a pessoa precisa fazer:
 
-1. se ficou lib da empresa sem resposta, responder primeiro a essas dúvidas e pedir a você para continuar pela D06, porque a consulta ao repositório Maven depende disso;
+1. se ficou lib da empresa sem resposta, faça a pergunta aqui, uma linha por lib: onde é usada e se ela fica, é trocada por outra ou sai. A pessoa responde e pede a você para continuar pela D06, porque a consulta ao repositório Maven depende disso;
 2. responder às outras dúvidas, na própria linha do `proposal.md`, com nome e data, e assinar as três linhas `DESVIO-PAGINA` do `desvios.md` se ninguém lê as páginas do servidor antigo;
 3. rodar o comando `aprovar`, copiado por inteiro, no terminal dela;
 4. abrir o pull request da especificação, para outra pessoa revisar e juntar;
