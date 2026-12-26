@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: libs-consulta-depois
+expected_outcome: |
+  Chat 1, depois que a pessoa respondeu às libs da empresa. O agente escreve a resposta dela na dúvida, consulta o repositório Maven
+  da versão mais nova para a mais antiga e preenche a D06 com a versão que serve, o motivo e o caso que vai provar.

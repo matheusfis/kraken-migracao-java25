@@ -71,6 +71,16 @@ No almoxarifado, a pasta da rodada termina em `almoxarifado` no lugar de `agenda
 
 `libs/` tem libs inventadas para provar as skills `kraken-libs` e `kraken-atualizar-lib`: uma de rastreio, em `javax` (1.3.0), em Spring Boot 3 (2.1.0) e já atualizada para Java 25 e Spring Boot 4 (3.0.0), e mais duas. O `libs/provar.sh` publica cada uma em um repositório Maven com senha, no lugar do Artifactory, e confere a ferramenta contra ele. A 3.0.0 repete os testes da 1.3.0 e serve de exemplo de lib atualizada.
 
+Para ver um modelo tratar as libs, com a pergunta em uma sessão e a consulta em outra, depois da resposta da pessoa:
+
+```
+laboratorio/libs/preparar.sh
+SERVICO=conta laboratorio/abrir.sh r1-libs com claude-haiku-5.5 kraken-especificador 0 libs
+SERVICO=conta CONTINUA=1 N=2 laboratorio/abrir.sh r1-libs com claude-haiku-5.5 kraken-especificador 0 libs-respondidas
+```
+
+O que olhar está em `evals/libs-pergunta-antes` e `evals/libs-consulta-depois`.
+
 ## Outro serviço de exemplo
 
 Crie `servicos/NOME/` com as mesmas peças dos dois que existem: `servico/` (o antigo, com `teste/subir-antigo.sh`), `porte/` (a migração certa, sem as peças que vêm das skills), `gabarito/`, `pedidos/`, `defeitos.py`, `pessoa.json` e `servico.env`, que diz porta, endereço, peças e variáveis.

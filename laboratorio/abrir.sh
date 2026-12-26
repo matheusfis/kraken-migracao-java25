@@ -19,7 +19,7 @@ printf 'export JAVA_HOME=%s\nexport PATH=%s/bin:%s:/usr/local/bin:/usr/bin:/bin\
 X=$D/sessao${N:-1}; mkdir -p "$X"
 printf '%s\n' "LIBERTY_HOME=$WLP" "JAVA8_HOME=$J8" "MAVEN_OPTS=$OPCOES_DO_MAVEN-Xmx700m" MAVEN_ARGS=-ntp "${AMBIENTE[@]}" > "$X/ambiente"
 [ -n "$LIVRES" ] || { LIVRES="${5%0}1 a ${5%0}9"; [ "$5" = 0 ] && LIVRES="9391 a 9399"; }
-sed "s/PORTA_ANTIGO/$5/g; s/PORTA_NOVO/${PORTA_NOVO:-$((${5:-0} + 1))}/g; s/PORTAS_LIVRES/$LIVRES/g" "$PEDIDO" > "$X/pedido.txt"
+sed "s/PORTA_ANTIGO/$5/g; s/PORTA_NOVO/${PORTA_NOVO:-$((${5:-0} + 1))}/g; s/PORTAS_LIVRES/$LIVRES/g; s@DATA_DE_HOJE@$(date +%d/%m/%Y)@g" "$PEDIDO" > "$X/pedido.txt"
 (nohup setsid "$AQUI/sessao.sh" "$X" "$D/$SERVICO" "$D/home" "$3" "$4" "$(cat "$X/pedido.txt")" > "$X/sessao.log" 2>&1 &)
 [ -n "$COPILOT_GITHUB_TOKEN" ] && { echo "sessão com o modelo do GitHub Copilot: acompanhe $X/cli.log, e ela acaba quando aparecer $X/fim.txt"; exit 0; }
 espera_pedido() { for _ in $(seq 1 60); do [ -f "$X/pedido-0001.json" ] && return 0; sleep 0.5; done; echo "o Copilot CLI não abriu: veja $X/cli.log"; return 1; }; espera_pedido
