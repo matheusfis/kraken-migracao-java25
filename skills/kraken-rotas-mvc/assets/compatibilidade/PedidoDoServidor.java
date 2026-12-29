@@ -36,7 +36,7 @@ final class PedidoDoServidor extends HttpServletRequestWrapper {
     @Override
     public String getServletPath() {
         if (!peloSpring()) {
-            return super.getServletPath();
+            return comAcento(super.getServletPath());
         }
         String aplicacao = RotasComoAntes.aplicacaoDo(this);
         return aplicacao == null ? "" : aplicacao;
@@ -46,10 +46,22 @@ final class PedidoDoServidor extends HttpServletRequestWrapper {
     @Override
     public String getPathInfo() {
         if (!peloSpring()) {
-            return super.getPathInfo();
+            return super.getPathInfo() == null ? null : doServlet();
         }
         String resto = getRequestURI().substring(getContextPath().length() + getServletPath().length());
         return resto.isEmpty() ? null : Textos.decodificar(resto, StandardCharsets.UTF_8, false);
+    }
+
+    private String doServlet() {
+        String inteiro = Textos.decodificar(getRequestURI().substring(getContextPath().length()),
+                StandardCharsets.UTF_8, false);
+        String servlet = getServletPath();
+        return inteiro.startsWith(servlet + "/") ? inteiro.substring(servlet.length()) : comAcento(super.getPathInfo());
+    }
+
+    /** O Tomcat le o endereco em ISO-8859-1, como pede a {@link TomcatComoAntes}. O acento volta a ser UTF-8 aqui. */
+    private static String comAcento(String lido) {
+        return new String(lido.getBytes(StandardCharsets.ISO_8859_1), StandardCharsets.UTF_8);
     }
 
     private boolean peloSpring() {

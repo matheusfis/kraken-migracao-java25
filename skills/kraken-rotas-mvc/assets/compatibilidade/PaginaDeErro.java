@@ -2,6 +2,7 @@ package exemplo.compatibilidade;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.boot.webmvc.error.ErrorController;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -15,7 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 class PaginaDeErro implements ErrorController {
 
     @RequestMapping("${spring.web.error.path:/error}")
-    ResponseEntity<Void> responder(HttpServletRequest pedido) {
+    ResponseEntity<Void> responder(HttpServletRequest pedido, HttpServletResponse resposta) {
+        CabecalhosDoServidor.completar(pedido, resposta);
         Object status = pedido.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
         return ResponseEntity.status(status instanceof Integer numero ? numero : 404).build();
     }

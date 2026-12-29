@@ -35,8 +35,8 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 ## G4 `double` e `float` viram texto
 
 - **Procure:** `double` ou `float` em DTO ou concatenado em texto.
-- **Serviço antigo:** `1.9999999999999998E23`, `1.10000005E10`.
-- **Spring MVC, sem ajuste:** `2.0E23`, `1.1E10`. Em 2 milhões de valores com centavos, nenhum mudou.
+- **Serviço antigo:** `1.9999999999999998E23`, `1.10000005E10`, `1.23456792E8`.
+- **Spring MVC, sem ajuste:** `2.0E23`, `1.1E10`. Em 1,6 milhão de `double` comuns, nenhum mudou. Em `float`, nenhum abaixo de 10 milhões, e cerca de 1 em 4 acima disso.
 - **Apache CXF, sem ajuste:** O mesmo.
 - **Ajuste medido:** Nada a fazer para dinheiro em faixa normal. O certo é usar `BigDecimal`.
 - **Quem resolve no MVC (D10):** nada a fazer para valor de dinheiro comum; valor acima de 10 milhões pede um caso

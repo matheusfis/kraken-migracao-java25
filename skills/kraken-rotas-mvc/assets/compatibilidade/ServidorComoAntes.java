@@ -35,7 +35,14 @@ final class ServidorComoAntes implements Filter {
     public void doFilter(ServletRequest pedido, ServletResponse resposta, FilterChain segue)
             throws IOException, ServletException {
         PedidoDoServidor visto = new PedidoDoServidor((HttpServletRequest) pedido);
-        segue.doFilter(visto, new RespostaDoServidor((HttpServletResponse) resposta, visto, this::temPagina));
+        HttpServletResponse saida = new RespostaDoServidor((HttpServletResponse) resposta, visto, this::temPagina);
+        if (!visto.getContextPath().isEmpty() && visto.getRequestURI().equals(visto.getContextPath())) {
+            // "/app" sem a barra: o servidor respondia sozinho, antes de qualquer filtro do servico
+            String consulta = visto.getQueryString() == null ? "" : "?" + visto.getQueryString();
+            saida.sendRedirect(visto.getRequestURI() + "/" + consulta);
+            return;
+        }
+        segue.doFilter(visto, saida);
     }
 
     private boolean temPagina(int status) {

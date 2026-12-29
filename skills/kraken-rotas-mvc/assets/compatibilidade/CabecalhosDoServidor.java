@@ -31,6 +31,11 @@ final class CabecalhosDoServidor extends FiltroDeResposta {
 
     @Override
     protected void aoResponder(HttpServletRequest pedido, HttpServletResponse resposta) {
+        completar(pedido, resposta);
+    }
+
+    /** A {@link PaginaDeErro} tambem chama: o filtro nao roda quando ninguem tratou o erro. */
+    static void completar(HttpServletRequest pedido, HttpServletResponse resposta) {
         if (!resposta.containsHeader(HttpHeaders.SET_COOKIE) && pedido.getAttribute(ENTROU_COM_SENHA) == null) {
             return;
         }

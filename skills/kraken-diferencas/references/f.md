@@ -30,7 +30,7 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Serviço antigo:** Endereço completo.
 - **Spring MVC, sem ajuste:** Sai relativo, como foi escrito.
 - **Apache CXF, sem ajuste:** Igual.
-- **Ajuste medido:** `@ContratoLegado` já trata. Deixar o endereço relativo no código.
+- **Ajuste medido:** `@ContratoLegado` já trata. Deixar o endereço relativo no código. Endereço que pode ter acento sai com `.header("Location", endereco.toString())`, porque `created` e `location` do Spring trocam o acento por `%C3%A7`, e antes ele ia sem codificar.
 - **Quem resolve no MVC (D02):** a camada completa o endereço do `Location`
 - **Quem resolve no CXF:** nada a fazer
 - **Situação:** Testado. Fonte: Medição própria
@@ -106,7 +106,7 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Serviço antigo:** Lista todos os métodos da classe.
 - **Spring MVC, sem ajuste:** Lista só os métodos daquele caminho. `OPTIONS` ganha dois cabeçalhos vazios.
 - **Apache CXF, sem ajuste:** Igual.
-- **Ajuste medido:** `@ContratoLegado` já trata. Em sub-recurso, lista os métodos da aplicação toda, e não só os do sub-recurso.
+- **Ajuste medido:** `@ContratoLegado` já trata. Em sub-recurso, lista os métodos da aplicação toda, e não só os do sub-recurso. A ordem entre `PUT` e `PATCH` já mudava a cada partida do serviço antigo; agora é sempre a mesma.
 - **Quem resolve no MVC (D02):** a camada monta o `Allow` como antes
 - **Quem resolve no CXF:** nada a fazer
 - **Situação:** Testado. Fonte: Medição própria
@@ -448,7 +448,7 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Serviço antigo:** 302 com endereço completo: `Location: http://servidor:9080/app/entrar`. Espaço e acento vão sem codificar.
 - **Spring MVC, sem ajuste:** 302 com o texto como está no código: `Location: /app/entrar`.
 - **Apache CXF, sem ajuste:** Não medido.
-- **Ajuste medido:** A camada completa o endereço como antes.
+- **Ajuste medido:** A camada completa o endereço como antes, também quando o consumidor chama `/app` sem a barra do fim.
 - **Quem resolve no MVC (D02):** a camada completa o endereço
 - **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
 - **Situação:** Testado. Fonte: Medição própria

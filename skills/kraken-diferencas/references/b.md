@@ -99,3 +99,14 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Quem resolve no MVC (D03):** `compatibilidade.json` com a versão que está em `propriedadeDoJson`, no inventário
 - **Quem resolve no CXF:** configuração de JSON da skill kraken-rotas-cxf
 - **Situação:** Testado. Fonte: [Jackson, notas de versão](https://raw.githubusercontent.com/FasterXML/jackson-databind/3.x/release-notes/VERSION)
+
+## B10 Emoji no JSON
+
+- **Procure:** Qualquer texto com emoji ou outro caractere fora do plano básico em uma resposta.
+- **Serviço antigo:** Sai em dois códigos, `uD83D` e `uDE00`, cada um depois de uma barra invertida.
+- **Spring MVC, sem ajuste:** `"😀"`, direto. Quem lê o JSON recebe o mesmo texto; quem compara ou assina o corpo vê diferença.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** A camada escreve como antes. Medido com o Jackson 2.8, 2.9 e 2.21 e com o JSON do Liberty.
+- **Quem resolve no MVC (D03):** nada a fazer: a camada escreve o emoji como antes
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria

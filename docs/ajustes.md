@@ -32,6 +32,7 @@ Uma linha para cada código de `diferencas.md`. O `fontes/Tabela.java` junta as 
 | B7 | D03 | a camada escreve `pt_BR`; com o JSON do servidor, trocar o campo por um tipo próprio | configuração de JSON da skill kraken-rotas-cxf | casos `*-ok` das rotas com esse campo |
 | B8 | D03 | cada opção do `ObjectMapper` antigo em um `JsonMapperBuilderCustomizer`, com a tabela do `references/jackson-3.md` da skill kraken-json | o mesmo mapper no provider de JSON do CXF, com o pacote `jakarta` | casos `*-ok` de todas as rotas com corpo |
 | B9 | D03 | `compatibilidade.json` com a versão que está em `propriedadeDoJson`, no inventário | configuração de JSON da skill kraken-rotas-cxf | casos `*-ok` das rotas com esse campo |
+| B10 | D03 | nada a fazer: a camada escreve o emoji como antes | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: caso `*-ok` de uma rota que devolve texto digitado por pessoa, com emoji |
 | C1 | D03 | a camada recusa o campo desconhecido com o status antigo | nada a fazer | `*-v-campo-desconhecido` |
 | C2 | D04 | a camada entrega o erro ao tratador do serviço, como antes; sem tratador, sai o status antigo sem corpo | nada a fazer | `*-v-json-quebrado`, `*-v-tipo-*` |
 | C3 | D03 | a camada aceita nulo em primitivo | nada a fazer | `*-v-nulo-*` |

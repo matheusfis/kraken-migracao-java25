@@ -6,6 +6,7 @@ import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomize
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import tools.jackson.core.json.JsonWriteFeature;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.cfg.DateTimeFeature;
 import tools.jackson.databind.cfg.MapperConfig;
@@ -38,7 +39,8 @@ class JsonComoAntes {
                 .addModule(new SimpleModule("leitura-como-antes").setDeserializerModifier(new LeituraDeAntes(versao)))
                 .defaultDateFormat(datas(versao, json.baseSettings().getDateFormat()))
                 .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-                .enable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS);
+                .enable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+                .disable(JsonWriteFeature.COMBINE_UNICODE_SURROGATES_IN_UTF8);
     }
 
     /** O mesmo JSON fora das rotas, para o cliente que chama outro sistema. */

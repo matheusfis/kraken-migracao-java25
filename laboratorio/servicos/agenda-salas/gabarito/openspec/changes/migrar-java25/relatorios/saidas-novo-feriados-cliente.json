@@ -1,0 +1,1211 @@
+[
+  {
+    "caso": "ROTA-001-ok",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "86ff64c1-c736-42cf-ac66-5c9ebd5de05f"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:29:57 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-feriado",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-04-21",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "13af3a7e-0806-4e9e-9cc5-6477e918f9d8"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 200,
+      "cabecalhos": {
+        "content-length": [
+          "11"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:29:57 GMT"
+        ]
+      },
+      "corpo": "Tiradentes\n"
+    }
+  },
+  {
+    "caso": "ROTA-001-feriado-acento",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-09-07",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "47cb69bc-5aff-4bd5-9f65-94d4c68d3eda"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 200,
+      "cabecalhos": {
+        "content-length": [
+          "24"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:29:57 GMT"
+        ]
+      },
+      "corpoBase64": "SW5kZXBlbmTqbmNpYSBkbyBCcmFzaWwK"
+    }
+  },
+  {
+    "caso": "ROTA-001-oito-horas",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "85f7f2e4-e40b-4b69-8231-1d68230299f1"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:29:58 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-balcao-pequena",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "5f0772b2-256d-47b4-9037-68451232e325"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:29:58 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-caro",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "e9d3e6d0-f4d2-40cf-ac5a-c8983c3a23e0"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:29:58 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-caro-interno",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "f53ec316-92ae-4ba5-9687-b4939d760493"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:29:58 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-data-numero",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-13",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "4e4b50cc-6b6b-4fda-ace3-815cbbcd9bc3"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:29:58 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-rastreio",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "rastro-7"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:29:58 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-texto-depois",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "cd7f1c25-8224-47e1-9381-e8ea4f2aa1c5"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:29:59 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-tipo-malformado",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "c5892a33-73b8-49f5-ad7e-1d2cdb8c74f9"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:29:59 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-sem-observacao",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "0cd3fca6-e877-4086-a988-2bf1bee47ff0"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:29:59 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-nulo-observacao",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "7ab219ec-5098-4bbd-8514-be7741696a28"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:29:59 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-vazio-observacao",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "1c684d4d-d229-4289-ade8-bb3b3a24f97f"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:29:59 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-sem-x-canal",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "21618f74-cc28-498b-9343-5841edcfa228"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:00 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-vazio-x-canal",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "65d018ad-1a81-4508-b5e2-5ffc006db358"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:00 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-repetido-x-canal",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "9638bbe9-e434-45d9-bbff-4faa141b0dc8"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-com-x-rastreio",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "teste"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-vazio-x-rastreio",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "22ac9019-5c82-4b3d-affa-05e4aa317ea0"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-repetido-x-rastreio",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "1,2"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-proxy",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "bb397c75-c395-4d5a-836c-2f93823fa7bf"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-outro-charset",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "5e3903a1-7555-48c9-b9bf-530cf488ffe5"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-lido-salaid-texto",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "28108a70-fe53-49d8-8b83-3e2d9321464c"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-lido-salaid-quebrado",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "8380f07a-27d0-4f55-a9ff-7e4bafbddc82"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-lido-inicio-dia",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-01-04",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "a8e60084-9d4b-48c8-b73d-435b2de7eb6d"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-lido-inicio-dia-e-hora",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-01-05",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "8ac0f43f-8204-4f9a-a114-5453ea081954"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-lido-inicio-dia-sem-zeros",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-01-04",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "6c3eb21c-234f-46f5-90f4-98b6d60d3b21"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-lido-inicio-sem-fuso",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-01-05",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "492ac54b-05c9-43fa-ae40-0301e53fbdd5"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-lido-inicio-fuso-z",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-01-05",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "00276dce-a2cb-4629-bd0c-a37d1c30e13c"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-lido-inicio-fuso-sem-dois-pontos",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-01-05",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "ad763024-1baf-46bc-a37d-ea5a79ceb74a"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-lido-inicio-milesimos",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-01-05",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "9bbb9e6b-226d-4ec2-bb63-81c1ecfba699"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-lido-inicio-seis-casas",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-01-05",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "2f239cc0-a31c-4c24-b1cd-f1835a5a6723"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-lido-inicio-dia-31-02",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-03-02",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "7329b4bb-3f71-4679-882e-b79885af05aa"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-lido-inicio-numero",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-01-05",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "1bfc38b5-5907-4b4a-b422-d4da3f9f442d"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-lido-inicio-texto-numero",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-01-05",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "6bead728-9515-4844-9d80-c7dfd9507e89"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-lido-horas-texto",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "2c34c8b7-730e-4050-86c7-81cd731df2b1"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-lido-horas-quebrado",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "6b44baa3-cb64-423c-b387-502204447f7a"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-lido-responsavel-nome-numero",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "7b4fbc37-d3bd-43ad-ab10-bdc2c70fca06"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-lido-responsavel-nome-verdadeiro",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "c515e060-e583-45e2-8116-996d028f45f1"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "content-length": [
+          "0"
+        ],
+        "content-type": [
+          "text/plain; charset=ISO-8859-1"
+        ],
+        "date": [
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    }
+  },
+  {
+    "caso": "ROTA-001-v-vizinho-404",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "d90d4015-8cfb-466b-ac70-f63d45de3b25"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "X-Do-Espiao": [
+          "sim"
+        ]
+      },
+      "corpo": "{\"erro\":\"simulado pelo espiao\"}"
+    }
+  },
+  {
+    "caso": "ROTA-001-v-vizinho-500",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "abc04c2e-3295-484f-9541-add67907dc10"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 500,
+      "cabecalhos": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "X-Do-Espiao": [
+          "sim"
+        ]
+      },
+      "corpo": "{\"erro\":\"simulado pelo espiao\"}"
+    }
+  },
+  {
+    "caso": "ROTA-001-v-vizinho-vazio",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "User-agent": "Java/25.0.5.1",
+      "X-rastreio": "5f027b8d-0dd1-45c5-a82d-0f13f8a15d70"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 200,
+      "cabecalhos": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "X-Do-Espiao": [
+          "sim"
+        ]
+      },
+      "corpo": ""
+    }
+  }
+]

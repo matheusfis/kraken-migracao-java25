@@ -31,6 +31,8 @@ class TomcatComoAntes {
                 tomcat.setProtocol(Tolerante.class.getName());
             }
             tomcat.addConnectorCustomizers(TomcatComoAntes::ajustar);
+            // quem manda "/app" para "/app/" e a ServidorComoAntes, com o endereco inteiro
+            tomcat.addContextCustomizers(contexto -> contexto.setMapperContextRootRedirectEnabled(false));
         };
     }
 
