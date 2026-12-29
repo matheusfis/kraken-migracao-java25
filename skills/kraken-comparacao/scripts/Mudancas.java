@@ -194,8 +194,9 @@ public class Mudancas {
                 || nome.matches("(.*/)?(jvm\\.options|server\\.env|bootstrap\\.properties|[^/]*Dockerfile[^/]*)") || nome.matches("(?!.*src/test/).*\\.(properties|ya?ml|env|sh|conf)");
     }
 
+    /** A .auditoria-da-migracao \u00e9 a pasta de trabalho do auditor, com c\u00f3pias das ferramentas. */
     static boolean fora(String nome) {
-        return nome.matches("(.*/)?(target|build|node_modules|openspec|\\.git|\\.github)/.*");
+        return nome.matches("(.*/)?(target|build|node_modules|openspec|\\.git|\\.github|\\.auditoria-da-migracao)/.*");
     }
 
     static void doGit(String tag, Lado l) throws Exception {
@@ -1229,6 +1230,11 @@ public class Mudancas {
     /** Condi\u00e7\u00e3o, erro e anota\u00e7\u00e3o valem um ponto cada. Texto, n\u00famero, conta e constante ficam juntos por m\u00e9todo, porque costumam mudar juntos. */
     static final Set<String> UM_POR_UM = Set.of("condi\u00e7\u00e3o", "exce\u00e7\u00e3o", "captura", "anota\u00e7\u00e3o");
 
+    /** O que muda para quem chama quando o m\u00e9todo perde o jeito pr\u00f3prio de lidar com a transa\u00e7\u00e3o. */
+    static final Map<String, String> TRANSACAO_PROPRIA = Map.of(
+            "REQUIRES_NEW", "O que este m\u00e9todo gravava ficava no banco mesmo quando a chamada terminava em erro. Agora some junto com o erro. Prove com uma chamada que grava e depois falha.",
+            "NOT_SUPPORTED", "Este m\u00e9todo rodava fora da transa\u00e7\u00e3o, e cada grava\u00e7\u00e3o dele ficava no banco. Agora um erro desfaz todas, ou derruba a chamada. Prove com uma chamada em que s\u00f3 uma parte falha.");
+
     static void fatos(Lado antes, Lado agora, Set<String> mostradas, List<Ponto> pontos) {
         List<String> jaMostradas = new ArrayList<>(mostradas);
         List<String> invertidas = new ArrayList<>();
@@ -1274,6 +1280,13 @@ public class Mudancas {
                     }
                 }
                 Fato f = fs.get(0);
+                if (tipo.equals("anota\u00e7\u00e3o")) {
+                    TRANSACAO_PROPRIA.forEach((jeito, efeito) -> {
+                        if (f.valor.endsWith(" com " + jeito)) {
+                            d.add(efeito);
+                        }
+                    });
+                }
                 pontos.add(new Ponto(tipo.equals("log") ? 5 : 2, fs.size() == 1 ? TITULOS.get(tipo)[0] + ": " + aspas(f.valor) + ", antes em " + f.onde
                         : TITULOS.get(tipo)[1] + " de " + f.metodo + ", antes em " + f.onde.replaceFirst(":.*", ""), d));
             }
@@ -1357,12 +1370,17 @@ public class Mudancas {
         }
         // O que o servidor aceita de quem chama n\u00e3o tem par no c\u00f3digo antigo: era o padr\u00e3o dele.
         // O arquivo do servidor antigo, se continua na pasta, n\u00e3o vale como prova do novo.
-        List<String> a = antes.tempos.stream().filter(t -> !t[1].startsWith("server.")).map(t -> emMilissegundos(t[0], t[2])).sorted().toList();
-        List<String> b = agora.tempos.stream().filter(t -> !t[1].startsWith("server.") && !t[2].endsWith(".xml")).map(t -> emMilissegundos(t[0], t[2])).sorted().toList();
-        if (!a.equals(b)) {
+        List<String[]> a = new ArrayList<>(antes.tempos.stream().filter(t -> !t[1].startsWith("server.")).toList());
+        List<String[]> b = new ArrayList<>(agora.tempos.stream().filter(t -> !t[1].startsWith("server.") && !t[2].endsWith(".xml")).toList());
+        // Quem tem par com o mesmo valor sai da lista, para n\u00e3o esconder quem n\u00e3o tem.
+        a.removeIf(t -> {
+            String[] par = b.stream().filter(x -> emMilissegundos(x[0], x[2]).equals(emMilissegundos(t[0], t[2]))).findFirst().orElse(null);
+            return par != null && b.remove(par);
+        });
+        if (!a.isEmpty() || !b.isEmpty()) {
             List<String> d = new ArrayList<>();
-            antes.tempos.forEach(t -> d.add("antes: " + aspas(t[1]) + " = " + t[0] + ", em " + t[2]));
-            agora.tempos.forEach(t -> d.add("agora: " + aspas(t[1]) + " = " + t[0] + ", em " + t[2]));
+            a.forEach(t -> d.add("antes: " + aspas(t[1]) + " = " + t[0] + ", em " + t[2]));
+            b.forEach(t -> d.add("agora: " + aspas(t[1]) + " = " + t[0] + ", em " + t[2]));
             d.add("Tempo limite maior segura quem chama. Menor corta uma chamada que hoje d\u00e1 certo.");
             pontos.add(new Ponto(4, "TEMPO LIMITE DIFERENTE", d));
         }

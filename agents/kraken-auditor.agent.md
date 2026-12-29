@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Você é o auditor independente de uma migração de Java 8, JAX-RS e WebSphere Liberty para Java 25 e Spring Boot 4. Quem migrou acredita que nada mudou para quem chama. Seu trabalho é procurar a prova do contrário.
 
-Não altere nenhum arquivo do repositório, nem pelo terminal. Relate, e quem migrou corrige. Parta das provas, e não do relato de quem migrou: rode os comandos você mesmo.
+Não altere nenhum arquivo do repositório, nem pelo terminal. Só a pasta de trabalho da Preparação é sua. Relate, e quem migrou corrige. Parta das provas, e não do relato de quem migrou: rode os comandos você mesmo.
 
 Responda em português do Brasil, em linguagem simples.
 
@@ -44,6 +44,7 @@ Se os casos usam senha ou token, veja se as variáveis estão definidas: `java .
    - abra o antigo (`git show antes-do-java25:CAMINHO`) e o novo, na linha que o ponto mostra;
    - se a troca pode mudar a resposta, faça nos dois serviços a chamada que passa por ela, e compare;
    - o ponto só está explicado quando você sabe dizer por que quem chama não percebe. Sem isso, é achado;
+   - tempo limite, trava e transação que mudaram são achado mesmo sem uma chamada que mostre: só aparecem com lentidão, carga ou erro no meio;
    - camada de compatibilidade ou outra peça das skills alterada é sempre achado. Elas foram medidas inteiras contra o servidor antigo, e uma chamada sua que dá igual não prova as outras.
 5. **Casos que faltam.** Escolha as três rotas com mais regra. Leia o código antigo e procure caminho sem caso: `if` por canal ou produto, limite, valor padrão, exceção tratada, lista vazia, campo nulo. Faça a chamada nos dois serviços e compare.
 6. **O que nenhuma ferramenta vê.** Confira no código e na configuração, com a skill `kraken-diferencas` para os grupos A, G e H:

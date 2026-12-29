@@ -194,8 +194,9 @@ public class Mudancas {
                 || nome.matches("(.*/)?(jvm\\.options|server\\.env|bootstrap\\.properties|[^/]*Dockerfile[^/]*)") || nome.matches("(?!.*src/test/).*\\.(properties|ya?ml|env|sh|conf)");
     }
 
+    /** A .auditoria-da-migracao é a pasta de trabalho do auditor, com cópias das ferramentas. */
     static boolean fora(String nome) {
-        return nome.matches("(.*/)?(target|build|node_modules|openspec|\\.git|\\.github)/.*");
+        return nome.matches("(.*/)?(target|build|node_modules|openspec|\\.git|\\.github|\\.auditoria-da-migracao)/.*");
     }
 
     static void doGit(String tag, Lado l) throws Exception {
@@ -1229,6 +1230,11 @@ public class Mudancas {
     /** Condição, erro e anotação valem um ponto cada. Texto, número, conta e constante ficam juntos por método, porque costumam mudar juntos. */
     static final Set<String> UM_POR_UM = Set.of("condição", "exceção", "captura", "anotação");
 
+    /** O que muda para quem chama quando o método perde o jeito próprio de lidar com a transação. */
+    static final Map<String, String> TRANSACAO_PROPRIA = Map.of(
+            "REQUIRES_NEW", "O que este método gravava ficava no banco mesmo quando a chamada terminava em erro. Agora some junto com o erro. Prove com uma chamada que grava e depois falha.",
+            "NOT_SUPPORTED", "Este método rodava fora da transação, e cada gravação dele ficava no banco. Agora um erro desfaz todas, ou derruba a chamada. Prove com uma chamada em que só uma parte falha.");
+
     static void fatos(Lado antes, Lado agora, Set<String> mostradas, List<Ponto> pontos) {
         List<String> jaMostradas = new ArrayList<>(mostradas);
         List<String> invertidas = new ArrayList<>();
@@ -1274,6 +1280,13 @@ public class Mudancas {
                     }
                 }
                 Fato f = fs.get(0);
+                if (tipo.equals("anotação")) {
+                    TRANSACAO_PROPRIA.forEach((jeito, efeito) -> {
+                        if (f.valor.endsWith(" com " + jeito)) {
+                            d.add(efeito);
+                        }
+                    });
+                }
                 pontos.add(new Ponto(tipo.equals("log") ? 5 : 2, fs.size() == 1 ? TITULOS.get(tipo)[0] + ": " + aspas(f.valor) + ", antes em " + f.onde
                         : TITULOS.get(tipo)[1] + " de " + f.metodo + ", antes em " + f.onde.replaceFirst(":.*", ""), d));
             }
@@ -1357,12 +1370,17 @@ public class Mudancas {
         }
         // O que o servidor aceita de quem chama não tem par no código antigo: era o padrão dele.
         // O arquivo do servidor antigo, se continua na pasta, não vale como prova do novo.
-        List<String> a = antes.tempos.stream().filter(t -> !t[1].startsWith("server.")).map(t -> emMilissegundos(t[0], t[2])).sorted().toList();
-        List<String> b = agora.tempos.stream().filter(t -> !t[1].startsWith("server.") && !t[2].endsWith(".xml")).map(t -> emMilissegundos(t[0], t[2])).sorted().toList();
-        if (!a.equals(b)) {
+        List<String[]> a = new ArrayList<>(antes.tempos.stream().filter(t -> !t[1].startsWith("server.")).toList());
+        List<String[]> b = new ArrayList<>(agora.tempos.stream().filter(t -> !t[1].startsWith("server.") && !t[2].endsWith(".xml")).toList());
+        // Quem tem par com o mesmo valor sai da lista, para não esconder quem não tem.
+        a.removeIf(t -> {
+            String[] par = b.stream().filter(x -> emMilissegundos(x[0], x[2]).equals(emMilissegundos(t[0], t[2]))).findFirst().orElse(null);
+            return par != null && b.remove(par);
+        });
+        if (!a.isEmpty() || !b.isEmpty()) {
             List<String> d = new ArrayList<>();
-            antes.tempos.forEach(t -> d.add("antes: " + aspas(t[1]) + " = " + t[0] + ", em " + t[2]));
-            agora.tempos.forEach(t -> d.add("agora: " + aspas(t[1]) + " = " + t[0] + ", em " + t[2]));
+            a.forEach(t -> d.add("antes: " + aspas(t[1]) + " = " + t[0] + ", em " + t[2]));
+            b.forEach(t -> d.add("agora: " + aspas(t[1]) + " = " + t[0] + ", em " + t[2]));
             d.add("Tempo limite maior segura quem chama. Menor corta uma chamada que hoje dá certo.");
             pontos.add(new Ponto(4, "TEMPO LIMITE DIFERENTE", d));
         }

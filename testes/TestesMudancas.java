@@ -268,6 +268,7 @@ public class TestesMudancas {
         certo("peça alterada vira ponto, com a linha", s.texto.contains("PEÇA DA SKILL ALTERADA: src/main/java/ex/seguranca/Regras.java") && s.texto.contains("endereco.equalsIgnoreCase(caminho)"), s.texto);
         certo("classe do serviço com o nome de uma peça não é peça", s.texto.contains("n > 41") && !s.texto.contains("ALTERADA: src/main/java/ex/Papeis.java"), s.texto);
         certo("transação própria que sumiu", s.texto.contains("ANOTAÇÃO QUE SUMIU") && s.texto.contains("com REQUIRES_NEW"), s.texto);
+        certo("transação própria que sumiu diz o que muda para quem chama", s.texto.contains("ficava no banco mesmo quando a chamada terminava em erro"), s.texto);
     }
 
     static void testesETempo() throws Exception {
@@ -381,6 +382,19 @@ public class TestesMudancas {
         Files.writeString(props, "spring.datasource.hikari.maximum-pool-size=10\nspring.datasource.hikari.connection-timeout=30000\n");
         s = mudancas(p);
         certo("pool e espera com outro valor são", s.texto.contains("PRECISA DE PAR") && s.texto.contains("TEMPO LIMITE DIFERENTE") && s.texto.contains("\"1m5s\""), s.texto);
+        // A pasta do auditor tem cópias das ferramentas, com tempos e condições delas. O arquivo do servidor antigo costuma continuar na pasta.
+        Files.createDirectories(p.resolve(".auditoria-da-migracao"));
+        Files.copy(kraken.resolve("fontes/Contrato.java"), p.resolve(".auditoria-da-migracao/Contrato.java"));
+        Files.createDirectories(p.resolve("liberty"));
+        Files.writeString(p.resolve("liberty/server.xml"), "<server><dataSource><connectionManager maxPoolSize=\"50\" connectionTimeout=\"1m5s\"/></dataSource></server>");
+        Files.writeString(props, "spring.datasource.hikari.maximum-pool-size=50\nspring.datasource.hikari.connection-timeout=65000\n");
+        s = mudancas(p);
+        certo("a pasta do auditor não entra na lista", s.codigo == 0, s.texto);
+        Files.writeString(props, "server.tomcat.keep-alive-timeout=30s\nspring.datasource.hikari.maximum-pool-size=50\nspring.datasource.hikari.connection-timeout=30000\n");
+        s = mudancas(p);
+        certo("tempo limite mostra só os que ficaram sem par", s.texto.contains("antes: `connectionTimeout=\"1m5s\"`") && s.texto.contains("agora: `spring.datasource.hikari.connection-timeout=30000`")
+                && !s.texto.contains("agora: `connectionTimeout") && !s.texto.contains("keep-alive"), s.texto);
+        Files.delete(p.resolve("liberty/server.xml"));
         Saida ruim = mudancas(p, "--antes", "nao-existe");
         certo("tag que não existe sai com 2 e diz o que fazer", ruim.codigo == 2 && ruim.texto.contains("--antes COMMIT"), ruim.texto);
         certo("opção errada mostra o uso", mudancas(p, "--x").codigo == 2, "");
