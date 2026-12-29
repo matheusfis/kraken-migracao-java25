@@ -192,8 +192,10 @@ public class Inventario {
         E27|Arquivo de `src/main/webapp`|muda|muda|D02|copiar os arquivos, menos `WEB-INF` e `META-INF`, para `src/main/resources/webapp`: a camada entrega como antes|PREENCHER: conferir com o caso, porque não foi medido neste caminho|`GERAL-v-arquivo-*`
         E28|Recurso pedido ao servidor|muda|muda|D09|`server.servlet.context-parameters.NOME` para o parâmetro; arquivo lido do classpath|`server.servlet.context-parameters.NOME` para o parâmetro; arquivo lido do classpath|casos `*-ok` das rotas que usam o valor ou o arquivo
         E29|Verbo que o servlet não trata|muda|muda|D02|nada a fazer: a chamada falha nos dois|nada a fazer: a chamada falha nos dois|não se prova, a não ser que alguém chame esse verbo
-        E30|Parâmetro e charset lidos fora da rota|muda|muda|D08|`spring.servlet.encoding.enabled=false`, já na base; a camada lê os parâmetros como antes|PREENCHER: conferir com o caso, porque não foi medido neste caminho|PREENCHER: caso com acento no parâmetro que o código lê, e caso com o parâmetro sem `=`
+        E30|Parâmetro e charset lidos por filtro ou servlet|muda|muda|D08|`spring.servlet.encoding.enabled=false`, já na base; a camada lê os parâmetros como antes|PREENCHER: conferir com o caso, porque não foi medido neste caminho|PREENCHER: caso com acento no parâmetro que o código lê, e caso com o parâmetro sem `=`
         E31|Cabeçalhos do proxy|muda|muda|D09|a camada obedece aos mesmos cabeçalhos, menos ao `$WSRU`|PREENCHER: conferir com o caso, porque não foi medido neste caminho|`*-v-proxy`, `GERAL-v-proxy`
+        E32|Formulário lido pelo `HttpServletRequest` da rota|muda|muda|D02|a camada entrega à rota um pedido que responde como antes; peça o `HttpServletRequest` como parâmetro do método|PREENCHER: conferir com o caso, porque não foi medido neste caminho|PREENCHER: caso com o campo que a rota lê pelo `getParameter`
+        E33|Filtro que embrulha o pedido|muda|muda|D08|a camada lê o pedido pelos mesmos métodos; leve o embrulho do filtro como está|PREENCHER: conferir com o caso, porque não foi medido neste caminho|PREENCHER: caso com o texto ou o cabeçalho que o filtro troca
         F1|Método que devolve nulo|igual|muda|D02|a camada responde 204|nada a fazer|PREENCHER: caso que faz o método devolver nulo
         F2|Método `void`|igual|muda|D02|a camada responde 204|nada a fazer|casos `*-ok` da rota
         F3|Cabeçalho `Location`|igual|muda|D02|a camada completa o endereço do `Location`|nada a fazer|casos `*-ok` da rota
@@ -1255,6 +1257,7 @@ public class Inventario {
     /** O Java 19 deixou de contar letra com acento na borda de palavra: a barra e o b (ou B) fora de uma barra dobrada. */
     static final Pattern BORDA_DE_PALAVRA = Pattern.compile("(?s)(?:[^\\\\]|\\\\[^bB])*\\\\[bB].*");
     static final Map<String, Set<String>> CONEXOES = new LinkedHashMap<>();
+    static final Map<String, Set<String>> LE_PARAMETRO = new LinkedHashMap<>();
     static final Set<String> COM_ACCEPT = new HashSet<>();
     static final Map<String, String> CABECALHO_DO_METODO = Map.ofEntries(Map.entry("links", "Link"), Map.entry("tag", "ETag"), Map.entry("lastModified", "Last-Modified"), Map.entry("location", "Location"),
             Map.entry("created", "Location"), Map.entry("seeOther", "Location"), Map.entry("temporaryRedirect", "Location"), Map.entry("cookie", "Set-Cookie"), Map.entry("addCookie", "Set-Cookie"),
@@ -1736,6 +1739,9 @@ public class Inventario {
                         sinal(c, onde(m));
                     }
                 });
+                if (nome.startsWith("getParameter")) {
+                    LE_PARAMETRO.computeIfAbsent(classeAtual(), k -> new LinkedHashSet<>()).add(onde(m));
+                }
             }
             if (recebe(quem, RESPOSTA_DO_SERVLET) || t != null && t.supertipos.stream().anyMatch(p -> RESPOSTA_DO_SERVLET.matcher(p).matches())) {
                 NA_RESPOSTA.forEach((k, c) -> {
@@ -1810,6 +1816,9 @@ public class Inventario {
         public Void visitNewClass(NewClassTree n, Void x) {
             String c = curto(n.getIdentifier().toString());
             int args = n.getArguments().size();
+            if (c.equals("HttpServletRequestWrapper") && n.getClassBody() != null) {
+                sinal("E33", onde(n));
+            }
             if (c.equals("SimpleDateFormat") || c.equals("DecimalFormat")) {
                 String formato = args > 0 ? texto(n.getArguments().get(0), "") : null;
                 if (c.equals("SimpleDateFormat") && formato != null && formato.matches(".*SSS'?[ZX].*")) {
@@ -2303,7 +2312,7 @@ public class Inventario {
             mesmoEndereco.computeIfAbsent(modelo, k -> new ArrayList<>()).add(r.get("id") + " " + r.get("onde"));
         }
         mesmoEndereco.values().stream().filter(l -> l.size() > 1).forEach(l -> l.forEach(o -> sinal("E20", o)));
-        doServidorEDoJava(config, arquivos);
+        doServidorEDoJava(rotas, config, arquivos);
         tratadoresEFiltros(rotas);
         ROTAS_DO_SERVIDOR.forEach(r -> sinal("E16", r.get("caminho") + ", " + r.get("onde")));
         transacoes();
@@ -2369,7 +2378,7 @@ public class Inventario {
 
     /** O que se ve no web.xml, na pasta publica, nos servlets e nos arquivos de mensagem, e nao em uma linha de codigo. */
     @SuppressWarnings("unchecked")
-    static void doServidorEDoJava(Map<String, Object> config, List<Path> arquivos) throws IOException {
+    static void doServidorEDoJava(List<Map<String, Object>> rotas, Map<String, Object> config, List<Path> arquivos) throws IOException {
         config.forEach((arquivo, v) -> {
             if (arquivo.endsWith("web.xml") && v instanceof Map<?, ?> w) {
                 Map.of("error-page", "F41", "session-config", "F46", "context-param", "E28").forEach((tag, codigo) -> {
@@ -2386,8 +2395,19 @@ public class Inventario {
             if (t.jar == null && !t.abstrata && t.supertipos.stream().anyMatch(p -> p.matches("(Http|Generic)Servlet"))) {
                 sinal("E29", t.onde + " (" + t.nome + ")");
             }
+            if (t.jar == null && t.supertipos.contains("HttpServletRequestWrapper")) {
+                sinal("E33", t.onde + " (" + t.nome + ")");
+            }
             t.campos.stream().filter(c -> t.jar == null && curto(c.tipo).equals("HttpServletResponse")).forEach(c -> sinal("F45", c.onde + " (" + t.nome + "." + c.nome + ")"));
         }
+        boolean comPost = rotas.stream().anyMatch(r -> "POST".equals(r.get("verbo")));
+        LE_PARAMETRO.forEach((classe, linhas) -> {
+            Tipo t = TIPOS.get(classe);
+            boolean antesDaRota = t != null && t.supertipos.stream().anyMatch(p -> p.matches("Filter|(Http|Generic)Servlet|HttpServletRequestWrapper"));
+            if (comPost && !antesDaRota) {
+                linhas.forEach(o -> sinal("E32", o));
+            }
+        });
         CONEXOES.forEach((classe, linhas) -> {
             if (!COM_ACCEPT.contains(classe)) {
                 linhas.forEach(o -> sinal("G18", o));

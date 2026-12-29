@@ -246,6 +246,12 @@ public class TestesInventario {
                     @POST @Path("/lote") public List<Pedido> lote(List<Pedido> p) { return p; }
                     @PUT @Path("/{id}") @Consumes("application/x-www-form-urlencoded") public Pedido troca(@FormParam("n") String n) { return null; }
                     @GET @Path("/baixa") public void baixa(@Context javax.servlet.http.HttpServletResponse r) { } }""");
+        java(p, "Baixas", """
+                import javax.servlet.http.*; import javax.ws.rs.*; import javax.ws.rs.core.*;
+                @Path("/baixas") public class Baixas {
+                    @Context HttpServletRequest pedido;
+                    @POST @Consumes("application/x-www-form-urlencoded") public String nova() { return pedido.getParameter("nome"); }
+                    @GET public String ver() { return new HttpServletRequestWrapper(pedido) { }.getMethod(); } }""");
         java(p, "Pedido", "import java.util.*;\npublic class Pedido { private String nome; private List<Item> itens; private Prazo prazo; public String getNome() { return nome; } }");
         java(p, "Item", "public class Item { private java.math.BigDecimal valor; public java.math.BigDecimal getValor() { return valor; } }");
         java(p, "Prazo", "public class Prazo { private java.util.Date ate; public java.util.Date getAte() { return ate; } }");
@@ -279,6 +285,13 @@ public class TestesInventario {
                 Map.entry("G17", "Contas.java:10"), Map.entry("G18", "Contas.java:12"), Map.entry("G19", "Contas.java:13"), Map.entry("G20", "Contas.java:14"), Map.entry("G23", "Contas.java:14"),
                 Map.entry("G21", "Contas.java:15"), Map.entry("G22", "textos/avisos_pt_BR.properties")).forEach((c, l) -> liga(s, c, l));
         liga(s, "E30", "Limpador.java:4");
+        liga(s, "E32", "Baixas.java:5");
+        naoLiga(s, "E32", "Porteiro.java");
+        naoLiga(s, "E32", "Limpador.java");
+        liga(s, "E30", "Baixas.java:5");
+        liga(s, "E33", "Limpador.java:3");
+        liga(s, "E33", "Baixas.java:6");
+        naoLiga(s, "E33", "Porteiro.java");
         liga(s, "F43", "Relatorio.java:4");
         liga(s, "F46", "session-config");
         liga(s, "E28", "context-param");
@@ -318,9 +331,14 @@ public class TestesInventario {
         arquivo(p, "src/main/resources/avisos.properties", "a=ação\n".getBytes(StandardCharsets.ISO_8859_1));
         arquivo(p, "src/main/resources/ValidationMessages.properties", "b=n\\u00e3o\n".getBytes(StandardCharsets.UTF_8));
         Map<String, String> s = sinais(p);
-        for (String c : List.of("C13", "C20", "C21", "E24", "E26", "E27", "E28", "E29", "E30", "E31", "F40", "F41", "F42", "F43", "F44", "F45", "F46", "G14", "G15", "G16", "G17", "G18", "G19", "G20", "G21", "G22", "G23", "B9")) {
+        for (String c : List.of("C13", "C20", "C21", "E24", "E26", "E27", "E28", "E29", "E30", "E31", "E32", "E33", "F40", "F41", "F42", "F43", "F44", "F45", "F46", "G14", "G15", "G16", "G17", "G18", "G19", "G20", "G21", "G22", "G23", "B9")) {
             certo(c + " fica quieto quando nada muda", !s.containsKey(c), c + " = " + s.get(c));
         }
+        Path semPost = projeto("parametro-sem-post");
+        java(semPost, "Buscas", """
+                import javax.servlet.http.*; import javax.ws.rs.*; import javax.ws.rs.core.*;
+                @Path("/buscas") public class Buscas { @GET public String ver(@Context HttpServletRequest pedido) { return pedido.getParameter("nome"); } }""");
+        certo("E32 fica quieto quando nenhuma rota le corpo", !sinais(semPost).containsKey("E32"), "");
     }
 
     /** Linha B9: so aparece quando o JSON e do WAR, porque o do servidor ignora o Jackson do projeto. */

@@ -311,13 +311,13 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Quem resolve no MVC (D02):** nada a fazer: a chamada falha nos dois
 - **Situação:** Testado. Fonte: Medição própria
 
-## E30 Parâmetro e charset lidos fora da rota
+## E30 Parâmetro e charset lidos por filtro ou servlet
 
-- **Procure:** `getParameter`, `getReader`, `getCharacterEncoding` e `setCharacterEncoding` do `HttpServletRequest`, em filtro, servlet ou rota.
-- **Serviço antigo:** Sem charset no pedido, lê a URL e o formulário em ISO-8859-1: `%C3%A7` vira duas letras. `?teste`, sem o `=`, devolve nulo. `%zz` dá 500.
-- **Spring MVC, sem ajuste:** Lê em UTF-8: uma letra só. `?teste` devolve texto vazio, e `%zz` dá 400.
+- **Procure:** `getParameter`, `getReader`, `getCharacterEncoding` e `setCharacterEncoding` do `HttpServletRequest`, em filtro ou servlet. Na rota, vale para a URL.
+- **Serviço antigo:** Sem charset no pedido, lê a URL e o formulário em ISO-8859-1: `%C3%A7` vira duas letras. `?teste`, sem o `=`, devolve nulo. `%zz` dá 500. `getParameterNames()` sai na ordem de uma `Hashtable`.
+- **Spring MVC, sem ajuste:** Lê em UTF-8: uma letra só. `?teste` devolve texto vazio, `%zz` dá 400, e os nomes saem na ordem em que vieram.
 - **Apache CXF, sem ajuste:** Não medido.
-- **Ajuste medido:** `spring.servlet.encoding.enabled=false`, já na base, e a camada. De 2.749 chamadas, sobram 46, todas malformadas.
+- **Ajuste medido:** `spring.servlet.encoding.enabled=false`, já na base, e a camada. De 3.232 chamadas, sobram 46, todas malformadas.
 - **Quem resolve no MVC (D08):** `spring.servlet.encoding.enabled=false`, já na base; a camada lê os parâmetros como antes
 - **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
 - **Situação:** Testado. Fonte: [Spring Boot, propriedades](https://docs.spring.io/spring-boot/appendix/application-properties/index.html)
@@ -330,5 +330,27 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Apache CXF, sem ajuste:** Não medido.
 - **Ajuste medido:** A camada obedece aos mesmos, menos ao `$WSRU`: com ele, qualquer um se passaria por outro usuário.
 - **Quem resolve no MVC (D09):** a camada obedece aos mesmos cabeçalhos, menos ao `$WSRU`
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria
+
+## E32 Formulário lido pelo `HttpServletRequest` da rota
+
+- **Procure:** `getParameter`, `getParameterValues`, `getParameterMap` ou `getParameterNames` em rota de `POST`, ou em classe que ela chama.
+- **Serviço antigo:** Acha o campo só com `Content-Type: application/x-www-form-urlencoded` sem charset, e lê em UTF-8. Com o mesmo nome na URL, `getParameter` dá o da URL, e `getParameterMap`, o do corpo.
+- **Spring MVC, sem ajuste:** Acha também com charset e junta os valores da URL e do corpo. Em rota que recebe o formulário como mapa, não acha campo nenhum.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** A camada entrega à rota um pedido que responde como antes. De 2.992 chamadas, sobram 126, que já davam erro 500.
+- **Quem resolve no MVC (D02):** a camada entrega à rota um pedido que responde como antes; peça o `HttpServletRequest` como parâmetro do método
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria
+
+## E33 Filtro que embrulha o pedido
+
+- **Procure:** `HttpServletRequestWrapper` em filtro do serviço ou de lib: limpa o texto, guarda o corpo para o log, acrescenta cabeçalho.
+- **Serviço antigo:** A rota lê a URL por `getQueryString()`, e os cabeçalhos, por `getHeaderNames()` com `getHeaders()`. O que o filtro troca só em `getParameter` ou em `getHeader` não chega a ela.
+- **Spring MVC, sem ajuste:** `@RequestParam` recebe o texto que o filtro trocou, `@RequestHeader` vê cabeçalho fora do `getHeaderNames()`, e a troca em `getQueryString()` deixa de valer.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** A camada lê pelos mesmos métodos. De 660 chamadas com 41 jeitos de embrulhar o pedido ou a resposta, sobram 32, já explicadas por outras linhas.
+- **Quem resolve no MVC (D08):** a camada lê o pedido pelos mesmos métodos; leve o embrulho do filtro como está
 - **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
 - **Situação:** Testado. Fonte: Medição própria

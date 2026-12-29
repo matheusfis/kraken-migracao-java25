@@ -18,12 +18,30 @@ public final class CabecalhoDoPedido {
     private CabecalhoDoPedido() {
     }
 
+    /**
+     * Uma linha por vez que o cabecalho veio, ou a lista vazia. O motor antigo so via o nome que aparece em getHeaderNames: um filtro
+     * que embrulha o pedido e troca so o getHeader, ou esquece os nomes, nao mudava o que a rota recebia.
+     */
+    public static List<String> linhas(HttpServletRequest pedido, String nome) {
+        return veio(pedido, nome) ? Collections.list(pedido.getHeaders(nome)) : List.of();
+    }
+
+    private static boolean veio(HttpServletRequest pedido, String nome) {
+        return Collections.list(pedido.getHeaderNames()).stream().anyMatch(nome::equalsIgnoreCase);
+    }
+
+    /** So a primeira linha, ou nulo se o cabecalho nao veio. */
+    static String primeira(HttpServletRequest pedido, String nome) {
+        List<String> linhas = linhas(pedido, nome);
+        return linhas.isEmpty() ? null : linhas.get(0);
+    }
+
     /** As linhas juntas por virgula, sem espaco, ou nulo se o cabecalho nao veio. A linha vazia so entra na conta das virgulas. */
     public static String texto(HttpServletRequest pedido, String nome) {
-        List<String> linhas = Collections.list(pedido.getHeaders(nome));
-        if (linhas.isEmpty()) {
+        if (!veio(pedido, nome)) {
             return null;
         }
+        List<String> linhas = linhas(pedido, nome);
         StringBuilder texto = new StringBuilder();
         for (int i = 0; i < linhas.size(); i++) {
             if (!linhas.get(i).isEmpty()) {
@@ -40,7 +58,7 @@ public final class CabecalhoDoPedido {
     public static List<Locale> idiomas(HttpServletRequest pedido) {
         List<Locale> idiomas = new ArrayList<>();
         Map<Locale, Float> peso = new HashMap<>();
-        for (String linha : Collections.list(pedido.getHeaders("Accept-Language"))) {
+        for (String linha : linhas(pedido, "Accept-Language")) {
             for (String parte : linha.split(",")) {
                 Locale idioma = idioma(parte.split(";")[0].trim());
                 idiomas.add(idioma);
@@ -73,8 +91,20 @@ public final class CabecalhoDoPedido {
 
     /** O que {@code HttpHeaders.getAcceptableMediaTypes()} devolvia: o formato preferido primeiro e, sem o Accept, so o tipo com curinga. */
     public static List<Tipo> formatos(HttpServletRequest pedido) {
-        List<String> linhas = Collections.list(pedido.getHeaders("Accept"));
+        List<String> linhas = linhas(pedido, "Accept");
         return linhas.isEmpty() ? List.of(Tipo.QUALQUER) : Tipo.lista(linhas);
+    }
+
+    /** O que {@code HttpHeaders.getMediaType()} devolvia, ou nulo quando o pedido nao diz o tipo do corpo. */
+    public static Tipo tipo(HttpServletRequest pedido) {
+        String declarado = tipoDeclarado(pedido);
+        return declarado == null ? null : Tipo.de(declarado);
+    }
+
+    /** O texto do Content-Type. Sem o cabecalho, ainda vale o que um filtro que embrulha o pedido responde em getContentType. */
+    static String tipoDeclarado(HttpServletRequest pedido) {
+        String declarado = primeira(pedido, "Content-Type");
+        return declarado == null ? pedido.getContentType() : declarado;
     }
 
     /** O peso que vem depois do primeiro ponto e virgula. O que nao e numero vale 1. */

@@ -99,6 +99,8 @@ Uma linha para cada código de `diferencas.md`. O `fontes/Tabela.java` junta as 
 | E29 | D02 | nada a fazer: a chamada falha nos dois | o mesmo | não se prova, a não ser que alguém chame esse verbo |
 | E30 | D08 | `spring.servlet.encoding.enabled=false`, já na base; a camada lê os parâmetros como antes | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: caso com acento no parâmetro que o código lê, e caso com o parâmetro sem `=` |
 | E31 | D09 | a camada obedece aos mesmos cabeçalhos, menos ao `$WSRU` | PREENCHER: conferir com o caso, porque não foi medido neste caminho | `*-v-proxy`, `GERAL-v-proxy` |
+| E32 | D02 | a camada entrega à rota um pedido que responde como antes; peça o `HttpServletRequest` como parâmetro do método | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: caso com o campo que a rota lê pelo `getParameter` |
+| E33 | D08 | a camada lê o pedido pelos mesmos métodos; leve o embrulho do filtro como está | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: caso com o texto ou o cabeçalho que o filtro troca |
 | F1 | D02 | a camada responde 204 | nada a fazer | PREENCHER: caso que faz o método devolver nulo |
 | F2 | D02 | a camada responde 204 | nada a fazer | casos `*-ok` da rota |
 | F3 | D02 | a camada completa o endereço do `Location` | nada a fazer | casos `*-ok` da rota |

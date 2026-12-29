@@ -46,8 +46,10 @@ final class AdaptadorComoAntes extends RequestMappingHandlerAdapter {
     @Override
     protected ModelAndView handleInternal(HttpServletRequest pedido, HttpServletResponse resposta, HandlerMethod alvo)
             throws Exception {
-        boolean legado = RotasComoAntes.legado(alvo.getBeanType());
-        return super.handleInternal(pedido, legado ? RespostaNaRota.comecar(pedido, resposta) : resposta, alvo);
+        if (!RotasComoAntes.legado(alvo.getBeanType())) {
+            return super.handleInternal(pedido, resposta, alvo);
+        }
+        return super.handleInternal(PedidoNaRota.comecar(pedido), RespostaNaRota.comecar(pedido, resposta), alvo);
     }
 
     @Override

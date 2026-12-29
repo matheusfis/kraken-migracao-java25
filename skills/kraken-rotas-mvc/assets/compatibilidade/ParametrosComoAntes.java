@@ -3,7 +3,6 @@ package exemplo.compatibilidade;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.lang.reflect.Constructor;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -128,10 +127,15 @@ final class ParametrosComoAntes implements HandlerMethodArgumentResolver {
             case CONSULTA -> RotasComoAntes.escolha(pedido).consulta().get(nome);
             case CAMINHO -> doCaminho(pedido, nome);
             case MATRIZ -> Textos.matriz(pedido.getRequestURI()).get(nome);
-            case CABECALHO -> pedido.getHeader(nome) == null ? null : Collections.list(pedido.getHeaders(nome));
+            case CABECALHO -> cabecalho(pedido, nome);
             case COOKIE -> cookie(pedido, nome);
             case FORMULARIO -> FormularioDoPedido.ler(pedido).get(nome);
         };
+    }
+
+    private static List<String> cabecalho(HttpServletRequest pedido, String nome) {
+        List<String> linhas = CabecalhoDoPedido.linhas(pedido, nome);
+        return linhas.isEmpty() ? null : linhas;
     }
 
     private static List<String> doCaminho(HttpServletRequest pedido, String nome) {
@@ -140,7 +144,7 @@ final class ParametrosComoAntes implements HandlerMethodArgumentResolver {
     }
 
     private static List<String> cookie(HttpServletRequest pedido, String nome) {
-        String valor = Textos.cookie(pedido.getHeaders("Cookie"), nome);
+        String valor = Textos.cookie(CabecalhoDoPedido.linhas(pedido, "Cookie"), nome);
         return valor == null ? null : List.of(valor);
     }
 }

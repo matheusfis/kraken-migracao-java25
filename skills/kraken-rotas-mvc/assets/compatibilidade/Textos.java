@@ -3,7 +3,7 @@ package exemplo.compatibilidade;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
-import java.util.Enumeration;
+import java.util.List;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
@@ -92,10 +92,9 @@ final class Textos {
      *
      * @throws IllegalArgumentException com um pedaco sem "=", que no servico antigo era erro 500
      */
-    static String cookie(Enumeration<String> cabecalhos, String nome) {
+    static String cookie(List<String> cabecalhos, String nome) {
         String achado = null;
-        while (cabecalhos.hasMoreElements()) {
-            String cabecalho = cabecalhos.nextElement();
+        for (String cabecalho : cabecalhos) {
             boolean antigo = cabecalho.contains("$Version") || cabecalho.contains("$Path")
                     || cabecalho.contains("$Domain");
             for (String cookie : cabecalho.split(antigo ? "," : ";")) {

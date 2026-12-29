@@ -6,6 +6,7 @@ import jakarta.servlet.http.Part;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.List;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -18,11 +19,24 @@ final class FormularioDoPedido {
     private FormularioDoPedido() {
     }
 
-    @SuppressWarnings("unchecked")
     static MultiValueMap<String, String> ler(HttpServletRequest pedido) throws IOException {
         if (pedido.getAttribute(LIDO) == null) {
             pedido.setAttribute(LIDO, abrir(pedido, RotasComoAntes.escolha(pedido).enviado()));
         }
+        return lido(pedido);
+    }
+
+    /** O que os parametros da rota ja leram ou, sem isso, so o que estiver no corpo. E o que o pedido entregue a rota mostrava. */
+    static MultiValueMap<String, String> lerSoDoCorpo(HttpServletRequest pedido) throws IOException {
+        if (pedido.getAttribute(LIDO) == null) {
+            String corpo = new String(pedido.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+            pedido.setAttribute(LIDO, corpo.isBlank() ? new LinkedMultiValueMap<>() : Textos.pares(corpo, StandardCharsets.UTF_8));
+        }
+        return lido(pedido);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static MultiValueMap<String, String> lido(HttpServletRequest pedido) {
         return (MultiValueMap<String, String>) pedido.getAttribute(LIDO);
     }
 
@@ -44,7 +58,10 @@ final class FormularioDoPedido {
             return Textos.pares(corpo, charset);
         }
         MultiValueMap<String, String> lido = new LinkedMultiValueMap<>();
-        pedido.getParameterMap().forEach((nome, valores) -> lido.addAll(nome, List.of(valores)));
+        HttpServletRequest dosFiltros = PedidoNaRota.original(pedido);
+        for (String nome : Collections.list(dosFiltros.getParameterNames())) {
+            lido.addAll(nome, List.of(dosFiltros.getParameterValues(nome)));
+        }
         return lido;
     }
 

@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.StringJoiner;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -47,7 +48,13 @@ public final class EnderecoDoPedido {
         return new EnderecoDoPedido(pedido, pedido.getRequestURI());
     }
 
-    /** O endereco inteiro do pedido. Parametros com o mesmo nome ficam juntos, como antes. */
+    /** O que {@code UriInfo.getRequestUri()} devolvia: o endereco inteiro, com os parametros na ordem em que vieram. */
+    public static String recebido(HttpServletRequest pedido) {
+        String texto = pedido.getQueryString();
+        return semConsulta(pedido).montar() + (texto == null || texto.isEmpty() ? "" : "?" + texto);
+    }
+
+    /** O endereco inteiro, para trocar ou acrescentar parametro. Os de mesmo nome ficam juntos, como antes. */
     public static EnderecoDoPedido comConsulta(HttpServletRequest pedido) {
         EnderecoDoPedido endereco = semConsulta(pedido);
         String texto = pedido.getQueryString();
@@ -59,9 +66,28 @@ public final class EnderecoDoPedido {
         return endereco;
     }
 
+    /**
+     * O que {@code UriInfo.getPath()} devolvia: o caminho depois do valor do {@link ContratoLegado}, ja decodificado e sem a barra do
+     * comeco. Para "/servico/api/itens/a%20b", da "itens/a b".
+     */
+    public static String relativo(HttpServletRequest pedido) {
+        String cru = pedido.getRequestURI().substring(base(pedido).length());
+        int inicio = 0;
+        while (inicio < cru.length() && cru.charAt(inicio) == '/') {
+            inicio++;
+        }
+        return inicio == cru.length() ? "/" : Textos.decodificar(cru.substring(inicio), StandardCharsets.UTF_8, false);
+    }
+
     /** O comeco dos enderecos das rotas: o servidor, o contexto e o valor do {@link ContratoLegado}. */
     public static EnderecoDoPedido raiz(HttpServletRequest pedido) {
-        return new EnderecoDoPedido(pedido, RotasComoAntes.base(pedido) + "/");
+        return new EnderecoDoPedido(pedido, base(pedido) + "/");
+    }
+
+    /** Um filtro de servlet roda antes da escolha da rota, e ali so da para saber qual e a aplicacao. */
+    private static String base(HttpServletRequest pedido) {
+        String daRota = RotasComoAntes.base(pedido);
+        return daRota != null ? daRota : pedido.getContextPath() + Objects.toString(RotasComoAntes.aplicacaoDo(pedido), "");
     }
 
     /**

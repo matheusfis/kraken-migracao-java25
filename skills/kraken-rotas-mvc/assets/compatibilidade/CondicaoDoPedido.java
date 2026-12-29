@@ -3,7 +3,6 @@ package exemplo.compatibilidade;
 import jakarta.servlet.http.HttpServletRequest;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -58,7 +57,7 @@ public final class CondicaoDoPedido {
         if (!exigidas.isEmpty() && !algumaServe(exigidas, atual, true)) {
             return ResponseEntity.status(412).header(HttpHeaders.ETAG, etiqueta);
         }
-        String semMudarDesde = pedido.getHeader(HttpHeaders.IF_UNMODIFIED_SINCE);
+        String semMudarDesde = CabecalhoDoPedido.primeira(pedido, HttpHeaders.IF_UNMODIFIED_SINCE);
         if (exigidas.isEmpty() && alterado != null && semMudarDesde != null && !igualDesde(semMudarDesde, alterado)) {
             return ResponseEntity.status(412);
         }
@@ -67,7 +66,7 @@ public final class CondicaoDoPedido {
         if (!conhecidas.isEmpty()) {
             return algumaServe(conhecidas, atual, !consulta) ? ResponseEntity.status(consulta ? 304 : 412).header(HttpHeaders.ETAG, etiqueta) : null;
         }
-        String mudouDesde = pedido.getHeader(HttpHeaders.IF_MODIFIED_SINCE);
+        String mudouDesde = CabecalhoDoPedido.primeira(pedido, HttpHeaders.IF_MODIFIED_SINCE);
         if (alterado == null || mudouDesde == null) {
             return null;
         }
@@ -78,7 +77,7 @@ public final class CondicaoDoPedido {
     }
 
     private static List<String> linhas(HttpServletRequest pedido, String cabecalho, Etiqueta atual) {
-        return atual == null ? List.of() : Collections.list(pedido.getHeaders(cabecalho));
+        return atual == null ? List.of() : CabecalhoDoPedido.linhas(pedido, cabecalho);
     }
 
     /** A primeira etiqueta que nao da para ler encerra a procura. */
