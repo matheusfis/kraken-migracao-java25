@@ -1,5 +1,7 @@
 # Tasks
 
+**Quem implementa: abra a skill `kraken-atualizar-lib` antes da primeira tarefa e siga o "Chat 2" dela.** Ela traz as peças prontas dos filtros, já medidas contra o Liberty, as armadilhas do Spring Boot 4 e a ferramenta da 3.3. Se ela não está instalada, pare e avise a pessoa.
+
 Uma por vez, com um commit em cada uma. Só marque `[x]` depois de rodar o comando de Confere e ele passar.
 
 ## 1. Na versão antiga
@@ -24,5 +26,5 @@ Uma por vez, com um commit em cada uma. Só marque `[x]` depois de rodar o coman
   - Confere: `mvn -q verify -Pcomparar-api -Dversao.antiga=VERSAO && ls target/japicmp`
 - [ ] 3.3 Olhar o jar pronto
   - Confere: `Libs.java olhar`, com resultado `SERVE`
-- [ ] 3.4 Escrever como migrar da versão antiga para a nova
-  - Confere: um serviço de teste migrou só com esse texto
+- [ ] 3.4 Escrever como migrar da versão antiga para a nova, no `CHANGELOG.md` ou no README
+  - Confere: releia e ache as quatro partes: a dependência nova, o que trocar no código, o que passou a ser automático e até quando a linha antiga recebe correção

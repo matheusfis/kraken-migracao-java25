@@ -864,6 +864,9 @@ public class Libs {
                 faltas.add("n\u00e3o existe " + f + " na pasta da mudan\u00e7a");
                 continue;
             }
+            if (f.equals("tasks.md") && !t.contains("kraken-atualizar-lib")) {
+                faltas.add("tasks.md n\u00e3o manda abrir a skill kraken-atualizar-lib. Quem implementa em outro chat s\u00f3 l\u00ea a especifica\u00e7\u00e3o: copie o come\u00e7o do modelo");
+            }
             long n = t.lines().filter(l -> l.contains("PREENCHER")).count();
             if (n > 0) {
                 faltas.add(f + " tem " + n + " linha(s) com PREENCHER");

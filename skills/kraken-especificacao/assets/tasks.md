@@ -1,5 +1,7 @@
 # Tasks
 
+**Quem implementa é o agente `kraken-implementador`, em outro chat.** Se você não é ele, pare e peça à pessoa para abrir o chat com ele: as regras e a trava desta migração vêm com o agente.
+
 Uma tarefa por vez, na ordem, com um commit pequeno em cada uma. Só marque `[x]` depois de rodar o comando de Confere e ele passar. Suba o serviço novo com o fuso, o idioma e a codificação da seção Ambiente da gravação, no design.md. O `Servico.java` da skill `kraken-comparacao` compila, sobe, roda o comando de Confere e para o serviço. Depois da última tarefa da paridade, rode `java openspec/changes/migrar-java25/ferramentas/Espec.java fim --base http://localhost:8080`. A pasta `relatorios/` vai no commit, com o resto da mudança: quem revisa o pull request lê ali a comparação, a reprise e a prova da linha de base.
 
 ## 1. Base

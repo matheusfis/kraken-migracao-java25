@@ -228,6 +228,10 @@ public class TestesLibs {
         Files.writeString(mudanca.resolve("tasks.md"), "- [ ] 1.1 PREENCHER\n");
         s = libs(p, "pronta", "--empresa", "corp.a");
         certo("pronta cobra o que falta preencher e as outras duvidas", s.codigo == 1 && s.texto.contains("tasks.md tem 1 linha(s) com PREENCHER") && s.texto.contains("DUVIDA-05"), s.texto);
+        certo("pronta cobra a linha que manda abrir a skill", s.texto.contains("tasks.md não manda abrir a skill kraken-atualizar-lib"), s.texto);
+        Files.copy(Path.of("skills/kraken-atualizar-lib/assets/tasks.md"), mudanca.resolve("tasks.md"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        s = libs(p, "pronta", "--empresa", "corp.a");
+        certo("o modelo da lib ja traz essa linha", s.codigo == 1 && !s.texto.contains("não manda abrir a skill"), s.texto);
         s = libs(p, "consultar", "--artefato", "corp.a:um");
         certo("acha as versoes sem a linha Downloaded", s.codigo == 0 && s.texto.contains("Publicadas: 2, a mais nova é a 2.0. Repositório consultado, pelo id do Maven: corp"), s.texto);
         s = libs(p, "consultar", "--artefato", "corp.a:nada");
