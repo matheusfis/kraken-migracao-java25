@@ -1,0 +1,247 @@
+{
+ "canal minúsculo": {
+  "status": 200,
+  "corpo": "APP",
+  "tipo": "text/plain",
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [
+   "APP"
+  ],
+  "x-codigo-erro": []
+ },
+ "canal com espaço em volta": {
+  "status": 200,
+  "corpo": "WEB",
+  "tipo": "text/plain",
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [
+   "WEB"
+  ],
+  "x-codigo-erro": []
+ },
+ "sem canal": {
+  "status": 400,
+  "corpo": "{\"codigo\":\"CANAL_AUSENTE\",\"mensagem\":\"Informe o cabeçalho X-Canal\"}",
+  "tipo": "application/json",
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [],
+  "x-codigo-erro": [
+   "CANAL_AUSENTE"
+  ]
+ },
+ "canal desconhecido": {
+  "status": 403,
+  "corpo": "{\"codigo\":\"CANAL_NEGADO\",\"mensagem\":\"Canal Fax sem permissão\"}",
+  "tipo": "application/json",
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [],
+  "x-codigo-erro": [
+   "CANAL_NEGADO"
+  ]
+ },
+ "canal com aspas": {
+  "status": 403,
+  "corpo": "{\"codigo\":\"CANAL_NEGADO\",\"mensagem\":\"Canal F\"AX sem permissão\"}",
+  "tipo": "application/json",
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [],
+  "x-codigo-erro": [
+   "CANAL_NEGADO"
+  ]
+ },
+ "canal vazio": {
+  "status": 403,
+  "corpo": "{\"codigo\":\"CANAL_NEGADO\",\"mensagem\":\"Canal  sem permissão\"}",
+  "tipo": "application/json",
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [],
+  "x-codigo-erro": [
+   "CANAL_NEGADO"
+  ]
+ },
+ "canal em duas linhas": {
+  "status": 403,
+  "corpo": "{\"codigo\":\"CANAL_NEGADO\",\"mensagem\":\"Canal APP,WEB sem permissão\"}",
+  "tipo": "application/json",
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [],
+  "x-codigo-erro": [
+   "CANAL_NEGADO"
+  ]
+ },
+ "POST com canal": {
+  "status": 200,
+  "corpo": "{\"canal\":\"APP\"}",
+  "tipo": "application/json",
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [
+   "APP"
+  ],
+  "x-codigo-erro": []
+ },
+ "POST sem canal": {
+  "status": 400,
+  "corpo": "{\"codigo\":\"CANAL_AUSENTE\",\"mensagem\":\"Informe o cabeçalho X-Canal\"}",
+  "tipo": "application/json",
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [],
+  "x-codigo-erro": [
+   "CANAL_AUSENTE"
+  ]
+ },
+ "regra recusada, com acento": {
+  "status": 422,
+  "corpo": "{\"codigo\":\"SALDO\",\"mensagem\":\"Saldo indisponível para a conta\"}",
+  "tipo": "application/json",
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [
+   "WEB"
+  ],
+  "x-codigo-erro": [
+   "SALDO"
+  ]
+ },
+ "regra recusada, com aspas": {
+  "status": 409,
+  "corpo": "{\"codigo\":\"LIMITE\",\"mensagem\":\"Limite \"diário\" já usado\"}",
+  "tipo": "application/json",
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [
+   "AGENCIA"
+  ],
+  "x-codigo-erro": [
+   "LIMITE"
+  ]
+ },
+ "regra, sem canal": {
+  "status": 400,
+  "corpo": "{\"codigo\":\"CANAL_AUSENTE\",\"mensagem\":\"Informe o cabeçalho X-Canal\"}",
+  "tipo": "application/json",
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [],
+  "x-codigo-erro": [
+   "CANAL_AUSENTE"
+  ]
+ },
+ "rota que escreve Cache-Control": {
+  "status": 200,
+  "corpo": "guardado",
+  "tipo": "text/plain",
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [
+   "APP"
+  ],
+  "x-codigo-erro": []
+ },
+ "erro montado pelo serviço com Erros": {
+  "status": 423,
+  "corpo": "{\"codigo\":\"BLOQUEADA\",\"mensagem\":\"Conta bloqueada\"}",
+  "tipo": "application/json",
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [
+   "APP"
+  ],
+  "x-codigo-erro": [
+   "BLOQUEADA"
+  ]
+ },
+ "404 da própria rota": {
+  "status": 404,
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [
+   "APP"
+  ],
+  "x-codigo-erro": []
+ },
+ "endereço que não existe, sem canal": {
+  "status": 404,
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [],
+  "x-codigo-erro": []
+ },
+ "endereço que não existe, com canal": {
+  "status": 404,
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [],
+  "x-codigo-erro": []
+ },
+ "verbo errado, sem canal": {
+  "status": 405,
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [],
+  "x-codigo-erro": []
+ },
+ "verbo errado, com canal": {
+  "status": 405,
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [],
+  "x-codigo-erro": []
+ },
+ "Accept que a rota não atende": {
+  "status": 406,
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [],
+  "x-codigo-erro": []
+ },
+ "tipo de corpo que a rota não lê": {
+  "status": 415,
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [],
+  "x-codigo-erro": []
+ },
+ "HEAD": {
+  "status": 200,
+  "cache-control": [
+   "no-store"
+  ],
+  "x-canal-atendido": [
+   "APP"
+  ],
+  "x-codigo-erro": []
+ },
+ "erro que ninguém trata": {
+  "status": 500
+ }
+}

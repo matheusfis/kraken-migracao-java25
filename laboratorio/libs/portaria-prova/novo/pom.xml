@@ -1,0 +1,16 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>4.2.1</version><relativePath/></parent>
+  <groupId>exemplo.cartao</groupId><artifactId>cartao-novo</artifactId><version>2.0.0</version>
+  <properties><java.version>25</java.version><portaria.version>2.0.0</portaria.version></properties>
+  <dependencies>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-webmvc</artifactId></dependency>
+    <!-- As quatro seguintes são da camada de compatibilidade do Kraken, na segunda parte da prova. A lib não precisa delas. -->
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-validation</artifactId></dependency>
+    <dependency><groupId>jakarta.xml.bind</groupId><artifactId>jakarta.xml.bind-api</artifactId></dependency>
+    <dependency><groupId>org.glassfish.jaxb</groupId><artifactId>jaxb-runtime</artifactId></dependency>
+    <dependency><groupId>tools.jackson.module</groupId><artifactId>jackson-module-jakarta-xmlbind-annotations</artifactId></dependency>
+    <dependency><groupId>exemplo.corp</groupId><artifactId>portaria</artifactId><version>${portaria.version}</version></dependency>
+  </dependencies>
+  <build><finalName>cartao</finalName><plugins><plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin></plugins></build>
+</project>
