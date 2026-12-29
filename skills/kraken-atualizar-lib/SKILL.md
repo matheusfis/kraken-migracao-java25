@@ -22,7 +22,7 @@ São dois chats, no repositório da lib, com o agente padrão do Copilot. No pri
    cp -n "BASE/assets/"*.md openspec/changes/atualizar-java25/
    ```
 
-2. **Pergunte antes de analisar.** O `proposal.md` já traz cinco perguntas que o código não responde: se a lib ainda é recomendada, quem a usa, com que nome sai, quem cuida da linha antiga e quem publica. Faça todas de uma vez. Se a primeira resposta é "foi trocada por outra", pare: não há lib para atualizar.
+2. **Pergunte antes de analisar.** O `proposal.md` já traz cinco perguntas que o código não responde: se a lib ainda é recomendada, quem a usa, com que nome sai, quem cuida da linha antiga e quem publica. Faça todas de uma vez. Se a primeira resposta é "foi trocada por outra", pare: não há lib para atualizar. Se ninguém responde agora, as perguntas ficam no `proposal.md`: siga até o passo 7 com o que o código mostra, e marque como proposta o que depende delas.
 
 3. **Olhe o que ela é hoje:**
 
@@ -33,13 +33,19 @@ São dois chats, no repositório da lib, com o agente padrão do Copilot. No pri
 
    Descubra o tipo em [references/tipos-de-lib.md](references/tipos-de-lib.md). Ele diz o que cada peça vira no Spring Boot 4 e o que costuma mudar sem avisar.
 
-4. **Trate as libs da empresa que ela usa**, com os passos da skill `kraken-libs` e `--pasta openspec/changes/atualizar-java25`. Se uma delas não tem versão que sirva, ela vem antes desta.
+4. **Trate as libs da empresa que ela usa**, com os passos da skill `kraken-libs`. A pasta aqui é outra, então todo comando leva `--pasta`:
+
+   ```
+   java "LIBS" listar --empresa GRUPO --gravar --pasta openspec/changes/atualizar-java25
+   ```
+
+   Ele escreve uma dúvida para cada lib. O `consultar` e a D06 esperam a resposta. Se uma delas não tem versão que sirva, ela vem antes desta.
 
 5. **Escreva o comportamento atual** no `design.md`, com arquivo e linha: o que a lib põe na resposta, no log, no banco ou no pedido a outro sistema, em caso de sucesso e de erro. Para cada linha, o teste que prova. Se o teste não existe, a primeira tarefa é escrevê-lo **na versão antiga**.
 
 6. **Escreva o que muda para quem usa**: classe que sai, classe que entra, propriedade nova. O que não puder ficar igual é uma dúvida, com a sua recomendação.
 
-7. **Confira e pare:** `java "LIBS" pronta --empresa GRUPO --pasta openspec/changes/atualizar-java25`. Só podem sobrar dúvidas. Faça commit e peça à pessoa para responder, revisar o pull request e abrir outro chat.
+7. **Confira e pare:** `java "LIBS" pronta --empresa GRUPO --pasta openspec/changes/atualizar-java25`. Só podem sobrar dúvidas e, na D06, o que depende delas. Faça commit e peça à pessoa para responder no `proposal.md`. Com as respostas, termine a especificação, rode `pronta` de novo e peça a revisão do pull request. A implementação é em outro chat.
 
 ## Chat 2: implementar
 

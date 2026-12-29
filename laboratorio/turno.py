@@ -41,7 +41,7 @@ def ler(bruto, ferr):
     for c in r['chamadas']:
         f = [x for x in ferr[c['nome']].get('required', []) if x not in c['args']]; s = [x for x in c['args'] if x not in ferr[c['nome']].get('properties', {})]
         if f: raise ValueError(f'faltam argumentos em {c["nome"]}: {", ".join(f)}')
-        if s: raise ValueError(f'{c["nome"]} não tem o argumento {", ".join(s)}')
+        if s: raise ValueError(f'a ferramenta {c["nome"]} não aceita o argumento {", ".join(s)}. Tire esse bloco %%arg e mande de novo')
     if not r['chamadas'] and not r['texto']: raise ValueError('resposta vazia')
     return r
 bruto = '' if sys.stdin.isatty() else sys.stdin.read()

@@ -29,6 +29,7 @@ import java.util.Base64;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -375,10 +376,20 @@ public class Contrato {
                 porRota.computeIfAbsent(id.replaceFirst("-v-.*", ""), k -> new ArrayList<>()).add(id);
             }
         }
+        Map<String, String> mudos = new LinkedHashMap<>();
+        naoMostrados(op).forEach((id, texto) -> {
+            Dispensa d = ds.stream().filter(x -> x.erro == null && x.cobre(id)).findFirst().orElse(null);
+            if (d != null) {
+                d.usos++;
+            } else {
+                mudos.put(id, texto);
+            }
+        });
+        mudos.forEach((id, texto) -> faltas.add(texto + " (" + id + ")"));
         porRota.forEach((r, l) -> faltas.add(r + ": " + l.size() + " varia\u00e7\u00e3o(\u00f5es) sem caso, como " + String.join(", ", l.subList(0, Math.min(3, l.size())))
                 + (l.size() > 3 ? " e mais " + (l.size() - 3) : "")));
         Path rascunho = lugar(op, "rascunho", "relatorios/variacoes-sem-caso.md");
-        if (!porRota.isEmpty()) {
+        if (!porRota.isEmpty() || !mudos.isEmpty()) {
             StringBuilder sb = new StringBuilder("# Varia\u00e7\u00f5es sem caso\n\n"
                     + "O caminho normal \u00e9 criar e gravar os casos: `" + comando(op, "sugerir") + "` e depois `" + comando(op, "gravar --base URL --versao VERSAO") + "`.\n\n"
                     + "Se uma varia\u00e7\u00e3o n\u00e3o pode ser gravada no ambiente de teste, cole a linha dela no requisito da rota, em specs/, e troque PREENCHER pelo motivo. "
@@ -387,6 +398,12 @@ public class Contrato {
                 sb.append("\n## ").append(r.equals("GERAL") ? "GERAL (specs/comportamento-geral/spec.md)" : r).append("\n\n");
                 l.forEach(id -> sb.append("Dispensa: ").append(id).append(": PREENCHER\n"));
             });
+            if (!mudos.isEmpty()) {
+                sb.append("\n## O que o c\u00f3digo l\u00ea ou escreve e nenhum caso mostra (specs/comportamento-geral/spec.md)\n\n"
+                        + "Escreva \u00e0 m\u00e3o um caso em que cada item aparece, porque uma regra que nenhum caso mostra pode sumir na migra\u00e7\u00e3o sem ningu\u00e9m ver. "
+                        + "A Dispensa \u00e9 para o que o ambiente de teste n\u00e3o consegue produzir.\n\n");
+                mudos.forEach((id, texto) -> sb.append("<!-- ").append(texto).append(" -->\nDispensa: ").append(id).append(": PREENCHER\n"));
+            }
             if (rascunho.toAbsolutePath().getParent() != null) {
                 Files.createDirectories(rascunho.toAbsolutePath().getParent());
             }
@@ -403,10 +420,77 @@ public class Contrato {
             System.out.println("Nenhuma varia\u00e7\u00e3o falta" + (dispensadas > 0 ? " (" + dispensadas + " dispensadas em specs/)" : "") + ".");
             return 0;
         }
+        if (!mudos.isEmpty()) {
+            System.out.println("Pr\u00f3ximo passo: escreva \u00e0 m\u00e3o um caso para cada item que o c\u00f3digo l\u00ea ou escreve, e grave. O nome entre par\u00eanteses s\u00f3 serve para a Dispensa, em specs/comportamento-geral/spec.md.");
+        }
         if (!porRota.isEmpty()) {
             System.out.println("Pr\u00f3ximo passo: " + comando(op, "sugerir") + " e depois gravar. Se n\u00e3o der para gravar, as linhas de Dispensa est\u00e3o em " + rascunho.toString().replace('\\', '/'));
         }
         return 1;
+    }
+
+    /**
+     * O que o codigo le do pedido ou escreve na resposta, e que nenhum caso gravado mostra. A comparacao so prova o que aparece em algum caso:
+     * sem esta conferencia, a regra do CORS ou a mensagem em outro idioma some na migracao, e o veredito sai IGUAL.
+     */
+    static Map<String, String> naoMostrados(Map<String, String> op) throws IOException {
+        Map<String, String> faltam = new LinkedHashMap<>();
+        Path inventario = lugar(op, "inventario", "inventario.json");
+        Path ouro = lugar(op, "ouro", "contrato/respostas");
+        List<Object> conversa = lista(objeto(Json.ler(Files.readString(inventario))).get("conversa"));
+        if (conversa.isEmpty() || !Files.isDirectory(ouro)) {
+            return faltam;
+        }
+        Set<String> enviados = new HashSet<>();
+        Set<String> idiomas = new HashSet<>();
+        StringBuilder pedidos = new StringBuilder();
+        for (Caso c : lerCasos(op)) {
+            c.cabecalhos.forEach((nome, valor) -> {
+                enviados.add(nome.toLowerCase(Locale.ROOT));
+                if (nome.equalsIgnoreCase("Accept-Language")) {
+                    Stream.of(String.valueOf(valor).toLowerCase(Locale.ROOT).split("[^a-z]+")).forEach(idiomas::add);
+                }
+            });
+            pedidos.append(c.caminho).append(" ").append(c.corpo).append('\n');
+        }
+        Set<String> devolvidos = new HashSet<>();
+        Set<String> status = new HashSet<>();
+        try (Stream<Path> s = Files.list(ouro)) {
+            for (Path f : s.filter(x -> x.toString().endsWith(".json")).toList()) {
+                Map<String, Object> r = objeto(Json.ler(Files.readString(f)));
+                status.add(String.valueOf(r.get("status")));
+                objeto(r.get("cabecalhos")).keySet().forEach(h -> devolvidos.add(h.toLowerCase(Locale.ROOT)));
+            }
+        }
+        if (status.isEmpty()) {
+            return faltam;
+        }
+        for (Object o : conversa) {
+            Map<String, Object> m = objeto(o);
+            String nome = texto(m, "nome");
+            String minusculo = nome.toLowerCase(Locale.ROOT);
+            List<Object> lugares = lista(m.get("onde"));
+            String onde = lugares.get(0) + (lugares.size() > 1 ? " e mais " + (lugares.size() - 1) : "");
+            String id = "GERAL-v-" + texto(m, "tipo") + "-" + minusculo.replaceAll("[^a-z0-9]+", "-");
+            boolean falta = switch (texto(m, "tipo")) {
+                case "le" -> Stream.of(minusculo.split("\\|")).noneMatch(enviados::contains);
+                case "escreve" -> !devolvidos.contains(minusculo);
+                case "status" -> !status.contains(nome);
+                case "idioma" -> !idiomas.contains(minusculo);
+                case "parametro" -> !Pattern.compile("[?& \\n]" + Pattern.quote(nome) + "=").matcher(pedidos).find();
+                default -> false;
+            };
+            if (falta) {
+                faltam.put(id, switch (texto(m, "tipo")) {
+                    case "le" -> "O c\u00f3digo l\u00ea o cabe\u00e7alho " + nome.replace("|", " ou ") + " em " + onde + ", e nenhum caso manda esse cabe\u00e7alho";
+                    case "escreve" -> "O c\u00f3digo escreve o cabe\u00e7alho " + nome + " em " + onde + ", e nenhuma resposta gravada tem esse cabe\u00e7alho";
+                    case "status" -> "O c\u00f3digo responde " + nome + " em " + onde + ", e nenhuma resposta gravada tem esse status";
+                    case "idioma" -> "H\u00e1 mensagens em outro idioma em " + onde + ", e nenhum caso manda Accept-Language: " + nome;
+                    default -> "O c\u00f3digo l\u00ea o par\u00e2metro " + nome + " em " + onde + ", e nenhum caso manda esse par\u00e2metro";
+                });
+            }
+        }
+        return faltam;
     }
 
     /**

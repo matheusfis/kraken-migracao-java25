@@ -14,7 +14,10 @@ if [ "$1" = gravar ]; then
   done; "$WLP/bin/server" stop $N > /dev/null; exit
 fi
 L=$(cd "$1" && pwd) || exit 1; V=$(grep -m1 -oP '(?<=<version>)[^<]+' <(sed '/<parent>/,/<\/parent>/d' "$L/pom.xml")); echo "versão: $V"
-cp -r "$L" "$T/lib"; rm -rf "$E/m2/exemplo/corp/portaria" "$E/repo/exemplo/corp/portaria/$V"; export JAVA_HOME=$J25 PATH=$J25/bin:$PATH
+[ "$V" = 1.4.0 ] && { echo "a versão não mudou"; exit 1; }
+R=$E/repo/exemplo/corp/portaria; mkdir "$T/metadados"; cp "$R"/maven-metadata* "$T/metadados/"
+trap 'rm -rf "$R/$V" "$E/m2/exemplo/corp/portaria"; cp "$T"/metadados/* "$R/"' EXIT      # a próxima sessão não pode achar esta versão pronta
+cp -r "$L" "$T/lib"; rm -rf "$E/m2/exemplo/corp/portaria" "$R/$V"; export JAVA_HOME=$J25 PATH=$J25/bin:$PATH
 "${M[@]}" -f "$T/lib/pom.xml" clean deploy "-DaltDeploymentRepository=corp::file://$E/repo" > "$T/lib.log" 2>&1; echo "testes e publicação da lib: $?"; grep -hE "Tests run:.*Fail|BUILD|ERROR" "$T/lib.log" | tail -4
 for modo in puro camada; do
   cp -r "$T/novo" "$T/$modo"; C=$T/$modo/src/main/java/cartao

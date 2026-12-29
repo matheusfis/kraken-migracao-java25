@@ -49,6 +49,13 @@ Rode os comandos a partir da raiz do repositório. Neles, `URL` é o endereço d
    - rota protegida: com o papel certo, sem o papel, com senha errada e sem senha
    - upload: arquivo com acento, arquivo vazio, parte que falta
 
+   O `inventario.md` traz a tabela "O que o código lê do pedido e escreve na resposta": cabeçalhos, status e idiomas. Cada linha precisa de um caso em que ela aparece. As que mais escapam só agem quando o pedido traz algo a mais:
+   - filtro de CORS, a regra que deixa uma página de outro endereço chamar a API: mande `Origin`, e também o `OPTIONS` com `Access-Control-Request-Method`
+   - mensagem em outro idioma: mande `Accept-Language` com cada idioma que tem arquivo de mensagens
+   - cabeçalho que só sai em uma situação, como `Link` quando há outra página: escolha a massa que chega nela
+
+   Sem o caso, o serviço novo perde a regra e a comparação diz IGUAL. O comando `sugerir --faltam` mostra os itens que nenhuma gravação tem.
+
    Os casos que enganam, como dois erros no mesmo campo, estão em [references/casos.md](references/casos.md).
 
 7. **Grave tudo de novo** com o mesmo comando do passo 4, sem `--regravar`. Se algum caso grava dado, a última gravação precisa ser a completa: só nela a ferramenta descobre quais consultas mudam depois das escritas. Cada caso roda duas vezes, e o que muda entre as duas vira sugestão de ruído. Caso com `"repetir": false` roda uma vez só. Nele, a ferramenta marca o que tem cara de gerado (número, código, `Location`, data de hoje). No fim, sai um `AVISO` por lugar e rota, com a regra sugerida pronta. Trate cada um: se o valor muda a cada gravação, copie a regra e escreva o motivo; se é valor de negócio, deixe sem regra.

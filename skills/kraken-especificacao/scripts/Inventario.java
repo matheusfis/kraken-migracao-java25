@@ -251,11 +251,15 @@ public class Inventario {
 
     static final Map<String, Object> INV = new LinkedHashMap<>();
     static final Map<String, String> CONSTANTES = new HashMap<>();
+    /** Constante com cara de status, como REPETIDO = 409. */
+    static final Map<String, String> STATUS_FIXO = new HashMap<>();
     static final Map<String, Tipo> TIPOS = new LinkedHashMap<>();
     static final Map<String, Integer> IMPORTS = new TreeMap<>();
     static final Map<String, List<String>> USOS = new TreeMap<>();
     static final Map<String, List<String>> RISCOS = new TreeMap<>();
     static final Map<String, Set<String>> SINAIS = new HashMap<>();
+    /** O que o codigo le do pedido e escreve na resposta, com o lugar. A chave e "tipo nome": le, parametro, escreve, status ou idioma. */
+    static final Map<String, Set<String>> CONVERSA = new TreeMap<>();
     static final List<String> AVISOS = new ArrayList<>();
     static final List<String> OUTRAS_ENTRADAS = new ArrayList<>();
     /** Regra de nomes de campo que um ObjectMapper do servico liga, com o lugar. */
@@ -349,6 +353,12 @@ public class Inventario {
     static final Set<String> REGRAS = Set.of("NotNull", "NotEmpty", "NotBlank", "Size", "Min", "Max", "Pattern", "Email", "Digits", "DecimalMin", "DecimalMax", "Past", "Future",
             "PastOrPresent", "FutureOrPresent", "Positive", "PositiveOrZero", "Negative", "NegativeOrZero", "AssertTrue", "AssertFalse", "Null", "Length", "Range");
 
+    static void conversa(String tipo, String nome, String onde) {
+        if (nome != null && !nome.isBlank()) {
+            CONVERSA.computeIfAbsent(tipo + " " + nome.trim(), k -> new LinkedHashSet<>()).add(onde);
+        }
+    }
+
     static void sinal(String codigo, String onde) {
         SINAIS.computeIfAbsent(codigo, k -> new LinkedHashSet<>()).add(onde);
     }
@@ -410,6 +420,14 @@ public class Inventario {
         }
         INV.put("rotas", rotas);
         INV.put("sinais", sinais);
+        idiomas(arquivos);
+        INV.put("conversa", CONVERSA.entrySet().stream().map(e -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("tipo", e.getKey().split(" ", 2)[0]);
+            m.put("nome", e.getKey().split(" ", 2)[1]);
+            m.put("onde", new ArrayList<>(e.getValue()));
+            return m;
+        }).collect(Collectors.toList()));
         INV.put("saidas", new ArrayList<>(SAIDAS.values()));
         INV.put("extensoesJaxrs", extensoes());
         INV.put("configuracao", config);
@@ -1104,6 +1122,8 @@ public class Inventario {
                 if (val != null) {
                     CONSTANTES.put(c.getSimpleName() + "." + v.getName(), val);
                 }
+            } else if (v.getInitializer() != null && v.getInitializer().toString().matches("[1-5]\\d\\d") && getCurrentPath().getParentPath().getLeaf() instanceof ClassTree c) {
+                STATUS_FIXO.put(c.getSimpleName() + "." + v.getName(), v.getInitializer().toString());
             }
             return super.visitVariable(v, x);
         }
@@ -1152,8 +1172,60 @@ public class Inventario {
             "APPLICATION_ATOM_XML application/atom+xml", "APPLICATION_XHTML_XML application/xhtml+xml", "APPLICATION_SVG_XML application/svg+xml", "APPLICATION_JSON_PATCH_JSON application/json-patch+json",
             "SERVER_SENT_EVENTS text/event-stream", "CHARSET_PARAMETER charset", "MEDIA_TYPE_WILDCARD *").map(s -> s.split(" ")).collect(Collectors.toMap(p -> "MediaType." + p[0], p -> p[1]));
 
+    /** Os idiomas em que ha mensagem, se o codigo olha o idioma de quem chama: mensagens_en.properties so vale para quem manda Accept-Language. */
+    static void idiomas(List<Path> arquivos) {
+        if (!CONVERSA.containsKey("le Accept-Language")) {
+            return;
+        }
+        for (Path p : arquivos) {
+            Matcher m = Pattern.compile(".+?_([a-z]{2})(_[A-Z]{2})?\\.properties").matcher(p.getFileName().toString());
+            if (m.matches() && !rel(p).contains("src/test/")) {
+                conversa("idioma", m.group(1), rel(p));
+            }
+        }
+    }
+
+    /** O tipo declarado de cada variavel e de cada metodo do arquivo, para separar a resposta do servico da chamada a outro sistema. */
+    static class Declarados extends com.sun.source.util.TreeScanner<Void, Void> {
+        final Map<String, Set<String>> tipos = new HashMap<>();
+
+        @Override
+        public Void visitVariable(VariableTree v, Void x) {
+            if (v.getType() != null) {
+                tipos.computeIfAbsent(v.getName().toString(), k -> new HashSet<>()).add(curto(v.getType().toString()));
+            }
+            return super.visitVariable(v, x);
+        }
+
+        @Override
+        public Void visitMethod(MethodTree m, Void x) {
+            if (m.getReturnType() != null) {
+                tipos.computeIfAbsent(m.getName().toString(), k -> new HashSet<>()).add(curto(m.getReturnType().toString()));
+            }
+            return super.visitMethod(m, x);
+        }
+    }
+
+    static final Pattern DA_RESPOSTA = Pattern.compile("ResponseBuilder|HttpServletResponse(Wrapper)?|ServletResponse|ContainerResponseContext|ContainerResponse");
+    static final Pattern DO_PEDIDO = Pattern.compile("HttpHeaders|ContainerRequestContext|ContainerRequest|HttpServletRequest(Wrapper)?|ServletRequest|UriInfo|Request");
+    static final Map<String, String> CABECALHO_DO_METODO = Map.ofEntries(Map.entry("links", "Link"), Map.entry("tag", "ETag"), Map.entry("lastModified", "Last-Modified"), Map.entry("location", "Location"),
+            Map.entry("created", "Location"), Map.entry("seeOther", "Location"), Map.entry("temporaryRedirect", "Location"), Map.entry("cookie", "Set-Cookie"), Map.entry("addCookie", "Set-Cookie"),
+            Map.entry("expires", "Expires"), Map.entry("cacheControl", "Cache-Control"), Map.entry("contentLocation", "Content-Location"), Map.entry("encoding", "Content-Encoding"));
+    static final Map<String, Integer> STATUS = new HashMap<>();
+    static {
+        for (String s : ("OK 200,CREATED 201,ACCEPTED 202,NO_CONTENT 204,RESET_CONTENT 205,PARTIAL_CONTENT 206,MOVED_PERMANENTLY 301,FOUND 302,MOVED_TEMPORARILY 302,SEE_OTHER 303,NOT_MODIFIED 304,TEMPORARY_REDIRECT 307,"
+                + "BAD_REQUEST 400,UNAUTHORIZED 401,PAYMENT_REQUIRED 402,FORBIDDEN 403,NOT_FOUND 404,METHOD_NOT_ALLOWED 405,NOT_ACCEPTABLE 406,REQUEST_TIMEOUT 408,CONFLICT 409,GONE 410,LENGTH_REQUIRED 411,"
+                + "PRECONDITION_FAILED 412,REQUEST_ENTITY_TOO_LARGE 413,REQUEST_URI_TOO_LONG 414,UNSUPPORTED_MEDIA_TYPE 415,REQUESTED_RANGE_NOT_SATISFIABLE 416,EXPECTATION_FAILED 417,UNPROCESSABLE_ENTITY 422,"
+                + "LOCKED 423,TOO_MANY_REQUESTS 429,INTERNAL_SERVER_ERROR 500,NOT_IMPLEMENTED 501,BAD_GATEWAY 502,SERVICE_UNAVAILABLE 503,GATEWAY_TIMEOUT 504,"
+                + "BadRequestException 400,NotAuthorizedException 401,ForbiddenException 403,NotFoundException 404,NotAllowedException 405,NotAcceptableException 406,NotSupportedException 415,"
+                + "InternalServerErrorException 500,ServiceUnavailableException 503,notModified 304,accepted 202,created 201,seeOther 303,temporaryRedirect 307,serverError 500,notAcceptable 406,noContent 204").split(",")) {
+            STATUS.put(s.split(" ")[0], Integer.valueOf(s.split(" ")[1]));
+        }
+    }
+
     static class Leitor extends TreePathScanner<Void, Void> {
         final CompilationUnitTree u;
+        final Declarados declarados = new Declarados();
         final String arquivo;
         final String jar;
         final boolean importaEjb;
@@ -1163,6 +1235,7 @@ public class Inventario {
             this.u = u;
             this.arquivo = arquivo(u);
             this.jar = jar(u);
+            declarados.scan(u, null);
             this.importaEjb = u.getImports().stream().map(i -> i.getQualifiedIdentifier().toString()).anyMatch(n -> n.equals("javax.ejb.Singleton") || n.equals("javax.ejb.*"));
             this.importaApplication = u.getImports().stream().map(i -> i.getQualifiedIdentifier().toString()).anyMatch(n -> n.endsWith(".ws.rs.core.Application") || n.endsWith(".ws.rs.core.*"));
         }
@@ -1501,6 +1574,87 @@ public class Inventario {
             return super.visitAnnotation(a, x);
         }
 
+        /** De onde vem quem recebe a chamada: a primeira variavel ou metodo da corrente, como r em r.header("A", b).header("C", d). */
+        boolean recebe(ExpressionTree e, Pattern tipos) {
+            while (true) {
+                if (e instanceof MethodInvocationTree i) {
+                    e = i.getMethodSelect();
+                } else if (e instanceof MemberSelectTree s && !s.getExpression().toString().equals("this")) {
+                    e = s.getExpression();
+                } else if (e instanceof MemberSelectTree s) {
+                    return declarados.tipos.getOrDefault(s.getIdentifier().toString(), Set.of()).stream().anyMatch(t -> tipos.matcher(t).matches());
+                } else if (e instanceof ParenthesizedTree p) {
+                    e = p.getExpression();
+                } else if (e instanceof TypeCastTree c) {
+                    return tipos.matcher(curto(c.getType().toString())).matches();
+                } else {
+                    return e instanceof IdentifierTree i && declarados.tipos.getOrDefault(i.getName().toString(), Set.of()).stream().anyMatch(t -> tipos.matcher(t).matches());
+                }
+            }
+        }
+
+        String cabecalho(ExpressionTree e) {
+            String v = texto(e, classeAtual());
+            if (v == null && e.toString().matches("(\\w+\\.)*HttpHeaders\\.[A-Z][A-Z_0-9]*")) {
+                v = Stream.of(curto(e.toString()).split("_")).map(p -> p.charAt(0) + p.substring(1).toLowerCase(Locale.ROOT)).collect(Collectors.joining("-"));
+            }
+            return v != null && v.matches("[\\w-]+") ? v : null;
+        }
+
+        /** O status que o codigo escreve, se da para saber: 409, Status.CONFLICT ou uma constante do projeto. Status 200 e 204 saem em qualquer rota. */
+        void status(ExpressionTree e, Tree onde) {
+            String s = e.toString();
+            String v = s.matches("\\d{3}") ? s : STATUS_FIXO.get(s.contains(".") ? s.replaceFirst(".*?(\\w+\\.\\w+)$", "$1") : classeAtual() + "." + s);
+            if (v == null && s.matches("\\w+")) {
+                Set<String> iguais = STATUS_FIXO.entrySet().stream().filter(x -> x.getKey().endsWith("." + s)).map(Map.Entry::getValue).collect(Collectors.toSet());
+                v = iguais.size() == 1 ? iguais.iterator().next() : null;
+            }
+            Integer n = v != null ? Integer.valueOf(v) : STATUS.get(curto(s).replaceFirst("^SC_", ""));
+            if (n != null && n != 200 && n != 204) {
+                conversa("status", String.valueOf(n), onde(onde));
+            }
+        }
+
+        /** Lista de erros em enum, como SEM_LIMITE(422, "..."): cada numero e um status que o servico responde. */
+        @Override
+        public Void visitVariable(VariableTree v, Void x) {
+            if (jar == null && v.getInitializer() instanceof NewClassTree n && getCurrentPath().getParentPath().getLeaf() instanceof ClassTree e && e.getKind() == Tree.Kind.ENUM
+                    && e.getMembers().stream().anyMatch(m -> m instanceof VariableTree f && !(f.getInitializer() instanceof NewClassTree) && f.getName().toString().matches("(?i).*(status|http).*"))) {
+                n.getArguments().forEach(a -> status(a, v));
+            }
+            return super.visitVariable(v, x);
+        }
+
+        void conversar(MethodInvocationTree m, String s, String nome, int args) {
+            boolean daClasse = s.matches("(\\w+\\.)*Response\\.\\w+");
+            boolean resposta = daClasse || s.matches("(?s)(\\w+\\.)*Response\\.\\w+\\(.*") || recebe(m.getMethodSelect(), DA_RESPOSTA);
+            boolean mapa = s.matches("(?s).*\\.(getHeaders|getStringHeaders|getMetadata|getRequestHeaders)\\(\\)\\.\\w+");
+            List<? extends ExpressionTree> a = m.getArguments();
+            if (resposta && args >= 2 && (nome.matches("header|(add|set)(Int|Date)?Header") || mapa && nome.matches("add|putSingle|put|addFirst|addAll|putIfAbsent"))) {
+                conversa("escreve", cabecalho(a.get(0)), onde(m));
+            } else if (resposta && args >= 1 && nome.equals("link") && args == 2) {
+                conversa("escreve", "Link", onde(m));
+            } else if (resposta && args >= 1 && CABECALHO_DO_METODO.containsKey(nome)) {
+                conversa("escreve", CABECALHO_DO_METODO.get(nome), onde(m));
+            }
+            if (daClasse && STATUS.containsKey(nome) && !nome.equals("noContent")) {
+                conversa("status", String.valueOf(STATUS.get(nome)), onde(m));
+            } else if (resposta && args >= 1 && nome.matches("status|setStatus|sendError|setStatusInfo")) {
+                status(a.get(0), m);
+            }
+            if (nome.matches("getAcceptableLanguages|getLocales?") && args == 0 && recebe(m.getMethodSelect(), DO_PEDIDO)) {
+                conversa("le", "Accept-Language", onde(m));
+            } else if (nome.equals("evaluatePreconditions") && args > 0) {
+                conversa("le", "If-None-Match|If-Match|If-Modified-Since|If-Unmodified-Since", onde(m));
+            } else if (args == 1 && recebe(m.getMethodSelect(), DO_PEDIDO)) {
+                if (nome.matches("getHeaderString|getRequestHeader|get(Int|Date)?Headers?") || mapa && nome.matches("getFirst|get|containsKey")) {
+                    conversa("le", cabecalho(a.get(0)), onde(m));
+                } else if (nome.matches("getParameter(Values)?") || s.matches("(?s).*\\.getQueryParameters\\(\\w*\\)\\.(getFirst|get|containsKey)")) {
+                    conversa("parametro", texto(a.get(0), classeAtual()), onde(m));
+                }
+            }
+        }
+
         void risco(String nome, Tree t) {
             RISCOS.computeIfAbsent(nome, k -> new ArrayList<>()).add(onde(t));
         }
@@ -1529,6 +1683,11 @@ public class Inventario {
                 risco("Thread ou timer criado \u00e0 m\u00e3o", n);
             } else if (EXCECOES_JAXRS.contains(c)) {
                 sinal("F22", onde(n));
+                if (jar == null && STATUS.containsKey(c)) {
+                    conversa("status", String.valueOf(STATUS.get(c)), onde(n));
+                } else if (jar == null && args > 0) {
+                    n.getArguments().stream().filter(e -> !(e instanceof LiteralTree l && l.getValue() instanceof String)).forEach(e -> status(e, n));
+                }
             } else if (c.matches("NewCookie|CacheControl")) {
                 sinal("F37", onde(n));
                 if (c.equals("NewCookie")) {
@@ -1543,6 +1702,9 @@ public class Inventario {
             String s = m.getMethodSelect().toString();
             String nome = s.substring(s.lastIndexOf('.') + 1);
             int args = m.getArguments().size();
+            if (jar == null) {
+                conversar(m, s, nome, args);
+            }
             boolean doUriInfo = nome.matches("get(AbsolutePath|RequestUri|BaseUri)(Builder)?") && args == 0;
             boolean paraOutroLugar = s.matches("(.*\\.)?(Response\\.)?(created|seeOther|temporaryRedirect)") && args == 1 || nome.equals("location") && args == 1;
             if (doUriInfo || paraOutroLugar) {
@@ -2542,6 +2704,10 @@ public class Inventario {
                     }
                 }
                 s.put("elementos", els);
+                if (els.containsKey("cors")) {
+                    conversa("le", "Origin", r + " (cors)");
+                    conversa("escreve", "Access-Control-Allow-Origin", r + " (cors)");
+                }
                 els.keySet().stream().filter(e -> e.matches("(?i)openidConnectClient|mpJwt|samlWebSso20|oauthProvider|spnego|trustAssociation|safRegistry|socialLogin|authFilter")).forEach(e -> naoCoberta(r + " (" + e + ")"));
                 s.put("parentLast", Files.readString(p).contains("parentLast"));
                 List<Object> bancos = bancos(d, r);
@@ -3363,6 +3529,13 @@ public class Inventario {
             Map<String, Object> m = (Map<String, Object>) o;
             sb.append("| ").append(m.get("classe")).append(" | ").append(barra(String.join(", ", (List<String>) m.get("contratos")))).append(" | ")
                     .append(String.join(", ", (List<String>) m.get("anotacoes"))).append(" | ").append(m.get("emUso")).append(" | ").append(m.get("arquivo")).append(" |\n");
+        }
+        if (!CONVERSA.isEmpty()) {
+            sb.append("\n## O que o c\u00f3digo l\u00ea do pedido e escreve na resposta\n\nCada linha precisa aparecer em pelo menos um caso gravado, sen\u00e3o pode sumir na migra\u00e7\u00e3o sem ningu\u00e9m ver. O comando `sugerir --faltam` cobra. "
+                    + "Status 200 e 204 ficam de fora, porque saem em qualquer rota.\n\n| O qu\u00ea | Nome | Onde |\n|---|---|---|\n");
+            Map<String, String> partes = Map.of("le", "L\u00ea o cabe\u00e7alho", "escreve", "Escreve o cabe\u00e7alho", "status", "Responde o status", "idioma", "Tem mensagem no idioma", "parametro", "L\u00ea o par\u00e2metro");
+            CONVERSA.forEach((chave, onde) -> sb.append("| ").append(partes.get(chave.split(" ", 2)[0])).append(" | ").append(barra(chave.split(" ", 2)[1].replace("|", " ou "))).append(" | ")
+                    .append(onde.stream().limit(5).collect(Collectors.joining("<br>"))).append(onde.size() > 5 ? "<br>e mais " + (onde.size() - 5) : "").append(" |\n"));
         }
         sb.append("\n## Outros pontos de risco no c\u00f3digo\n\n").append(RISCOS.isEmpty() ? "Nenhum encontrado.\n" : "");
         RISCOS.forEach((k, v) -> sb.append("- **").append(k).append("**: ").append(v.size()).append(". ").append(poucos(v)).append("\n"));

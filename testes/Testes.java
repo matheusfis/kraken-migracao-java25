@@ -87,6 +87,7 @@ public class Testes {
         grupos.put("rodada8", Testes::rodada8);
         grupos.put("rodada9", Testes::rodada9);
         grupos.put("rodada10", Testes::rodada10);
+        grupos.put("rodada11", Testes::rodada11);
         grupos.put("modulo", Testes::modulo);
         grupos.put("guarda", Testes::guarda);
         grupos.put("pacote", Testes::pacote);
@@ -2477,6 +2478,41 @@ public class Testes {
     }
 
     /** Rodada 10: o que a auditoria da migracao pronta mostrou. */
+    static void rodada11() throws Exception {
+        casoParaTudoQueOCodigoDiz();
+    }
+
+    /** Um modelo gravou 188 casos e nenhum mandava Origin: o CORS sumiu na migracao e a comparacao disse IGUAL. */
+    static void casoParaTudoQueOCodigoDiz() throws Exception {
+        Path p = projeto("conversa");
+        escrever(p.resolve("src/main/java/ex/Cors.java"), "package ex;\nimport javax.ws.rs.container.*;\n@javax.ws.rs.ext.Provider public class Cors implements ContainerResponseFilter {\n"
+                + "  public void filter(ContainerRequestContext req, ContainerResponseContext resp) {\n    if (req.getHeaderString(\"Origin\") != null) {\n      resp.getHeaders().putSingle(\"Access-Control-Allow-Origin\", \"*\");\n"
+                + "    }\n    if (req.getAcceptableLanguages().isEmpty()) {\n      resp.setStatus(409);\n    }\n  }\n}\n");
+        escrever(p.resolve("src/main/resources/mensagens_en.properties"), "a=b\n");
+        rodar(p, "Inventario");
+        Path casos = p.resolve(MUDANCA + "/contrato/casos.json");
+        Path respostas = p.resolve(MUDANCA + "/contrato/respostas");
+        String caso = "[{\"id\": \"ROTA-001-ok\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens\", \"cabecalhos\": {%s}}]";
+        escrever(casos, caso.formatted("\"Accept\": \"application/json\""));
+        Saida s = rodar(p, "Contrato", "sugerir", "--faltam");
+        certo("conversa: sem gravacao ainda nao cobra", !s.texto().contains("O codigo le"), s.texto());
+        escrever(respostas.resolve("ROTA-001-ok.json"), "{\"status\": 200, \"cabecalhos\": {\"content-type\": [\"application/json\"]}, \"corpo\": []}");
+        espera("conversa: cobra o que nenhum caso mostra", rodar(p, "Contrato", "sugerir", "--faltam"), 1, "FALTA O codigo le o cabecalho Origin em src/main/java/ex/Cors.java:5, e nenhum caso manda esse cabecalho (GERAL-v-le-origin)",
+                "FALTA O codigo escreve o cabecalho Access-Control-Allow-Origin", "FALTA O codigo responde 409", "FALTA Ha mensagens em outro idioma em src/main/resources/mensagens_en.properties, e nenhum caso manda Accept-Language: en");
+        String rascunho = Files.readString(p.resolve(MUDANCA + "/relatorios/variacoes-sem-caso.md"));
+        certo("conversa: escreve o rascunho da dispensa", rascunho.contains("Dispensa: GERAL-v-escreve-access-control-allow-origin: PREENCHER"), rascunho);
+        escrever(p.resolve(MUDANCA + "/specs/comportamento-geral/spec.md"), "# Geral\n\n## ADDED Requirements\n\n### Requirement: GERAL-01\n\nDispensa: GERAL-v-status-409: so acontece com o banco travado, e o ambiente de teste nao trava\n");
+        escrever(casos, caso.formatted("\"origin\": \"https://loja.exemplo\", \"Accept-Language\": \"en-US,pt;q=0.5\""));
+        escrever(respostas.resolve("ROTA-001-ok.json"), "{\"status\": 200, \"cabecalhos\": {\"access-control-allow-origin\": [\"*\"]}, \"corpo\": []}");
+        String s2 = rodar(p, "Contrato", "sugerir", "--faltam").texto();
+        certo("conversa: com o caso e a dispensa, nao cobra mais", Stream.of("le-origin", "le-accept", "escreve-access", "idioma-en", "status-409").noneMatch(i -> s2.contains("GERAL-v-" + i)), s2);
+        Path inventario = p.resolve(MUDANCA + "/inventario.json");
+        escrever(casos, caso.formatted(""));
+        escrever(inventario, Files.readString(inventario).replace("\"conversa\"", "\"outra\""));
+        s = rodar(p, "Contrato", "sugerir", "--faltam");
+        certo("conversa: inventario antigo, sem essa parte, nao cobra", !s.texto().contains("GERAL-v-le"), s.texto());
+    }
+
     static void rodada10() throws Exception {
         codificacaoDoCorpo();
         chaveQueNaoRepete();

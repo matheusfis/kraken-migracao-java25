@@ -39,6 +39,7 @@ public class TestesInventario {
             banco();
             servidor();
             saidas();
+            conversa();
             respostasEErros();
             semRespostasEErros();
             motorDeRotas();
@@ -423,6 +424,49 @@ public class TestesInventario {
         certo("duas chamadas da mesma classe sao um sistema so", j.split("cliente-credito").length == 2, j);
         certo("cliente JAX-RS e RestTemplate entram", j.contains("\"nome\": \"avisos\"") && j.contains("\"nome\": \"correio\""), j);
         certo("classe que nao chama ninguem fica de fora", !j.contains("quieta"), j);
+    }
+
+    /** O que o codigo le do pedido e escreve na resposta. O que e de outra conversa, a do servico com outro sistema, fica de fora. */
+    static void conversa() throws Exception {
+        Path p = projeto("conversa");
+        java(p, "Cors", "import javax.ws.rs.container.*;\n@javax.ws.rs.ext.Provider public class Cors implements ContainerResponseFilter {\n"
+                + "public void filter(ContainerRequestContext req, ContainerResponseContext resp) {\n"
+                + "if (req.getHeaderString(\"Origin\") != null) {\nresp.getHeaders().putSingle(\"Access-Control-Allow-Origin\", \"*\");\nresp.getHeaders().add(Nomes.TOTAL, 1); } } }");
+        java(p, "Nomes", "public class Nomes { static final String TOTAL = \"X-Total\"; static final int REPETIDO = 409; }");
+        java(p, "ItemResource", "import javax.ws.rs.*; import javax.ws.rs.core.*; import javax.servlet.http.*;\n@Path(\"/itens\") public class ItemResource {\n@Context HttpHeaders cab; @Context HttpServletRequest pedido; @Context UriInfo uri;\n"
+                + "@GET public Response lista() {\nResponse.ResponseBuilder r = Response.ok(\"\");\nr.header(HttpHeaders.CONTENT_LANGUAGE, \"pt\").links((Link[]) null);\nString a = cab.getRequestHeaders().getFirst(\"X-Canal\");\nString b = pedido.getHeader(\"X-Loja\");\n"
+                + "String c = pedido.getParameter(\"filtro\");\nString d = uri.getQueryParameters().getFirst(\"ordem\");\nreturn r.build(); }\n"
+                + "@POST public Response cria() {\nif (true) return Response.status(Nomes.REPETIDO).build();\nif (true) return Response.status(Response.Status.GONE).build();\nif (true) throw new WebApplicationException(\"caiu\", 423);\n"
+                + "if (true) throw new NotFoundException();\nreturn Response.created(null).build(); } }");
+        java(p, "Falha", "public enum Falha {\nSEM_LIMITE(422, \"Sem limite\"), FORA(javax.ws.rs.core.Response.Status.SERVICE_UNAVAILABLE, \"Fora\");\nfinal int statusHttp;\nFalha(Object s, String t) { statusHttp = 0; } }");
+        java(p, "Tamanho", "public enum Tamanho {\nGRANDE(414), PEQUENO(416);\nfinal int largura;\nTamanho(int l) { largura = l; } }");
+        java(p, "Erros", "import java.util.Locale;\npublic class Erros { @javax.ws.rs.core.Context javax.ws.rs.core.HttpHeaders h; Locale l() { return h.getAcceptableLanguages().get(0); } }");
+        java(p, "ClienteCep", "import javax.ws.rs.client.*;\npublic class ClienteCep { Invocation.Builder b; java.net.HttpURLConnection c; java.util.Map<String, String> mapa;\n"
+                + "void x() throws Exception { b.header(\"X-Chave\", \"1\"); c.setRequestProperty(\"X-Outra\", \"1\"); c.getHeaderField(\"X-Volta\"); mapa.put(\"X-Mapa\", \"1\"); mapa.get(\"X-Pega\"); new IllegalStateException(\"418\"); int n = 425; } }");
+        Path res = Files.createDirectories(p.resolve("src/main/resources"));
+        Files.writeString(res.resolve("mensagens.properties"), "a=b\n");
+        Files.writeString(res.resolve("mensagens_en.properties"), "a=c\n");
+        Files.writeString(res.resolve("mensagens_pt_BR.properties"), "a=d\n");
+        String j = sinais(p).get("json");
+        Map<String, String> m = new TreeMap<>();
+        Matcher x = Pattern.compile("\"tipo\": \"(\\w+)\",\\s*\"nome\": \"([^\"]+)\",\\s*\"onde\": \\[\\s*\"([^\"]+)\"").matcher(j);
+        while (x.find()) {
+            m.put(x.group(1) + " " + x.group(2), x.group(3).replaceAll(".*/", ""));
+        }
+        Map<String, String> quer = new TreeMap<>();
+        for (String s : ("status 422=Falha.java:3,status 503=Falha.java:3,le Origin=Cors.java:5,escreve Access-Control-Allow-Origin=Cors.java:6,escreve X-Total=Cors.java:7,escreve Content-Language=ItemResource.java:7,escreve Link=ItemResource.java:7,le X-Canal=ItemResource.java:8,"
+                + "le X-Loja=ItemResource.java:9,parametro filtro=ItemResource.java:10,parametro ordem=ItemResource.java:11,status 409=ItemResource.java:14,status 410=ItemResource.java:15,status 423=ItemResource.java:16,"
+                + "status 404=ItemResource.java:17,status 201=ItemResource.java:18,escreve Location=ItemResource.java:18,le Accept-Language=Erros.java:3,idioma en=mensagens_en.properties,idioma pt=mensagens_pt_BR.properties").split(",")) {
+            quer.put(s.split("=")[0], s.split("=")[1]);
+        }
+        certo("conversa: tudo o que o codigo le e escreve, e nada da chamada a outro sistema", m.equals(quer), "saiu " + m + "\nquer " + quer);
+        String t = Files.readString(p.resolve("openspec/changes/migrar-java25/inventario.md"));
+        certo("conversa: a tabela no inventario.md", t.contains("| Escreve o cabeçalho | Access-Control-Allow-Origin | src/main/java/ex/Cors.java:6 |") && t.contains("| Responde o status | 409 |"), t);
+        p = projeto("conversa-cors-do-servidor");
+        servidorXml(p, "<cors domain=\"/app\" allowedOrigins=\"*\"/>");
+        Files.writeString(Files.createDirectories(p.resolve("src/main/resources")).resolve("textos_en.properties"), "a=c\n");
+        j = sinais(p).get("json").replaceAll("\\s+", " ");
+        certo("conversa: o cors do server.xml conta, e o idioma so conta quando o codigo olha o idioma", j.contains("\"nome\": \"Access-Control-Allow-Origin\"") && j.contains("\"nome\": \"Origin\"") && !j.contains("\"tipo\": \"idioma\""), j);
     }
 
     static void segundoServico() throws Exception {
