@@ -21,8 +21,8 @@ Cada linha foi medida com o mesmo pedido no serviço antigo e no novo, ou diz qu
 
 ## Quem aponta cada linha
 
-- O `Inventario.java` aponta os códigos que dependem do código do serviço (A, B, C, D, G, H e parte do F). Se ele não apontou, o serviço não deve ter o problema.
-- O grupo E e o resto do F valem para todo serviço. Quem prova são os casos `GERAL-v-*`, que o `Contrato.java sugerir` cria.
+- O `Inventario.java` aponta os códigos que dependem do código do serviço: quase todos de A, B, C, D, G e H, e os de E e F que falam de filtro, servlet, `web.xml`, tratador de erro e classe do JAX-RS. Se ele não apontou um desses, o serviço não deve ter o problema.
+- O resto de E e F vale para todo serviço, como barra no fim do endereço, `Accept` malformado e corpo dos erros. Quem prova são os casos `GERAL-v-*`, que o `Contrato.java sugerir` cria.
 
 ## Índice
 

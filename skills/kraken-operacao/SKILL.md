@@ -14,6 +14,10 @@ O serviço continua on-premise. Não proponha nuvem, serviço gerenciado nem tro
 1. **Endereço de saúde.** A resposta da DUVIDA-02, no `proposal.md`, diz o que o balanceador chama. O Liberty publicava `/`, e às vezes `/health`, `/metrics` e `/openapi`, fora do endereço base da aplicação. No Spring Boot nada disso existe. Copie [assets/EnderecosDoServidor.java](assets/EnderecosDoServidor.java) para o pacote principal, deixe só os endereços que alguém usa e ponha o corpo que está na gravação.
 2. **Imagem.** Parta de [assets/Dockerfile](assets/Dockerfile). Mantenha a porta, o usuário e os volumes de hoje.
 3. **Opções da JVM.** Leia o `jvm.options` antigo linha por linha. Memória em número fixo (`-Xmx`) pode ficar. Opção do Java da IBM sai (`-Xgcpolicy`, `-Xshareclasses`, `-Xscmx`, `-Xquickstart`). Cada propriedade `-D` precisa de um destino. Fuso e idioma que estavam nesse arquivo valem melhor no `main`, antes do `SpringApplication.run`, com `TimeZone.setDefault` e `Locale.setDefault`: assim não dependem de quem escreve o comando de início. Se vinham de uma variável do ambiente, como `TZ`, continuam nela. `-Dfile.encoding` só funciona no comando.
+
+   Duas opções novas entram só quando a D10 pede. Ponha as mesmas no `--jvm` do `Servico.java`, que sobe o serviço para a comparação:
+   - `-XX:-ShowCodeDetailsInExceptionMessages`, se a mensagem de um `NullPointerException` chega à resposta ou a um log que alguém lê (G14).
+   - `-Djava.util.PropertyResourceBundle.encoding=ISO-8859-1`, se a gravação mostra acento torto vindo de um arquivo de mensagens (G22).
 4. **Variáveis e segredos.** Mantenha os nomes de hoje. No `application.properties`: `app.chave=${NOME_DE_HOJE}`. Assim o pipeline não muda. Segredo nunca entra no repositório nem no log.
 5. **Log.** Abra uma linha do log de hoje e repita o formato em `logging.pattern.console`: mesma ordem, mesmos separadores, mesmo código de correlação. Se alguém lê o `messages.log`, combine a troca antes. Suba os dois serviços, faça a mesma chamada e conte as linhas de cada log. Nível `DEBUG` no pacote do serviço pega também as classes copiadas das skills, e na raiz pega o Spring inteiro: ponha `INFO` neles, com um `<logger>` para cada um. O log de acesso do Liberty (`accessLogging`) vira `server.tomcat.accesslog.*`, com o mesmo padrão de linha.
 6. **Tempos e limites.** Confira cada linha da tabela abaixo.
@@ -32,6 +36,7 @@ O serviço continua on-premise. Não proponha nuvem, serviço gerenciado nem tro
 | Pedido grande recusado | O consumidor recebe o status | `server.tomcat.max-swallow-size=-1`. Sem ela, a conexão cai no meio do envio |
 | Chamadas simultâneas | O servidor ajustava sozinho | Até 200 (`server.tomcat.threads.max`). Só mude com medição |
 | Conexões com o banco | 50 por padrão | 10 por padrão. Copie o valor antigo (`kraken-integracoes`) |
+| Sessão HTTP | O `session-timeout` do `web.xml`, ou 30 minutos | `server.servlet.session.timeout`, com o mesmo valor (F46) |
 | Desligamento | Esperava as chamadas em curso | Também espera, até 30 s. O tempo que a plataforma dá para o contêiner parar precisa ser maior que isso |
 
 ## Armadilhas

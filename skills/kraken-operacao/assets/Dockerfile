@@ -14,4 +14,6 @@ EXPOSE 9080
 USER 1001
 
 # As opcoes do jvm.options antigo nao servem: a JVM nao sobe com varias delas (G11).
+# Se a D10 do design.md pedir, acrescente antes do -jar: "-XX:-ShowCodeDetailsInExceptionMessages" (G14) e
+# "-Djava.util.PropertyResourceBundle.encoding=ISO-8859-1" (G22).
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-XX:+ExitOnOutOfMemoryError", "-Duser.timezone=America/Sao_Paulo", "-Duser.language=pt", "-Duser.country=BR", "-jar", "app.jar"]

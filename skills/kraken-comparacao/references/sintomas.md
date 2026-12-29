@@ -24,7 +24,7 @@ O código entre parênteses é a linha da tabela na skill `kraken-diferencas`.
 | Número grande virou texto de data, ou texto virou número grande | Datas (B1) | `kraken-json` |
 | `{"year":2027,"month":...}` virou `"2027-01-15"` | `java.time` sem módulo de datas (B2) | `kraken-json` |
 | `[2027,1,15]` virou `"2027-01-15"`, ou o contrário | O serviço antigo registrava o módulo de datas (B2) | `compatibilidade.modulo-de-datas`, em `kraken-json` |
-| `+0000` virou `+00:00` no fim da data | O Jackson novo põe dois-pontos no fuso (B1) | `kraken-json` |
+| `+0000` virou `+00:00` no fim da data, ou o contrário | `compatibilidade.json` com outra versão do Jackson (B9) | A versão que está em `propriedadeDoJson`, no inventário |
 | `Locale` ou `TimeZone` virou texto | O JSON do servidor escrevia um objeto (B7) | `kraken-rotas-mvc`, casos especiais |
 | Download menor que o antigo, com status 200 | Resposta longa cortada aos 30 segundos (A14) | Falta `@ContratoLegado` no controller |
 | Campo de formulário com o valor que estava no endereço | `@RequestParam` no lugar de `@Formulario` (A12) | `kraken-rotas-mvc` |
@@ -37,12 +37,12 @@ O código entre parênteses é a linha da tabela na skill `kraken-diferencas`.
 | Texto com espaços no fim, número com outra quantidade de casas (`2.5` e `2.500`) ou versão que começa em 0 | O motor de JPA trocou de EclipseLink para Hibernate (H13) | `references/jpa.md`, em `kraken-integracoes` |
 | XML virou erro 500, com `JAXBException` no log | A biblioteca `jaxb-runtime` vinha junto com outra | Declare `org.glassfish.jaxb:jaxb-runtime` |
 | `Location` ou link com `%2520`, `%2F` ou parâmetros em outra ordem | O código montava o endereço com `UriBuilder` (F37) | `EnderecoDoPedido`, em `kraken-rotas-mvc` |
-| `Location` com outro nome de servidor | O antigo repete o nome da primeira chamada depois que sobe (F36), ou o novo lê `X-Forwarded-*` (F4) | D02, no `design.md` |
+| `Location` com outro nome de servidor | O antigo repete o nome da primeira chamada depois que sobe (F36), ou falta `server.request.header.forwarded.strategy=none`, e o Spring Boot usa o `X-Forwarded-Host` (F4) | D02, no `design.md`, ou o `application.properties` da skill `kraken-base-spring` |
 | `1,2` virou `1` nos casos `-v-repetido-`, no corpo ou em um cabeçalho devolvido | O código lia o cabeçalho com `getHeaderString`, que junta as linhas repetidas (D13) | `CabecalhoDoPedido`, em `kraken-rotas-mvc` |
 | Texto da validação diferente | Mensagem padrão nova (F11) | `ValidationMessages.properties`, em `kraken-base-spring` |
 | JSON do Spring (`timestamp`, `status`, `error`, `path`) no lugar de corpo vazio | Página de erro do Spring Boot (F6) | Camada de compatibilidade, ou erro lançado fora dela |
 | Página HTML do servidor antigo, e o novo vem vazio | Erro que ninguém tratava (F7) | Não recrie a página. Leve para a pessoa aceitar |
-| `Content-Length` virou `chunked`, ou o contrário, nos pontos de atenção | Quem escreveu o corpo não foi a camada (F14), ou `compatibilidade.json` não combina com o `motorJson` do inventário | `kraken-rotas-mvc` e `kraken-json` |
+| `Content-Length` virou `chunked`, ou o contrário, nos pontos de atenção | Quem escreveu o corpo não foi a camada (F14), ou `compatibilidade.json` não é a linha de `propriedadeDoJson`, no inventário | `kraken-rotas-mvc` e `kraken-json` |
 | Cabeçalho do serviço a mais, que o antigo nunca mandou | O filtro põe o cabeçalho depois do `doFilter`. No Liberty a resposta já tinha saído, e ele se perdia. A camada repete isso nas rotas dela | Apague a linha que põe o cabeçalho |
 
 ## No status
@@ -54,6 +54,7 @@ O código entre parênteses é a linha da tabela na skill `kraken-diferencas`.
 | `204` virou `200` | Retorno nulo ou `void` (F1, F2) | O mesmo |
 | `200` virou `415` em `GET` | `consumes` na classe (E17) | O mesmo |
 | `500` virou `400` em JSON quebrado ou com campo a mais | Erro de leitura do corpo (C1, C2) | `kraken-json` e o tratador de erros |
+| `200` virou `500`, ou o contrário, com campo vazio, número entre aspas ou data em texto no pedido | `compatibilidade.json` com outra versão do Jackson (C13, C21) | A versão que está em `propriedadeDoJson`, no inventário |
 | `400` virou `200` | A validação não rodou: falta `@Valid`, ou a regra veio do pacote errado (A7) | `kraken-rotas-mvc` |
 | `200` virou `400` só com validação | A validação estava desligada no servidor antigo (A8) | Decisão D04 |
 | `500` virou `200` ou `422` | A exceção saía embrulhada do EJB, e agora chega inteira ao tratador (H7) | `kraken-integracoes` |

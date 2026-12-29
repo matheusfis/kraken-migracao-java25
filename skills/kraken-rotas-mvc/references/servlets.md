@@ -41,7 +41,7 @@ class FiltrosDoServico {
 ```
 
 - **A ordem dos filtros** era: primeiro os do `web.xml`, na ordem dos `<filter-mapping>`; depois os `@WebFilter`, pelo nome da classe. Repita com `setOrder(1)`, `setOrder(2)` e assim por diante. Os que vierem do `@ServletComponentScan` ficam depois desses, na mesma ordem de antes.
-- **Nunca use `Ordered.HIGHEST_PRECEDENCE` nem número negativo.** O filtro passaria na frente da camada e veria o pedido do Tomcat: `getPathInfo()` nulo, cookie com aspas, acento trocado.
+- **Nunca use `Ordered.HIGHEST_PRECEDENCE`:** é a posição da camada. O filtro passaria na frente dela e veria o pedido do Tomcat, com `getPathInfo()` nulo, cookie com aspas e acento trocado.
 - **Um filtro com `@Component` já se registra sozinho**, para todo endereço. Com o `FilterRegistrationBean` ao lado, escolha um dos dois.
 
 ## O que a camada já resolve

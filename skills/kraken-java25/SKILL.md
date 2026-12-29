@@ -41,7 +41,7 @@ O código pode compilar sem erro e responder outra coisa. Os casos abaixo foram 
 | G16 | `DecimalFormat` escreve U+FFFD, o losango com interrogação, quando a conta deu `NaN` | Escreve `NaN` | `FormatosComoAntes.numero(padrao, idioma)` |
 | G17 | `SimpleDateFormat` com `SSSZ`, `Instant.parse` e `OffsetDateTime.parse` recusam alguns textos | Aceitam | Se a gravação mostra o erro, confira o texto com uma expressão regular antes de ler |
 | G18 | `openConnection()` manda `Accept: text/html, image/gif, image/jpeg, *; q=.2, */*; q=.2` | Manda `Accept: */*` | `setRequestProperty("Accept", ...)` com o texto antigo |
-| G19 | `guessContentTypeFromName` devolve nulo para `json`, `csv`, `docx`, `xlsx` e outros | Devolve o tipo | Escreva no código o tipo que a gravação mostra para cada extensão |
+| G19 | `guessContentTypeFromName` devolve nulo para `json`, `csv`, `docx`, `xlsx` e outros. No `MimetypesFileTypeMap`, só o `png` muda: devolve `application/octet-stream` | Devolvem o tipo | Escreva no código o tipo que a gravação mostra para cada extensão |
 | G20 | `OutputKeys.INDENT` quebra a linha sem pôr espaço | Põe quatro espaços por nível | `setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "0")` |
 | G21 | Laço em `Properties` ou em `ResourceBundle.keySet()` tem uma ordem | Outra ordem, com os mesmos itens | Lista fixa das chaves, na ordem da gravação |
 | G22 | `ResourceBundle` lê o arquivo em ISO-8859-1: `ção` gravado em UTF-8 sai `Ã§Ã£o` | Lê em UTF-8 | `-Djava.util.PropertyResourceBundle.encoding=ISO-8859-1` |

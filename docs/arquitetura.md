@@ -87,7 +87,7 @@ A trava ajuda, mas não é barreira de segurança. Além do terminal, ela deixa 
 
 ## A tabela de diferenças
 
-[diferencas.md](diferencas.md) lista 145 pontos em que o Spring Boot 4 pode responder diferente do Liberty, medidos em serviços de exemplo. O inventário procura no código os 102 que dá para ver ali. Os outros dependem de quem chama ou do ambiente.
+[diferencas.md](diferencas.md) lista 177 pontos em que o Spring Boot 4 pode responder diferente do Liberty, medidos em serviços de exemplo. O inventário procura no código os 139 que dá para ver ali. Os outros dependem de quem chama ou do ambiente.
 
 Mesmo com todos os ajustes, alguns pontos continuam diferentes. Eles estão na seção "O que continua diferente com a camada" daquele arquivo. **Leia antes da primeira virada**: há itens que só o log de acesso de produção responde.
 

@@ -6,11 +6,13 @@
 | `@Suspended AsyncResponse` | `DeferredResult`, com o mesmo tempo limite e a mesma resposta quando ele estoura |
 | `StreamingOutput` | `StreamingResponseBody` |
 | `UriInfo`, `UriBuilder` | `EnderecoDoPedido`, da camada. Veja a seção abaixo |
-| `@Context HttpHeaders`, `HttpServletRequest` | `@RequestHeader HttpHeaders` e `HttpServletRequest`, como parâmetro do método |
+| `@Context HttpHeaders` | O `HttpServletRequest`, com os métodos de `CabecalhoDoPedido` que estão nas linhas abaixo |
+| `@Context HttpServletRequest`, em campo ou parâmetro | `HttpServletRequest` como parâmetro do método. A camada entrega um pedido que responde como o do Liberty, inclusive no `getParameter` de formulário (E32). Se uma classe de apoio lia o campo, passe o pedido para ela |
+| `@Context HttpServletResponse` | `HttpServletResponse` como parâmetro do método. Quando a rota escreve no `getOutputStream()`, a resposta é o que ela escreveu, com status 200, e o valor devolvido se perde, como antes (F45) |
 | `getHeaderString(nome)` | `CabecalhoDoPedido.texto(pedido, nome)`, da camada. Se o cabeçalho chega em duas linhas, ele junta as duas com vírgula, como antes. `pedido.getHeader(nome)` e `getFirst(nome)` devolvem só a primeira |
-| `getRequestHeader(nome)` | `Collections.list(pedido.getHeaders(nome))`: um item por linha recebida. Sem o cabeçalho, a lista antiga vinha nula, e esta vem vazia |
+| `getRequestHeader(nome)` | `CabecalhoDoPedido.linhas(pedido, nome)`: um item por linha recebida. Sem o cabeçalho, a lista antiga vinha nula, e esta vem vazia |
 | `getAcceptableLanguages()` | `CabecalhoDoPedido.idiomas(pedido)`, da camada: a mesma lista, na mesma ordem. O `getAcceptLanguageAsLocales()` do Spring dá erro 500 para `pt_BR`, com sublinhado, e para peso inválido (D15) |
-| `getAcceptableMediaTypes()`, `getMediaType()` | `CabecalhoDoPedido.formatos(pedido)` e `Tipo.de(pedido.getContentType())`, da camada. `contains(MediaType.APPLICATION_XML_TYPE)` vira `contains(Tipo.de("application/xml"))`, e `isCompatible` vira `combina`. O `getAccept()` do Spring dá erro 500 para `xml` e para `q=2` |
+| `getAcceptableMediaTypes()`, `getMediaType()` | `CabecalhoDoPedido.formatos(pedido)` e `CabecalhoDoPedido.tipo(pedido)`, da camada. `contains(MediaType.APPLICATION_XML_TYPE)` vira `contains(Tipo.de("application/xml"))`, e `isCompatible` vira `combina`. O `getAccept()` do Spring dá erro 500 para `xml` e para `q=2` |
 | `getLocale()` do `HttpServletRequest` | `CabecalhoDoPedido.idiomaDoServlet(pedido)`, da camada. Com `pt_BR` ou `*`, o Liberty devolvia o idioma do servidor, e o Tomcat devolve um idioma vazio |
 | `@Context SecurityContext` | `HttpServletRequest`: tem `getUserPrincipal()` e `isUserInRole()` |
 | `@Encoded` | O valor cru de `HttpServletRequest.getRequestURI()` ou `getQueryString()` |
@@ -21,7 +23,8 @@
 | `GenericEntity<List<X>>` | A lista, sem embrulho |
 | Campo de `Locale` ou `TimeZone` em classe do JSON | Com o JSON do servidor, saía um objeto com vários campos. Troque o campo por um tipo próprio com os campos da gravação |
 | `MessageBodyWriter` próprio | `HttpMessageConverter` com o mesmo tipo |
-| `ReaderInterceptor`, `WriterInterceptor`, SSE | Meça antes. Se não fechar, registre a dúvida e sugira o caminho `CXF` |
+| `ReaderInterceptor`, `WriterInterceptor` | Veja [filtros-e-erros.md](filtros-e-erros.md), no fim da seção do filtro de resposta |
+| SSE (`SseEventSink`) | Não foi medido, e o Liberty 17 não tinha. Grave a resposta antes de portar. Se não fechar, registre a dúvida |
 
 Recurso com estado que não dá para tirar dos campos: `@Scope("prototype")` no controller cria um objeto por chamada, como o motor antigo. É a saída para quando mudar a classe é mais arriscado do que manter.
 
@@ -37,7 +40,9 @@ Recurso com estado que não dá para tirar dos campos: `@Scope("prototype")` no 
 | `uriInfo.getRequestUriBuilder().queryParam("a", 1).build()` | `EnderecoDoPedido.comConsulta(pedido).acrescentar("a", 1).montar()` |
 | `uriInfo.getBaseUriBuilder().path(ItemResource.class).path("{id}").build(id)` | `EnderecoDoPedido.raiz(pedido).caminho("itens/{id}", id).montar()` |
 | `UriBuilder.fromPath("itens/{id}").build(id)` em `Response.created` | O mesmo da linha de cima |
-| `uriInfo.getAbsolutePath()`, `getRequestUri()` | `semConsulta(pedido).montar()`, `comConsulta(pedido).montar()` |
+| `uriInfo.getAbsolutePath()` | `EnderecoDoPedido.semConsulta(pedido).montar()` |
+| `uriInfo.getRequestUri()` | `EnderecoDoPedido.recebido(pedido)`: os parâmetros na ordem em que vieram. O `comConsulta` junta os de mesmo nome, porque o `getRequestUriBuilder()` fazia isso |
+| `uriInfo.getPath()` | `EnderecoDoPedido.relativo(pedido)`: decodificado, sem o contexto e sem o valor do `@ApplicationPath` |
 | `uriInfo.getQueryParameters()` | `@RequestParam MultiValueMap<String, String>` |
 
 `.path(valor)` e `.path("{id}").build(valor)` tratam diferente um valor com barra ou com `%`. Copie a forma que o código antigo usava.
@@ -72,7 +77,7 @@ public Resumo importar(@RequestParam("arquivo") MultipartFile arquivo) throws IO
 ```
 
 - A parte ausente chega nula: repita o que o código antigo fazia nesse caso.
-- `IAttachment`, `IMultipartBody` e `@FormDataParam` saem. A classe lia o texto do arquivo com `new String(bytes)`? Então valia o `file.encoding` do servidor antigo (G2).
+- `IAttachment`, `IMultipartBody` e `@FormDataParam` saem. A classe lia o texto do arquivo com `new String(bytes)`? Então valia o `file.encoding` do servidor antigo (G3).
 - Os limites estão no `application.properties` da base (C16): tamanho sem limite, até 1000 partes e até 16 KB no cabeçalho de cada parte. Sem essas linhas, o servidor novo recusa arquivo de mais de 1 MB, mais de 50 partes e nome de arquivo longo. Se o `server.xml` ou a classe tinham um limite, copie.
 - **Pedido sem `boundary` no `Content-Type`** está fora da norma. O motor antigo adivinhava e respondia 200; o novo recusa (C14). Nenhuma biblioteca comum manda assim. Se o caso aparecer na comparação, quem aceita é uma pessoa.
 

@@ -79,7 +79,8 @@ O nome no projeto é sempre `src/main/resources/ValidationMessages.properties`. 
 - **Starter a mais muda o comportamento.** O Spring Security, por exemplo, passa a exigir login em tudo. Só entra se a decisão D08 pedir.
 - **DevTools, página de erro com detalhes e console de banco** não entram no projeto.
 - **Classes da empresa em outro pacote** não são achadas pelo Spring. Use `@Import` nas classes certas. Não abra a busca de componentes para a biblioteca inteira.
-- **Arquivos em `src/main/webapp`** (HTML, JSON, imagens) eram servidos pelo Liberty e não vão para o JAR. Os que alguém acessa estão no inventário. Cada um vira uma rota, ou vai para `src/main/resources/static` com `spring.web.resources.add-mappings=true` e uma gravação que prove o resultado.
+- **Arquivos em `src/main/webapp`** (HTML, JSON, imagens) eram servidos pelo Liberty e não vão para o JAR (E27). Leve todos para `src/main/resources/webapp`, com as mesmas pastas, menos `WEB-INF` e `META-INF`: a camada da skill `kraken-rotas-mvc` responde por eles como antes. Na pasta `static` do Spring mudam o tipo, o cache e os verbos aceitos.
+- **O `web.xml` não é lido**, e nada avisa. Filtro, servlet, página de erro, tempo de sessão e parâmetro de contexto precisam de um lugar novo: veja `servlets.md`, nas referências da skill `kraken-rotas-mvc`.
 - **Página `/`, `/health`, `/metrics` e `/openapi`** eram do servidor. Veja `kraken-operacao`.
 
 ## Pronto quando

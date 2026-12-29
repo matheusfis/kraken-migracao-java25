@@ -49,7 +49,7 @@ Vale para o `HandlerInterceptor` e para o `AntesDaEscolha`. O `HttpServletReques
 | `getHeaders().putSingle(nome, valor)`, `add`, `remove(nome)` | `CabecalhoDoPedido.trocar(pedido, nome, valor)`, `acrescentar(pedido, nome, valor)`, `trocar(pedido, nome)` sem valor. O `@RequestHeader` da rota recebe o novo. O `pedido.getHeader(nome)` continua com o original, como antes |
 | `getEntityStream()` | `CorpoDoPedido.ler(pedido)`, que devolve os bytes e deixa o corpo para a rota. Se o filtro antigo lia e **não** devolvia com `setEntityStream`, a rota recebia corpo vazio: chame também `CorpoDoPedido.trocar(pedido, new byte[0])` |
 | `setEntityStream(fluxo)` | `CorpoDoPedido.trocar(pedido, bytes)` |
-| `hasEntity()`, `getLength()` | `pedido.getContentLength() > 0`, `pedido.getContentLength()` |
+| `hasEntity()`, `getLength()` | `CorpoDoPedido.ler(pedido).length > 0`, `pedido.getContentLength()`. Corpo enviado em pedaços (`Transfer-Encoding: chunked`) tem `getLength()` igual a -1 e mesmo assim existe |
 | `getMediaType()`, `getAcceptableMediaTypes()`, `getAcceptableLanguages()` | `CabecalhoDoPedido.tipo(pedido)`, `.formatos(pedido)`, `.idiomas(pedido)` |
 | `getUriInfo().getPath()` | `EnderecoDoPedido.relativo(pedido)` |
 | `getUriInfo().getPathParameters()` | `pedido.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE)`, um `Map<String, String>`. Só existe depois da escolha da rota |

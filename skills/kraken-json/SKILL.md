@@ -11,10 +11,13 @@ O Jackson 3 mudou os padrões. Sem ajuste, campos somem, datas viram texto e nom
 
 1. **Descubra quem escrevia o JSON.** Está em `motorJson`, no `inventario.json`. É a pergunta que decide o resto.
 
-   | `motorJson` | O que ligar |
+   | `motorJson` | Linha no `application.properties` |
    |---|---|
-   | `do servidor` | `compatibilidade.json=liberty` no `application.properties` |
-   | `biblioteca do WAR` | Nada. O padrão da camada é este |
+   | `do servidor` | `compatibilidade.json=liberty` |
+   | `biblioteca do WAR`, com o Jackson | `compatibilidade.json=2.8.11`, com a versão do `jackson-databind` que ia no WAR |
+   | `biblioteca do WAR`, outra que não é o Jackson | `compatibilidade.json=outro`, com uma dúvida: a camada não foi medida com ela |
+
+   A linha pronta está em `propriedadeDoJson`, no mesmo arquivo. Sem ela o serviço não sobe, e a versão importa: `"prazo":""` em um `int` dá erro em umas e vira zero em outras (C13), e a data em texto termina em `+0000` ou em `+00:00` (B9). Se o inventário deixou `PREENCHER`, veja a versão com `mvn dependency:tree` no projeto antigo.
 
    Confirme em uma gravação com campo nulo: no JSON do servidor, o campo nulo não aparece. No JSON da biblioteca, aparece como `null`.
 
@@ -45,7 +48,9 @@ A camada da skill `kraken-rotas-mvc` cuida destes. Confira só se a comparação
 
 | Tipo | Como sai |
 |---|---|
-| `java.util.Date`, `Calendar` | Número em milissegundos (B1) |
+| `java.util.Date`, `Calendar` | Número em milissegundos (B1). Com as datas em texto, o fuso sai como na versão antiga (B9) |
+| `java.sql.Date` | `"2026-12-24"` até o Jackson 2.8, e número da 2.9 em diante (B6) |
+| Campo vazio, data em texto, número entre aspas no pedido | Aceita ou recusa como a versão antiga (C13, C21) |
 | `LocalDate` e outros do `java.time` | Objeto com `year`, `month` e os demais campos (B2), se o serviço não registrava o módulo de datas |
 | Enum com `toString` próprio | O nome da constante (B3) |
 | Nomes como `getvParcela`, `getIOF` | A regra antiga: `vParcela`, `iof` (A3, A4) |
@@ -58,6 +63,7 @@ A camada da skill `kraken-rotas-mvc` cuida destes. Confira só se a comparação
 
 - **Ordem dos campos (B4).** Sai na ordem de declaração. No JSON do servidor, a ordem mudava a cada reinício, então ninguém podia depender dela.
 - **`Optional` em campo (B6)** saía como `{"present":true}`. Escreva um serializador só para esse campo, se ele aparece na gravação.
+- **`Year` com as datas em texto** saía como `"2026"` e agora sai `2026`. Ponha `@JsonFormat(shape = JsonFormat.Shape.STRING)` no campo.
 - **Número:** `1000.00` e `1000.0` são textos diferentes. `BigDecimal` mantém as casas. Não troque `double` por `BigDecimal` nesta fase.
 - **`HashMap` na resposta:** mantenha o `HashMap`. Trocar por outro mapa muda a ordem.
 - **Classe sem construtor vazio** que entrava no JSON não funcionava antes. Se funciona agora, tudo bem: aceitar mais não quebra ninguém.

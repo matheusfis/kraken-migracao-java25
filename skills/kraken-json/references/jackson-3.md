@@ -29,7 +29,8 @@ class JsonDoServico {
 | `mapper.setPropertyNamingStrategy(...)` | `json.propertyNamingStrategy(...)` |
 | `mapper.registerModule(new JavaTimeModule())` | `compatibilidade.modulo-de-datas=true`. Sem isso, a camada escreve o objeto que saía sem o módulo |
 | `mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)` | `json.disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)` |
-| O mesmo, com Jackson 2.10 ou mais antigo, em que `java.util.Date` saía `...+0000` | Acrescente `json.defaultDateFormat(new StdDateFormat().withColonInTimeZone(false))`. Sem isso sai `...+00:00` |
+| O mesmo, com Jackson 2.9 ou mais antigo e um campo `Duration` | Acrescente `json.disable(DateTimeFeature.WRITE_DURATIONS_AS_TIMESTAMPS)`. Até a 2.9 saía `"PT1M30.5S"`, e da 2.10 em diante, `90.500000000` |
+| O mesmo, e a data termina em `+0000` ou em `+00:00` | Nada a acrescentar. Com `compatibilidade.json` na versão certa, a camada escreve `+0000` até a 2.10 e `+00:00` da 2.11 em diante |
 | `mapper.registerModule(new JaxbAnnotationModule())` ou `JacksonJaxbJsonProvider` | `json.annotationIntrospector(AnnotationIntrospector.pair(new JacksonAnnotationIntrospector(), new JakartaXmlBindAnnotationIntrospector()))` |
 | `mapper.addMixIn(A, B)` | `json.addMixIn(A, B)` |
 

@@ -1156,7 +1156,8 @@ public class Contrato {
     }
 
     /**
-     * Linha F4: em Kubernetes ou OpenShift, o Spring Boot passa a ler X-Forwarded-* e troca o endereco do Location; o Liberty ignora.
+     * Linha F4: em Kubernetes ou OpenShift, o Spring Boot passa a ler X-Forwarded-* e troca o endereco do Location. O Liberty obedece so ao
+     * X-Forwarded-Proto: o nome e a porta continuam os do Host.
      * Na maquina de teste so aparece com o servico novo rodando como em producao (spring.main.cloud-platform=kubernetes).
      */
     static Map<String, Object> atrasDoProxy(Map<String, Object> c) {

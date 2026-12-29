@@ -1,6 +1,6 @@
 ---
 name: kraken-rotas-mvc
-description: Reescreve rotas JAX-RS do WebSphere Liberty em controllers do Spring MVC sem mudar nada para quem chama. Traz a camada de compatibilidade do Kraken, que repete as regras do motor antigo para escolher rota, ler parâmetro, ler corpo, responder erro e escrever cabeçalho. É o caminho padrão da migração. Use ao portar classe com @Path, filtro, ExceptionMapper, ParamConverter ou @BeanParam, ao decidir D01 e D02, ou quando a comparação mostra status, Allow, Location, Content-Type ou parâmetro diferente.
+description: Reescreve rotas JAX-RS do WebSphere Liberty em controllers do Spring MVC sem mudar nada para quem chama. Traz a camada de compatibilidade do Kraken, que repete as regras do motor antigo para escolher rota, ler parâmetro, ler corpo, responder erro e escrever cabeçalho. É o caminho padrão da migração. Use ao portar classe com @Path, filtro, servlet, web.xml, ExceptionMapper, ParamConverter ou @BeanParam, ao decidir D01 e D02, ou quando a comparação mostra status, Allow, Location, Content-Type ou parâmetro diferente.
 ---
 
 # Rotas no Spring MVC
@@ -48,7 +48,7 @@ O Spring escolhe a rota, lê parâmetro vazio, trata erro e escreve cabeçalho c
 | `throw new WebApplicationException(resposta)` | `throw new RespostaPronta(resposta)`, da camada |
 | `throw new NotFoundException()` e outras filhas | `throw new RespostaPronta(404).daClasse("NotFoundException")` |
 | Método que devolve `null` ou `void` | Igual: a camada responde 204 |
-| `ExceptionMapper`, filtros do JAX-RS | [references/filtros-e-erros.md](references/filtros-e-erros.md) |
+| `ExceptionMapper`, filtros e interceptadores do JAX-RS | [references/filtros-e-erros.md](references/filtros-e-erros.md) |
 | `Filter`, `HttpServlet`, `web.xml`, `src/main/webapp` | [references/servlets.md](references/servlets.md) |
 | Sub-recurso, assíncrono, `multipart`, `StreamingOutput`, cookie, `@Context` | [references/casos-especiais.md](references/casos-especiais.md) |
 

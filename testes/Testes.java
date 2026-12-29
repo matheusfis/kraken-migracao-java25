@@ -3335,6 +3335,16 @@ public class Testes {
             }
         }
         certo("pacote: os codigos do inventario e da tabela sao os mesmos", !noInventario.isEmpty() && noInventario.equals(naTabela), "so no inventario: " + menos(noInventario, naTabela) + "; so na tabela: " + menos(naTabela, noInventario));
+        // a documentacao diz quantos pontos existem e quantos o inventario procura no codigo
+        Set<String> procurados = new TreeSet<>();
+        Matcher usado = Pattern.compile("\"([A-H]\\d{1,2})\"").matcher(inv);
+        while (usado.find()) {
+            procurados.add(usado.group(1));
+        }
+        procurados.retainAll(noInventario);
+        String frase = "lista " + noInventario.size() + " pontos";
+        String arquitetura = Files.readString(Path.of("docs/arquitetura.md"));
+        certo("pacote: docs/arquitetura.md traz as duas contagens da tabela", arquitetura.contains(frase) && arquitetura.matches("(?s).*procura no c.digo os " + procurados.size() + " .*"), frase + " e procura " + procurados.size());
     }
 
     static Set<String> menos(Set<String> a, Set<String> b) {
