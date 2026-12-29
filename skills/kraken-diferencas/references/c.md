@@ -133,15 +133,16 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Quem resolve no CXF:** nada a fazer
 - **Situação:** Testado. Fonte: Medição própria
 
-## C13 Número vazio no corpo, como `"prazo":""`
+## C13 Campo vazio, ou número, enum e booleano em texto
 
-- **Procure:** DTO com número, em WAR sem Jackson próprio.
-- **Serviço antigo:** 500 sem corpo com o JSON do Liberty. 400 com o Jackson do WAR, quando a validação recusa.
-- **Spring MVC, sem ajuste:** 400.
+- **Procure:** DTO de entrada com número, `boolean`, `char` ou enum.
+- **Serviço antigo:** Depende da versão do Jackson. `"prazo":""` em `int`: 500 com o JSON do Liberty, e zero com o Jackson 1.9 ou mais novo. `"TRUE"`, `"null"` e `"1"` em enum também dependem da versão.
+- **Spring MVC, sem ajuste:** Uma regra só, a do Jackson 3: `"prazo":""` em `int` dá 400, e em `Integer` vira nulo.
 - **Apache CXF, sem ajuste:** Não medido.
-- **Ajuste medido:** Sem ajuste. Nos dois casos a chamada falha.
-- **Quem resolve no MVC (D03):** nada a fazer: a chamada falha nos dois, e o status vira um desvio para a pessoa aceitar
-- **Situação:** Testado. Fonte: Medição própria
+- **Ajuste medido:** `compatibilidade.json` com a versão antiga: a camada aceita e recusa como ela. Medido contra 25 versões do Jackson, da 1.6.2 à 2.20.1.
+- **Quem resolve no MVC (D03):** `compatibilidade.json` com a versão que está em `propriedadeDoJson`, no inventário
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: [Jackson, notas de versão](https://raw.githubusercontent.com/FasterXML/jackson-databind/3.x/release-notes/VERSION)
 
 ## C14 Upload sem `boundary`
 
@@ -206,3 +207,25 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Quem resolve no MVC (D04):** a camada obedece à codificação escrita no documento, como antes
 - **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
 - **Situação:** Testado. Fonte: Medição própria
+
+## C20 Formulário em `PUT`, `PATCH` ou `DELETE`
+
+- **Procure:** Rota desses verbos com corpo. Conta também quem manda `Content-Type: application/x-www-form-urlencoded` para uma rota que não pede formulário.
+- **Serviço antigo:** O corpo chega inteiro na rota. Em rota que recebe mapa, sem o tipo de formulário: 415.
+- **Spring MVC, sem ajuste:** O Spring Boot lê o corpo antes da rota, que recebe vazio e responde 200.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** `spring.mvc.formcontent.filter.enabled=false`, já na base, e a camada. De 3.456 chamadas, sobram 24, que são a página de erro da F7.
+- **Quem resolve no MVC (D02):** `spring.mvc.formcontent.filter.enabled=false`, já na base; a camada entrega o corpo inteiro
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: [Spring Boot, propriedades](https://docs.spring.io/spring-boot/appendix/application-properties/index.html)
+
+## C21 Data em texto no corpo do pedido
+
+- **Procure:** DTO de entrada com `Date`, `Calendar`, `java.sql.Date` ou `java.sql.Timestamp`.
+- **Serviço antigo:** Depende da versão do Jackson. Até a 2.8: aceita `2026-1-5`, ignora o que sobra no fim do texto, recusa hora sem segundos e lê `.123456` como 123.456 milésimos. O JSON do Liberty só lê `Timestamp` como `2026-01-05 10:00:00`.
+- **Spring MVC, sem ajuste:** Uma regra só, a do Jackson 3: recusa `2026-1-5` e sobra no fim, aceita hora sem segundos.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** `compatibilidade.json` com a versão antiga: a camada lê como ela. Medido contra 25 versões do Jackson.
+- **Quem resolve no MVC (D03):** `compatibilidade.json` com a versão que está em `propriedadeDoJson`, no inventário
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: [Jackson, notas de versão](https://raw.githubusercontent.com/FasterXML/jackson-databind/3.x/release-notes/VERSION)

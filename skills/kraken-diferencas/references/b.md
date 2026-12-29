@@ -38,7 +38,7 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 ## B4 Ordem dos campos
 
 - **Procure:** Consumidor que compara o texto, calcula assinatura do corpo ou lê por posição.
-- **Serviço antigo:** Com o Jackson do WAR, a ordem de declaração na classe. Com o JSON do Liberty, a ordem mudou entre reinícios do mesmo servidor: 2 ordens em 4 inícios.
+- **Serviço antigo:** Com o Jackson do WAR, a ordem de declaração na classe. Com o JSON do Liberty no OpenJDK 8, a ordem mudou entre reinícios do mesmo servidor: 2 ordens em 4 inícios. No Java da IBM, saiu na ordem de declaração.
 - **Spring MVC, sem ajuste:** Ordem alfabética.
 - **Apache CXF, sem ajuste:** Ordem de declaração na classe.
 - **Ajuste medido:** `JsonComoAntes` volta à ordem de declaração, com `configureForJackson2()`.
@@ -52,19 +52,19 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Serviço antigo:** Com o Jackson do Liberty, campo nulo não aparece, mas nulo dentro de `Map` aparece. Com o Jackson do WAR, os dois aparecem.
 - **Spring MVC, sem ajuste:** Os dois aparecem.
 - **Apache CXF, sem ajuste:** Os dois aparecem.
-- **Ajuste medido:** Com o JSON do Liberty: `compatibilidade.json=liberty`. Sem a camada, omitir nulo só em campo de classe: `changeDefaultPropertyInclusion(i -> i.withValueInclusion(NON_NULL))`.
-- **Quem resolve no MVC (D03):** `compatibilidade.json=liberty` se o JSON vinha do servidor; sem essa linha se vinha do WAR
+- **Ajuste medido:** `compatibilidade.json=liberty`, ou a versão do Jackson que vinha no WAR: a camada faz como ele. Sem a camada, omitir nulo só em campo de classe: `changeDefaultPropertyInclusion(i -> i.withValueInclusion(NON_NULL))`.
+- **Quem resolve no MVC (D03):** `compatibilidade.json=liberty` se o JSON vinha do servidor, ou a versão do Jackson que vinha no WAR
 - **Quem resolve no CXF:** nulos ligados ou desligados na configuração de JSON
 - **Situação:** Testado. Fonte: Medição própria
 
 ## B6 `Optional` e `java.sql.Date`
 
 - **Procure:** Campos desses tipos no DTO.
-- **Serviço antigo:** `Optional`: `{"present":true}`. `java.sql.Date`: número com Jackson 2, `"2026-12-24"` com Jackson 1.
+- **Serviço antigo:** `Optional`: `{"present":true}`. `java.sql.Date`: `"2026-12-24"` até o Jackson 2.8. Da 2.9 em diante, número, ou texto quando as datas saem em texto.
 - **Spring MVC, sem ajuste:** `Optional`: o valor de dentro. `java.sql.Date`: `"2026-12-24T17:11:46.000Z"`.
 - **Apache CXF, sem ajuste:** Não medido.
-- **Ajuste medido:** Para a data, B1. Para `Optional`, serializador próprio (não testado).
-- **Quem resolve no MVC (D03):** ninguém sozinho: olhe o código do serviço e escreva a decisão
+- **Ajuste medido:** Para a data, `compatibilidade.json` com a versão antiga. Para `Optional`, serializador próprio (não testado).
+- **Quem resolve no MVC (D03):** `compatibilidade.json` com a versão que está em `propriedadeDoJson`, no inventário
 - **Situação:** Testado em parte. Fonte: [JSTEP-2](https://github.com/FasterXML/jackson-future-ideas/wiki/JSTEP-2)
 
 ## B7 `Locale` em DTO
@@ -88,3 +88,14 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Quem resolve no MVC (D03):** cada opção do `ObjectMapper` antigo em um `JsonMapperBuilderCustomizer`, com a tabela do `references/jackson-3.md` da skill kraken-json
 - **Quem resolve no CXF:** o mesmo mapper no provider de JSON do CXF, com o pacote `jakarta`
 - **Situação:** Testado. Fonte: Medição própria
+
+## B9 Data escrita em texto no JSON
+
+- **Procure:** `ObjectMapper` com `WRITE_DATES_AS_TIMESTAMPS` desligado, ou `@JsonFormat` em `Date`, `Calendar` ou `Timestamp`.
+- **Serviço antigo:** `2026-01-05T10:00:00.000+0000` até o Jackson 2.10, e `...+00:00` da 2.11 em diante.
+- **Spring MVC, sem ajuste:** `2026-01-05T10:00:00.000Z`.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** `compatibilidade.json` com a versão antiga: a camada escreve o fuso como ela. Medido contra 25 versões do Jackson, da 1.6.2 à 2.20.1.
+- **Quem resolve no MVC (D03):** `compatibilidade.json` com a versão que está em `propriedadeDoJson`, no inventário
+- **Quem resolve no CXF:** configuração de JSON da skill kraken-rotas-cxf
+- **Situação:** Testado. Fonte: [Jackson, notas de versão](https://raw.githubusercontent.com/FasterXML/jackson-databind/3.x/release-notes/VERSION)

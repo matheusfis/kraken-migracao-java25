@@ -37,12 +37,13 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 
 ## F4 `Location` atrás de proxy
 
-- **Procure:** Serviço que roda em Kubernetes ou OpenShift, atrás de um proxy que manda `X-Forwarded-Proto`.
-- **Serviço antigo:** Ignora o proxy: `http://servidor:porta/...`.
-- **Spring MVC, sem ajuste:** O Spring Boot percebe a plataforma e passa a usar `https` e o nome externo. Só aparece no ambiente, nunca na máquina do desenvolvedor.
+- **Procure:** Serviço atrás de um proxy que manda `X-Forwarded-Proto`.
+- **Serviço antigo:** Obedece só ao `X-Forwarded-Proto`: o endereço sai com `https` e com o nome e a porta do `Host`. Sem porta no `Host`, sai `https://nome:80/`.
+- **Spring MVC, sem ajuste:** O Spring Boot percebe a plataforma e passa a usar também o nome e a porta que o proxy manda. Só aparece no ambiente, nunca na máquina do desenvolvedor.
 - **Apache CXF, sem ajuste:** O mesmo.
-- **Ajuste medido:** `server.request.header.forwarded.strategy=none`. O nome mudou no Boot 4.2: antes era `server.forward-headers-strategy`.
-- **Quem resolve no MVC (D09):** `server.request.header.forwarded.strategy=none`, já na base
+- **Ajuste medido:** `server.request.header.forwarded.strategy=none`, e a camada obedece ao `X-Forwarded-Proto`. O nome da propriedade mudou no Boot 4.2: antes era `server.forward-headers-strategy`.
+- **Quem resolve no MVC (D09):** `server.request.header.forwarded.strategy=none`, já na base; a camada obedece ao `X-Forwarded-Proto`
+- **Quem resolve no CXF:** PREENCHER: a propriedade resolve o nome e a porta; o `https` precisa ser conferido com o caso
 - **Situação:** Testado. Fonte: [Boot, proxy](https://docs.spring.io/spring-boot/how-to/webserver.html)
 
 ## F5 Resposta em `text/plain`
@@ -379,10 +380,10 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 ## F36 Servidor que aparece no `Location`
 
 - **Procure:** `Response.created`, `UriInfo` e `Link` em qualquer rota.
-- **Serviço antigo:** O nome e a porta do **primeiro** pedido depois que o serviço subiu, para todo consumidor, até reiniciar.
-- **Spring MVC, sem ajuste:** O nome que cada consumidor chamou.
+- **Serviço antigo:** O protocolo, o nome e a porta do **primeiro** pedido depois que o serviço subiu, para todo consumidor, até reiniciar.
+- **Spring MVC, sem ajuste:** O que cada consumidor chamou.
 - **Apache CXF, sem ajuste:** Não medido.
-- **Ajuste medido:** Sem ajuste. Na máquina de teste os dois são iguais: ver em produção qual nome aparece hoje e quem o usa.
+- **Ajuste medido:** Sem ajuste, de propósito: a camada monta o endereço com o pedido de cada um. Na máquina de teste os dois são iguais. Ver em produção qual nome aparece hoje e quem o usa.
 - **Quem resolve no MVC (D02):** nada a fazer: o endereço passa a trazer o nome que o consumidor chamou. Escrever em `duvidas.md` a pergunta: qual nome aparece no `Location` em produção?
 - **Quem resolve no CXF:** nada a fazer
 - **Situação:** Testado. Fonte: Medição própria
@@ -418,3 +419,79 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Quem resolve no MVC (D02):** trocar por `CondicaoDoPedido.conferir`, da camada
 - **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
 - **Situação:** Testado. Fonte: Medição própria
+
+## F40 Erro mandado com `sendError`
+
+- **Procure:** `sendError(` em filtro, servlet ou rota.
+- **Serviço antigo:** Corpo com o texto: `Error 401: Token inválido` e uma quebra de linha, em `text/html;charset=ISO-8859-1`. Sem texto: `Error 403: SRVE0295E: Error reported: 403`.
+- **Spring MVC, sem ajuste:** JSON de erro do Spring Boot, com `timestamp` e sem o texto.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** A camada escreve o mesmo corpo: 85 de 85 chamadas iguais.
+- **Quem resolve no MVC (D04):** a camada escreve o mesmo corpo
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria
+
+## F41 Página de erro do `web.xml`
+
+- **Procure:** `<error-page>` no `web.xml`.
+- **Serviço antigo:** Vale para `sendError`, para exceção que ninguém tratou e para arquivo que não existe. Não vale para resposta de rota JAX-RS.
+- **Spring MVC, sem ajuste:** O `web.xml` não é lido: sai o erro do Spring Boot.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** `ErrorPageRegistrar` com as mesmas páginas, e a camada: 34 de 51 chamadas iguais. Sobram o `Content-Length`, a página que mostra a exceção e a página chamada depois de um `PUT`.
+- **Quem resolve no MVC (D04):** `ErrorPageRegistrar` com as mesmas páginas, que ficam em `src/main/resources/webapp`
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria
+
+## F42 Redirecionamento com `sendRedirect`
+
+- **Procure:** `sendRedirect(` em filtro, servlet ou rota.
+- **Serviço antigo:** 302 com endereço completo: `Location: http://servidor:9080/app/entrar`. Espaço e acento vão sem codificar.
+- **Spring MVC, sem ajuste:** 302 com o texto como está no código: `Location: /app/entrar`.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** A camada completa o endereço como antes.
+- **Quem resolve no MVC (D02):** a camada completa o endereço
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria
+
+## F43 Tipo e charset escritos fora da rota
+
+- **Procure:** `setContentType`, `setCharacterEncoding`, `getWriter` e `getOutputStream().print` do `HttpServletResponse`.
+- **Serviço antigo:** Sem charset, escreve em ISO-8859-1, e só põe o charset no cabeçalho quando o tipo começa com `text`.
+- **Spring MVC, sem ajuste:** Põe o charset no cabeçalho de qualquer tipo: `application/json;charset=ISO-8859-1`.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** A camada escreve como antes. De 192 combinações, 134 mudavam e 32 ainda mudam, quase todas por um espaço depois do `;`.
+- **Quem resolve no MVC (D02):** a camada escreve o tipo e o charset como antes
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria
+
+## F44 Cookie gravado com `addCookie`
+
+- **Procure:** `addCookie(` em filtro, servlet ou rota.
+- **Serviço antigo:** `a=b; Expires=...; Path=/; Secure; HttpOnly`, sem `Max-Age`. Aceita valor com espaço, vírgula ou JSON, e domínio com ponto no começo.
+- **Spring MVC, sem ajuste:** Com `Max-Age` e em outra ordem. O valor com espaço, vírgula ou JSON e o domínio com ponto dão erro 500.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** A camada escreve como antes: 26 de 35 formatos iguais.
+- **Quem resolve no MVC (D02):** a camada escreve o cookie como antes
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria
+
+## F45 Rota que recebe `HttpServletResponse`
+
+- **Procure:** `@Context HttpServletResponse` em rota, em campo ou em classe de apoio.
+- **Serviço antigo:** Se a rota escreve no `getOutputStream()`, a resposta é o que ela escreveu, com status 200. O valor devolvido e a exceção tratada são ignorados. `getWriter()` dá 500.
+- **Spring MVC, sem ajuste:** O valor devolvido se junta ao que foi escrito, e o status e o tipo postos pela rota passam a valer.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** Receber `HttpServletResponse` como parâmetro do método: a camada segue a regra antiga.
+- **Quem resolve no MVC (D02):** receber `HttpServletResponse` como parâmetro do método; a camada segue a regra antiga
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria
+
+## F46 Sessão HTTP
+
+- **Procure:** `getSession()` e `<session-config>` no `web.xml`.
+- **Serviço antigo:** Cookie `JSESSIONID` com `Path=/`. A sessão dura o `session-timeout` do `web.xml`, ou 30 minutos.
+- **Spring MVC, sem ajuste:** `Path` é o endereço base do serviço. O `web.xml` não é lido: são sempre 30 minutos. `encodeURL` escreve `;jsessionid=` no endereço.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** `server.servlet.session.cookie.path=/`, `server.servlet.session.timeout=5m` e `server.servlet.session.tracking-modes=cookie`.
+- **Quem resolve no MVC (D09):** `server.servlet.session.cookie.path=/`, `server.servlet.session.tracking-modes=cookie` e, se o `web.xml` diz o tempo, `server.servlet.session.timeout`
+- **Situação:** Testado. Fonte: [Spring Boot, propriedades](https://docs.spring.io/spring-boot/appendix/application-properties/index.html)

@@ -27,10 +27,11 @@ Uma linha para cada código de `diferencas.md`. O `fontes/Tabela.java` junta as 
 | B2 | D03 | a camada escreve a data como objeto; se o serviço registrava o `JavaTimeModule`, `compatibilidade.modulo-de-datas=true` | configuração de JSON da skill kraken-rotas-cxf | casos `*-ok` das rotas com esse campo |
 | B3 | D03 | a camada usa o nome da constante | nada a fazer | casos `*-ok` das rotas com esse campo |
 | B4 | D03 | a camada mantém a ordem de declaração | nada a fazer | casos `*-ok`, com `--estrito` |
-| B5 | D03 | `compatibilidade.json=liberty` se o JSON vinha do servidor; sem essa linha se vinha do WAR | nulos ligados ou desligados na configuração de JSON | PREENCHER: caso com um campo nulo na resposta |
-| B6 | D03 | | | PREENCHER: caso com esse campo na resposta |
+| B5 | D03 | `compatibilidade.json=liberty` se o JSON vinha do servidor, ou a versão do Jackson que vinha no WAR | nulos ligados ou desligados na configuração de JSON | PREENCHER: caso com um campo nulo na resposta |
+| B6 | D03 | `compatibilidade.json` com a versão que está em `propriedadeDoJson`, no inventário |  | PREENCHER: caso com esse campo na resposta |
 | B7 | D03 | a camada escreve `pt_BR`; com o JSON do servidor, trocar o campo por um tipo próprio | configuração de JSON da skill kraken-rotas-cxf | casos `*-ok` das rotas com esse campo |
 | B8 | D03 | cada opção do `ObjectMapper` antigo em um `JsonMapperBuilderCustomizer`, com a tabela do `references/jackson-3.md` da skill kraken-json | o mesmo mapper no provider de JSON do CXF, com o pacote `jakarta` | casos `*-ok` de todas as rotas com corpo |
+| B9 | D03 | `compatibilidade.json` com a versão que está em `propriedadeDoJson`, no inventário | configuração de JSON da skill kraken-rotas-cxf | casos `*-ok` das rotas com esse campo |
 | C1 | D03 | a camada recusa o campo desconhecido com o status antigo | nada a fazer | `*-v-campo-desconhecido` |
 | C2 | D04 | a camada entrega o erro ao tratador do serviço, como antes; sem tratador, sai o status antigo sem corpo | nada a fazer | `*-v-json-quebrado`, `*-v-tipo-*` |
 | C3 | D03 | a camada aceita nulo em primitivo | nada a fazer | `*-v-nulo-*` |
@@ -43,13 +44,15 @@ Uma linha para cada código de `diferencas.md`. O `fontes/Tabela.java` junta as 
 | C10 | D02 | a camada trata o tipo malformado como JSON | nada a fazer | `*-v-tipo-malformado` |
 | C11 | D02 | a camada entrega texto vazio | nada a fazer | `*-v-corpo-vazio` |
 | C12 | D04 | a camada responde 400 em texto, como antes | nada a fazer | PREENCHER: caso com XML quebrado |
-| C13 | D03 | nada a fazer: a chamada falha nos dois, e o status vira um desvio para a pessoa aceitar | o mesmo | PREENCHER: caso com um número vazio no corpo |
+| C13 | D03 | `compatibilidade.json` com a versão que está em `propriedadeDoJson`, no inventário | PREENCHER: conferir com o caso, porque não foi medido neste caminho | `*-v-lido-*` |
 | C14 | D02 | nada a fazer: o pedido está fora da norma, e a mudança vira um desvio para a pessoa aceitar | nada a fazer | nenhum, a não ser que o log de acesso mostre upload sem `boundary` |
 | C15 | D02 | `subRecurso = true` no `@ContratoLegado` do controller da classe filha, e uma dúvida para a pessoa: hoje o consumidor recebe 204 sem nada ter sido feito | nada a fazer | `*-v-json-quebrado` da rota |
 | C16 | D02 | limites do multipart no `application.properties`, já na base; se o `server.xml` ou o código tinham um limite, o mesmo número | `server.tomcat.max-part-count` e `max-part-header-size` altos, já na base | `*-v-upload-grande`, `GERAL-v-muitas-partes`, `GERAL-v-nome-longo` |
 | C17 | D02 | `server.tomcat.max-swallow-size=-1`, já na base | o mesmo | não se prova na comparação |
 | C18 | D02 | `server.tomcat.max-parameter-count=10000`, já na base | o mesmo | `GERAL-v-muitos-parametros` |
 | C19 | D04 | a camada obedece à codificação escrita no documento, como antes | PREENCHER: conferir com o caso, porque não foi medido neste caminho | `*-v-xml-iso` |
+| C20 | D02 | `spring.mvc.formcontent.filter.enabled=false`, já na base; a camada entrega o corpo inteiro | PREENCHER: conferir com o caso, porque não foi medido neste caminho | `*-v-tipo-form` |
+| C21 | D03 | `compatibilidade.json` com a versão que está em `propriedadeDoJson`, no inventário | PREENCHER: conferir com o caso, porque não foi medido neste caminho | `*-v-lido-*` |
 | D1 | D02 | a camada não obriga parâmetro e aplica o padrão antigo | nada a fazer | `*-v-sem-*` |
 | D2 | D02 | a camada devolve o status antigo para valor que não converte | nada a fazer | `*-v-invalido-*` |
 | D3 | D02 | a camada lê número vazio como antes | nada a fazer | `*-v-vazio-*` |
@@ -88,10 +91,18 @@ Uma linha para cada código de `diferencas.md`. O `fontes/Tabela.java` junta as 
 | E21 | D02 | a camada configura o Tomcat | configuração do Tomcat da skill kraken-rotas-cxf | PREENCHER: caso com `%E7` no endereço, se alguém manda |
 | E22 | D02 | não levar a classe: o inventário mostra quais são | o mesmo | PREENCHER: chamada à rota fora da lista, que hoje dá 404, e caso com o erro que o tratador fora da lista pegaria |
 | E23 | D06 | | | PREENCHER: chamada à rota da biblioteca, caso com o cabeçalho que o filtro dela põe e caso com o erro que o tratador dela pega |
+| E24 | D08 | a camada entrega `getServletPath` e `getPathInfo` como antes | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: caso com um caminho que o filtro libera e caso com um que ele barra |
+| E25 | D08 | a camada responde 404 como antes | PREENCHER: conferir com o caso, porque não foi medido neste caminho | não se prova na comparação, a não ser com um caso escrito à mão |
+| E26 | D08 | a camada lê os cookies como antes | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: caso com o cookie como o consumidor manda hoje |
+| E27 | D02 | copiar os arquivos, menos `WEB-INF` e `META-INF`, para `src/main/resources/webapp`: a camada entrega como antes | PREENCHER: conferir com o caso, porque não foi medido neste caminho | `GERAL-v-arquivo-*` |
+| E28 | D09 | `server.servlet.context-parameters.NOME` para o parâmetro; arquivo lido do classpath | o mesmo | casos `*-ok` das rotas que usam o valor ou o arquivo |
+| E29 | D02 | nada a fazer: a chamada falha nos dois | o mesmo | não se prova, a não ser que alguém chame esse verbo |
+| E30 | D08 | `spring.servlet.encoding.enabled=false`, já na base; a camada lê os parâmetros como antes | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: caso com acento no parâmetro que o código lê, e caso com o parâmetro sem `=` |
+| E31 | D09 | a camada obedece aos mesmos cabeçalhos, menos ao `$WSRU` | PREENCHER: conferir com o caso, porque não foi medido neste caminho | `*-v-proxy`, `GERAL-v-proxy` |
 | F1 | D02 | a camada responde 204 | nada a fazer | PREENCHER: caso que faz o método devolver nulo |
 | F2 | D02 | a camada responde 204 | nada a fazer | casos `*-ok` da rota |
 | F3 | D02 | a camada completa o endereço do `Location` | nada a fazer | casos `*-ok` da rota |
-| F4 | D09 | `server.request.header.forwarded.strategy=none`, já na base | o mesmo | `*-v-proxy`, `GERAL-v-proxy` |
+| F4 | D09 | `server.request.header.forwarded.strategy=none`, já na base; a camada obedece ao `X-Forwarded-Proto` | PREENCHER: a propriedade resolve o nome e a porta; o `https` precisa ser conferido com o caso | `*-v-proxy`, `GERAL-v-proxy` |
 | F5 | D02 | a camada não acrescenta charset | nada a fazer | casos `*-ok` da rota |
 | F6 | D04 | a camada entrega o erro ao tratador do serviço, como antes; sem tratador, responde sem corpo | nada a fazer | `GERAL-v-rota-inexistente`, `GERAL-v-metodo-errado`, `*-v-accept-xml`, `*-v-tipo-texto` |
 | F7 | D04 | status 500 sem corpo; a página de erro do servidor antigo vira um desvio para a pessoa aceitar | o mesmo | PREENCHER: caso que provoca o erro |
@@ -127,8 +138,15 @@ Uma linha para cada código de `diferencas.md`. O `fontes/Tabela.java` junta as 
 | F37 | D02 | `EnderecoDoPedido`, da camada, no lugar do `UriInfo`; nos outros cabeçalhos, o texto copiado da gravação | nada a fazer | casos `*-ok` das rotas com esses cabeçalhos |
 | F38 | D02 | `server.tomcat.max-http-response-header-size=64KB`, já na base | o mesmo | não se prova na comparação, a não ser em rota que devolve a consulta no `Link` |
 | F39 | D02 | trocar por `CondicaoDoPedido.conferir`, da camada | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: casos com `If-Match` e com `If-None-Match`, iguais e diferentes do valor de agora |
-| G1 | D10 | `FormatosComoAntes.moeda()`, da skill kraken-java25 | o mesmo | PREENCHER: caso com valor em reais na resposta |
-| G2 | D10 | `FormatosComoAntes`, da skill kraken-java25 | o mesmo | PREENCHER: caso com essa data na resposta |
+| F40 | D04 | a camada escreve o mesmo corpo | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: caso que o filtro ou o servlet barra |
+| F41 | D04 | `ErrorPageRegistrar` com as mesmas páginas, que ficam em `src/main/resources/webapp` | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: caso que provoca cada página |
+| F42 | D02 | a camada completa o endereço | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: caso que provoca o redirecionamento |
+| F43 | D02 | a camada escreve o tipo e o charset como antes | PREENCHER: conferir com o caso, porque não foi medido neste caminho | casos `*-ok` do servlet e caso que o filtro responde |
+| F44 | D02 | a camada escreve o cookie como antes | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: caso que grava o cookie |
+| F45 | D02 | receber `HttpServletResponse` como parâmetro do método; a camada segue a regra antiga | PREENCHER: conferir com o caso, porque não foi medido neste caminho | casos `*-ok` da rota e caso com o erro que ela trata |
+| F46 | D09 | `server.servlet.session.cookie.path=/`, `server.servlet.session.tracking-modes=cookie` e, se o `web.xml` diz o tempo, `server.servlet.session.timeout` | o mesmo | PREENCHER: caso que cria a sessão |
+| G1 | D10 | `FormatosComoAntes.moeda(idioma)`, da skill kraken-java25 | o mesmo | PREENCHER: caso com valor em reais na resposta |
+| G2 | D10 | `FormatosComoAntes`, da skill kraken-java25, com o método que tem o nome da chamada antiga | o mesmo | PREENCHER: caso com essa data na resposta |
 | G3 | D10 | charset escrito no código, igual ao do Ambiente da gravação | o mesmo | PREENCHER: caso com acento |
 | G4 | D10 | nada a fazer para valor de dinheiro comum; valor acima de 10 milhões pede um caso | o mesmo | PREENCHER: caso com o maior valor que o serviço devolve |
 | G5 | D10 | `StrictMath` no lugar de `Math`, e o mesmo arredondamento | o mesmo | PREENCHER: caso com a conta e o valor gravado |
@@ -140,6 +158,16 @@ Uma linha para cada código de `diferencas.md`. O `fontes/Tabela.java` junta as 
 | G11 | D09 | `jvm.options` revisto com a skill kraken-operacao | o mesmo | o serviço sobe com as opções novas |
 | G12 | D10 | `FormatosComoAntes.dataComoToString()`, da skill kraken-java25 | o mesmo | PREENCHER: caso com esse texto na resposta |
 | G13 | D10 | | | fora do contrato: a versão do Java 8 em Ambiente da gravação e o log de TLS do balanceador |
+| G14 | D10 | opção `-XX:-ShowCodeDetailsInExceptionMessages`, da skill kraken-operacao; nos outros erros, o texto da gravação no tratador | o mesmo | PREENCHER: caso que provoca cada erro cujo texto vai na resposta |
+| G15 | D10 | a troca está na skill kraken-java25, código G15 | o mesmo | PREENCHER: caso com palavra acentuada no campo que a expressão olha |
+| G16 | D10 | `FormatosComoAntes.numero`, da skill kraken-java25 | o mesmo | PREENCHER: caso em que a conta divide por zero, se existe |
+| G17 | D10 | se a gravação mostra o erro, conferir o texto antes de ler | o mesmo | PREENCHER: caso com a data em um formato que hoje dá erro |
+| G18 | D07 | escrever o cabeçalho `Accept` antigo na chamada | o mesmo | comparação com o espião, que mostra o pedido que sai |
+| G19 | D10 | escrever no código o tipo que a gravação mostra | o mesmo | PREENCHER: caso com um arquivo de cada extensão que a rota devolve |
+| G20 | D10 | propriedade `{http://xml.apache.org/xslt}indent-amount` com `0`; no Java da IBM, tirar também a quebra depois da declaração e a do fim | o mesmo | PREENCHER: caso que mostra o XML, ou o pedido que sai para o outro sistema |
+| G21 | D10 | lista fixa das chaves, na ordem da gravação | o mesmo | casos `*-ok` da rota que devolve a lista |
+| G22 | D10 | opção `-Djava.util.PropertyResourceBundle.encoding=ISO-8859-1`, se a gravação mostra o texto torto | o mesmo | PREENCHER: caso que devolve uma mensagem com acento |
+| G23 | D10 | `documento.setXmlStandalone(true)` antes do `transform`, ou `writeStartDocument("UTF-8", "1.0")` | o mesmo | PREENCHER: caso que mostra o XML, ou o pedido que sai para o outro sistema |
 | H1 | D05 | | | rodada de chamadas ao mesmo tempo |
 | H2 | D05 | | | rodada de chamadas ao mesmo tempo |
 | H3 | D05 | trava com `ReentrantLock` nos métodos que mudam estado | o mesmo | rodada de chamadas ao mesmo tempo; PREENCHER: caso de regra que conta ou numera |

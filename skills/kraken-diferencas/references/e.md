@@ -246,3 +246,89 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Ajuste medido:** Decidir com o dono da biblioteca. Se não houver versão para o Spring, levar a classe para o serviço.
 - **Quem resolve no MVC (D06):** ninguém sozinho: olhe o código do serviço e escreva a decisão
 - **Situação:** Testado. Fonte: [JAX-RS, 2.3.2](https://jakarta.ee/specifications/restful-ws/4.0/jakarta-restful-ws-spec-4.0)
+
+## E24 Caminho lido por filtro ou servlet
+
+- **Procure:** `getServletPath()`, `getPathInfo()` ou `getPathTranslated()` em filtro, servlet ou rota.
+- **Serviço antigo:** Dentro das rotas, `getServletPath()` é o começo, `/api`, e `getPathInfo()` é o resto, `/itens/7`.
+- **Spring MVC, sem ajuste:** `getServletPath()` é o caminho todo e `getPathInfo()` é nulo. O filtro de senha que olha o `getPathInfo()` dá erro 500 em toda chamada ou deixa passar a rota protegida.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** A camada entrega os valores antigos a filtros, servlets e rotas.
+- **Quem resolve no MVC (D08):** a camada entrega `getServletPath` e `getPathInfo` como antes
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria
+
+## E25 Começo do endereço escrito de outro jeito
+
+- **Procure:** Nada a procurar: vale para todos. É o `/api` com `;x=1`, com letra codificada (`/%61pi`) ou com a barra codificada (`/api%2F`).
+- **Serviço antigo:** 404 nos três. `/api/;x/itens/7` responde 200.
+- **Spring MVC, sem ajuste:** 200 nos dois primeiros, 400 no terceiro, e 404 em `/api/;x/itens/7`.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** A camada responde como antes. Importa quando um proxy barra a rota pelo texto do endereço: sem a camada, passa a existir um desvio.
+- **Quem resolve no MVC (D08):** a camada responde 404 como antes
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria
+
+## E26 Cookie lido por `getCookies()`
+
+- **Procure:** `getCookies()` em filtro, servlet ou rota.
+- **Serviço antigo:** Separa em `;` e em `,`. Tira as aspas do valor e aceita espaço, acento e JSON sem vírgula.
+- **Spring MVC, sem ajuste:** Separa só em `;`. Deixa as aspas no valor, e o cookie com espaço, vírgula ou JSON some.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** A camada lê como antes: 26 de 27 formatos iguais.
+- **Quem resolve no MVC (D08):** a camada lê os cookies como antes
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria
+
+## E27 Arquivo de `src/main/webapp`
+
+- **Procure:** Arquivo do WAR fora de `WEB-INF` e `META-INF`: contrato em JSON, página, imagem.
+- **Serviço antigo:** Responde 200 com o arquivo, para qualquer verbo. Ignora `Range` e `If-None-Match`.
+- **Spring MVC, sem ajuste:** 404: o jar do Spring Boot não leva essa pasta. Na pasta `static`, mudam o tipo, o cache e os verbos aceitos.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** Copiar para `src/main/resources/webapp`: a camada entrega como antes. De 105 chamadas, 14 ficaram diferentes, todas em resposta de erro.
+- **Quem resolve no MVC (D02):** copiar os arquivos, menos `WEB-INF` e `META-INF`, para `src/main/resources/webapp`: a camada entrega como antes
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria
+
+## E28 Recurso pedido ao servidor
+
+- **Procure:** `getInitParameter`, `getResourceAsStream` com barra no começo, `getRealPath` e `getMimeType` do `ServletContext`.
+- **Serviço antigo:** Lê o `context-param` do `web.xml` e os arquivos do WAR, com os de `WEB-INF`. `getRealPath` é nulo.
+- **Spring MVC, sem ajuste:** O parâmetro e o arquivo vêm nulos, e `getRealPath` aponta para uma pasta temporária.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** `server.servlet.context-parameters.NOME` para o parâmetro. Para o arquivo, ler do classpath, com o `getResourceAsStream` da classe.
+- **Quem resolve no MVC (D09):** `server.servlet.context-parameters.NOME` para o parâmetro; arquivo lido do classpath
+- **Situação:** Testado. Fonte: Medição própria
+
+## E29 Verbo que o servlet não trata
+
+- **Procure:** Classe que estende `HttpServlet`.
+- **Serviço antigo:** 405 sem `Allow`. `TRACE` dá 403, e `PATCH` dá 501.
+- **Spring MVC, sem ajuste:** 405 com `Allow`, também em `TRACE` e `PATCH`.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** Sem ajuste: a chamada já falha hoje.
+- **Quem resolve no MVC (D02):** nada a fazer: a chamada falha nos dois
+- **Situação:** Testado. Fonte: Medição própria
+
+## E30 Parâmetro e charset lidos fora da rota
+
+- **Procure:** `getParameter`, `getReader`, `getCharacterEncoding` e `setCharacterEncoding` do `HttpServletRequest`, em filtro, servlet ou rota.
+- **Serviço antigo:** Sem charset no pedido, lê a URL e o formulário em ISO-8859-1: `%C3%A7` vira duas letras. `?teste`, sem o `=`, devolve nulo. `%zz` dá 500.
+- **Spring MVC, sem ajuste:** Lê em UTF-8: uma letra só. `?teste` devolve texto vazio, e `%zz` dá 400.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** `spring.servlet.encoding.enabled=false`, já na base, e a camada. De 2.749 chamadas, sobram 46, todas malformadas.
+- **Quem resolve no MVC (D08):** `spring.servlet.encoding.enabled=false`, já na base; a camada lê os parâmetros como antes
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: [Spring Boot, propriedades](https://docs.spring.io/spring-boot/appendix/application-properties/index.html)
+
+## E31 Cabeçalhos do proxy
+
+- **Procure:** `isSecure`, `getScheme`, `getServerName`, `getServerPort`, `getRemoteAddr` e `getRemoteHost`. Também quem está atrás do plugin do WebSphere, que manda os cabeçalhos `$WS...`.
+- **Serviço antigo:** Obedece ao `X-Forwarded-Proto` e aos `$WSSC`, `$WSIS`, `$WSSN`, `$WSSP`, `$WSRA`, `$WSRH` e `$WSRU`, de qualquer cliente. Ignora `X-Forwarded-Host`, `-Port`, `-For` e `Forwarded`.
+- **Spring MVC, sem ajuste:** Com `strategy=none`, ignora todos. Com o padrão do Kubernetes, obedece aos `X-Forwarded-*` e ignora os `$WS...`.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** A camada obedece aos mesmos, menos ao `$WSRU`: com ele, qualquer um se passaria por outro usuário.
+- **Quem resolve no MVC (D09):** a camada obedece aos mesmos cabeçalhos, menos ao `$WSRU`
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria
