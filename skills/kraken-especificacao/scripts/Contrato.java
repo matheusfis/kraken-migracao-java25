@@ -379,7 +379,8 @@ public class Contrato {
         }
         Map<String, String> mudos = new LinkedHashMap<>();
         naoMostrados(op).forEach((id, texto) -> {
-            Dispensa d = ds.stream().filter(x -> x.erro == null && x.cobre(id)).findFirst().orElse(null);
+            // Aqui a dispensa vale so pelo nome inteiro: GERAL-v-* esconderia o CORS e o idioma sem ninguem ler o que ficou sem prova.
+            Dispensa d = ds.stream().filter(x -> x.erro == null && x.padrao.equals(id)).findFirst().orElse(null);
             if (d != null) {
                 d.usos++;
             } else {
@@ -402,7 +403,7 @@ public class Contrato {
             if (!mudos.isEmpty()) {
                 sb.append("\n## O que o c\u00f3digo l\u00ea ou escreve e nenhum caso mostra (specs/comportamento-geral/spec.md)\n\n"
                         + "Escreva \u00e0 m\u00e3o um caso em que cada item aparece, porque uma regra que nenhum caso mostra pode sumir na migra\u00e7\u00e3o sem ningu\u00e9m ver. "
-                        + "A Dispensa \u00e9 para o que o ambiente de teste n\u00e3o consegue produzir.\n\n");
+                        + "A Dispensa \u00e9 para o que o ambiente de teste n\u00e3o consegue produzir, e aqui ela leva o nome inteiro, sem *.\n\n");
                 mudos.forEach((id, texto) -> sb.append("<!-- ").append(texto).append(" -->\nDispensa: ").append(id).append(": PREENCHER\n"));
             }
             if (rascunho.toAbsolutePath().getParent() != null) {

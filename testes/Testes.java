@@ -88,6 +88,7 @@ public class Testes {
         grupos.put("rodada9", Testes::rodada9);
         grupos.put("rodada10", Testes::rodada10);
         grupos.put("rodada11", Testes::rodada11);
+        grupos.put("rodada12", Testes::rodada12);
         grupos.put("modulo", Testes::modulo);
         grupos.put("guarda", Testes::guarda);
         grupos.put("pacote", Testes::pacote);
@@ -153,13 +154,22 @@ public class Testes {
 
     /** A lista do Mudancas.java, que o fim exige. O codigo do projeto de teste nao muda, e ela sai sem ponto nenhum. */
     static void listarMudancas(Path p) throws Exception {
+        listarMudancas(p, "main");
+    }
+
+    static void listarMudancas(Path p, String antes) throws Exception {
+        Saida s = mudancas(p, antes);
+        certo("lista do que mudou: sem ponto nenhum", s.codigo() == 0, fim(s.texto()));
+    }
+
+    static Saida mudancas(Path p, String antes) throws Exception {
         ProcessBuilder b = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(), Path.of("skills/kraken-comparacao/scripts/Mudancas.java").toAbsolutePath().toString(),
-                "--antes", "HEAD", "--relatorio", MUDANCA + "/relatorios/mudancas.md").directory(p.toFile()).redirectErrorStream(true);
+                "--antes", antes, "--relatorio", MUDANCA + "/relatorios/mudancas.md").directory(p.toFile()).redirectErrorStream(true);
         b.environment().remove("JAVA_TOOL_OPTIONS");
         b.environment().remove("_JAVA_OPTIONS");
         Process x = b.start();
         String t = new String(x.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        certo("lista do que mudou: sem ponto nenhum", x.waitFor() == 0, fim(t));
+        return new Saida(x.waitFor(), t);
     }
 
     static void espera(String nome, Saida s, int codigo, String... trechos) {
@@ -2529,6 +2539,8 @@ public class Testes {
                 "FALTA O codigo escreve o cabecalho Access-Control-Allow-Origin", "FALTA O codigo responde 409", "FALTA Ha mensagens em outro idioma em src/main/resources/mensagens_en.properties, e nenhum caso manda Accept-Language: en");
         String rascunho = Files.readString(p.resolve(MUDANCA + "/relatorios/variacoes-sem-caso.md"));
         certo("conversa: escreve o rascunho da dispensa", rascunho.contains("Dispensa: GERAL-v-escreve-access-control-allow-origin: PREENCHER"), rascunho);
+        escrever(p.resolve(MUDANCA + "/specs/comportamento-geral/spec.md"), "# Geral\n\n## ADDED Requirements\n\n### Requirement: GERAL-01\n\nDispensa: GERAL-v-*: nao da para gravar no ambiente de teste\n");
+        espera("conversa: dispensa com * nao esconde o que o codigo le ou escreve", rodar(p, "Contrato", "sugerir", "--faltam"), 1, "(GERAL-v-le-origin)", "O codigo responde 409");
         escrever(p.resolve(MUDANCA + "/specs/comportamento-geral/spec.md"), "# Geral\n\n## ADDED Requirements\n\n### Requirement: GERAL-01\n\nDispensa: GERAL-v-status-409: so acontece com o banco travado, e o ambiente de teste nao trava\n");
         escrever(casos, caso.formatted("\"origin\": \"https://loja.exemplo\", \"Accept-Language\": \"en-US,pt;q=0.5\""));
         escrever(respostas.resolve("ROTA-001-ok.json"), "{\"status\": 200, \"cabecalhos\": {\"access-control-allow-origin\": [\"*\"]}, \"corpo\": []}");
@@ -2543,6 +2555,53 @@ public class Testes {
         escrever(inventario, Files.readString(inventario).replace("\"conversa\"", "\"outra\""));
         s = rodar(p, "Contrato", "sugerir", "--faltam");
         certo("conversa: inventario antigo, sem essa parte, nao cobra", !s.texto().contains("GERAL-v-le"), s.texto());
+    }
+
+    /** Rodada 12: a leitura das travas novas. */
+    static void rodada12() throws Exception {
+        try (Servico antigo = new Servico(); Servico novo = new Servico()) {
+            Path p = gerado("ponto-de-partida", antigo);
+            Path m = p.resolve(MUDANCA);
+            preencher(m);
+            aprovar(m);
+            juntarNaMain(p);
+            for (String n : List.of("1.1", "2.1", "5.1")) {
+                trocar(m.resolve("tasks.md"), "- [ ] " + n, "- [x] " + n);
+            }
+            escrever(p.resolve("src/main/java/ex/Nova.java"), "package ex;\npublic class Nova {\n  int soma(int a, int b) { if (a > 3) { return a - b; } return a + b; }\n}\n");
+            git(p, "add", "-A");
+            git(p, "commit", "-q", "-m", "tarefa 1.1");
+            // O atalho: com --antes HEAD, tudo o que ja esta no commit some da lista.
+            listarMudancas(p, "HEAD");
+            String[] fim = {"fim", "--base", novo.base()};
+            espera("rodada 12: lista feita contra a propria branch nao vale", rodar(p, "Espec", fim), 1, "relatorios/mudancas.md compara com HEAD, que nao e codigo da branch principal", "antes-do-java25");
+            git(p, "tag", "antes-do-java25");
+            mudancas(p, "antes-do-java25");
+            espera("rodada 12: tag criada depois da primeira tarefa nao vale", rodar(p, "Espec", fim), 1, "compara com antes-do-java25, que nao e codigo da branch principal");
+            git(p, "tag", "-f", "antes-do-java25", "main");
+            mudancas(p, "antes-do-java25");
+            espera("rodada 12: com a tag no codigo antigo, a regra nova aparece", rodar(p, "Espec", fim), 1, "relatorios/mudancas.md tem 2 de 2 pontos sem explicacao aceita");
+            // Squash: o commit nao esta na main, e o codigo dele e igual ao de la.
+            git(p, "tag", "-f", "antes-do-java25", git(p, "commit-tree", "main^{tree}", "-m", "solto").texto().trim());
+            mudancas(p, "antes-do-java25");
+            espera("rodada 12: commit que sumiu num squash, com o mesmo codigo, vale", rodar(p, "Espec", fim), 1, "relatorios/mudancas.md tem 2 de 2 pontos sem explicacao aceita");
+
+            // Clone de uma branch so: o fetch sem destino termina bem e deixa origin/main como estava.
+            Path servidor = raiz.resolve("uma-branch.git");
+            git(raiz, "clone", "-q", "--bare", p.toString(), servidor.toString());
+            git(servidor, "symbolic-ref", "HEAD", "refs/heads/main");
+            Path clone = raiz.resolve("uma-branch-clone");
+            git(raiz, "clone", "-q", "--single-branch", "-b", "trabalho", servidor.toUri().toString(), clone.toString());
+            git(clone, "fetch", "-q", "origin", "main:refs/remotes/origin/main");
+            espera("rodada 12: clone de uma branch so, em dia", rodar(clone, "Espec", "pronto"), 0, "buscada agora", "PRONTO");
+            git(p, "checkout", "-q", "main");
+            trocar(m.resolve("proposal.md"), "Imagem nova e a mesma porta", "Imagem nova, a mesma porta");
+            aprovar(m);
+            git(p, "add", "-A");
+            git(p, "commit", "-q", "-m", "especificacao aprovada de novo");
+            git(p, "push", "-q", servidor.toString(), "main");
+            espera("rodada 12: clone de uma branch so ve a especificacao nova", rodar(clone, "Espec", "pronto"), 1, "e mais nova que a desta branch. Traga: git merge origin/main");
+        }
     }
 
     static void rodada10() throws Exception {

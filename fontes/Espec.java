@@ -2341,6 +2341,21 @@ public class Espec {
         return List.of();
     }
 
+    /** A branch de referencia: a pedida ou a principal do servidor. Null quando ela nao existe aqui. */
+    static String referencia(Path p, String pedida) {
+        List<String> tentativas = new ArrayList<>();
+        if (pedida != null) {
+            tentativas.add(pedida);
+        } else {
+            Saida h = git(p, "symbolic-ref", "-q", "refs/remotes/origin/HEAD");
+            if (h.codigo == 0 && !h.texto.isBlank()) {
+                tentativas.add(h.texto.trim().replaceFirst("^refs/remotes/", ""));
+            }
+            tentativas.addAll(List.of("origin/main", "origin/master", "main", "master"));
+        }
+        return tentativas.stream().filter(x -> git(p, "rev-parse", "--verify", "-q", x + "^{commit}").codigo == 0).findFirst().orElse(null);
+    }
+
     /**
      * R2. A ancora e o pull request revisado por outra pessoa: vale o que esta na branch de referencia. Tudo na pasta da
      * mudanca precisa ser igual ao que esta la, menos as caixas [ ] e [x] de tasks.md, o duvidas.md e a pasta relatorios/.
@@ -2352,25 +2367,16 @@ public class Espec {
             faltas.add("a pasta não está num repositório git, e a aprovação que vale é a do pull request. Rode dentro do repositório do serviço");
             return faltas;
         }
-        String ref = pedida;
+        String ref = referencia(p, pedida);
         if (ref == null) {
-            List<String> tentativas = new ArrayList<>();
-            Saida h = git(p, "symbolic-ref", "-q", "refs/remotes/origin/HEAD");
-            if (h.codigo == 0 && !h.texto.isBlank()) {
-                tentativas.add(h.texto.trim().replaceFirst("^refs/remotes/", ""));
-            }
-            tentativas.addAll(List.of("origin/main", "origin/master", "main", "master"));
-            ref = tentativas.stream().filter(x -> git(p, "rev-parse", "--verify", "-q", x + "^{commit}").codigo == 0).findFirst().orElse(null);
-            if (ref == null) {
-                faltas.add("não achei a branch de referência (origin/HEAD, origin/main, origin/master, main ou master). Rode: git fetch origin. Ou diga qual é com --referencia NOME");
-                return faltas;
-            }
-        } else if (git(p, "rev-parse", "--verify", "-q", ref + "^{commit}").codigo != 0) {
-            faltas.add("a referência " + ref + " não existe aqui. Rode: git fetch origin");
+            faltas.add(pedida == null ? "não achei a branch de referência (origin/HEAD, origin/main, origin/master, main ou master). Rode: git fetch origin. Ou diga qual é com --referencia NOME"
+                    : "a referência " + pedida + " não existe aqui. Rode: git fetch origin");
             return faltas;
         }
         // A especificacao pode ter sido aprovada de novo no servidor. Sem buscar, a copia velha daqui passaria por aprovada.
-        boolean buscou = ref.startsWith("origin/") && rodarGit(p, 60, "fetch", "-q", "origin", ref.substring("origin/".length())).codigo == 0;
+        // O destino vai escrito: num clone de uma branch so, o fetch sem ele termina bem e deixa origin/main como estava.
+        boolean buscou = ref.startsWith("origin/") && rodarGit(p, 60, "fetch", "-q", "origin",
+                "+refs/heads/" + ref.substring("origin/".length()) + ":refs/remotes/" + ref).codigo == 0;
         String curto = git(p, "rev-parse", "--short", ref + "^{commit}").texto.trim();
         System.out.println("Referência: " + ref + " (" + curto + ")" + (!ref.startsWith("origin/") ? ". AVISO: não é branch do servidor; quem revisa o pull request confere."
                 : buscou ? ", buscada agora." : ". AVISO: não consegui buscar no servidor, e vale a cópia deste computador. Rode git fetch origin."));
@@ -2635,7 +2641,7 @@ public class Espec {
         // Enquanto a comparacao reprova, o codigo ainda vai mudar, e a lista mudaria junto.
         boolean passou = a.faltas.isEmpty();
         if (passou) {
-            a.faltas.addAll(mudancas(p));
+            a.faltas.addAll(mudancas(p, ref));
         }
         if (!abertas.isEmpty()) {
             if (passou) {
@@ -2654,7 +2660,7 @@ public class Espec {
      * A comparacao so enxerga os casos gravados. A lista do Mudancas.java mostra o resto, e so vale feita com o codigo de agora e com todo ponto explicado.
      * No pull request da estrutura ha uma segunda lista, contra o fim do primeiro: por isso basta uma delas ser do codigo de agora.
      */
-    static List<String> mudancas(Path p) throws Exception {
+    static List<String> mudancas(Path p, String pedida) throws Exception {
         List<Path> listas = arquivos(p.resolve("relatorios")).stream().filter(f -> f.getFileName().toString().matches("mudancas.*\\.md")).toList();
         String comando = "java PASTA_DA_SKILL/scripts/Mudancas.java --relatorio " + barra(p.resolve("relatorios/mudancas.md").toString()) + ", com a pasta da skill kraken-comparacao";
         if (listas.isEmpty()) {
@@ -2666,6 +2672,13 @@ public class Espec {
         for (Path f : listas) {
             Matcher m = Pattern.compile("(?m)^Código conferido: ([0-9a-f]+)\\. Explicações aceitas: (\\d+) de (\\d+)\\.").matcher(ler(f));
             boolean feita = m.find();
+            Matcher b = Pattern.compile("(?m)^Antes: (\\S+?), com ").matcher(ler(f));
+            String antes = b.find() ? b.group(1) : "";
+            if (feita && !doAntigo(p, antes, pedida)) {
+                faltas.add(barra(f.toString()) + " compara com " + (antes.isEmpty() ? "um ponto que ela não diz" : antes) + ", que não é código da branch principal: já tem mudança desta branch, e a lista esconde o que mudou antes dele. "
+                        + "O ponto de partida é a tag antes-do-java25, no último commit do código antigo ou, na estrutura, o commit da branch principal com o pull request 1. Confira a tag e rode de novo: " + comando);
+                continue;
+            }
             deAgora |= feita && m.group(1).equals(agora);
             if (!feita) {
                 faltas.add(barra(f.toString()) + " não tem as explicações. Rode de novo: " + comando);
@@ -2677,6 +2690,22 @@ public class Espec {
             faltas.add("o código mudou depois da lista em " + barra(listas.get(0).toString()) + ". Rode de novo, e as explicações que ainda valem ficam: " + comando);
         }
         return faltas;
+    }
+
+    /**
+     * O ponto de partida da lista precisa ser codigo que ja estava na branch de referencia, revisado. Com --antes HEAD, ou com a tag
+     * criada depois da primeira tarefa, a lista sairia vazia com tudo mudado. O commit pode ter sumido num squash: ai vale o conteudo igual.
+     */
+    static boolean doAntigo(Path p, String antes, String pedida) {
+        String ref = referencia(p, pedida);
+        if (ref == null || !antes.matches("[\\w@][\\w./@{}^~+-]*") || git(p, "rev-parse", "--verify", "-q", antes + "^{commit}").codigo != 0) {
+            return false;
+        }
+        if (git(p, "merge-base", "--is-ancestor", antes, ref).codigo == 0) {
+            return true;
+        }
+        String saida = git(p, "merge-base", "HEAD", ref).texto.trim();
+        return !saida.isEmpty() && git(p, "diff", "--quiet", antes, saida, "--", ":(top)", ":(top,exclude,glob)**/openspec/**", ":(top,exclude,glob).github/**").codigo == 0;
     }
 
     /** A mesma conta esta no Mudancas.java, que escreve o resultado na lista. */
