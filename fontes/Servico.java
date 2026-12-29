@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -118,6 +120,11 @@ public class Servico {
             }
             b.environment().put(e.substring(0, e.indexOf('=')), e.substring(e.indexOf('=') + 1));
         }
+        Set<String> padrao = semValor(jar, b.environment());
+        if (!padrao.isEmpty()) {
+            tela.println("AVISO: variável sem valor, que o application.properties espera: " + String.join(", ", padrao)
+                    + ". O serviço usa o valor padrão ou não sobe. Se é o endereço de outro sistema, passe --env NOME=VALOR.");
+        }
         Process p = b.start();
         p.getOutputStream().close();
         meus.add(p);
@@ -161,6 +168,10 @@ public class Servico {
                 tela.println("O build falhou, e não subi nada:");
                 List<String> l = ler(saida).lines().filter(x -> x.startsWith("[ERROR]") && !x.matches(".*(Help 1|Re-run Maven|full stack trace|For more information).*|\\[ERROR\\]\\s*")).distinct().toList();
                 (l.isEmpty() ? ler(saida).lines().toList() : l).stream().limit(20).forEach(x -> tela.println("  " + cortar(x, 300)));
+                if (ler(saida).matches("(?s).*(PKIX|SSLHandshake|unable to find valid certification).*")) {
+                    tela.println("O Java que roda o Maven não confia no certificado da rede. Peça à pessoa o truststore da empresa e ponha no MAVEN_OPTS, no terminal: "
+                            + "-Djavax.net.ssl.trustStore=ARQUIVO. Não desligue a conferência do certificado, e não troque versão no pom.xml por causa deste erro.");
+                }
             }
             return codigo == 0;
         } catch (IOException e) {
@@ -196,6 +207,23 @@ public class Servico {
             throw new Uso(l.isEmpty() ? "não há JAR executável em target/. Use --montar, ou --jar ARQUIVO" : "há mais de um JAR executável em target/: " + l + ". Diga qual com --jar");
         }
         return l.get(0);
+    }
+
+    /** As variaveis de ambiente, como ${CIDADES_URL:http://...}, que a configuracao do JAR espera e ninguem definiu. */
+    static Set<String> semValor(Path jar, Map<String, String> ambiente) throws IOException {
+        Set<String> l = new TreeSet<>();
+        try (JarFile f = new JarFile(jar.toFile())) {
+            for (JarEntry e : f.stream().filter(x -> x.getName().matches("BOOT-INF/classes/(config/)?application\\.(properties|ya?ml)")).toList()) {
+                String t = new String(f.getInputStream(e).readAllBytes(), StandardCharsets.UTF_8).replaceAll("(?m)^\\s*#.*", "");
+                Matcher m = Pattern.compile("\\$\\{([A-Z][A-Z0-9_]*)[:}]").matcher(t);
+                while (m.find()) {
+                    if (!ambiente.containsKey(m.group(1)) && !m.group(1).matches("PORT.*|SERVER_PORT|MANAGEMENT_PORT")) {
+                        l.add(m.group(1));
+                    }
+                }
+            }
+        }
+        return l;
     }
 
     static List<String> linha(Map<String, List<String>> o, Path jar, int porta) throws IOException {

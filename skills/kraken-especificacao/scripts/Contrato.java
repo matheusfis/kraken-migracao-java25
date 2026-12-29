@@ -345,6 +345,10 @@ public class Contrato {
         String comValor = op.containsKey("chave") ? chavePorCaso(op, listaDe(escrito, "casos", arq)) : null;
         Files.writeString(arq, Json.escrever(escrito) + "\n");
         System.out.println(rascunhos + " rascunhos e " + novos + " varia\u00e7\u00f5es novas em " + arq + ".");
+        int publicos = lista(inv.get("arquivosPublicos")).size();
+        if (publicos > 60) {
+            System.out.println("AVISO: h\u00e1 " + publicos + " arquivos p\u00fablicos em src/main/webapp, e s\u00f3 os 60 primeiros ganham caso. Escreva \u00e0 m\u00e3o um caso para cada tipo de arquivo que ficou de fora.");
+        }
         if (comValor != null) {
             System.out.println(comValor);
             return pendentes > 0 ? 1 : 0;
@@ -1595,8 +1599,15 @@ public class Contrato {
         enderecos.put("health-ready", "/health/ready");
         enderecos.put("metrics", "/metrics");
         // Arquivo que o servidor entrega sem passar por rota nenhuma. O jar do Spring Boot nao leva o src/main/webapp, e o arquivo vira 404.
-        lista(inv.get("arquivosPublicos")).stream().map(String::valueOf).limit(60).forEach(a ->
-                enderecos.put("arquivo" + a.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-"), contexto + comoEndereco(a)));
+        lista(inv.get("arquivosPublicos")).stream().map(String::valueOf).limit(60).forEach(a -> {
+            String nome = "arquivo" + a.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-");
+            String livre = nome;
+            // a-b.html e a_b.html dariam o mesmo nome, e um dos dois ficaria sem caso.
+            for (int n = 2; enderecos.containsKey(livre); n++) {
+                livre = nome + "-" + n;
+            }
+            enderecos.put(livre, contexto + comoEndereco(a));
+        });
         enderecos.put("openapi", "/openapi");
         enderecos.put("ibm-api", "/ibm/api");
         Set<String> doServidor = rotas.stream().map(Contrato::objeto).filter(Contrato::doServidor).map(r -> texto(r, "caminho")).collect(Collectors.toSet());
@@ -2981,7 +2992,8 @@ public class Contrato {
     /** Pagina que o proprio Liberty escreve: a de erro em texto, a da excecao sem tratador, a que cita uma mensagem dele, ou HTML com o nome do servidor. */
     static boolean paginaDoServidor(String corpo) {
         String s = daPagina(corpo);
-        return s != null && (s.matches("(?s)\\s*Error \\d{3}: .*") || s.matches("(?s).*\\b(SRVE|CWWK)\\d{4}[A-Z]\\b.*") || paginaDeExcecao(corpo)
+        // "Error 409: texto" sem codigo do servidor nem excecao e o texto que o proprio servico passou ao sendError: alguem pode ler.
+        return s != null && (s.matches("(?s)\\s*Error \\d{3}: *(\\w+(\\.\\w+)+(Exception|Error)\\b.*|AuthorizationFailed\\b.*|)") || s.matches("(?s).*\\b(SRVE|CWWK)\\d{4}[A-Z]\\b.*") || paginaDeExcecao(corpo)
                 || HTML.matcher(s).matches() && (s.contains("WebSphere") || s.contains("Liberty")));
     }
 

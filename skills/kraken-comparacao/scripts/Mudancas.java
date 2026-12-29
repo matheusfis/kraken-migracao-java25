@@ -1847,7 +1847,7 @@ public class Mudancas {
                 .append("M\u00e9todos com regra: ").append(m[0]).append(" iguais, ").append(m[1]).append(" mudaram, ").append(m[2]).append(" sem par com o mesmo nome.\n");
         avisos.forEach(a -> s.append("AVISO: ").append(a).append('\n'));
         if (relatorio != null) {
-            s.append("C\u00f3digo conferido: ").append(impressao(Path.of("").toAbsolutePath())).append(". Explica\u00e7\u00f5es aceitas: ").append(pontos.size() - faltas.values().stream().mapToInt(List::size).sum()).append(" de ").append(pontos.size()).append(".\n");
+            s.append("C\u00f3digo conferido: ").append(impressao(Path.of("").toAbsolutePath())).append(". Explica\u00e7\u00f5es preenchidas: ").append(pontos.size() - faltas.values().stream().mapToInt(List::size).sum()).append(" de ").append(pontos.size()).append(".\n");
         }
         s.append('\n').append(pontos.isEmpty() ? "NENHUM PONTO PARA EXPLICAR.\n" : pontos.size() + (pontos.size() == 1 ? " PONTO" : " PONTOS") + " PARA EXPLICAR. Para cada um, diga qual linha do antigo ou qual decis\u00e3o do design.md pede a mudan\u00e7a, "
                 + "ou corrija. Sem explica\u00e7\u00e3o, \u00e9 risco para quem chama.\n");

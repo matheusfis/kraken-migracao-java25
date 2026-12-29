@@ -7,9 +7,9 @@ hooks:
     - type: command
       matcher: "edit|create|apply_patch"
       bash: |-
-        i=$(cat); d=$(printf '%s' "$i" | sed 's/"toolArgs".*//; s/.*"cwd": *"//; s/".*//'); cd "$d" 2>/dev/null; printf '%s' "$i" | java -XX:TieredStopAtLevel=1 -XX:+UseSerialGC openspec/changes/migrar-java25/ferramentas/Guarda.java implementador
+        i=$(cat); d=$(printf '%s' "$i" | sed 's/"toolArgs".*//; s/.*"cwd": *"//; s/".*//'); cd "$d" 2>/dev/null; g=openspec/changes/migrar-java25/ferramentas/Guarda.java; while [ ! -f $g ] && [ "$PWD" != / ]; do cd ..; done; printf '%s' "$i" | java -XX:TieredStopAtLevel=1 -XX:+UseSerialGC openspec/changes/migrar-java25/ferramentas/Guarda.java implementador
       powershell: |-
-        $i = [Console]::In.ReadToEnd(); Set-Location -LiteralPath ($i | ConvertFrom-Json).cwd; $i | java '-XX:TieredStopAtLevel=1' '-XX:+UseSerialGC' openspec/changes/migrar-java25/ferramentas/Guarda.java implementador; exit $LASTEXITCODE
+        $i = [Console]::In.ReadToEnd(); Set-Location -LiteralPath ($i | ConvertFrom-Json).cwd; $g = "openspec/changes/migrar-java25/ferramentas/Guarda.java"; while (-not (Test-Path $g) -and (Split-Path (Get-Location).Path)) { Set-Location .. }; $i | java '-XX:TieredStopAtLevel=1' '-XX:+UseSerialGC' openspec/changes/migrar-java25/ferramentas/Guarda.java implementador; exit $LASTEXITCODE
       timeoutSec: 30
 ---
 

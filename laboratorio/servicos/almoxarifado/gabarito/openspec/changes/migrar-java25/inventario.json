@@ -2,6 +2,7 @@
   "motorJaxrs": "jaxrs-2.0",
   "motorJpa": "EclipseLink, do servidor",
   "motorJson": "biblioteca do WAR (Json em src/main/java/almox/rest/Json.java)",
+  "propriedadeDoJson": "compatibilidade.json=2.8.11",
   "projeto": "servico",
   "contexto": "/almoxarifado",
   "applicationPath": "/api",
@@ -373,7 +374,7 @@
       "codigo": "B5",
       "muda": "Campo nulo",
       "decisao": "D03",
-      "ajuste": "`compatibilidade.json=liberty` se o JSON vinha do servidor; sem essa linha se vinha do WAR",
+      "ajuste": "`compatibilidade.json=liberty` se o JSON vinha do servidor, ou a versão do Jackson que vinha no WAR",
       "ajusteCxf": "nulos ligados ou desligados na configuração de JSON",
       "provas": "PREENCHER: caso com um campo nulo na resposta",
       "cxf": "muda",
@@ -395,8 +396,20 @@
         "src/main/java/almox/rest/Json.java:23 (setPropertyNamingStrategy)",
         "src/main/java/almox/rest/Json.java:24 (setSerializationInclusion)",
         "src/main/java/almox/rest/Json.java:25 (disable FAIL_ON_UNKNOWN_PROPERTIES)",
-        "src/main/java/almox/rest/Json.java:26 (disable WRITE_DATES_AS_TIMESTAMPS)",
         "src/main/java/almox/rest/Json.java:27 (setDateFormat)"
+      ]
+    },
+    {
+      "codigo": "B9",
+      "muda": "Data escrita em texto no JSON",
+      "decisao": "D03",
+      "ajuste": "`compatibilidade.json` com a versão que está em `propriedadeDoJson`, no inventário",
+      "ajusteCxf": "configuração de JSON da skill kraken-rotas-cxf",
+      "provas": "casos `*-ok` das rotas com esse campo",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/rest/Json.java:26 (disable WRITE_DATES_AS_TIMESTAMPS)"
       ]
     },
     {
@@ -470,6 +483,34 @@
       ]
     },
     {
+      "codigo": "C7",
+      "muda": "Charset declarado em um JSON",
+      "decisao": "D03",
+      "ajuste": "a camada ignora o charset declarado, como antes",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-outro-charset`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-005 src/main/java/almox/rest/ItensResource.java:74",
+        "ROTA-009 src/main/java/almox/rest/MovimentosResource.java:40"
+      ]
+    },
+    {
+      "codigo": "C13",
+      "muda": "Campo vazio, ou número, enum e booleano em texto",
+      "decisao": "D03",
+      "ajuste": "`compatibilidade.json` com a versão que está em `propriedadeDoJson`, no inventário",
+      "ajusteCxf": "PREENCHER: conferir com o caso, porque não foi medido neste caminho",
+      "provas": "`*-v-lido-*`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-005 src/main/java/almox/rest/ItensResource.java:74 (ItemNovo)",
+        "ROTA-009 src/main/java/almox/rest/MovimentosResource.java:40 (MovimentoNovo)"
+      ]
+    },
+    {
       "codigo": "C14",
       "muda": "Upload sem `boundary`",
       "decisao": "D02",
@@ -532,6 +573,19 @@
       "mvc": "muda",
       "onde": [
         "ROTA-003 src/main/java/almox/rest/InventarioResource.java:38"
+      ]
+    },
+    {
+      "codigo": "C21",
+      "muda": "Data em texto no corpo do pedido",
+      "decisao": "D03",
+      "ajuste": "`compatibilidade.json` com a versão que está em `propriedadeDoJson`, no inventário",
+      "ajusteCxf": "PREENCHER: conferir com o caso, porque não foi medido neste caminho",
+      "provas": "`*-v-lido-*`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-005 src/main/java/almox/rest/ItensResource.java:74 (ItemNovo)"
       ]
     },
     {
@@ -653,6 +707,32 @@
       ]
     },
     {
+      "codigo": "D13",
+      "muda": "Cabeçalho que chega em duas linhas, lido no código",
+      "decisao": "D02",
+      "ajuste": "trocar `getHeaderString` por `CabecalhoDoPedido.texto`, da camada",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-repetido-*`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/rest/CorsFilter.java:12"
+      ]
+    },
+    {
+      "codigo": "D15",
+      "muda": "Idioma e formato pedidos, lidos no código",
+      "decisao": "D02",
+      "ajuste": "trocar por `CabecalhoDoPedido.idiomas`, `.formatos` ou `.idiomaDoServlet`, da camada",
+      "ajusteCxf": "PREENCHER: conferir com o caso, porque não foi medido neste caminho",
+      "provas": "PREENCHER: caso com `Accept-Language: pt_BR` em um pedido que devolve mensagem",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/rest/Erro.java:21"
+      ]
+    },
+    {
       "codigo": "F2",
       "muda": "Método `void`",
       "decisao": "D02",
@@ -760,7 +840,6 @@
       "cxf": "muda",
       "mvc": "muda",
       "onde": [
-        "src/main/java/almox/rest/ItensResource.java:67",
         "src/main/java/almox/rest/ItensResource.java:69"
       ]
     },
@@ -864,6 +943,19 @@
       "onde": [
         "src/main/java/almox/rest/ItensResource.java:51",
         "src/main/java/almox/rest/ItensResource.java:54"
+      ]
+    },
+    {
+      "codigo": "F39",
+      "muda": "Condição do pedido conferida pelo código",
+      "decisao": "D02",
+      "ajuste": "trocar por `CondicaoDoPedido.conferir`, da camada",
+      "ajusteCxf": "PREENCHER: conferir com o caso, porque não foi medido neste caminho",
+      "provas": "PREENCHER: casos com `If-Match` e com `If-None-Match`, iguais e diferentes do valor de agora",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/almox/rest/ItensResource.java:67"
       ]
     },
     {
@@ -999,6 +1091,138 @@
       "onde": [
         "src/main/java/almox/servico/Estoque.java:22",
         "src/main/java/almox/servico/Registro.java:13"
+      ]
+    }
+  ],
+  "conversa": [
+    {
+      "tipo": "escreve",
+      "nome": "Access-Control-Allow-Origin",
+      "onde": [
+        "src/main/java/almox/rest/CorsFilter.java:14"
+      ]
+    },
+    {
+      "tipo": "escreve",
+      "nome": "Access-Control-Expose-Headers",
+      "onde": [
+        "src/main/java/almox/rest/CorsFilter.java:15"
+      ]
+    },
+    {
+      "tipo": "escreve",
+      "nome": "Cache-Control",
+      "onde": [
+        "src/main/java/almox/rest/InventarioResource.java:67",
+        "src/main/java/almox/rest/ItensResource.java:71"
+      ]
+    },
+    {
+      "tipo": "escreve",
+      "nome": "Content-Disposition",
+      "onde": [
+        "src/main/java/almox/rest/InventarioResource.java:67"
+      ]
+    },
+    {
+      "tipo": "escreve",
+      "nome": "ETag",
+      "onde": [
+        "src/main/java/almox/rest/ItensResource.java:69"
+      ]
+    },
+    {
+      "tipo": "escreve",
+      "nome": "Last-Modified",
+      "onde": [
+        "src/main/java/almox/rest/ItensResource.java:69"
+      ]
+    },
+    {
+      "tipo": "escreve",
+      "nome": "Link",
+      "onde": [
+        "src/main/java/almox/rest/ItensResource.java:51",
+        "src/main/java/almox/rest/ItensResource.java:54"
+      ]
+    },
+    {
+      "tipo": "escreve",
+      "nome": "Location",
+      "onde": [
+        "src/main/java/almox/rest/ItensResource.java:78",
+        "src/main/java/almox/rest/MovimentosResource.java:44"
+      ]
+    },
+    {
+      "tipo": "escreve",
+      "nome": "Vary",
+      "onde": [
+        "src/main/java/almox/rest/CorsFilter.java:16"
+      ]
+    },
+    {
+      "tipo": "escreve",
+      "nome": "X-Total",
+      "onde": [
+        "src/main/java/almox/rest/ItensResource.java:49"
+      ]
+    },
+    {
+      "tipo": "idioma",
+      "nome": "en",
+      "onde": [
+        "src/main/resources/mensagens_en.properties"
+      ]
+    },
+    {
+      "tipo": "le",
+      "nome": "Accept-Language",
+      "onde": [
+        "src/main/java/almox/rest/Erro.java:21"
+      ]
+    },
+    {
+      "tipo": "le",
+      "nome": "If-Match",
+      "onde": [
+        "src/main/java/almox/rest/ItensResource.java:67"
+      ]
+    },
+    {
+      "tipo": "le",
+      "nome": "If-None-Match",
+      "onde": [
+        "src/main/java/almox/rest/ItensResource.java:67"
+      ]
+    },
+    {
+      "tipo": "le",
+      "nome": "Origin",
+      "onde": [
+        "src/main/java/almox/rest/CorsFilter.java:12"
+      ]
+    },
+    {
+      "tipo": "status",
+      "nome": "201",
+      "onde": [
+        "src/main/java/almox/rest/ItensResource.java:78",
+        "src/main/java/almox/rest/MovimentosResource.java:44"
+      ]
+    },
+    {
+      "tipo": "status",
+      "nome": "400",
+      "onde": [
+        "src/main/java/almox/rest/InventarioResource.java:49"
+      ]
+    },
+    {
+      "tipo": "status",
+      "nome": "422",
+      "onde": [
+        "src/main/java/almox/rest/ValidacaoMapper.java:23"
       ]
     }
   ],
@@ -1229,5 +1453,7 @@
       "src/main/java/almox/rest/InventarioResource.java:8"
     ]
   },
-  "avisos": []
+  "avisos": [
+    "As bibliotecas do WAR não foram lidas. No Liberty, uma delas pode publicar rota, filtro ou tratador de erro sozinha, e isso some no Spring. Copie as dependências e rode de novo com --jars."
+  ]
 }

@@ -73,7 +73,7 @@ O Java precisa ser 17 ou mais novo. A lista precisa mostrar todas as skills da p
 | | Copiando as pastas | Como plugin |
 |---|---|---|
 | Atualizar | Remova, baixe a versão nova e copie de novo. Só copiar por cima deixa arquivo velho para trás | `git pull` na pasta local e um chat novo |
-| Remover | `rm -r ~/.copilot/skills/kraken-* ~/.copilot/agents/kraken-*` | `copilot plugin uninstall kraken` e `copilot plugin marketplace remove kraken` |
+| Remover | `rm -r ~/.copilot/skills/kraken-* ~/.copilot/agents/kraken-*` | `copilot plugin uninstall kraken` e `copilot plugin marketplace remove kraken`. Com o plugin lido de uma pasta local, ele responde "disabled" e não apaga nada: é o esperado |
 
 Uma migração em andamento não muda junto. O chat 1 copia as ferramentas para dentro do serviço, em `openspec/changes/migrar-java25/ferramentas/`, e é essa cópia que vale até o fim.
 

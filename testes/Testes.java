@@ -76,6 +76,7 @@ public class Testes {
         grupos.put("muda", Testes::mudaDepois);
         grupos.put("regras", Testes::regras);
         grupos.put("saidas", Testes::saidas);
+        grupos.put("qa", Testes::pedidosDoQa);
         grupos.put("especificacao", Testes::especificacao);
         grupos.put("ataques", Testes::ataques);
         grupos.put("ataques2", Testes::ataques2);
@@ -354,7 +355,7 @@ public class Testes {
                 tipo = c.endsWith("recibo") ? "text/plain;charset=UTF-8" : tipo;
             } else if (c.equals("/app/api/itens/erro")) {
                 status = 500;
-                r = defeitos.contains("pagina") ? "Error 500: java.lang.IllegalStateException: SRVE0777E: Exception thrown by application class 'ex.ItemResource.erro:42'" : "";
+                r = defeitos.contains("mensagem") ? "Error 500: Saldo insuficiente para o item" : defeitos.contains("pagina") ? "Error 500: java.lang.IllegalStateException: SRVE0777E: Exception thrown by application class 'ex.ItemResource.erro:42'" : "";
                 tipo = "text/html;charset=ISO-8859-1";
             } else if (defeitos.contains("sem-post") && m.equals("POST") || defeitos.contains("sem-delete") && m.equals("DELETE")) {
                 status = 500;
@@ -378,7 +379,7 @@ public class Testes {
                 r = "{\"minuto\":" + minutos.incrementAndGet() / 3 + "}";
             } else if (c.equals("/app/api/itens/proxy")) {
                 // Como o Liberty atras do proxy: esquema do X-Forwarded-Proto e Host do pedido, com a porta da copia.
-                t.getResponseHeaders().add("Location", "https://" + (defeitos.contains("porta-solta") ? "localhost:" + srv.getAddress().getPort() : t.getRequestHeaders().getFirst("Host")) + "/app/api/itens/1");
+                t.getResponseHeaders().add("Location", (defeitos.contains("primeiro-pedido") ? "http://" : "https://") + (defeitos.contains("porta-solta") ? "localhost:" + srv.getAddress().getPort() : t.getRequestHeaders().getFirst("Host")) + "/app/api/itens/1");
                 status = 303;
             } else if (c.startsWith("/app/api/itens/comprovante?item=")) {
                 r = "Comprovante do item IT-" + c.replaceAll(".*=", "") + "\nSituacao: aberto\n";
@@ -2413,6 +2414,15 @@ public class Testes {
             espera("C5: regra sem prova continua barrada antes", rodar(p, "Espec", "conferir"), 1, "$.nome (caso *) nao mudou entre duas chamadas iguais");
             escrever(ruido, regras + "]\n");
 
+            // C8: o caso que roda uma vez so entra em uma regra provada por outro. Ninguem viu o valor mudar ali, e quem aprova precisa saber.
+            Path criado = m.resolve("contrato/respostas/ROTA-002-ok.json");
+            String original = Files.readString(criado);
+            escrever(criado, original.replaceFirst("(?s)\"gerados\": \\[.*?\\]", "\"gerados\": []"));
+            escrever(ruido, regras + ",\n {\"caso\": \"ROTA-005-criado,ROTA-002-ok\", \"onde\": \"$.codigo\", \"formato\": \"^\\\\d+$\", \"motivo\": \"numero gerado\"}]\n");
+            espera("C8: a regra avisa o caso que rodou uma vez so", rodar(p, "Espec", "conferir"), 1, "tambem vale em ROTA-002-ok, que rodou uma vez so");
+            escrever(criado, original);
+            escrever(ruido, regras + "]\n");
+
             // C2: a pagina do proprio servidor antigo (fora das rotas, ou o erro que ninguem tratou, F7) pede um desvio em quase todo servico.
             // Sem as tres linhas DESVIO-PAGINA do modelo (alguem le as paginas), o relatorio traz as linhas prontas.
             String desvios = Files.readString(m.resolve("desvios.md"));
@@ -2976,6 +2986,41 @@ public class Testes {
         }
     }
 
+    /** O que o QA pediu e a tabela nova: arquivo publico, esquema atras do proxy e texto de erro escrito pelo servico. */
+    static void pedidosDoQa() throws Exception {
+        Path w = projeto("qa-arquivos");
+        for (String f : List.of("docs/Guia r\u00e1pido.html", "a-b.html", "a_b.html", "WEB-INF/web.xml")) {
+            escrever(w.resolve("src/main/webapp").resolve(f), f.endsWith("xml") ? "<web-app/>" : "<p>oi</p>");
+        }
+        rodar(w, "Inventario");
+        Path casos = w.resolve(MUDANCA + "/contrato/casos.json");
+        escrever(casos, "[{\"id\": \"ROTA-005-ok\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens/1\"}]");
+        rodar(w, "Contrato", "sugerir");
+        String s = Files.readString(casos);
+        certo("qa: arquivo publico ganha caso, com o endereco como o navegador manda", s.contains("\"/app/docs/Guia%20r%C3%A1pido.html\"") && !s.contains("web.xml"), s);
+        certo("qa: dois arquivos de nome parecido ganham dois casos", s.contains("\"/app/a-b.html\"") && s.contains("\"/app/a_b.html\"") && s.contains("\"GERAL-v-arquivo-a-b-html-2\""), s);
+
+        String proxy = "[{\"id\": \"GERAL-proxy\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens/proxy\", \"cabecalhos\": {\"X-Forwarded-Proto\": \"https\"}}]\n";
+        try (Servico antigo = new Servico("primeiro-pedido"); Servico novo = new Servico(); Servico solto = new Servico("porta-solta")) {
+            Path p = gravado("qa-proxy", antigo, proxy, 1);
+            espera("qa: http no antigo e https no novo, atras do proxy, e ponto de atencao", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--juntas", "0"), 0, "IGUAL");
+            String rel = Files.readString(p.resolve(MUDANCA + "/relatorios/comparacao.md"));
+            certo("qa: o relatorio explica o endereco atras do proxy", rel.contains("atr\u00e1s do proxy"), rel);
+            espera("qa: outro servidor no endereco continua reprovando", rodar(p, "Contrato", "comparar", "--base", solto.base(), "--juntas", "0"), 1, "REPROVA GERAL-proxy");
+        }
+
+        String erro = "[{\"id\": \"ROTA-005-erro\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens/erro\"}]\n";
+        for (String defeito : List.of("mensagem", "pagina")) {
+            try (Servico antigo = new Servico(defeito); Servico novo = new Servico()) {
+                Path p = gravado("qa-" + defeito, antigo, erro, 1);
+                escrever(p.resolve(MUDANCA + "/desvios.md"), "# Desvios\n");
+                espera("qa: corpo de erro que some reprova (" + defeito + ")", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--juntas", "0"), 1, "REPROVA ROTA-005-erro");
+                String rel = Files.readString(p.resolve(MUDANCA + "/relatorios/comparacao.md"));
+                certo("qa: so a pagina do proprio servidor ganha a linha pronta (" + defeito + ")", rel.contains("(p\u00e1gina do servidor)") == defeito.equals("pagina"), rel);
+            }
+        }
+    }
+
     /** Item 6: o endereco do antigo, com o esquema trocado pelo proxy, nao pode ficar na gravacao. */
     static void enderecoDoAntigo() throws Exception {
         String casos = "[{\"id\": \"GERAL-proxy\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens/proxy\", \"cabecalhos\": {\"X-Forwarded-Proto\": \"https\"}}]\n";
@@ -3231,6 +3276,35 @@ public class Testes {
             String j = "{\"cwd\":\"" + cwd.replace("\\", "\\\\") + "\",\"toolName\":\"create\",\"toolArgs\":{\"path\":\"" + c[1].replace("\\", "\\\\") + "\",\"file_text\":\"x\"}}";
             String s = pedir(p, c[0], j);
             certo("guarda: " + c[0] + " em " + c[1].replace(cwd, "(raiz)"), c[2].equals("nega") == s.contains("\"deny\""), s);
+            pedidos.add(c[0] + "\u0000" + j);
+        }
+        // Tres caminhos que passavam: maiuscula trocada, comando a partir de uma subpasta e link simbolico.
+        Files.createDirectories(p.resolve(MUDANCA));
+        Files.createDirectories(p.resolve("src/main"));
+        List<String[]> atalhos = new ArrayList<>(List.of(
+                new String[] {"implementador", "", MUDANCA.replace("openspec", "OpenSpec") + "/design.md", "nega"},
+                new String[] {"implementador", "", MUDANCA.replace("openspec", "OpenSpec") + "/tasks.md", "passa"},
+                new String[] {"implementador", "", ".Auditoria-da-migracao/Contrato.java", "nega"},
+                new String[] {"especificador", "", MUDANCA + "/Aprovacao.md", "nega"},
+                new String[] {"implementador", "/src/main", "../../" + MUDANCA + "/design.md", "nega"},
+                new String[] {"implementador", "/src/main", cwd + "/" + MUDANCA + "/design.md", "nega"},
+                new String[] {"implementador", "/src/main", "java/A.java", "passa"},
+                new String[] {"especificador", "/src/main", "java/A.java", "nega"},
+                new String[] {"especificador", "/src/main", "../../" + MUDANCA + "/design.md", "passa"},
+                new String[] {"implementador", "/" + MUDANCA, "design.md", "nega"}));
+        try {
+            Files.createSymbolicLink(p.resolve("atalho"), p.resolve(MUDANCA));
+            Files.createSymbolicLink(p.resolve(MUDANCA).resolve("fora"), p.resolve("src"));
+            atalhos.add(new String[] {"implementador", "", "atalho/design.md", "nega"});
+            atalhos.add(new String[] {"implementador", "", "atalho/tasks.md", "passa"});
+            atalhos.add(new String[] {"especificador", "", MUDANCA + "/fora/main/A.java", "nega"});
+        } catch (IOException | UnsupportedOperationException e) {
+            System.out.println("   guarda: sem link simbolico neste computador");
+        }
+        for (String[] c : atalhos) {
+            String j = "{\"cwd\":\"" + (cwd + c[1]).replace("\\", "\\\\") + "\",\"toolArgs\":{\"path\":\"" + c[2].replace("\\", "\\\\") + "\"}}";
+            String s = pedir(p, c[0], j);
+            certo("guarda: " + c[0] + " na pasta (raiz)" + c[1] + ", em " + c[2].replace(cwd, "(raiz)"), c[3].equals("nega") == s.contains("\"deny\""), s);
             pedidos.add(c[0] + "\u0000" + j);
         }
         String patch = "*** Begin Patch\\n*** Update File: " + MUDANCA + "/design.md\\n@@\\n-a\\n+b\\n*** End Patch";

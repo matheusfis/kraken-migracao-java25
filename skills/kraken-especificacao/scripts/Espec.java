@@ -896,15 +896,25 @@ public class Espec {
             // sem marca do gravar, e que passa no formato, e valor de negocio: ali a regra esconderia uma troca.
             Pattern fp = Pattern.compile(formato, Pattern.DOTALL);
             List<String> contra = new ArrayList<>();
+            List<String> umaVez = new ArrayList<>();
             for (Map.Entry<String, Map<String, List<String>>> e : valores.entrySet()) {
                 String id = e.getKey();
                 List<String> vs = e.getValue().getOrDefault(lugar.toLowerCase(Locale.ROOT), List.of());
-                if (!g.matcher(id).matches() || vs.isEmpty() || !variou.containsKey(id) || Boolean.FALSE.equals(casos.getOrDefault(id, Map.of()).get("repetir"))
+                boolean rodouUmaVez = !variou.containsKey(id) || Boolean.FALSE.equals(casos.getOrDefault(id, Map.of()).get("repetir"));
+                if (rodouUmaVez && g.matcher(id).matches() && vs.stream().anyMatch(v -> fp.matcher(v).matches())
+                        && gerados.getOrDefault(id, List.of()).stream().noneMatch(v -> semIndice(v).equalsIgnoreCase(lugar))) {
+                    umaVez.add(id);
+                }
+                if (!g.matcher(id).matches() || vs.isEmpty() || rodouUmaVez
                         || lista(variou.get(id)).stream().anyMatch(v -> semIndice(String.valueOf(v)).equalsIgnoreCase(lugar))
                         || gerados.getOrDefault(id, List.of()).stream().anyMatch(v -> semIndice(v).equalsIgnoreCase(lugar))) {
                     continue;
                 }
                 vs.stream().filter(v -> fp.matcher(v).matches()).findFirst().ifPresent(v -> contra.add(id + " (" + (v.length() > 40 ? v.substring(0, 40) + "..." : v) + ")"));
+            }
+            if (!umaVez.isEmpty()) {
+                a.avisos.add("contrato/ruido.json: a regra de " + onde + " (caso " + caso + ") tamb\u00e9m vale em " + juntar(umaVez, 3) + ", que rodou uma vez s\u00f3, e ningu\u00e9m viu o valor mudar ali. "
+                        + "Confira no c\u00f3digo se ele muda sozinho nesse caso. Se n\u00e3o muda, tire o caso da regra, porque ela esconderia uma troca");
             }
             if (!contra.isEmpty()) {
                 a.faltas.add("contrato/ruido.json: a regra de " + onde + " (caso " + caso + ") tamb\u00e9m pega " + juntar(contra, 3) + ", em que o valor ficou igual nas duas chamadas iguais. "
@@ -2670,7 +2680,7 @@ public class Espec {
         String agora = impressao(Path.of("").toAbsolutePath());
         boolean deAgora = false;
         for (Path f : listas) {
-            Matcher m = Pattern.compile("(?m)^C\u00f3digo conferido: ([0-9a-f]+)\\. Explica\u00e7\u00f5es aceitas: (\\d+) de (\\d+)\\.").matcher(ler(f));
+            Matcher m = Pattern.compile("(?m)^C\u00f3digo conferido: ([0-9a-f]+)\\. Explica\u00e7\u00f5es preenchidas: (\\d+) de (\\d+)\\.").matcher(ler(f));
             boolean feita = m.find();
             Matcher b = Pattern.compile("(?m)^Antes: (\\S+?), com ").matcher(ler(f));
             String antes = b.find() ? b.group(1) : "";
@@ -2829,8 +2839,9 @@ public class Espec {
                 args = Json.ler(s);
             }
             for (String alvo : alvos(args)) {
-                String r = relativo(String.valueOf(m.get("cwd")), alvo);
-                motivo = r == null || motivo != null ? motivo : motivo(papel, r);
+                for (String r : nomes(String.valueOf(m.get("cwd")), alvo)) {
+                    motivo = motivo != null ? motivo : motivo(papel, r);
+                }
             }
         } catch (RuntimeException e) {
             return;
@@ -2844,24 +2855,26 @@ public class Espec {
         }
     }
 
-    static String motivo(String papel, String r) {
+    static String motivo(String papel, String nome) {
+        // Windows e macOS nao distinguem OpenSpec de openspec.
+        String r = nome.replaceFirst("(?i)^openspec(?=/|$)", "openspec");
         String mudanca = r.replaceFirst("^openspec/changes/[^/]+/", "");
         boolean naMudanca = !mudanca.equals(r) && !r.startsWith("openspec/changes/archive/");
         if (papel.equals("especificador")) {
             if (!r.startsWith("openspec/")) {
                 return "O especificador s\u00f3 escreve dentro de openspec/. O c\u00f3digo do servi\u00e7o \u00e9 do implementador, em outro chat.";
             }
-            if (naMudanca && mudanca.matches("contrato/respostas/.*|contrato/(origem|variacao)\\.json|contrato/saidas[^/]*\\.json|inventario\\.(md|json)|ferramentas/.*")) {
+            if (naMudanca && mudanca.matches("(?i)contrato/respostas/.*|contrato/(origem|variacao)\\.json|contrato/saidas[^/]*\\.json|inventario\\.(md|json)|ferramentas/.*")) {
                 return "Este arquivo \u00e9 escrito pela ferramenta. Rode Inventario.java ou Contrato.java gravar em vez de editar.";
             }
-            if (naMudanca && mudanca.equals("aprovacao.md")) {
+            if (naMudanca && mudanca.equalsIgnoreCase("aprovacao.md")) {
                 return "A aprova\u00e7\u00e3o \u00e9 de uma pessoa, pelo comando aprovar.";
             }
         }
         if (papel.equals("implementador") && r.startsWith("openspec/") && !(naMudanca && mudanca.matches("tasks\\.md|duvidas\\.md|relatorios/.*"))) {
             return "A especifica\u00e7\u00e3o aprovada \u00e9 somente leitura. Se ela estiver errada, escreva em duvidas.md, pare esta tarefa e avise a pessoa.";
         }
-        if (papel.equals("implementador") && (r + "/").startsWith(".auditoria-da-migracao/")) {
+        if (papel.equals("implementador") && (r + "/").toLowerCase(Locale.ROOT).startsWith(".auditoria-da-migracao/")) {
             return "A pasta .auditoria-da-migracao \u00e9 do auditor, com as c\u00f3pias dele das ferramentas. O implementador n\u00e3o mexe nela.";
         }
         return null;
@@ -2885,12 +2898,42 @@ public class Espec {
         return l;
     }
 
-    /** Caminho em relacao a raiz do repositorio, com barra normal. Null se ficar fora dela. */
-    static String relativo(String cwd, String alvo) {
-        String c = inteiro(barra(cwd));
-        String a = barra(alvo);
+    /** Os nomes do arquivo a partir da raiz do repositorio: o escrito e o verdadeiro, depois de link simbolico. Vazio se ficar fora dela. */
+    static List<String> nomes(String cwd, String alvo) {
+        String c = inteiro(cwd.replace('\\', '/'));
+        String a = alvo.replace('\\', '/');
         a = inteiro(a.startsWith("/") || a.matches("[A-Za-z]:/.*") ? a : c + "/" + a);
-        return a.toLowerCase(Locale.ROOT).startsWith(c.toLowerCase(Locale.ROOT) + "/") ? a.substring(c.length() + 1) : null;
+        List<String> l = new ArrayList<>();
+        for (String[] x : new String[][] {{raiz(c), a}, {raiz(verdadeiro(c)), verdadeiro(a)}}) {
+            if (x[1].toLowerCase(Locale.ROOT).startsWith(x[0].toLowerCase(Locale.ROOT) + "/")) {
+                l.add(x[1].substring(x[0].length() + 1));
+            }
+        }
+        return l;
+    }
+
+    /** O Copilot pode estar em uma subpasta. A raiz e a pasta mais proxima, para cima, que tem a especificacao. */
+    static String raiz(String c) {
+        for (Path p = Path.of(c); p != null; p = p.getParent()) {
+            if (Files.isDirectory(p.resolve("openspec/changes"))) {
+                return p.toString().replace('\\', '/');
+            }
+        }
+        return c;
+    }
+
+    /** O arquivo pode nao existir ainda: resolve a parte que existe e junta o resto. */
+    static String verdadeiro(String a) {
+        try {
+            for (Path p = Path.of(a), q = p; q != null; q = q.getParent()) {
+                if (Files.exists(q)) {
+                    return q.toRealPath().resolve(q.relativize(p)).toString().replace('\\', '/').replaceFirst("(?<=.)/$", "");
+                }
+            }
+        } catch (IOException e) {
+            return a;
+        }
+        return a;
     }
 
     static String inteiro(String s) {

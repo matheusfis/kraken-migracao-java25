@@ -219,7 +219,7 @@ public class TestesMudancas {
         Files.createDirectories(props.getParent());
         Files.writeString(props, Files.readString(modelo).replace("server.request.header.forwarded.strategy=none\n", ""));
         Saida s = mudancas(p);
-        certo("propriedade do modelo que falta", s.texto.contains("PROPRIEDADES DO MODELO QUE FALTAM no application.properties: 1") && s.texto.contains("`server.request.header.forwarded.strategy=none`: O Liberty ignora"), s.texto);
+        certo("propriedade do modelo que falta", s.texto.contains("PROPRIEDADES DO MODELO QUE FALTAM no application.properties: 1") && s.texto.contains("`server.request.header.forwarded.strategy=none`: Com none, o Spring Boot"), s.texto);
         Files.writeString(props, Files.readString(modelo));
         s = mudancas(p);
         certo("camada igual não vira ponto e fica fora da conta", s.codigo == 0 && s.texto.contains("fora a camada de compatibilidade"), s.texto);
@@ -494,7 +494,7 @@ public class TestesMudancas {
         Saida s = mudancas(p, "--relatorio", lista);
         String t = Files.readString(p.resolve(lista));
         int pontos = (int) Pattern.compile("(?m)^- M\\d+").matcher(t).results().count();
-        certo("explicação: a primeira lista pede todas", s.codigo == 1 && pontos >= 2 && t.split("- Explicação M\\d+: PREENCHER\n", -1).length - 1 == pontos && t.contains("Explicações aceitas: 0 de " + pontos + ".")
+        certo("explicação: a primeira lista pede todas", s.codigo == 1 && pontos >= 2 && t.split("- Explicação M\\d+: PREENCHER\n", -1).length - 1 == pontos && t.contains("Explicações preenchidas: 0 de " + pontos + ".")
                 && s.texto.contains("sem explicação") && s.texto.contains("e rode de novo"), s.texto + t);
         String doTeto = Pattern.compile("(?m)^- (M\\d+) MÉTODO MUDOU: Teto").matcher(t).results().map(m -> m.group(1)).findFirst().orElse("?");
         String doPiso = Pattern.compile("(?m)^- (M\\d+) MÉTODO MUDOU: Piso").matcher(t).results().map(m -> m.group(1)).findFirst().orElse("?");
@@ -514,7 +514,7 @@ public class TestesMudancas {
         }
         s = mudancas(p, "--relatorio", lista);
         t = Files.readString(p.resolve(lista));
-        certo("explicação: com todas, sai com 0 e junta a que veio em duas linhas", s.codigo == 0 && t.contains("Explicações aceitas: " + pontos + " de " + pontos) && t.matches("(?s).*- Explicação M\\d+: O valor era 11 em outro lugar, decisão D05 \\(Teto.java:3\\)\n.*")
+        certo("explicação: com todas, sai com 0 e junta a que veio em duas linhas", s.codigo == 0 && t.contains("Explicações preenchidas: " + pontos + " de " + pontos) && t.matches("(?s).*- Explicação M\\d+: O valor era 11 em outro lugar, decisão D05 \\(Teto.java:3\\)\n.*")
                 && s.texto.contains("pontos estão explicados"), s.texto + t);
 
         // Entra um ponto antes dos outros, e as linhas andam. As explicações seguem o ponto, e a citação do número também.

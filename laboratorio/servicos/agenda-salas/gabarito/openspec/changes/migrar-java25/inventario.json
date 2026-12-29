@@ -1,6 +1,7 @@
 {
   "motorJaxrs": "jaxrs-2.0",
   "motorJson": "do servidor (nenhum provider de JSON no código nem no pom)",
+  "propriedadeDoJson": "compatibilidade.json=liberty",
   "projeto": "servico",
   "contexto": "/agenda",
   "applicationPath": "/v1",
@@ -320,7 +321,7 @@
       "codigo": "B5",
       "muda": "Campo nulo",
       "decisao": "D03",
-      "ajuste": "`compatibilidade.json=liberty` se o JSON vinha do servidor; sem essa linha se vinha do WAR",
+      "ajuste": "`compatibilidade.json=liberty` se o JSON vinha do servidor, ou a versão do Jackson que vinha no WAR",
       "ajusteCxf": "nulos ligados ou desligados na configuração de JSON",
       "provas": "PREENCHER: caso com um campo nulo na resposta",
       "cxf": "muda",
@@ -405,6 +406,45 @@
       "mvc": "muda",
       "onde": [
         "ROTA-001 src/main/java/agenda/rest/ReservaResource.java:61"
+      ]
+    },
+    {
+      "codigo": "C7",
+      "muda": "Charset declarado em um JSON",
+      "decisao": "D03",
+      "ajuste": "a camada ignora o charset declarado, como antes",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-outro-charset`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-001 src/main/java/agenda/rest/ReservaResource.java:61"
+      ]
+    },
+    {
+      "codigo": "C13",
+      "muda": "Campo vazio, ou número, enum e booleano em texto",
+      "decisao": "D03",
+      "ajuste": "`compatibilidade.json` com a versão que está em `propriedadeDoJson`, no inventário",
+      "ajusteCxf": "PREENCHER: conferir com o caso, porque não foi medido neste caminho",
+      "provas": "`*-v-lido-*`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-001 src/main/java/agenda/rest/ReservaResource.java:61 (PedidoReserva)"
+      ]
+    },
+    {
+      "codigo": "C21",
+      "muda": "Data em texto no corpo do pedido",
+      "decisao": "D03",
+      "ajuste": "`compatibilidade.json` com a versão que está em `propriedadeDoJson`, no inventário",
+      "ajusteCxf": "PREENCHER: conferir com o caso, porque não foi medido neste caminho",
+      "provas": "`*-v-lido-*`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "ROTA-001 src/main/java/agenda/rest/ReservaResource.java:61 (PedidoReserva)"
       ]
     },
     {
@@ -505,6 +545,19 @@
       ]
     },
     {
+      "codigo": "D13",
+      "muda": "Cabeçalho que chega em duas linhas, lido no código",
+      "decisao": "D02",
+      "ajuste": "trocar `getHeaderString` por `CabecalhoDoPedido.texto`, da camada",
+      "ajusteCxf": "nada a fazer",
+      "provas": "`*-v-repetido-*`",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/rest/RastreioFilter.java:16"
+      ]
+    },
+    {
       "codigo": "E17",
       "muda": "`GET` em classe com `@Consumes`",
       "decisao": "D02",
@@ -531,6 +584,19 @@
       "mvc": "muda",
       "onde": [
         "src/main/java/agenda/rest/RastreioFilter.java:10 (RastreioFilter)"
+      ]
+    },
+    {
+      "codigo": "E34",
+      "muda": "Filtro do JAX-RS que muda o pedido",
+      "decisao": "D08",
+      "ajuste": "peças `CabecalhoDoPedido`, `CorpoDoPedido` e `AntesDaEscolha`, da camada",
+      "ajusteCxf": "PREENCHER: conferir com o caso, porque não foi medido neste caminho",
+      "provas": "PREENCHER: caso em que a resposta mostra o que o filtro pôs ou leu",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/rest/RastreioFilter.java:21"
       ]
     },
     {
@@ -674,8 +740,8 @@
       "codigo": "G1",
       "muda": "Moeda em português",
       "decisao": "D10",
-      "ajuste": "`FormatosComoAntes.moeda()`, da skill kraken-java25",
-      "ajusteCxf": "`FormatosComoAntes.moeda()`, da skill kraken-java25",
+      "ajuste": "`FormatosComoAntes.moeda(idioma)`, da skill kraken-java25",
+      "ajusteCxf": "`FormatosComoAntes.moeda(idioma)`, da skill kraken-java25",
       "provas": "PREENCHER: caso com valor em reais na resposta",
       "cxf": "muda",
       "mvc": "muda",
@@ -725,6 +791,19 @@
       ]
     },
     {
+      "codigo": "G14",
+      "muda": "Texto da exceção na resposta",
+      "decisao": "D10",
+      "ajuste": "opção `-XX:-ShowCodeDetailsInExceptionMessages`, da skill kraken-operacao; nos outros erros, o texto da gravação no tratador",
+      "ajusteCxf": "opção `-XX:-ShowCodeDetailsInExceptionMessages`, da skill kraken-operacao; nos outros erros, o texto da gravação no tratador",
+      "provas": "PREENCHER: caso que provoca cada erro cujo texto vai na resposta",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/rest/ErroGeralMapper.java:24"
+      ]
+    },
+    {
       "codigo": "H1",
       "muda": "Classe injetada sem escopo declarado",
       "decisao": "D05",
@@ -751,6 +830,77 @@
         "src/main/java/agenda/servico/FeriadosCliente.java:19 (FeriadosCliente.url)",
         "src/main/java/agenda/servico/ReservaService.java:17 (ReservaService.antecedenciaHoras)",
         "liberty/server.xml (jndiEntry)"
+      ]
+    },
+    {
+      "codigo": "H19",
+      "muda": "`POST` mandado duas vezes quando a conexão cai",
+      "decisao": "D07",
+      "ajuste": "a camada desliga a repetição na subida",
+      "ajusteCxf": "opção `-Dsun.net.http.retryPost=false` na subida",
+      "provas": "fora do contrato: conferir que a opção aparece na subida, porque o caso gravado não derruba a conexão",
+      "cxf": "muda",
+      "mvc": "muda",
+      "onde": [
+        "src/main/java/agenda/servico/FeriadosCliente.java:25"
+      ]
+    }
+  ],
+  "conversa": [
+    {
+      "tipo": "escreve",
+      "nome": "Cache-Control",
+      "onde": [
+        "src/main/java/agenda/rest/RastreioFilter.java:30"
+      ]
+    },
+    {
+      "tipo": "escreve",
+      "nome": "Location",
+      "onde": [
+        "src/main/java/agenda/rest/ReservaResource.java:97"
+      ]
+    },
+    {
+      "tipo": "escreve",
+      "nome": "X-Rastreio",
+      "onde": [
+        "src/main/java/agenda/rest/RastreioFilter.java:28"
+      ]
+    },
+    {
+      "tipo": "escreve",
+      "nome": "X-Total",
+      "onde": [
+        "src/main/java/agenda/rest/SalaResource.java:45"
+      ]
+    },
+    {
+      "tipo": "le",
+      "nome": "X-Rastreio",
+      "onde": [
+        "src/main/java/agenda/rest/RastreioFilter.java:16"
+      ]
+    },
+    {
+      "tipo": "status",
+      "nome": "201",
+      "onde": [
+        "src/main/java/agenda/rest/ReservaResource.java:97"
+      ]
+    },
+    {
+      "tipo": "status",
+      "nome": "422",
+      "onde": [
+        "src/main/java/agenda/rest/ValidacaoMapper.java:23"
+      ]
+    },
+    {
+      "tipo": "status",
+      "nome": "500",
+      "onde": [
+        "src/main/java/agenda/rest/ErroGeralMapper.java:27"
       ]
     }
   ],
@@ -869,5 +1019,7 @@
     ]
   },
   "riscos": {},
-  "avisos": []
+  "avisos": [
+    "As bibliotecas do WAR não foram lidas. No Liberty, uma delas pode publicar rota, filtro ou tratador de erro sozinha, e isso some no Spring. Copie as dependências e rode de novo com --jars."
+  ]
 }

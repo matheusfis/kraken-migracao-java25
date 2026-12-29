@@ -1,4 +1,7 @@
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -43,8 +46,9 @@ public class Guarda {
                 args = ler(s);
             }
             for (String alvo : alvos(args)) {
-                String r = relativo(String.valueOf(m.get("cwd")), alvo);
-                motivo = r == null || motivo != null ? motivo : motivo(papel, r);
+                for (String r : nomes(String.valueOf(m.get("cwd")), alvo)) {
+                    motivo = motivo != null ? motivo : motivo(papel, r);
+                }
             }
         } catch (RuntimeException e) {
             return null;
@@ -59,24 +63,26 @@ public class Guarda {
         return "{\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"" + sb + "\"}";
     }
 
-    static String motivo(String papel, String r) {
+    static String motivo(String papel, String nome) {
+        // Windows e macOS nao distinguem OpenSpec de openspec.
+        String r = nome.replaceFirst("(?i)^openspec(?=/|$)", "openspec");
         String mudanca = r.replaceFirst("^openspec/changes/[^/]+/", "");
         boolean naMudanca = !mudanca.equals(r) && !r.startsWith("openspec/changes/archive/");
         if (papel.equals("especificador")) {
             if (!r.startsWith("openspec/")) {
                 return "O especificador só escreve dentro de openspec/. O código do serviço é do implementador, em outro chat.";
             }
-            if (naMudanca && mudanca.matches("contrato/respostas/.*|contrato/(origem|variacao)\\.json|contrato/saidas[^/]*\\.json|inventario\\.(md|json)|ferramentas/.*")) {
+            if (naMudanca && mudanca.matches("(?i)contrato/respostas/.*|contrato/(origem|variacao)\\.json|contrato/saidas[^/]*\\.json|inventario\\.(md|json)|ferramentas/.*")) {
                 return "Este arquivo é escrito pela ferramenta. Rode Inventario.java ou Contrato.java gravar em vez de editar.";
             }
-            if (naMudanca && mudanca.equals("aprovacao.md")) {
+            if (naMudanca && mudanca.equalsIgnoreCase("aprovacao.md")) {
                 return "A aprovação é de uma pessoa, pelo comando aprovar.";
             }
         }
         if (papel.equals("implementador") && r.startsWith("openspec/") && !(naMudanca && mudanca.matches("tasks\\.md|duvidas\\.md|relatorios/.*"))) {
             return "A especificação aprovada é somente leitura. Se ela estiver errada, escreva em duvidas.md, pare esta tarefa e avise a pessoa.";
         }
-        if (papel.equals("implementador") && (r + "/").startsWith(".auditoria-da-migracao/")) {
+        if (papel.equals("implementador") && (r + "/").toLowerCase(Locale.ROOT).startsWith(".auditoria-da-migracao/")) {
             return "A pasta .auditoria-da-migracao é do auditor, com as cópias dele das ferramentas. O implementador não mexe nela.";
         }
         return null;
@@ -100,12 +106,42 @@ public class Guarda {
         return l;
     }
 
-    /** Caminho em relacao a raiz do repositorio, com barra normal. Null se ficar fora dela. */
-    static String relativo(String cwd, String alvo) {
+    /** Os nomes do arquivo a partir da raiz do repositorio: o escrito e o verdadeiro, depois de link simbolico. Vazio se ficar fora dela. */
+    static List<String> nomes(String cwd, String alvo) {
         String c = inteiro(cwd.replace('\\', '/'));
         String a = alvo.replace('\\', '/');
         a = inteiro(a.startsWith("/") || a.matches("[A-Za-z]:/.*") ? a : c + "/" + a);
-        return a.toLowerCase(Locale.ROOT).startsWith(c.toLowerCase(Locale.ROOT) + "/") ? a.substring(c.length() + 1) : null;
+        List<String> l = new ArrayList<>();
+        for (String[] x : new String[][] {{raiz(c), a}, {raiz(verdadeiro(c)), verdadeiro(a)}}) {
+            if (x[1].toLowerCase(Locale.ROOT).startsWith(x[0].toLowerCase(Locale.ROOT) + "/")) {
+                l.add(x[1].substring(x[0].length() + 1));
+            }
+        }
+        return l;
+    }
+
+    /** O Copilot pode estar em uma subpasta. A raiz e a pasta mais proxima, para cima, que tem a especificacao. */
+    static String raiz(String c) {
+        for (Path p = Path.of(c); p != null; p = p.getParent()) {
+            if (Files.isDirectory(p.resolve("openspec/changes"))) {
+                return p.toString().replace('\\', '/');
+            }
+        }
+        return c;
+    }
+
+    /** O arquivo pode nao existir ainda: resolve a parte que existe e junta o resto. */
+    static String verdadeiro(String a) {
+        try {
+            for (Path p = Path.of(a), q = p; q != null; q = q.getParent()) {
+                if (Files.exists(q)) {
+                    return q.toRealPath().resolve(q.relativize(p)).toString().replace('\\', '/').replaceFirst("(?<=.)/$", "");
+                }
+            }
+        } catch (IOException e) {
+            return a;
+        }
+        return a;
     }
 
     static String inteiro(String s) {

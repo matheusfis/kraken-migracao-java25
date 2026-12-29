@@ -128,6 +128,9 @@ public class TestesServico {
         certo("mostra a exceção que ficou no log", s.codigo == 1 && s.texto.contains("java.util.NoSuchElementException: sem item"), s.texto);
         s = servico(d, Map.of(), "rodar", "--porta", "" + p, "--", "programa-que-nao-existe");
         certo("comando que não existe para o serviço", s.codigo == 2 && s.texto.contains("não consegui rodar o comando") && !responde(p), s.texto);
+        jar(d, "novo.jar", "server.port=${PORTA:8080}\n# ${VELHA}\ncidades.url=${CIDADES_URL:http://localhost:9100}\nsegredo=${CHAVE}\n");
+        s = servico(d, Map.of(), "rodar", "--porta", "" + p, "--env", "CHAVE=x", "--", JAVA, "-cp", classes.toString(), "Cliente", "0", "" + p);
+        certo("avisa a variável que ninguém definiu", s.codigo == 0 && s.texto.contains("espera: CIDADES_URL. "), s.texto);
         jar(d, "novo.jar", "spring.application.name=x\n");
         s = servico(d, Map.of(), "rodar", "--porta", "" + p, "--", JAVA, "-cp", classes.toString(), "Cliente", "0", "" + p);
         certo("sem porta de gestão no arquivo, não mexe nela", s.texto.contains("gestao=null"), s.texto);
@@ -188,7 +191,11 @@ public class TestesServico {
         Files.writeString(m, "#!/bin/sh\necho '[ERROR] X.java:[3,5] cannot find symbol'\necho '[ERROR] '\necho '[ERROR] Re-run Maven using the -X switch'\nexit 1\n");
         m.toFile().setExecutable(true);
         Saida s = servico(d, Map.of(), "rodar", "--montar", "--porta", "" + p, "--", "true");
+        certo("build que falha sem certificado não fala dele", !s.texto.contains("trustStore"), s.texto);
         certo("build que falha não sobe nada", s.codigo == 2 && s.texto.contains("cannot find symbol") && !s.texto.contains("Re-run"), s.texto);
+        Files.writeString(m, "#!/bin/sh\necho '[ERROR] Could not transfer artifact: PKIX path building failed'\nexit 1\n");
+        s = servico(d, Map.of(), "rodar", "--montar", "--porta", "" + p, "--", "true");
+        certo("build que falha por certificado diz o que fazer", s.codigo == 2 && s.texto.contains("trustStore"), s.texto);
         Files.writeString(m, "#!/bin/sh\necho \"$@\" > argumentos.txt\ncp pronto.jar target/novo.jar\n");
         s = servico(d, Map.of(), "rodar", "--montar", "--porta", "" + p, "--", JAVA, "-cp", classes.toString(), "Cliente", "0", "" + p);
         certo("monta, sobe e roda", s.codigo == 0 && s.texto.contains("resposta: ") && Files.readString(d.resolve("argumentos.txt")).contains("-DskipTests package"), s.texto);

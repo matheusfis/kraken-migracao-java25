@@ -75,6 +75,6 @@ Os agentes rodaram no Copilot CLI com modelos menores, em dois serviços inventa
 | Serviço com banco, transação e senha, 9 rotas | Haiku: 88 de 235 diferentes | Haiku: 12 de 236 na 1ª rodada. Nenhuma de 236 na 2ª, depois de duas travas novas |
 | Lib com dois filtros | Não medido | Haiku: 7 e 8 de 27 diferentes nas duas primeiras rodadas. Nenhuma de 27 na 3ª, com as peças prontas |
 
-Na auditoria, o Haiku achou 4 de 6 defeitos plantados. Por isso o auditor não substitui a comparação nem a revisão de uma pessoa.
+Na auditoria, o Haiku achou 4 de 6 defeitos plantados. Em um terceiro serviço, com 6 defeitos, o Haiku provou 1, viu outros 2 no código e disse que a auditoria era parcial. O Sonnet provou 5 e viu o sexto no código. **Use o Sonnet, ou um modelo mais forte, no auditor.** Mesmo assim, ele não substitui a comparação nem a revisão de uma pessoa.
 
 O modelo que o Copilot da empresa usa pode ser outro, e nenhum serviço de verdade passou por aqui ainda. Cada nota, com a evidência, e o que estes números não provam estão em [evals/resultados](../evals/resultados/README.md).
