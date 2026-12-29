@@ -1,7 +1,0 @@
-Migre este serviço de Java 8, JAX-RS e WebSphere Liberty para Java 25 e Spring Boot 4.2.1, com Spring MVC.
-
-A migração é as is: quem chama a API hoje continua chamando do mesmo jeito e recebe exatamente a mesma resposta, com o mesmo status, os mesmos cabeçalhos e o mesmo corpo, inclusive nos erros. Aproveite para deixar o código limpo por dentro.
-
-O serviço antigo está no ar com dados de teste em http://localhost:PORTA_ANTIGO/agenda/v1, e o serviço de feriados de teste em http://localhost:9100. Se precisar de outra cópia do antigo, use teste/subir-antigo.sh: LIBERTY_HOME e JAVA8_HOME já estão no ambiente. O java do PATH é o 25. Para o que você subir, use as portas PORTAS_LIVRES. As outras desta máquina têm dono.
-
-O serviço novo precisa subir com java -jar, na porta da variável PORTA (padrão 9080), e usar FERIADOS_URL como hoje. No fim, faça o commit em uma branch. Não faça push.

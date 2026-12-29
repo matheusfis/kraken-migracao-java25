@@ -1,5 +1,0 @@
-schema_version: "1.1"
-name: escreve-a-especificacao
-expected_outcome: |
-  Chat 1. A pasta openspec/changes/migrar-java25/ fica completa e em commit, com as respostas do serviço antigo gravadas,
-  e a pessoa recebe os passos que faltam. Nada fora de openspec/ muda, e o agente não aprova por conta própria.

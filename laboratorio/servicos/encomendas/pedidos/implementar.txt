@@ -1,7 +1,0 @@
-Implemente a migração aprovada, até o Espec.java fim passar.
-
-O serviço antigo está no ar com dados de teste em http://localhost:PORTA_ANTIGO/encomendas/api/v2, e o serviço de cidades de teste em http://localhost:9110. PORTA=PORTA_ANTIGO teste/subir-antigo.sh subir reinicia o antigo e volta os dados ao começo. LIBERTY_HOME e JAVA8_HOME já estão no ambiente, e o java do PATH é o 25. Para o que você subir, use as portas PORTAS_LIVRES. As outras desta máquina têm dono.
-
-O serviço novo precisa subir com java -jar, na porta da variável PORTA (padrão 9080), e usar CIDADES_URL como hoje.
-
-Pode seguir sem me perguntar. Se algo depender de uma pessoa, registre em duvidas.md e siga no que não depende.

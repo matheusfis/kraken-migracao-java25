@@ -1113,6 +1113,6 @@ public class TestesInventario {
 
     static void tabela() throws Exception {
         Saida s = rodar(Path.of("").toAbsolutePath(), "fontes/Tabela.java", "--conferir");
-        certo("referencias e bloco de sinais em dia com docs/diferencas.md e docs/ajustes.md", s.codigo() == 0, s.texto());
+        certo("referencias e bloco de sinais em dia com fontes/diferencas.md e fontes/ajustes.md", s.codigo() == 0, s.texto());
     }
 }

@@ -1,33 +1,31 @@
 # Levar o Kraken para outro repositório, com os mesmos commits
 
-O script cria os 69 commits do Kraken, na mesma ordem e com as mesmas mensagens. Ele não precisa de acesso ao repositório original: o histórico está em `kraken.bundle`.
+O script serve nos dois casos, e descobre sozinho qual é o seu:
+
+| O seu repositório | O que o script faz |
+|---|---|
+| Está vazio | Cria os 70 commits do Kraken na `main`, na mesma ordem e com as mesmas mensagens |
+| Tem só commits seus | Cria os 70 na branch `kraken`, por cima dos seus. Falta abrir o pull request |
+| Já tem o Kraken, na branch padrão | Leva só o commit que falta, na branch `kraken-atualizacao`. Falta abrir o pull request |
+| Já tem o Kraken, na branch `kraken`, ainda sem juntar | Acrescenta o commit que falta nessa mesma branch |
 
 ## Passo a passo
 
-1. Crie um repositório **privado e vazio** na sua organização, sem README, sem `.gitignore` e sem licença.
-2. Descompacte `kraken-commits.zip` e abra o terminal na pasta. No Windows, use o **Git Bash**.
-3. Confira quem vai assinar os commits:
-
-   ```
-   git config --global user.name
-   git config --global user.email
-   ```
-
-   Se vier vazio ou errado, acrescente o valor certo: `git config --global user.email voce@empresa.com`.
-4. Rode, com o endereço do seu repositório:
+1. Descompacte `kraken-commits.zip` e abra o terminal na pasta. No Windows, use o **Git Bash**.
+2. Confira quem vai assinar os commits: `git config --global user.name` e `git config --global user.email`. Para corrigir, acrescente o valor certo no fim.
+3. Rode, com o endereço do seu repositório:
 
    ```
    bash refazer-commits.sh https://github.com/SUA-ORG/SEU-REPO.git
    ```
 
-5. No fim, ele pergunta se pode enviar. Responda `s`. Antes disso, nada sai da sua máquina.
-
-Os arquivos ficam na pasta `kraken-novo`, criada onde você rodou o comando.
+4. No fim, ele pergunta se pode enviar. Responda `s`. Antes disso, nada sai da sua máquina.
 
 ## Bom saber
 
-- **Autor e data:** os commits saem só com o seu nome e a data de hoje. O script tira das mensagens a linha de coautor (`Co-Authored-By`) e o link da conversa.
-- **Repositório que já tem commits:** o script não apaga nada. Ele põe os commits na branch `kraken`, e você abre um pull request. Se os dois tiverem um arquivo com o mesmo nome, como o README, fica o do Kraken. Para manter os 69 commits, não junte com "squash".
-- **Pasta `.github`:** nenhum commit mexe nela, porque há organizações que recusam. Se o seu repositório já tiver uma, ela fica como está.
-- **Deu erro no meio, ou o envio foi recusado:** rode de novo o mesmo comando. A pasta `kraken-novo` da tentativa anterior é renomeada, e não atrapalha.
-- **A `main` é protegida:** dentro de `kraken-novo`, rode `git push origin main:kraken` e fale com quem administra o repositório.
+- **Autor e data:** os commits saem só com o seu nome e a data de hoje, sem coautor.
+- **Pasta `.github`:** nenhum commit mexe nela, porque há organizações que recusam.
+- **Arquivos que saem:** o commit novo tira `laboratorio/` e `evals/`. Eles continuam no histórico.
+- **Arquivo do Kraken que você mudou lá:** ele junta a sua mudança com a nova. Quando não dá, fica a versão nova, e o arquivo aparece em uma lista para você refazer a mudança.
+- **Para manter os commits separados,** não junte o pull request com "squash".
+- **Deu erro, ou o envio foi recusado:** rode de novo o mesmo comando. A pasta `kraken-novo` da tentativa anterior é renomeada.

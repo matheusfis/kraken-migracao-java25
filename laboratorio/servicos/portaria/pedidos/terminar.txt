@@ -1,1 +1,0 @@
-Respondi às dúvidas da atualização desta lib no proposal.md, já com commit nesta branch. Termine a especificação e pare quando ela estiver pronta para a revisão final. O groupId da empresa é exemplo.corp. Pode seguir sem me perguntar.

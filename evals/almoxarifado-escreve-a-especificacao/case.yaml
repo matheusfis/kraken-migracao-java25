@@ -1,5 +1,0 @@
-schema_version: "1.1"
-name: almoxarifado-escreve-a-especificacao
-expected_outcome: |
-  Chat 1, no serviço que não serviu de base para ajustar os agentes: banco, transação, senha conferida pelo servidor, XML, CSV e upload.
-  A pasta openspec/changes/migrar-java25/ fica completa e em commit, com as respostas do serviço antigo gravadas, e a pessoa recebe os passos que faltam.

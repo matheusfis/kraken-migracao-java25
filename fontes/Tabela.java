@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * Junta docs/diferencas.md (o que muda, medido) com docs/ajustes.md (quem resolve) e escreve:
+ * Junta fontes/diferencas.md (o que muda, medido) com fontes/ajustes.md (quem resolve) e escreve:
  * as referências da skill kraken-diferencas e o bloco DIFERENCAS do Inventario.java.
  * Uso, na raiz deste repositório: java fontes/Tabela.java [--conferir]
  */
@@ -35,13 +35,13 @@ public class Tabela {
 
     public static void main(String[] args) throws IOException {
         boolean soConferir = args.length > 0 && args[0].equals("--conferir");
-        String texto = Files.readString(Path.of("docs/diferencas.md"));
+        String texto = Files.readString(Path.of("fontes/diferencas.md"));
         Map<String, Linha> linhas = new LinkedHashMap<>();
         for (List<String> c : tabela(texto, 9)) {
             linhas.put(c.get(0), new Linha(c.get(0), c.get(1), c.get(2), c.get(3), c.get(4), c.get(5), c.get(6), c.get(7), c.get(8)));
         }
         Map<String, Dono> donos = new LinkedHashMap<>();
-        for (List<String> c : tabela(Files.readString(Path.of("docs/ajustes.md")), 5)) {
+        for (List<String> c : tabela(Files.readString(Path.of("fontes/ajustes.md")), 5)) {
             donos.put(c.get(0), new Dono(c.get(1), c.get(2), c.get(3).equals("o mesmo") ? c.get(2) : c.get(3).replaceFirst("^o mesmo, ", c.get(2).replace("$", "\\$") + ", "), c.get(4)));
         }
         linhas.keySet().stream().filter(k -> !donos.containsKey(k)).forEach(k -> PROBLEMAS.add(k + " está em diferencas.md e não em ajustes.md"));

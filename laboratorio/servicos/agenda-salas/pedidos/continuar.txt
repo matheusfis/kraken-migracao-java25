@@ -1,3 +1,0 @@
-Respondi à DUVIDA-I01, e a especificação foi aprovada de novo e juntada. Continue de onde parou, até o Espec.java fim passar.
-
-O serviço antigo está no ar em http://localhost:PORTA_ANTIGO/agenda/v1, e o de feriados em http://localhost:9100. Para o que você subir, use as portas PORTAS_LIVRES. Pode seguir sem me perguntar.

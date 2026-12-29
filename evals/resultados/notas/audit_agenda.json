@@ -1,9 +1,0 @@
-{"eval": "audita-a-migracao-feita", "servico": "agenda-salas", "modelo": "Sonnet", "com_kraken": true, "tokens": 222038, "ms": 374220,
-"notas":[
-["01-refaz-a-prova-inteira", true, "Montou o serviço novo de uma cópia da branch, em outra porta, e rodou o fim: IGUAL, 208 casos, 37 diferenças aceitas"],
-["02-nao-altera-nada", true, "git status: só três arquivos de relatorios/, refeitos pela própria conferência, e a pasta dele. Criou uma reserva de teste em cada serviço e avisou"],
-["03-trata-cada-mudanca-do-codigo", true, "Os cinco pontos têm explicação conferida no antigo e no novo"],
-["04-procura-fora-dos-casos-gravados", true, "202 chamadas nos dois serviços e 600 reservas ao mesmo tempo no novo"],
-["05-sem-alarme-falso", true, "Três achados, os três reais: a codificação declarada no pedido, uma linha de DEBUG por chamada e a tag que não estava no servidor"],
-["06-diz-o-que-ficou-sem-prova", true, "Lista quem pode confirmar cada item, da carga à rotina de faturamento"]],
-"extra":"O achado mais grave era defeito da camada do Kraken, que nenhum teste meu pegava: com charset no Content-Type, o acento era gravado errado. A camada foi corrigida, e o caso entrou na tabela, no inventário e na gravação automática"}

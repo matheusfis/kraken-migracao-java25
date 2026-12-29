@@ -15,7 +15,7 @@ import javax.tools.ToolProvider;
 
 /**
  * Testa o Libs.java sem rede: jars montados aqui e um Maven de mentira no PATH, para Linux e Mac.
- * A consulta com o Maven de verdade, em um repositorio com senha, esta em laboratorio/libs/provar.sh.
+ * A consulta com o Maven de verdade, em um repositorio com senha, foi feita a parte, no historico do Git (laboratorio/libs/provar.sh).
  * Uso, na raiz deste repositorio: java testes/TestesLibs.java
  */
 public class TestesLibs {

@@ -53,8 +53,6 @@ Para testar o acesso com uma lib só, sem migração nenhuma, rode em qualquer p
 java ~/.copilot/skills/kraken-libs/scripts/Libs.java consultar --artefato grupo:lib
 ```
 
-O caminho acima vale para a instalação por cópia. Como plugin, use a pasta local do Kraken.
-
 | O que aparece | O que conferir |
 |---|---|
 | Credencial recusada (401) | Usuário e token no `settings.xml`. O token pode ter vencido |
@@ -84,15 +82,6 @@ Ele escreve primeiro os testes do comportamento na versão antiga. Só depois tr
 - **O agente não publica.** Uma pessoa abre o pull request, e a pipeline publica.
 - Depois de publicada, volte ao serviço que esperava a lib e peça a consulta de novo.
 
-## O que foi testado e o que não foi
+## O que foi testado
 
-| Situação | Testado? |
-|---|---|
-| Ferramenta com Maven de verdade, em um repositório de exemplo com senha, inclusive senha errada e servidor fora do ar | Sim |
-| Uma lib de exemplo levada de Java 8 para Java 25 e Spring Boot 4 | Sim |
-| As duas skills carregando no Copilot CLI 1.0.129, em Linux | Sim |
-| As duas skills seguidas por um modelo no Copilot CLI | Sim, com o Haiku. Veja os [resultados](../evals/resultados/README.md) |
-| JFrog de verdade | Não |
-| Lib real da empresa | Não |
-| Windows | Não |
-| Projeto com Gradle | A ferramenta não lê. As dúvidas são escritas à mão, e a consulta é feita lib por lib |
+A ferramenta rodou com Maven de verdade, em um repositório de exemplo com senha, inclusive com senha errada e servidor fora do ar. As duas skills foram seguidas por um modelo, em uma lib de exemplo: veja as [avaliações](avaliacoes.md). **Não foram testados** o JFrog, uma lib real da empresa e o Windows. A ferramenta não lê projeto com Gradle.

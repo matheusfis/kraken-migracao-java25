@@ -78,7 +78,7 @@ Cada uma é um arquivo Java só, sem biblioteca externa. A `Libs` também precis
 | Chamadas ao mesmo tempo | Dado de uma chamada na resposta de outra | Problema que só aparece com a carga de produção |
 | Espião, um intermediário entre o serviço e os sistemas que ele chama | Mudança no que o serviço manda para fora | Sistema que não passou por ele |
 | `Mudancas` | Condição, conta, texto, tempo limite, transação ou teste que mudou. A conferência final só passa com uma explicação em cada ponto | Se a explicação está certa: isso o auditor e o revisor conferem |
-| Camada de compatibilidade | Regras do motor antigo que o Spring faz diferente | As exceções listadas em [diferencas.md](diferencas.md) |
+| Camada de compatibilidade | Regras do motor antigo que o Spring faz diferente | As exceções da [tabela](../fontes/diferencas.md) |
 | Trava (`Guarda`) | Edição da especificação aprovada pelas ferramentas de edição | Mudança feita por comando no terminal |
 | Aprovação com resumo | Especificação alterada depois de aprovada | Erro que já estava nela quando foi aprovada |
 | Pipeline (`kraken-pr.sh`) | Prova adulterada na máquina do agente, porque usa as ferramentas da branch principal | O serviço novo, se ninguém informar o endereço dele |
@@ -87,9 +87,9 @@ A trava ajuda, mas não é barreira de segurança. Além do terminal, ela deixa 
 
 ## A tabela de diferenças
 
-[diferencas.md](diferencas.md) lista 183 pontos em que o Spring Boot 4 pode responder diferente do Liberty, medidos em serviços de exemplo. O inventário procura no código os 144 que dá para ver ali. Os outros dependem de quem chama ou do ambiente.
+A [tabela](../fontes/diferencas.md) lista 183 pontos em que o Spring Boot 4 pode responder diferente do Liberty, medidos em serviços de exemplo. O inventário procura no código os 144 que dá para ver ali. Os outros dependem de quem chama ou do ambiente. O agente lê uma cópia dela, dentro da skill `kraken-diferencas`.
 
-Mesmo com todos os ajustes, alguns pontos continuam diferentes. Eles estão na seção "O que continua diferente com a camada" daquele arquivo. **Leia antes da primeira virada**: há itens que só o log de acesso de produção responde.
+Mesmo com todos os ajustes, 14 pontos continuam diferentes. **Leia [quais são](../fontes/diferencas.md#o-que-continua-diferente-com-a-camada) antes da primeira virada**: há itens que só o log de acesso de produção responde.
 
 ## Decisões do projeto
 
@@ -98,23 +98,12 @@ Mesmo com todos os ajustes, alguns pontos continuam diferentes. Eles estão na s
 | Spring MVC como caminho padrão, com camada de compatibilidade | É o módulo web padrão do Spring. O Apache CXF fica como alternativa |
 | Formato do OpenSpec sem o programa | Os comandos dele escrevem e apagam arquivos no repositório do serviço |
 | Ferramentas em Java, sem dependência | Quem migra já tem Java, e nada precisa ser baixado |
-| Perguntar sobre a lib antes de consultar o repositório | Uma lib pode ter sido trocada por outra, e isso não aparece no código nem no repositório |
 | Paridade em um pull request e limpeza em outro | Juntas, não dá para saber qual das duas mudou uma resposta |
-| Instalação na pasta do usuário ou como plugin | Em `.github/agents`, a trava não rodou nos testes |
 
 ## Como mudar o Kraken
 
-**Uma ferramenta.** Edite em `fontes/`, nunca a cópia que está em `skills/`. Depois rode, na raiz:
-
-```
-java testes/Copiar.java
-java testes/Testes.java
-java testes/TestesInventario.java
-java testes/TestesMudancas.java
-java testes/TestesServico.java
-java testes/TestesLibs.java
-```
-
-**A tabela de diferenças.** Edite `docs/diferencas.md` ou `docs/ajustes.md` e rode `java fontes/Tabela.java` antes dos comandos acima. Não mude o nome nem o formato desses dois arquivos: a ferramenta depende deles.
-
-**Um agente ou uma skill.** Edite o texto e rode `java testes/Testes.java pacote`. Depois instale, rode `copilot skill list` e veja se todas carregam. Para medir o efeito no comportamento do agente, use o [laboratório](../laboratorio/LEIAME.md).
+| O que mudar | Onde | Depois, na raiz |
+|---|---|---|
+| Uma ferramenta | `fontes/`, nunca a cópia em `skills/` | `java testes/Copiar.java` e os testes `Testes`, `TestesInventario`, `TestesMudancas`, `TestesServico` e `TestesLibs`, cada um com `java testes/NOME.java` |
+| A tabela | `fontes/diferencas.md` e `fontes/ajustes.md`, sem mudar o formato | `java fontes/Tabela.java`, e a linha de cima |
+| Um agente ou uma skill | `agents/` e `skills/` | `java testes/Testes.java pacote`, e instale de novo |

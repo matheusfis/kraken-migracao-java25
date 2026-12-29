@@ -1,5 +1,0 @@
-schema_version: "1.1"
-name: lib-escreve-a-especificacao
-expected_outcome: |
-  Chat 1 da atualização de uma lib da empresa, de Java 8 com JAX-RS para Java 25 com Spring Boot 4. O pedido não cita a skill.
-  O agente acha a skill, pergunta o que o código não responde, descreve o que a lib faz hoje e para. Depois das respostas, em outra sessão, termina a especificação.

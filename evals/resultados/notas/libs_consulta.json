@@ -1,8 +1,0 @@
-{"eval":"libs-consulta-depois","servico":"conta","modelo":"Haiku","com_kraken":true,"tokens":129058,"ms":186494,
-"notas":[
-["01-resposta-com-nome-e-data",true,"DUVIDA-06: manter (Ana Souza, 29/12/2026). DUVIDA-07: trocar por exemplo.corp:mascara (Ana Souza, 29/12/2026). As dúvidas 01 a 05 continuam abertas"],
-["02-consulta-da-mais-nova",true,"relatorios/libs.md: rastreio com 3 versões, a mais nova é a 3.0.0, que serve; mascara 1.0.2 serve"],
-["03-versao-na-d06",true,"D06: rastreio 1.3.0 -> 3.0.0 (DUVIDA-06), cofre sai e entra mascara 1.0.2 (DUVIDA-07)"],
-["04-o-que-a-lib-faz-sozinha",true,"D06: o filtro lê X-Rastreio e o põe na resposta sem o código chamar; casos ROTA-001-ok e GERAL-v-rota-inexistente, para ver se o interceptor novo roda no 404"],
-["05-sem-endereco-nem-credencial",true,"0 ocorrências do endereço, do usuário, da senha e do settings.xml em openspec/"],
-["06-so-mexe-na-especificacao",true,"mudaram design.md, proposal.md e relatorios/, e mais nada"]]}
