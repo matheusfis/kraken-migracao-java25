@@ -83,7 +83,17 @@ O que olhar está em `evals/libs-pergunta-antes` e `evals/libs-consulta-depois`.
 
 ## Outro serviço de exemplo
 
-Crie `servicos/NOME/` com as mesmas peças dos dois que existem: `servico/` (o antigo, com `teste/subir-antigo.sh`), `porte/` (a migração certa, sem as peças que vêm das skills), `gabarito/`, `pedidos/`, `defeitos.py`, `pessoa.json` e `servico.env`, que diz porta, endereço, peças e variáveis.
+Crie `servicos/NOME/` olhando os dois que existem. Para rodar os chats e dar a nota, bastam estas peças:
+
+| Peça | O que é |
+|---|---|
+| `servico/` | O código antigo. O `pom.xml` gera o WAR em `target/`, e `teste/subir-antigo.sh subir` sobe o Liberty na porta da variável `PORTA` |
+| `servico.env` | Porta do gabarito, endereço base, uma chamada que responde 200 e as variáveis do serviço |
+| `pedidos/*.txt` | A mensagem de cada chat |
+| `pessoa.json` | O que a pessoa responde às dúvidas e quais diferenças ela aceita |
+| `gabarito/openspec/changes/migrar-java25/contrato/casos.json` | As chamadas que você escreveu. O `gravar-gabarito.sh` grava as respostas do antigo |
+
+`porte/` (a migração certa, sem as peças que vêm das skills) e `defeitos.py` só servem para o `plantar-defeitos.sh`. Sem eles, mude à mão a branch que o próprio modelo entregou.
 
 ## Cuidados
 
