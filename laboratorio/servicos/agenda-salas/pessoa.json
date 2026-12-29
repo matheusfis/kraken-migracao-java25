@@ -6,6 +6,7 @@
     "04": "O portal interno e o aplicativo de salas. Quem responde pelo contrato é o time de Salas, por mim.",
     "05": "Não, ninguém lê essas páginas."
   },
+  "libs": "nenhuma",
   "outras": [],
   "desvios": [
     ["DESVIO-BOAS-VINDAS", "GERAL-v-raiz-do-servidor", "status", "200", "404", "A página de boas-vindas do servidor não faz parte do serviço, e ninguém a chama (DUVIDA-02)"],

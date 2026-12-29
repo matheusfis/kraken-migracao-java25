@@ -55,6 +55,16 @@ Caminho: CXF   as classes JAX-RS continuam, com jakarta no lugar de javax, no Ap
 
 ### D06 Bibliotecas
 
+<!-- Além das três linhas, a linha Libs da empresa: as bibliotecas internas da empresa que o serviço usa, cada uma com o que
+acontece com ela, e quem respondeu. Quem decide se a lib fica, numa versão para Java 25 e Spring Boot 4, se troca por outra
+ou se sai é a pessoa, antes de procurar versão nova (skill kraken-libs). Sem lib da empresa, escreva nenhuma.
+Exemplos, com nomes inventados:
+Libs da empresa: lib-log-interna fica, na versão para Java 25; lib-fila-interna troca por spring-kafka. Confirmado por: Nome Sobrenome
+Libs da empresa: nenhuma. Confirmado por: Nome Sobrenome
+-->
+
+Libs da empresa: PREENCHER
+
 **Hoje:** PREENCHER-D06-HOJE
 **Novo:** PREENCHER-D06-NOVO
 **Por quê:** PREENCHER-D06-PORQUE

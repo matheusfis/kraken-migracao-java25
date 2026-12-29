@@ -25,6 +25,8 @@ Use um espião por sistema, cada um em uma porta e com um nome.
 
 Grave todos os casos com o espião no ar, e não só um ou dois. Na conferência final, a chamada que não foi gravada aparece como `chamada a mais` e reprova. Regravou uma resposta depois? Regrave com o espião também.
 
+Na reprise, o antigo continua apontado para o espião, mas ele sobe com `--repetir`, como na seção abaixo. Com `--destino`, a comparação para com erro, porque trocaria as chamadas gravadas.
+
 As chamadas e as respostas do outro sistema ficam em `contrato/saidas-cadastro.json`. Por isso o ambiente precisa ser de teste, com dados inventados. Na decisão D07 do `design.md`, cada sistema tem uma linha: `Saída: cadastro`, ou `Dispensa: SAIDA-cadastro: motivo` quando não dá para gravar.
 
 ## Com o serviço novo

@@ -38,6 +38,9 @@ A gravação do serviço antigo está certa por definição. Se a comparação r
 | `IGUAL NA PARTE COMPARADA` | A tarefa pode ser marcada. Não prova o serviço inteiro |
 | `IGUAL` | Todos os casos rodaram e nada reprovou |
 | `DIFERENTE` | Há diferença para quem chama. Corrija |
+| `INCOMPLETO` | Nenhum caso pôde ser comparado. Não serve para marcar a tarefa |
+
+A linha `NÃO COMPARADO` aparece com `--caso`, quando a resposta de uma consulta depende do que outra rota grava. Não é erro do serviço novo: a consulta fica fora do veredito, e a comparação completa a prova. A tarefa pode ser marcada com os outros casos dela.
 
 A seção `Pontos de atenção` não reprova. Leia uma vez cada linha. Ordem dos campos e `Content-Length` trocado por `chunked` raramente afetam alguém, mas afetam quem compara texto, assina o corpo ou lê com posição fixa.
 
@@ -80,7 +83,7 @@ Ele compara o código da tag `antes-do-java25` com o da pasta, sem subir nada, e
 | `MÉTODO MUDOU` | Leia as linhas. Classe de regra devia ter ficado igual nesta etapa |
 | `CONDIÇÕES ESCRITAS AO CONTRÁRIO` | O `if` e o `else` trocaram de lugar juntos? |
 | `VALIDAÇÃO NOVA`, `CONDIÇÃO NOVA`, `ERRO NOVO` | Quem mandava aquele pedido passa a ser recusado? |
-| `TEMPO LIMITE DIFERENTE`, `TRAVA QUE SUMIU`, `TRANSAÇÃO QUE SUMIU` | Só aparecem com lentidão, carga ou erro. Volte ao valor antigo |
+| `TEMPO LIMITE DIFERENTE`, `TRAVA QUE SUMIU`, `TRANSAÇÃO QUE SUMIU`, ou anotação de transação que sumiu | Só aparecem com lentidão, carga ou erro no meio. Volte ao valor antigo, mesmo sem uma chamada que mostre a diferença |
 | `TESTE ENFRAQUECIDO`, `SUMIU` ou `DESLIGADO` | Devolva a verificação que ele fazia |
 
 Ponto não é erro. É uma pergunta: por que quem chama não percebe? Quem não sabe responder corrige. No pull request 2, use `--antes COMMIT`, com o último commit do pull request 1.

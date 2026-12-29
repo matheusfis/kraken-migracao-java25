@@ -35,7 +35,7 @@ Ele levanta as rotas, grava as respostas e escreve a pasta `openspec/changes/mig
    - [x] DUVIDA-03: Alguém gera cliente pela descrição da API? Resposta: ninguém gera (Nome Sobrenome, 20/01/2027)
    ```
 
-   Se alguma era sobre lib da empresa, volte ao especificador antes de seguir e peça para continuar pela D06.
+   A decisão D06 do `design.md` também espera você, na linha `Libs da empresa:`. Se o serviço não usa nenhuma, escreva `Libs da empresa: nenhuma. Confirmado por: Nome Sobrenome`. Se usa, volte ao especificador antes de seguir e peça para continuar pela D06.
 
 2. **Decida sobre as páginas de erro do Liberty.** Se ninguém lê o texto delas, assine as três linhas `DESVIO-PAGINA` do `desvios.md`. Se alguém lê, apague as três.
 3. **Aprove no seu terminal**, com o comando que o agente deixou pronto. Ele confere as gravações contra o serviço antigo e grava o seu nome:

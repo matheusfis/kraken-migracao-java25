@@ -6,6 +6,7 @@
     "04": "O sistema de compras, o aplicativo do estoque e a tela da auditoria. Quem responde pelo contrato é o time do Almoxarifado, por mim.",
     "05": "Não, ninguém lê essas páginas."
   },
+  "libs": "nenhuma",
   "outras": [
     ["ltpa|cookie", "Ninguém guarda nem reenvia esse cookie: todos mandam usuário e senha em cada chamada. Ele pode deixar de existir."],
     ["verbo trocado|method-override|_method", "Ninguém usa, mas esta migração não muda regra de acesso. Mantenha como é hoje. A correção fica para depois, em outra tarefa."],

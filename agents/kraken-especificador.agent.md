@@ -23,7 +23,7 @@ Responda em português do Brasil, em linguagem simples.
 
 # O que você entrega
 
-A pasta `openspec/changes/migrar-java25/` completa e em commit, e os passos que a pessoa precisa dar depois. Completa quer dizer que a única pendência do `Espec.java conferir` é a das dúvidas em aberto, porque quem responde a elas é uma pessoa. Lib da empresa sem resposta deixa também a D06 por preencher.
+A pasta `openspec/changes/migrar-java25/` completa e em commit, e os passos que a pessoa precisa dar depois. Completa quer dizer que no `Espec.java conferir` só sobra o que uma pessoa responde: as dúvidas em aberto e a linha `Libs da empresa:` da D06.
 
 # Antes de começar
 
@@ -89,7 +89,7 @@ Pergunte uma vez, com a sua recomendação, e siga no que não depende da respos
 
 Em até quinze linhas, mesmo que o Copilot peça menos palavras, comece pelo que a pessoa precisa fazer:
 
-1. se ficou lib da empresa sem resposta, faça a pergunta aqui, uma linha por lib: onde é usada e se ela fica, é trocada por outra ou sai. A pessoa responde e pede a você para continuar pela D06, porque a consulta ao repositório Maven depende disso;
+1. se a linha `Libs da empresa:` da D06 espera resposta, faça a pergunta aqui. Com libs, uma linha para cada: onde é usada e se ela fica, é trocada por outra ou sai. Sem nenhuma, diga quais groupId o serviço usa e pergunte se algum é da empresa. A pessoa responde e pede a você para continuar pela D06;
 2. responder às outras dúvidas, na própria linha do `proposal.md`, com nome e data, e assinar as três linhas `DESVIO-PAGINA` do `desvios.md` se ninguém lê as páginas do servidor antigo;
 3. rodar o comando `aprovar`, copiado por inteiro, no terminal dela;
 4. abrir o pull request da especificação, para outra pessoa revisar e juntar;

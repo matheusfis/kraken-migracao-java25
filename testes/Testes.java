@@ -84,6 +84,7 @@ public class Testes {
         grupos.put("ataques5", Testes::ataques5);
         grupos.put("ataques6", Testes::ataques6);
         grupos.put("ataques7", Testes::ataques7);
+        grupos.put("rodada8", Testes::rodada8);
         grupos.put("modulo", Testes::modulo);
         grupos.put("guarda", Testes::guarda);
         grupos.put("pacote", Testes::pacote);
@@ -317,6 +318,13 @@ public class Testes {
             } else if (c.equals("/app/api/itens/minuto")) {
                 // Muda de tres em tres chamadas, como um minuto do relogio: igual nas duas chamadas seguidas da gravacao, outro na segunda volta.
                 r = "{\"minuto\":" + minutos.incrementAndGet() / 3 + "}";
+            } else if (c.equals("/app/api/itens/proxy")) {
+                // Como o Liberty atras do proxy: esquema do X-Forwarded-Proto e Host do pedido, com a porta da copia.
+                t.getResponseHeaders().add("Location", "https://" + (defeitos.contains("porta-solta") ? "localhost:" + srv.getAddress().getPort() : t.getRequestHeaders().getFirst("Host")) + "/app/api/itens/1");
+                status = 303;
+            } else if (c.startsWith("/app/api/itens/comprovante?item=")) {
+                r = "Comprovante do item IT-" + c.replaceAll(".*=", "") + "\nSituacao: aberto\n";
+                tipo = "text/plain;charset=UTF-8";
             } else if (c.equals("/app/api/itens/ficha")) {
                 // Com o defeito, da segunda chamada em diante sobra um campo da chamada anterior.
                 r = defeitos.contains("sobra") && !jaVistos.add(c) ? "{\"nome\":\"a\",\"sobra\":1}" : "{\"nome\":\"a\"}";
@@ -745,11 +753,21 @@ public class Testes {
             espera("muda depois: gravar de novo com a regra", rodar(s, "Contrato", "gravar", "--base", velho.base(), "--regravar", "*"), 0, "2 gravados");
             certo("muda depois: com a regra, a segunda volta nao marca", Files.readString(rr).contains("\"mudaDepois\": false"), Files.readString(rr));
         }
-        // Um banco em cada servico: a escrita so roda no novo, e o antigo de agora nao a ve. O comparar --antigo diz isso e o que fazer.
-        try (Servico velho = new Servico(); Servico vivo = new Servico(); Servico novo = new Servico()) {
+        // Um banco em cada servico: a escrita so roda no novo, e o antigo de agora nao a ve. As consultas que mudam com ela valem contra a gravacao.
+        try (Servico velho = new Servico(); Servico vivo = new Servico(); Servico novo = new Servico(); Servico semGravar = new Servico("nao-grava")) {
             Path s = gravado("muda-dois-bancos", velho, MUDAM, 4);
-            espera("muda depois: com um banco em cada servico, o comparar --antigo explica", rodar(s, "Contrato", "comparar", "--base", novo.base(), "--antigo", vivo.base(),
-                    "--juntas", "0"), 1, "1 caso bate com a gravacao e nao com o antigo de agora: GERAL-movimentos-depois", "(no fim, --so-gravacao)");
+            espera("muda depois: com um banco em cada servico, a consulta que muda vale contra a gravacao", rodar(s, "Contrato", "comparar", "--base", novo.base(), "--antigo", vivo.base(),
+                    "--juntas", "0"), 0, "Antigo ao vivo: 1 casos comparados com " + vivo.base() + " agora; 0 mudaram",
+                    "2 consultas que mudam com os casos que gravam valeram contra a gravacao", "VEREDITO: IGUAL (4 casos)");
+            espera("muda depois: com o antigo ao vivo, o novo que nao grava continua reprovando", rodar(s, "Contrato", "comparar", "--base", semGravar.base(), "--antigo", vivo.base(),
+                    "--juntas", "0"), 1, "REPROVA GERAL-movimentos-depois");
+        }
+        // Sem caso que grava, nada marca a consulta: se o antigo recebeu escrita de outra rodada, o comparar explica.
+        try (Servico velho = new Servico(); Servico vivo = new Servico(); Servico novo = new Servico()) {
+            Path s = gravado("muda-antigo-usado", velho, MUDAM.replaceFirst("(?s),\\s*\\{\"id\": \"GERAL-lanca\".*", "]"), 2);
+            vivo.movimentos.add("de outra rodada");
+            espera("muda depois: o antigo com escrita de outra rodada e explicado", rodar(s, "Contrato", "comparar", "--base", novo.base(), "--antigo", vivo.base(), "--juntas", "0"), 1,
+                    "1 caso bate com a gravacao e nao com o antigo de agora: GERAL-movimentos.", "(no fim, --so-gravacao)");
         }
     }
 
@@ -991,7 +1009,7 @@ public class Testes {
                 .replaceAll("\\*\\*Por qu\u00ea:\\*\\* PREENCHER-D\\d\\d-PORQUE", "**Por qu\u00ea:** quem chama nao pode perceber a troca");
         d = d.replace("- Java: PREENCHER", "- Java: 1.8.0_351").replace("- Liberty: PREENCHER", "- Liberty: 17.0.0.2").replace("- TZ: PREENCHER", "- TZ: America/Sao_Paulo")
                 .replace("- Idioma: PREENCHER", "- Idioma: pt_BR").replace("- Codifica\u00e7\u00e3o: PREENCHER", "- Codifica\u00e7\u00e3o: UTF-8")
-                .replace("- Vers\u00e3o gravada: PREENCHER", "- Vers\u00e3o gravada: 1.0.0");
+                .replace("- Vers\u00e3o gravada: PREENCHER", "- Vers\u00e3o gravada: 1.0.0").replace("Libs da empresa: PREENCHER", "Libs da empresa: nenhuma. Confirmado por: Ana Souza");
         d = Stream.of(d.split("\n", -1)).map(l -> l.startsWith("| ") && l.contains("PREENCHER")
                 ? l.replaceFirst("\\| (D\\d\\d): PREENCHER \\|", "| $1: cada chamada ganha um objeto novo |").replaceFirst("\\| PREENCHER \\|", "| D02 |").replace("PREENCHER", "`ROTA-001-lista`") : l)
                 .collect(Collectors.joining("\n"));
@@ -1228,7 +1246,8 @@ public class Testes {
             certo("pronto: fim de linha do Windows nao derruba", rodar(p, "Espec", "pronto").codigo == 0, "derrubou");
 
             espera("fim: exige o servico novo", rodar(p, "Espec", "fim"), 2, "Falta --base");
-            espera("fim: tarefas abertas", rodar(p, "Espec", "fim", "--base", novo.base()), 1, "a tarefa 1.1 esta aberta", "A comparacao nao rodou");
+            espera("fim: tarefas abertas", rodar(p, "Espec", "fim", "--base", novo.base()), 1, "As tarefas 1.1, 2.1 e 5.1 estao abertas", "A comparacao roda assim mesmo", "VEREDITO: IGUAL",
+                    "FALTA: a comparacao passou, e falta fechar as tarefas 1.1, 2.1 e 5.1");
             trocar(m.resolve("tasks.md"), "- [ ] 1.1", "- [x] 1.1");
             espera("pronto: marcar tarefa nao derruba a aprovacao", rodar(p, "Espec", "pronto"), 0, "Proxima: 2.1", "Tarefas feitas: 1 de 4");
             trocar(m.resolve("tasks.md"), "- [ ] 2.1", "- [x] 2.1");
@@ -2390,6 +2409,198 @@ public class Testes {
         Process pr = b.start();
         String s = new String(pr.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         return new Saida(pr.waitFor(), s);
+    }
+
+    /** Rodada 8: o que a cadeia com modelos menores mostrou nos dois servicos do laboratorio. */
+    static void rodada8() throws Exception {
+        consultasQueMudam();
+        regraPeloValorGuardado();
+        enderecoDoAntigo();
+        desviosDoCorpo();
+        espioesTrocados();
+        especificacaoDaRodada8();
+    }
+
+    /** Item 1, 7 e 11: a consulta que vem depois de um caso que grava. */
+    static void consultasQueMudam() throws Exception {
+        try (Servico antigo = new Servico(); Servico limpo = new Servico(); Servico novo = new Servico(); Servico errado = new Servico("nao-grava")) {
+            Path p = projeto("antes-da-escrita");
+            rodar(p, "Inventario");
+            Path m = p.resolve(MUDANCA);
+            escrever(m.resolve("contrato/casos.json"), MUDAM);
+            Saida g = rodar(p, "Contrato", "gravar", "--base", antigo.base(), "--versao", "1.0.0");
+            espera("rodada 8: o gravar avisa que grava dado, e diz qual consulta muda com as escritas", g, 0,
+                    "ATENCAO: este gravar chama 1 caso", "GERAL-lanca", "nunca um servico com dado de alguem",
+                    "1 consulta vem depois de um caso que grava e respondia outro dado antes da primeira escrita: GERAL-movimentos-depois");
+            Path r = m.resolve("contrato/respostas");
+            certo("rodada 8: a gravacao tem a marca mudaAntes", Files.readString(r.resolve("GERAL-movimentos-depois.json")).contains("\"mudaAntes\": true")
+                    && Files.readString(r.resolve("GERAL-movimentos.json")).contains("\"mudaAntes\": false"), Files.readString(r.resolve("GERAL-movimentos-depois.json")));
+            espera("rodada 8: sem escrita, a consulta que muda fica de fora", rodar(p, "Contrato", "comparar", "--base", limpo.base(), "--sem-escrita", "--juntas", "0"), 0,
+                    "Fora desta conferencia: 3 casos que gravam, apagam ou dependem de outro caso. 2 deles sao consultas cuja resposta muda com os casos que gravam.",
+                    "IGUAL NA PARTE COMPARADA (1 casos)");
+            espera("rodada 8: --caso com consulta que depende de gravacao de fora", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--caso", "GERAL-movimentos-depois,GERAL-ficha"), 0,
+                    "NAO COMPARADO: GERAL-movimentos-depois.", "o --caso deixou de fora (GERAL-lanca)", "IGUAL NA PARTE COMPARADA (1 casos, 1 nao comparado)");
+            certo("rodada 8: o relatorio parcial lista o caso nao comparado", Files.readString(m.resolve("relatorios/comparacao-parcial.md")).contains("## N\u00e3o comparados"), "sem a secao");
+            espera("rodada 8: so a consulta dependente nao da veredito igual", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--caso", "GERAL-movimentos-depois"), 1,
+                    "INCOMPLETO (nenhum caso comparado, 1 nao comparado)");
+            espera("rodada 8: com a escrita junto, a consulta entra", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--caso", "GERAL-lanca,GERAL-movimentos-depois"), 0,
+                    "IGUAL NA PARTE COMPARADA (2 casos)");
+            espera("rodada 8: com a escrita junto, o novo que nao grava reprova", rodar(p, "Contrato", "comparar", "--base", errado.base(), "--caso", "GERAL-lanca,GERAL-movimentos-depois"), 1,
+                    "REPROVA GERAL-movimentos-depois");
+            antigo.zerar();
+            espera("rodada 8: a reprise avisa que grava dado", rodar(p, "Contrato", "comparar", "--base", antigo.base(), "--reprise"), 0, "ATENCAO: a reprise chama de novo 1 caso",
+                    "nunca um servico com dado de alguem", "VEREDITO: IGUAL (4 casos)");
+            // Gravacao de antes da marca: a consulta depois da escrita fica de fora, e a mensagem diz por que.
+            for (String id : List.of("GERAL-movimentos", "GERAL-ficha", "GERAL-movimentos-depois")) {
+                Path f = r.resolve(id + ".json");
+                Files.writeString(f, Files.readString(f).replaceFirst(",\\s*\"mudaAntes\": (true|false)", ""));
+            }
+            refazerManifesto(r);
+            espera("rodada 8: gravacao antiga, sem a marca", rodar(p, "Contrato", "comparar", "--base", limpo.base(), "--sem-escrita", "--juntas", "0"), 0,
+                    "1 por virem depois de um caso que grava, numa gravacao sem a marca mudaAntes");
+            espera("rodada 8: o conferir avisa da gravacao sem a marca", rodar(p, "Espec", "conferir"), 1, "AVISO", "mudaAntes");
+        }
+    }
+
+    /** Itens 4 e 12: o valor guardado de outro caso vira prova no texto, e o mesmo motivo se escreve uma vez. */
+    static void regraPeloValorGuardado() throws Exception {
+        String casos = """
+            [
+              {"id": "ROTA-002-cria", "metodo": "POST", "caminho": "/app/api/itens", "corpo": {"nome": "a"}, "repetir": false, "guarda": {"item": "$.codigo"}},
+              {"id": "GERAL-cria-outro", "metodo": "POST", "caminho": "/app/api/itens", "corpo": {"nome": "b"}, "repetir": false},
+              {"id": "GERAL-comprovante", "metodo": "GET", "caminho": "/app/api/itens/comprovante?item=${item}"}
+            ]
+            """;
+        try (Servico antigo = new Servico("gerado"); Servico novo = new Servico("gerado")) {
+            Path p = projeto("valor-guardado");
+            rodar(p, "Inventario");
+            Path m = p.resolve(MUDANCA);
+            escrever(m.resolve("contrato/casos.json"), casos);
+            Saida g = rodar(p, "Contrato", "gravar", "--base", antigo.base(), "--versao", "1.0.0");
+            espera("rodada 8: uma regra so para o mesmo lugar em dois casos", g, 0, "$.codigo em ROTA-002-cria e GERAL-cria-outro", "{\"caso\": \"ROTA-002-cria,GERAL-cria-outro\", \"onde\": \"$.codigo\"");
+            certo("rodada 8: cada lugar sai uma vez", vezes(g.texto, "\"onde\": \"$.codigo\"") == 1, g.texto);
+            String linha = linhaDeRegra(g.texto, "texto:");
+            certo("rodada 8: a sugestao do texto traz o valor guardado", linha.contains("GERAL-comprovante") && linha.contains("IT-"), g.texto);
+            String regras = g.texto.lines().filter(l -> l.contains("\"motivo\": \"PREENCHER\"")).map(l -> l.substring(l.indexOf("{\"caso\"")).replace("PREENCHER", "numero gerado a cada gravacao"))
+                    .collect(Collectors.joining(",\n", "[", "]\n"));
+            escrever(m.resolve("contrato/ruido.json"), regras);
+            Saida c = rodar(p, "Espec", "conferir");
+            certo("rodada 8: o conferir aceita a regra texto: do valor guardado", !c.texto.contains("nao mudou entre duas chamadas iguais") && !c.texto.contains("nao tem cara de gerado"), c.texto);
+            novo.contador.set(500);
+            espera("rodada 8: com as regras sugeridas, outro numero passa", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--juntas", "0"), 0, "VEREDITO: IGUAL (3 casos)");
+        }
+    }
+
+    /** Item 6: o endereco do antigo, com o esquema trocado pelo proxy, nao pode ficar na gravacao. */
+    static void enderecoDoAntigo() throws Exception {
+        String casos = "[{\"id\": \"GERAL-proxy\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens/proxy\", \"cabecalhos\": {\"X-Forwarded-Proto\": \"https\"}}]\n";
+        try (Servico antigo = new Servico(); Servico novo = new Servico(); Servico solto = new Servico("porta-solta")) {
+            Path p = gravado("proxy", antigo, casos, 1);
+            Path f = p.resolve(MUDANCA + "/contrato/respostas/GERAL-proxy.json");
+            certo("rodada 8: o Location do proxy guarda {autoridade}", Files.readString(f).contains("https://{autoridade}/app/api/itens/1"), Files.readString(f));
+            espera("rodada 8: o novo, em outra porta, passa", rodar(p, "Contrato", "comparar", "--base", novo.base()), 0, "IGUAL");
+            espera("rodada 8: o novo que troca o Host reprova", rodar(p, "Contrato", "comparar", "--base", solto.base(), "--juntas", "0"), 1, "REPROVA GERAL-proxy");
+            // Gravacao antiga, com a porta do antigo escrita.
+            Files.writeString(f, Files.readString(f).replace("{autoridade}", antigo.base().substring(7)));
+            refazerManifesto(f.getParent());
+            espera("rodada 8: o conferir acha o endereco do antigo na gravacao", rodar(p, "Espec", "conferir"), 1, "a resposta gravada de GERAL-proxy tem o endereco do antigo", "--regravar");
+            // Outro servico, numa porta que so comeca igual, nao e o antigo.
+            Files.writeString(f, Files.readString(f).replace(antigo.base().substring(7), antigo.base().substring(7) + "0"));
+            refazerManifesto(f.getParent());
+            certo("rodada 8: porta que so comeca igual nao conta", !rodar(p, "Espec", "conferir").texto.contains("tem o endereco do antigo"), "acusou");
+        }
+    }
+
+    /** Itens 8 e 10: a linha que a pessoa aceita precisa valer no comparar, e o conferir le com a mesma regra. */
+    static void desviosDoCorpo() throws Exception {
+        String casos = "[{\"id\": \"GERAL-um\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens/1\"},\n {\"id\": \"GERAL-lista\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens?a=1\"}]\n";
+        try (Servico antigo = new Servico(); Servico novo = new Servico("numero", "ordem"); Servico lista = new Servico("lista")) {
+            Path p = gravado("desvio-corpo", antigo, casos, 2);
+            Path d = p.resolve(MUDANCA + "/desvios.md");
+            String topo = Files.readString(MODELOS.resolve("desvios.md")).replaceAll("(?m)^\\| DESVIO-PAGINA-.*\\n", "");
+            String linha = "| DESVIO-01 | %s | %s | %s | %s | combinado com quem usa | Ana Souza | 24/12/2026 |\n";
+            escrever(d, topo + String.format(linha, "GERAL-lista", "corpo", "(qualquer)", "(qualquer)"));
+            espera("rodada 8: corpo inteiro aceito num caso com nome", rodar(p, "Contrato", "comparar", "--base", lista.base(), "--juntas", "0"), 0, "IGUAL (2 casos");
+            lista.defeitos.add("cabecalho");
+            lista.defeitos.add("status");
+            escrever(d, topo + String.format(linha, "GERAL-um", "corpo", "(qualquer)", "(qualquer)"));
+            espera("rodada 8: o aceite nao passa para outro caso", rodar(p, "Contrato", "comparar", "--base", lista.base(), "--juntas", "0"), 1, "REPROVA GERAL-lista");
+            escrever(d, topo + String.format(linha, "GERAL-*", "corpo", "(qualquer)", "(qualquer)"));
+            espera("rodada 8: corpo inteiro com * e recusado", rodar(p, "Contrato", "comparar", "--base", lista.base()), 2, "Casos lista cada caso pelo nome, sem *");
+            espera("rodada 8: o comando regras recusa a mesma linha", rodar(p, "Contrato", "regras"), 2, "Casos lista cada caso pelo nome, sem *");
+            espera("rodada 8: o conferir recusa antes da aprovacao", rodar(p, "Espec", "conferir"), 1, "o comparar recusa contrato/ruido.json ou desvios.md", "Casos lista cada caso pelo nome, sem *");
+            escrever(d, topo + String.format(linha, "GERAL-lista", "`$`", "(qualquer)", "(qualquer)"));
+            espera("rodada 8: $ vale em Onde", rodar(p, "Contrato", "regras"), 0, "1 desvio");
+            certo("rodada 8: com $, o conferir nao reclama da linha", !rodar(p, "Espec", "conferir").texto.contains("o comparar recusa"), "reclamou");
+            escrever(d, topo + String.format(linha, "GERAL-lista", "*", "(qualquer)", "(qualquer)"));
+            espera("rodada 8: * em Onde continua recusado", rodar(p, "Contrato", "regras"), 2, "lugar exato em Onde");
+        }
+    }
+
+    /** Itens 2 e 3: espiao que repassa numa comparacao trocaria a gravacao, e o que repete nao serve para gravar. */
+    static void espioesTrocados() throws Exception {
+        List<Process> ligados = new ArrayList<>();
+        try (Servico antigo = new Servico(); Servico outro = new Servico()) {
+            Path p = projeto("espioes");
+            Path m = p.resolve(MUDANCA);
+            rodar(p, "Inventario");
+            escrever(m.resolve("contrato/casos.json"), "[{\"id\": \"GERAL-externo\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens/externo\"}]\n");
+            String repassa = espiao(p, ligados, "--destino", outro.base());
+            antigo.outro = repassa;
+            rodar(p, "Contrato", "gravar", "--base", antigo.base(), "--versao", "1.0.0", "--espiao", repassa);
+            Path saidas = m.resolve("contrato/saidas-cotacao.json");
+            String antes = Files.readString(saidas);
+            espera("rodada 8: a comparacao recusa espiao que repassa", rodar(p, "Contrato", "comparar", "--base", antigo.base(), "--reprise", "--espiao", repassa), 2,
+                    "repassa para o outro sistema e grava em contrato/saidas-cotacao.json", "--repetir --nome cotacao");
+            certo("rodada 8: a recusa nao mexe nas chamadas gravadas", Files.readString(saidas).equals(antes), "mudou");
+            parar(ligados);
+            String repete = espiao(p, ligados, "--repetir");
+            antigo.outro = repete;
+            espera("rodada 8: com --repetir, a reprise roda", rodar(p, "Contrato", "comparar", "--base", antigo.base(), "--reprise", "--espiao", repete), 0, "IGUAL");
+            certo("rodada 8: a reprise nao mexe nas chamadas gravadas", Files.readString(saidas).equals(antes), "mudou");
+            espera("rodada 8: gravar recusa espiao que repete", rodar(p, "Contrato", "gravar", "--base", antigo.base(), "--regravar", "*", "--espiao", repete), 2, "subiu com --repetir", "--destino");
+        } finally {
+            parar(ligados);
+        }
+    }
+
+    /** Itens 1, 5, 9 e 10: o que o conferir, o aprovar, o pronto e o fim dizem. */
+    static void especificacaoDaRodada8() throws Exception {
+        try (Servico antigo = new Servico(); Servico novo = new Servico()) {
+            Path p = gerado("espec-8", antigo);
+            Path m = p.resolve(MUDANCA);
+            preencher(m);
+            espera("rodada 8: base completa", rodar(p, "Espec", "conferir"), 0, "Especificacao completa");
+            String design = Files.readString(m.resolve("design.md"));
+            String libs = "Libs da empresa: nenhuma. Confirmado por: Ana Souza";
+            certo("rodada 8: o modelo pergunta das libs", design.contains(libs), "sem a linha");
+            for (String[] x : List.of(new String[] {"", "Libs da empresa"}, new String[] {"Libs da empresa: nenhuma.", "Confirmado por"},
+                    new String[] {"Libs da empresa: nenhuma. Confirmado por: Copilot", "Confirmado por"})) {
+                Files.writeString(m.resolve("design.md"), design.replace(libs, x[0]));
+                espera("rodada 8: D06 com \"" + x[0] + "\" nao passa", rodar(p, "Espec", "conferir"), 1, "FALTA", x[1]);
+            }
+            Files.writeString(m.resolve("design.md"), design);
+            // O aprovar sem escrita: a consulta que mudou de verdade no antigo vira regravacao so dela, com o nome.
+            antigo.zerar();
+            antigo.dia = "2026-01-01";
+            espera("rodada 8: o aprovar diz qual caso regravar", rodar(p, "Espec", "aprovar", "--antigo", antigo.base()), 1, "A linha de base nao bate com o servico antigo",
+                    "Se a gravacao foi alterada, recupere pelo git");
+            antigo.dia = null;
+            // relatorios/ apagado depois do commit
+            escrever(m.resolve("relatorios/reprise.md"), "# Reprise\n");
+            aprovar(m);
+            juntarNaMain(p);
+            Files.delete(m.resolve("relatorios/reprise.md"));
+            espera("rodada 8: relatorio apagado depois do commit", rodar(p, "Espec", "conferir"), 1, "a pasta relatorios/ vai no commit", "reprise.md", "git checkout HEAD --");
+            git(p, "checkout", "HEAD", "--", ".");
+            // arquivo aprovado que mudou: os dois caminhos
+            Files.writeString(m.resolve("desvios.md"), Files.readString(m.resolve("desvios.md")) + "\n");
+            espera("rodada 8: o pronto ensina os dois caminhos", rodar(p, "Espec", "pronto"), 1, "desvios.md", "Se foi uma pessoa que mudou de proposito, ela aprova de novo");
+            git(p, "checkout", "HEAD", "--", ".");
+            novo.defeitos.add("status");
+            espera("rodada 8: fim com tarefa aberta mostra a diferenca", rodar(p, "Espec", "fim", "--base", novo.base()), 1, "A comparacao roda assim mesmo", "a comparacao deu DIFERENTE", "tarefa 1.1");
+            novo.defeitos.clear();
+        }
     }
 
     // ------------------------------------------------------------------ modulo

@@ -68,7 +68,7 @@ public class Contrato {
             --base URL            ambiente de teste do serviço antigo, nunca o de produção
             --versao VERSAO       tag ou versão do WAR que está em produção (vai para contrato/origem.json)
             [--regravar ID,ID]    regrava só estes casos (os demais ficam como estão); aceita *, como ROTA-001-*
-            [--espiao URL,URL]    avisa cada espião qual caso está rodando
+            [--espiao URL,URL]    avisa cada espião qual caso está rodando (espião com --destino)
             [--espera SEGUNDOS]   limite por chamada (padrão 30)
 
         comparar         Chama o serviço NOVO e compara com a linha de base.
@@ -83,11 +83,14 @@ public class Contrato {
                                   Caso que chamou outro sistema na gravação (está em contrato/saidas*.json)
                                   passa se cada campo bate com o antigo de agora ou com a gravação, porque o
                                   novo recebe do espião as respostas gravadas daquele sistema
-            [--sem-escrita]       compara só os casos que podem repetir, para não gravar nem apagar dado
+            [--sem-escrita]       compara só os casos que podem repetir e cuja resposta não muda com os
+                                  casos que gravam, para não gravar nem apagar dado
             [--reprise]           com --base no ANTIGO, reiniciado e com o banco de teste como na gravação:
                                   compara o antigo com a própria gravação e escreve relatorios/reprise.md.
-                                  O que muda no próprio antigo vira alarme falso no fim; o conferir cobra
-            [--espiao URL,URL] [--espera SEGUNDOS]
+                                  O que muda no próprio antigo vira alarme falso no fim; o conferir cobra.
+                                  Os casos que gravam rodam de novo e gravam e apagam dado no antigo
+            [--espiao URL,URL]    os espiões com --repetir; espião que repassa trocaria contrato/saidas*.json
+            [--espera SEGUNDOS]
 
         cobertura        Mostra rota do inventário sem caso gravado.
             [--log ARQ,ARQ]       lê o log de acesso e aponta rota fora do inventário e status nunca gravado
@@ -95,14 +98,17 @@ public class Contrato {
 
         conferir         Confere se a linha de base foi alterada depois de gravada.
 
+        regras           Lê contrato/ruido.json e desvios.md como o comparar lê. Sai com 2 e mostra a linha,
+                         se o comparar recusar alguma. O conferir, o aprovar e o pronto do Espec rodam este comando.
+
         ambiente         Lista as variáveis de ambiente que os casos usam e diz se cada uma está definida
                          neste terminal, sem mostrar o valor. Sai com 1 se faltar alguma, e com 2 se o valor
                          de uma senha, token ou chave estiver escrito em arquivo do repositório.
 
         espiao           Fica entre o serviço e um sistema que ele chama, e grava as chamadas.
             --porta N
-            --destino URL         repassa ao sistema real e grava (use com o serviço antigo)
-            --repetir             responde com o que foi gravado (use com o serviço novo)
+            --destino URL         repassa ao sistema real e grava (use no gravar, com o serviço antigo)
+            --repetir             responde com o que foi gravado (use no comparar, na reprise e no fim)
             [--nome SISTEMA]      um nome por sistema, quando houver mais de um
 
         comparar-saidas  Compara as chamadas que o antigo e o novo fizeram a outros sistemas.
@@ -118,7 +124,7 @@ public class Contrato {
           contrato/casos.json      os casos            contrato/respostas/   a linha de base
           contrato/ruido.json      campos que mudam    desvios.md            diferenças que uma pessoa aceitou
           contrato/origem.json     de onde veio        contrato/variacao.json  o que mudou entre duas chamadas iguais
-          inventario.json          as rotas            relatorios/           o que esta ferramenta escreve
+          inventario.json          as rotas            relatorios/           o que esta ferramenta escreve; vai no commit
         --casos, --ouro, --ruido, --desvios, --inventario e --relatorio trocam cada caminho.
 
         Código de saída: 0 igual, 1 diferente ou incompleto, 2 erro de uso ou arquivo alterado.
@@ -148,6 +154,7 @@ public class Contrato {
                 case "comparar" -> comparar(op);
                 case "cobertura" -> cobertura(op);
                 case "conferir" -> conferir(op);
+                case "regras" -> regras(op);
                 case "ambiente" -> ambiente(op);
                 case "espiao" -> espiao(op);
                 case "comparar-saidas" -> compararSaidas(op);
@@ -1012,9 +1019,37 @@ public class Contrato {
         exigirAmbiente(casos.stream().filter(c -> !c.rascunho() && (regravar.contains(c.id) || !Files.exists(ouro.resolve(c.id + ".json")) || (haNovos && c.usadoPorOutros))).toList());
         semSegredoEmArquivo(op, casos);
         Executor ex = new Executor(base, op);
+        for (String[] e : ex.modos()) {
+            if (e[1].equals("repete")) {
+                throw new Uso("O espião em " + e[0] + " responde o que já foi gravado (subiu com --repetir), e a gravação precisa das respostas do outro sistema de verdade. "
+                        + "Pare esse espião e suba com --destino: " + comando(op, "espiao --porta " + porta(e[0]) + " --destino URL_DO_OUTRO_SISTEMA_EM_TESTE" + nomeDoEspiao(e[2])) + ".");
+            }
+        }
+        List<String> grava = casos.stream().filter(c -> !c.repetir && !c.rascunho() && (regravar.contains(c.id) || !Files.exists(ouro.resolve(c.id + ".json")))).map(c -> c.id).toList();
+        if (!grava.isEmpty()) {
+            System.out.println("ATENÇÃO: este gravar chama " + grava.size() + (grava.size() == 1 ? " caso que grava ou apaga" : " casos que gravam ou apagam") + " dado no serviço em " + base
+                    + " (" + alguns(grava, 3) + "). Use só o antigo do ambiente de teste, com a massa como no começo da gravação, nunca um serviço com dado de alguém.");
+        }
         List<String> semEspiao = ex.espioes.isEmpty() ? arquivosDeSaida(ouro.getParent()) : List.of();
         if (!semEspiao.isEmpty()) {
             System.out.println("AVISO: existe contrato/" + String.join(" e contrato/", semEspiao) + ", e este gravar roda sem --espiao. O conferir vai pedir para gravar de novo com o espião ligado.");
+        }
+        // A consulta que vem depois de um caso que grava e gravada com o banco que as escritas deixaram. Chamada tambem antes da
+        // primeira escrita, ela diz se depende delas (mudaAntes): o --sem-escrita deixa de fora, e o antigo ao vivo nao vale para ela.
+        int escrita = primeiraEscrita(casos);
+        Map<String, Resposta> antesDaEscrita = new HashMap<>();
+        Set<String> semRespostaAntes = new LinkedHashSet<>();
+        List<String> mudamAntes = new ArrayList<>();
+        if (daSegundaVolta != null && escrita >= 0) {
+            for (Caso c : casos.subList(escrita + 1, casos.size())) {
+                if (c.solto() && !c.rascunho()) {
+                    try {
+                        antesDaEscrita.put(c.id, ex.executar(c, "busca"));
+                    } catch (SemValor | IOException e) {
+                        semRespostaAntes.add(c.id);
+                    }
+                }
+            }
         }
         List<Object> sugestoes = new ArrayList<>();
         Map<String, List<String>> variou = new TreeMap<>();
@@ -1075,13 +1110,20 @@ public class Contrato {
                             continue;
                         }
                         if (d.onde.equals("corpo")) {
-                            // Corpo que nao e JSON: uma regra "texto:" para cada pedaco que mudou entre as duas chamadas.
+                            // Corpo que nao e JSON: uma regra "texto:" para cada pedaco que mudou entre as duas chamadas, montada no lugar
+                            // dele. O mesmo valor pode aparecer antes num lugar que nao mudou, e la a regra ficaria sem prova no conferir.
                             String t1 = textoDoCorpo(r1);
-                            List<String> ps = pedacos(t1);
-                            for (String x : mudaram(r1, r2).stream().map(ps::get).distinct().toList()) {
+                            List<int[]> pos = posicoes(t1);
+                            Set<String> feitas = new LinkedHashSet<>();
+                            for (int i : mudaram(r1, r2)) {
+                                String x = t1.substring(pos.get(i)[0], pos.get(i)[1]);
+                                String regra = regraDeTexto(t1, pos.get(i)[0], x);
+                                if (!feitas.add(regra)) {
+                                    continue;
+                                }
                                 Map<String, Object> m = new LinkedHashMap<>();
                                 m.put("caso", c.id);
-                                m.put("onde", regraDeTexto(t1, x));
+                                m.put("onde", regra);
                                 m.put("formato", desenho(x));
                                 m.put("motivo", "PREENCHER");
                                 sugestoes.add(m);
@@ -1118,16 +1160,31 @@ public class Contrato {
             String pedido = c.caminho + " " + c.corpo + " " + c.cabecalhos;
             Map<String, Map<String, String>> marcas = new LinkedHashMap<>();
             marcas.put("gerado, porque o caso não repete", c.repetir ? Map.of() : gerados(r1, pedido));
-            marcas.put("valor guardado de outro caso", doGuardado(c, ex, r1));
+            Set<String> guardados = guardados(c, ex);
+            marcas.put("valor guardado de outro caso", guardados.isEmpty() ? Map.of() : lugares(r1, x -> temGuardado(x, guardados)));
             marcas.put("data de hoje, que muda em outro dia", deHoje(r1, pedido));
             List<String> todos = marcas.values().stream().flatMap(m -> m.keySet().stream()).distinct().limit(10).collect(Collectors.toList());
             if (!todos.isEmpty()) {
                 j.put("gerados", todos);
             }
-            List<Object> trechos = trechos(r1, r2, !c.repetir, pedido);
+            Set<Integer> provados = comProva(r1, r2, !c.repetir, pedido, guardados);
+            List<Object> trechos = trechos(r1, provados);
             if (!trechos.isEmpty()) {
                 // No corpo que nao e JSON, os pedacos que mudam sozinhos: a prova da regra "texto:".
                 j.put("trechos", trechos);
+            }
+            if (daSegundaVolta != null && c.solto()) {
+                // A consulta antes da primeira escrita viu o banco do comeco. A que vem depois diz se la a resposta era outra.
+                boolean muda = semRespostaAntes.contains(c.id);
+                if (antesDaEscrita.containsKey(c.id)) {
+                    Set<String> sozinhos = new TreeSet<>(variou.getOrDefault(c.id, List.of()));
+                    sozinhos.addAll(todos);
+                    muda = daSegundaVolta.aplicar(diferencas(c.id, antesDaEscrita.get(c.id), r1)).stream().anyMatch(d -> d.reprova(false) && !sozinhos.contains(semIndice(d.onde)));
+                }
+                j.put(MUDA_ANTES, muda);
+                if (muda) {
+                    mudamAntes.add(c.id);
+                }
             }
             Files.writeString(arq, Json.escrever(j) + "\n");
             System.out.println("GRAVADO " + c.id + ": " + r1.status);
@@ -1139,7 +1196,7 @@ public class Contrato {
                 if (todos.contains(lugar) && cobertos.stream().noneMatch(r -> globs(r[0]).matcher(c.id).matches()
                         && (semIndice(r[1]).equalsIgnoreCase(lugar) || r[1].startsWith("texto:") && lugar.equals("corpo")))) {
                     // No corpo que nao e JSON, a sugestao ja e a regra "texto:" do pedaco.
-                    String chave = (lugar.equals("corpo") ? regraDeTexto(textoDoR1, valor) : lugar) + "|" + rotaDoCaso(c.id);
+                    String chave = (lugar.equals("corpo") ? regraDeTexto(textoDoR1, valor, provados) : lugar) + "|" + rotaDoCaso(c.id);
                     if (!semRegra.computeIfAbsent(chave, k -> new ArrayList<>()).contains(c.id)) {
                         semRegra.get(chave).add(c.id);
                     }
@@ -1161,13 +1218,21 @@ public class Contrato {
         }
         if (mantidos == 0 && daSegundaVolta != null) {
             marcarOsQueMudam(ex, ouro, primeiras, variou, daSegundaVolta);
+            if (!mudamAntes.isEmpty()) {
+                System.out.println();
+                System.out.println(mudamAntes.size() + (mudamAntes.size() == 1 ? " consulta vem depois de um caso que grava e respondia" : " consultas vêm depois de um caso que grava e respondiam")
+                        + " outro dado antes da primeira escrita: " + alguns(mudamAntes, 5) + ". Isso ficou na gravação (mudaAntes): o --sem-escrita deixa "
+                        + (mudamAntes.size() == 1 ? "essa" : "essas") + " de fora, e no fim " + (mudamAntes.size() == 1 ? "ela vale" : "elas valem") + " contra a gravação, e não contra o antigo ao vivo.");
+            }
         } else if (gravados > 0 && casos.stream().anyMatch(c -> !c.repetir) && casos.stream().anyMatch(Caso::solto)) {
             // Na gravacao parcial, o fim da sequencia nao e o da sequencia inteira: a segunda volta nao roda, e o caso novo fica sem a marca.
             System.out.println();
             System.out.println("AVISO: gravação parcial. Só a gravação completa vê quais casos respondem outro dado depois dos casos que gravam, e a rodada de chamadas"
                     + " ao mesmo tempo do fim depende disso. Volte o antigo ao estado do começo e rode: "
-                    + comando(op, "gravar --base " + base + (versao != null ? " --versao " + versao : "") + " --regravar '*'") + ". Depois, a reprise.");
+                    + comando(op, "gravar --base " + base + (versao != null ? " --versao " + versao : "") + " --regravar '*'")
+                    + ". Depois, a reprise, que grava e apaga dado de novo: só no antigo do ambiente de teste, com os espiões em --repetir.");
         }
+        ex.desligar();
         gravarManifesto(ouro);
         if (gravados > 0 || versao != null) {
             gravarOrigem(op, base, versao, servidor, gravados, mantidos == 0);
@@ -1178,19 +1243,29 @@ public class Contrato {
         if (!semRegra.isEmpty()) {
             System.out.println();
             System.out.println("AVISO: valor que muda a cada gravação, sem regra de ruído. O serviço novo vai responder outro valor nesses lugares:");
-            int n = 0;
+            // Uma regra por lugar e formato, com os casos juntos: o mesmo motivo se escreve uma vez so.
+            Map<String, List<String>> juntos = new LinkedHashMap<>();
+            Map<String, List<String>> quais = new LinkedHashMap<>();
             for (Map.Entry<String, List<String>> e : semRegra.entrySet()) {
+                int corte = e.getKey().lastIndexOf('|');
+                String rota = e.getKey().substring(corte + 1);
+                List<String> cs = e.getValue();
+                String formato = desenho(exemplo.get(e.getKey()));
+                String chave = Json.compacto(e.getKey().substring(0, corte)) + ", \"formato\": " + Json.compacto(formato) + "|" + porque.get(e.getKey());
+                juntos.computeIfAbsent(chave, k -> new ArrayList<>()).addAll(cs);
+                quais.computeIfAbsent(chave, k -> new ArrayList<>()).add(cs.size() == 1 ? cs.get(0) : cs.size() + " casos de " + rota);
+            }
+            int n = 0;
+            for (Map.Entry<String, List<String>> e : juntos.entrySet()) {
                 if (n++ == 15) {
-                    System.out.println("   ... e mais " + (semRegra.size() - 15) + " lugares. Rode o conferir do Espec para ver todos.");
+                    System.out.println("   ... e mais " + (juntos.size() - 15) + " lugares. Rode o conferir do Espec para ver todos.");
                     break;
                 }
-                String[] k = e.getKey().split("\\|", 2);
-                List<String> cs = e.getValue();
-                // A rota inteira so quando todos os casos dela foram marcados. Senao, a lista: o conferir barra a regra que pega caso em que o valor ficou igual.
-                boolean todaRota = cs.size() > 1 && !k[1].equals("GERAL") && casos.stream().filter(x -> rotaDoCaso(x.id).equals(k[1])).allMatch(x -> cs.contains(x.id));
-                String caso = todaRota ? k[1] + "-*" : String.join(",", cs);
-                System.out.println("   " + k[0] + " em " + (cs.size() == 1 ? cs.get(0) : cs.size() + " casos de " + k[1]) + " (" + porque.get(e.getKey()) + "): {\"caso\": \"" + caso
-                        + "\", \"onde\": " + Json.compacto(k[0]) + ", \"formato\": " + Json.compacto(desenho(exemplo.get(e.getKey()))) + ", \"motivo\": \"PREENCHER\"}");
+                int corte = e.getKey().lastIndexOf('|');
+                String regra = e.getKey().substring(0, corte);
+                String lugar = String.valueOf(Json.ler(regra.substring(0, regra.lastIndexOf(", \"formato\": "))));
+                System.out.println("   " + lugar + " em " + enumerar(quais.get(e.getKey())) + " (" + e.getKey().substring(corte + 1) + "): {\"caso\": \"" + dosCasos(e.getValue(), casos)
+                        + "\", \"onde\": " + regra + ", \"motivo\": \"PREENCHER\"}");
             }
             System.out.println("Para cada linha que muda mesmo, escreva a regra em contrato/ruido.json, com o motivo de verdade. Valor de negócio não ganha regra. "
                     + "Se o conferir disser que a regra pega um caso em que o valor ficou igual, troque o caso da regra pela lista dos casos.");
@@ -1198,7 +1273,7 @@ public class Contrato {
         if (versao == null) {
             System.out.println("FALTA a versão gravada. Rode de novo com --versao e a tag ou versão do WAR que está em produção: " + comando(op, "gravar --base " + base + " --versao VERSAO"));
         }
-        sugestoes = agrupar(sugestoes);
+        sugestoes = agrupar(sugestoes, casos);
         if (!sugestoes.isEmpty()) {
             Path arq = lugar(op, "sugestoes", "relatorios/ruido-sugerido.json");
             if (arq.toAbsolutePath().getParent() != null) {
@@ -1377,20 +1452,46 @@ public class Contrato {
         return true;
     }
 
-    /** O mesmo lugar com o mesmo formato em varios casos vira uma regra so, com caso "*". */
-    static List<Object> agrupar(List<Object> sugestoes) {
+    /** O mesmo lugar com o mesmo formato em varios casos vira uma regra so, com um motivo so. */
+    static List<Object> agrupar(List<Object> sugestoes, List<Caso> casos) {
         Map<String, Map<String, Object>> m = new LinkedHashMap<>();
+        Map<String, List<String>> ids = new HashMap<>();
         for (Object o : sugestoes) {
             Map<String, Object> r = objeto(o);
             if (!texto(r, "onde").startsWith("texto:")) {
                 r.put("onde", semIndice(texto(r, "onde")));
             }
-            Map<String, Object> igual = m.putIfAbsent(texto(r, "onde").toLowerCase(Locale.ROOT) + "|" + texto(r, "formato"), r);
-            if (igual != null && !igual.get("caso").equals(r.get("caso"))) {
-                igual.put("caso", "*");
+            String chave = (texto(r, "onde").startsWith("texto:") ? texto(r, "onde") : texto(r, "onde").toLowerCase(Locale.ROOT)) + "|" + texto(r, "formato");
+            m.putIfAbsent(chave, r);
+            List<String> l = ids.computeIfAbsent(chave, k -> new ArrayList<>());
+            if (!l.contains(texto(r, "caso"))) {
+                l.add(texto(r, "caso"));
             }
         }
+        m.forEach((k, r) -> r.put("caso", dosCasos(ids.get(k), casos)));
         return new ArrayList<>(m.values());
+    }
+
+    /**
+     * O campo caso de uma regra que vale para estes casos, e so para eles: a rota inteira com * so quando todos os casos dela
+     * estao na lista, porque o conferir barra a regra que pega caso em que o valor ficou igual.
+     */
+    static String dosCasos(List<String> ids, List<Caso> casos) {
+        List<Caso> valem = casos.stream().filter(c -> !c.rascunho()).toList();
+        if (ids.size() > 1 && valem.stream().allMatch(c -> ids.contains(c.id))) {
+            return "*";
+        }
+        Set<String> s = new LinkedHashSet<>();
+        for (String id : ids) {
+            String rota = rotaDoCaso(id);
+            List<Caso> daRota = valem.stream().filter(c -> rotaDoCaso(c.id).equals(rota)).toList();
+            s.add(!rota.equals("GERAL") && daRota.size() > 1 && daRota.stream().allMatch(c -> ids.contains(c.id)) ? rota + "-*" : id);
+        }
+        return String.join(",", s);
+    }
+
+    static String enumerar(List<String> l) {
+        return l.size() < 2 ? String.join("", l) : String.join(", ", l.subList(0, l.size() - 1)) + " e " + l.get(l.size() - 1);
     }
 
     static Map<String, Object> sugestao(String caso, Dif d) {
@@ -1458,6 +1559,22 @@ public class Contrato {
         boolean semEscrita = op.containsKey("sem-escrita");
         exigirAmbiente(casos.stream().filter(c -> !(semEscrita && !c.solto()) && (filtro.matcher(c.id).matches() || c.usadoPorOutros)).toList());
         semSegredoEmArquivo(op, casos);
+        for (String[] e : ex.modos()) {
+            if (e[1].equals("repassa")) {
+                throw new Uso("O espião em " + e[0] + " repassa para o outro sistema e grava em contrato/" + e[2] + " (subiu com --destino). Numa comparação ou na reprise, ele trocaria "
+                        + "as chamadas gravadas de cada caso pelas de agora. Pare esse espião e suba com --repetir, que responde o que foi gravado: "
+                        + comando(op, "espiao --porta " + porta(e[0]) + " --repetir" + nomeDoEspiao(e[2])) + ". Se ele já rodou numa comparação, confira contrato/" + e[2]
+                        + " com git diff e recupere pelo git o que mudou.");
+            }
+        }
+        List<String> grava = semEscrita ? List.of() : casos.stream().filter(c -> !c.repetir && !c.rascunho() && filtro.matcher(c.id).matches()).map(c -> c.id).toList();
+        if (!grava.isEmpty() && op.containsKey("reprise")) {
+            System.out.println("ATENÇÃO: a reprise chama de novo " + grava.size() + (grava.size() == 1 ? " caso que grava ou apaga" : " casos que gravam ou apagam") + " dado (" + alguns(grava, 3)
+                    + ") no serviço em " + base + ". Ele precisa ser o antigo do ambiente de teste, reiniciado e com a massa como no começo da gravação, nunca um serviço com dado de alguém.");
+        } else if (!grava.isEmpty()) {
+            System.out.println("ATENÇÃO: " + (grava.size() == 1 ? "o caso que grava ou apaga" : "os " + grava.size() + " casos que gravam ou apagam") + " dado (" + alguns(grava, 3) + ") "
+                    + (grava.size() == 1 ? "roda" : "rodam") + " no serviço em " + base + ": use só o ambiente de teste.");
+        }
         String antigo = op.get("antigo");
         Executor exAntigo = null;
         Regras daDeriva = null;
@@ -1478,13 +1595,23 @@ public class Contrato {
         Set<String> servidor = new TreeSet<>();
 
         List<Resultado> resultados = new ArrayList<>();
-        for (Caso c : casos) {
+        int escrita = primeiraEscrita(casos);
+        int mudamComEscrita = 0;
+        int semMarcaAntes = 0;
+        int peloGravado = 0;
+        List<String> dependem = new ArrayList<>();
+        List<String> naoRodaram = new ArrayList<>();
+        for (int i = 0; i < casos.size(); i++) {
+            Caso c = casos.get(i);
             if (semEscrita && !c.solto()) {
                 deFora++;
                 continue;
             }
             boolean pedido = filtro.matcher(c.id).matches();
             if (!pedido && !c.usadoPorOutros) {
+                if (!c.repetir && !c.rascunho()) {
+                    naoRodaram.add(c.id);
+                }
                 continue;
             }
             Path arq = ouro.resolve(c.id + ".json");
@@ -1497,9 +1624,25 @@ public class Contrato {
                 resultados.add(new Resultado(c, "o caso mudou depois de gravado", List.of()));
                 continue;
             }
+            // A consulta que muda com os casos que gravam: sem as escritas, ou no antigo que nao as recebeu, a resposta e outra.
+            boolean daEscrita = c.solto() && dasEscritas(salvo, escrita >= 0 && i > escrita);
+            if (semEscrita && daEscrita) {
+                deFora++;
+                mudamComEscrita++;
+                semMarcaAntes += salvo.containsKey(MUDA_ANTES) || Boolean.TRUE.equals(salvo.get(MUDA_DEPOIS)) ? 0 : 1;
+                continue;
+            }
+            if (pedido && c.solto() && !naoRodaram.isEmpty() && Boolean.TRUE.equals(salvo.get(MUDA_ANTES))) {
+                // Com --caso, as escritas de outras rotas nao rodaram: a resposta seria a de antes delas, e o alarme seria falso.
+                dependem.add(c.id);
+                continue;
+            }
+            if (exAntigo != null && pedido && daEscrita) {
+                peloGravado++;
+            }
             Resposta antes = Resposta.deJson(salvo);
             try {
-                if (exAntigo != null && pedido && c.solto()) {
+                if (exAntigo != null && pedido && c.solto() && !daEscrita) {
                     // R13: quem vale e o antigo chamado agora. A gravacao mostra so o que mudou nele desde que foi gravado.
                     Resposta vivo;
                     try {
@@ -1551,12 +1694,23 @@ public class Contrato {
             boolean houveEscrita = !semEscrita && casos.stream().anyMatch(c -> !c.repetir);
             juntas = aoMesmoTempo(ex, casos.stream().filter(c -> bons.contains(c.id) && c.solto()).toList(), ouro, regras, porVez, esperado, houveEscrita);
         }
+        ex.desligar();
         servidor.forEach(s -> System.out.println("Respondeu com " + s));
         if (semEscrita) {
-            System.out.println("Fora desta conferência: " + deFora + " casos que gravam, apagam ou dependem de outro caso.");
+            System.out.println("Fora desta conferência: " + deFora + " casos que gravam, apagam ou dependem de outro caso."
+                    + (mudamComEscrita == 0 ? "" : " " + mudamComEscrita + (mudamComEscrita == 1 ? " deles é consulta cuja resposta muda" : " deles são consultas cuja resposta muda")
+                    + " com os casos que gravam" + (semMarcaAntes == 0 ? "" : " (" + semMarcaAntes + " por virem depois de um caso que grava, numa gravação sem a marca mudaAntes."
+                    + " A gravação completa de novo diz quais podem entrar)") + "."));
+        }
+        if (!dependem.isEmpty()) {
+            System.out.println("NÃO COMPARADO: " + alguns(dependem, 5) + ". " + (dependem.size() == 1 ? "Essa consulta depende" : "Essas consultas dependem")
+                    + " de casos que gravam e que o --caso deixou de fora (" + alguns(naoRodaram, 5) + "): sem eles, a resposta é outra, e não é erro do serviço novo. Para comparar "
+                    + (dependem.size() == 1 ? "essa" : "essas") + ", reinicie o serviço com a massa do começo e rode o comparar sem --caso.");
         }
         if (antigo != null) {
-            System.out.println("Antigo ao vivo: " + aoVivo + " casos comparados com " + antigo + " agora; " + derivas.size() + " mudaram desde a gravação.");
+            System.out.println("Antigo ao vivo: " + aoVivo + " casos comparados com " + antigo + " agora; " + derivas.size() + " mudaram desde a gravação."
+                    + (peloGravado == 0 ? "" : " " + peloGravado + (peloGravado == 1 ? " consulta que muda com os casos que gravam valeu" : " consultas que mudam com os casos que gravam valeram")
+                    + " contra a gravação, porque o antigo de agora não recebeu as escritas desta rodada."));
             derivas.stream().limit(5).forEach(d -> System.out.println("   " + d));
             if (!soOAntigo.isEmpty()) {
                 System.out.println("   " + soOAntigo.size() + (soOAntigo.size() == 1 ? " caso bate" : " casos batem") + " com a gravação e não com o antigo de agora: "
@@ -1584,7 +1738,7 @@ public class Contrato {
                 : lugar(op, "relatorio", parcial ? "relatorios/comparacao-parcial.md" : "relatorios/comparacao.md");
         return fechar(op.containsKey("reprise") ? "Reprise: o antigo comparado com a própria gravação" : "Comparação de contrato", base, resultados, regras, relatorio,
                 estrito, !parcial, impressaoDaBase(ouro), juntas,
-                new Extra(antigo, aoVivo, misto, derivas, semEscrita ? deFora : -1, soOAntigo));
+                new Extra(antigo, aoVivo, misto, derivas, semEscrita ? deFora : -1, soOAntigo, dependem));
     }
 
     record Juntas(int chamadas, int porVez, int diferentes, List<String> exemplos, int mudaram, List<String> naoMudaram) {
@@ -1691,8 +1845,8 @@ public class Contrato {
     }
 
     /** O que so a comparacao de contrato tem: o antigo ao vivo e os casos deixados de fora pelo --sem-escrita (-1 sem ele). */
-    record Extra(String antigo, int aoVivo, int misto, List<String> derivas, int deFora, List<String> soOAntigo) {
-        static final Extra NADA = new Extra(null, 0, 0, List.of(), -1, List.of());
+    record Extra(String antigo, int aoVivo, int misto, List<String> derivas, int deFora, List<String> soOAntigo, List<String> dependem) {
+        static final Extra NADA = new Extra(null, 0, 0, List.of(), -1, List.of(), List.of());
     }
 
     /** Quando o novo bate com a gravacao e o antigo de agora nao: o antigo mudou depois da gravacao, e as duas causas comuns. */
@@ -1734,15 +1888,18 @@ public class Contrato {
         long aceitos = rs.stream().flatMap(r -> r.difs.stream()).filter(d -> d.aceite != null).count();
         long atencao = rs.stream().flatMap(r -> r.difs.stream()).filter(d -> d.atencao && d.aceite == null).count();
         boolean vazio = rs.isEmpty();
-        String veredito = vazio ? "INCOMPLETO (nenhum caso rodou)"
+        String fora = extra.dependem().isEmpty() ? "" : ", " + extra.dependem().size() + (extra.dependem().size() == 1 ? " não comparado" : " não comparados");
+        String veredito = vazio ? "INCOMPLETO (nenhum caso " + (fora.isEmpty() ? "rodou" : "comparado") + fora + ")"
                 : reprovados > 0 ? "DIFERENTE (" + reprovados + " de " + rs.size() + " casos" + (misturou ? ", e " + juntas.diferentes + " de " + juntas.chamadas + " chamadas ao mesmo tempo" : "")
                         + (naoMudou ? ", e " + naoGravou : "") + ")"
                 : misturou ? "DIFERENTE (" + juntas.diferentes + " de " + juntas.chamadas + " chamadas ao mesmo tempo" + (naoMudou ? ", e " + naoGravou : "") + ")"
                 : naoMudou ? "DIFERENTE (" + naoGravou + ")"
-                : (completo ? "IGUAL (" : "IGUAL NA PARTE COMPARADA (") + rs.size() + " casos" + (aceitos > 0 ? ", " + aceitos + " diferenças aceitas" : "") + ")";
+                : (completo ? "IGUAL (" : "IGUAL NA PARTE COMPARADA (") + rs.size() + " casos" + (aceitos > 0 ? ", " + aceitos + " diferenças aceitas" : "") + fora + ")";
 
         StringBuilder sb = new StringBuilder();
         sb.append("# ").append(titulo).append("\n\n");
+        // O agente que nao sabe disso apaga a pasta antes do commit, como se fosse arquivo de trabalho.
+        sb.append("Este relatório vai no commit, com a pasta relatorios/: quem revisa o pull request confere aqui o que a ferramenta comparou.\n\n");
         sb.append("**Veredito: ").append(veredito).append("**\n\n");
         sb.append("| Item | Valor |\n|---|---|\n");
         sb.append("| Alvo | ").append(alvo).append(" |\n");
@@ -1775,6 +1932,12 @@ public class Contrato {
         if (!extra.soOAntigo().isEmpty()) {
             sb.append("## Batem com a gravação e não com o antigo de agora\n\n").append(DOIS_BANCOS).append("\n\n");
             extra.soOAntigo().forEach(id -> sb.append("- `").append(id).append("`\n"));
+            sb.append("\n");
+        }
+        if (!extra.dependem().isEmpty()) {
+            sb.append("## Não comparados: dependem de casos que gravam\n\nO --caso deixou de fora casos que gravam antes destas consultas, e sem eles a resposta é outra. "
+                    + "Elas ficam fora do veredito desta rodada, e a comparação sem --caso confere cada uma.\n\n");
+            extra.dependem().forEach(id -> sb.append("- `").append(id).append("`\n"));
             sb.append("\n");
         }
         if (misturou) {
@@ -1873,7 +2036,8 @@ public class Contrato {
             return;
         }
         sb.append("## Se uma pessoa decidir aceitar\n\nO caminho normal é corrigir o serviço novo. Se quem responde pelo contrato aceitar a diferença, "
-                + "ele copia a linha para o `desvios.md` e preenche o motivo, o nome e a data.\n\n"
+                + "ele copia a linha para o `desvios.md` e preenche o motivo, o nome e a data. Para aceitar o corpo inteiro de um caso, JSON ou não, "
+                + "a linha leva Onde `corpo`, de `(qualquer)` para `(qualquer)`, com o caso pelo nome.\n\n"
                 + "| Código | Casos | Onde | Antes | Depois | Motivo | Aceito por | Data |\n|---|---|---|---|---|---|---|---|\n");
         grupos.values().forEach(g -> {
             Dif d = g.get(0);
@@ -2000,17 +2164,26 @@ public class Contrato {
         return m.find() ? m.group(1) : "GERAL";
     }
 
-    /** Lugares da resposta que trazem um valor guardado de outro caso. Ele foi gerado la, e muda a cada gravacao. */
-    static Map<String, String> doGuardado(Caso c, Executor ex, Resposta r) {
+    /** Os valores guardados de outro caso que este caso usa no pedido. Eles foram gerados la, e mudam a cada gravacao. */
+    static Set<String> guardados(Caso c, Executor ex) {
         Matcher m = Pattern.compile("\\$\\{([A-Za-z0-9_.-]+)}").matcher(c.caminho + " " + c.corpo + " " + c.cabecalhos);
         Set<String> vs = new LinkedHashSet<>();
         while (m.find()) {
             String v = ex.variaveis.get(m.group(1));
             if (v != null && !v.isBlank()) {
-                vs.add(v.replace(ex.base, "{base}"));
+                vs.add(ex.semEndereco(v));
             }
         }
-        return vs.isEmpty() ? Map.of() : lugares(r, x -> vs.stream().anyMatch(v -> x.equals(v) || v.length() >= 4 && x.contains(v)));
+        return vs;
+    }
+
+    /**
+     * O valor da resposta traz um valor guardado: igual a ele, com ele dentro (4 letras ou mais) ou, com 3 letras, com ele
+     * separado do resto, como o 101 de IT-101. Mais curto que isso, dentro de outro valor, casaria com qualquer coisa.
+     */
+    static boolean temGuardado(String x, Set<String> vs) {
+        return vs.stream().anyMatch(v -> x.equals(v) || v.length() >= 4 && x.contains(v)
+                || v.length() == 3 && Pattern.compile("(?<![\\p{L}\\d])" + Pattern.quote(v) + "(?![\\p{L}\\d])").matcher(x).find());
     }
 
     /** Lugares da resposta com a data de hoje, ou um instante perto de agora. Comparados outro dia com a gravacao, eles mudam. */
@@ -2342,13 +2515,13 @@ public class Contrato {
     }
 
     /**
-     * No corpo que nao e JSON, os pedacos que mudam sozinhos: os que mudaram entre as duas chamadas iguais, os que tem a data
-     * de hoje e, no caso que nao repete, UUID e data com hora. Sao a prova da regra "texto:" no conferir.
+     * No corpo que nao e JSON, o numero dos pedacos que mudam sozinhos: os que mudaram entre as duas chamadas iguais, os que tem
+     * a data de hoje, os que trazem um valor guardado de outro caso e, no caso que nao repete, UUID e data com hora.
      */
-    static List<Object> trechos(Resposta r1, Resposta r2, boolean unica, String pedido) {
+    static Set<Integer> comProva(Resposta r1, Resposta r2, boolean unica, String pedido, Set<String> guardados) {
         String t1 = textoDoCorpo(r1);
         if (t1 == null || t1.isEmpty() || r1.json() != null) {
-            return List.of();
+            return Set.of();
         }
         Set<Integer> l = new TreeSet<>(r2 == null ? List.of() : mudaram(r1, r2));
         List<String> dias = diasDeHoje();
@@ -2373,8 +2546,24 @@ public class Contrato {
         if (unica) {
             l.addAll(geradosNoTexto(t1, pedido));
         }
+        // O valor que veio de outro caso, como o codigo que o POST gerou: no JSON ele ja vale como gerado.
+        for (int i = 0; i < ps.size() && !guardados.isEmpty(); i++) {
+            if (temGuardado(ps.get(i), guardados)) {
+                l.add(i);
+            }
+        }
+        return l;
+    }
+
+    /** Os pedacos com prova, como ficam na gravacao: a prova da regra "texto:" no conferir. */
+    static List<Object> trechos(Resposta r1, Set<Integer> l) {
+        String t1 = textoDoCorpo(r1);
+        if (l.isEmpty() || t1 == null) {
+            return List.of();
+        }
+        List<String> ps = pedacos(t1);
         // O numero do pedaco vai junto: a prova e aquele lugar do corpo, e nao o mesmo valor em outro lugar.
-        return l.stream().limit(20).map(i -> {
+        return l.stream().limit(200).map(i -> {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("pedaco", new Json.Num(String.valueOf(i)));
             m.put("valor", ps.get(i));
@@ -2394,12 +2583,30 @@ public class Contrato {
      * A regra "texto:" para um pedaco do corpo: o que vem antes dele na linha (desde a ultima tag), o que fecha depois dele
      * (a tag ou o separador) e o desenho do pedaco no grupo. E sugestao: a pessoa ajusta, e o conferir confere.
      */
-    static String regraDeTexto(String t, String pedaco) {
+    static String regraDeTexto(String t, String pedaco, Set<Integer> provados) {
+        // O pedaco inteiro, e nao o mesmo texto dentro de outro pedaco (o 12 de um contador dentro de 2026-12-25). Com o mesmo
+        // valor em dois lugares, vale o que tem prova: o outro nao mudou, e la a regra esconderia um valor de negocio.
+        int i = -1;
+        if (t != null) {
+            List<int[]> ps = posicoes(t);
+            for (int k = 0; k < ps.size(); k++) {
+                if (t.substring(ps.get(k)[0], ps.get(k)[1]).equals(pedaco) && (i < 0 || provados.contains(k))) {
+                    i = ps.get(k)[0];
+                    if (provados.contains(k)) {
+                        break;
+                    }
+                }
+            }
+            i = i < 0 ? t.indexOf(pedaco) : i;
+        }
+        return regraDeTexto(t, i, pedaco);
+    }
+
+    /** A regra para o pedaco que comeca na posicao i do texto. */
+    static String regraDeTexto(String t, int i, String pedaco) {
         String d = desenho(pedaco);
         String grupo = "(" + d.substring(1, d.length() - 1) + ")";
-        // O pedaco inteiro, e nao o mesmo texto dentro de outro pedaco (o 12 de um contador dentro de 2026-12-25).
-        int i = t == null ? -1 : posicoes(t).stream().filter(x -> t.substring(x[0], x[1]).equals(pedaco)).mapToInt(x -> x[0]).findFirst().orElse(t.indexOf(pedaco));
-        if (i < 0) {
+        if (t == null || i < 0) {
             return "texto:" + grupo;
         }
         String antes = t.substring(Math.max(0, i - 24), i);
@@ -2469,9 +2676,15 @@ public class Contrato {
         String antes;
         String depois;
         int usos;
+        /** Desvio com Onde corpo, de (qualquer) para (qualquer): vale para o corpo que nao e JSON e para o JSON, em $ e abaixo. */
+        boolean corpoInteiro;
 
         boolean casa(Dif d) {
-            return globs(caso).matcher(d.caso).matches() && mesmoLugar(onde, d.onde);
+            return globs(caso).matcher(d.caso).matches() && (corpoInteiro ? doCorpo(d.onde) : mesmoLugar(onde, d.onde));
+        }
+
+        static boolean doCorpo(String lugar) {
+            return lugar.equals("corpo") || lugar.equals("$") || lugar.startsWith("$.") || lugar.startsWith("$[");
         }
 
         /** Na regra de saida, o * vale no caminho da chamada, como saida:GET /agenda/* > cabecalho:x-request-id. */
@@ -2620,11 +2833,16 @@ public class Contrato {
                 r.depois = cs.get(4);
                 r.motivo = cs.get(5);
                 r.aprovadoPor = cs.get(6);
-                if (vazio(r.caso) || vazio(r.onde) || r.onde.equals("*") || r.onde.equals("$")) {
-                    throw new Uso(r.codigo + " precisa de casos e do lugar exato em Onde.");
+                if (vazio(r.caso) || vazio(r.onde) || r.onde.equals("*")) {
+                    throw new Uso(r.codigo + " precisa de casos e do lugar exato em Onde, como $.campo, cabecalho:nome ou corpo.");
                 }
                 if (vazio(r.antes) || vazio(r.depois)) {
                     throw new Uso(r.codigo + " precisa de Antes e Depois. Use o valor exato, (vazio), (ausente) ou (qualquer).");
+                }
+                // O corpo inteiro, JSON ou nao, de (qualquer) para (qualquer): so nos casos escritos pelo nome. Com *, pegaria caso novo sem ninguem ver.
+                r.corpoInteiro = r.onde.equals("corpo") && r.antes.equals("(qualquer)") && r.depois.equals("(qualquer)");
+                if (r.corpoInteiro && r.caso.contains("*")) {
+                    throw new Uso(r.codigo + " aceita o corpo inteiro (corpo, de (qualquer) para (qualquer)), e para isso Casos lista cada caso pelo nome, sem *. Assim o aceite não pega caso novo sem ninguém ver.");
                 }
                 l.add(r);
             }
@@ -3217,10 +3435,58 @@ public class Contrato {
         final HttpClient http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1)
                 .followRedirects(HttpClient.Redirect.NEVER).connectTimeout(Duration.ofSeconds(10)).build();
 
+        /** host:porta do servico, quando a porta esta escrita no --base. */
+        final String autoridade;
+
         Executor(String base, Map<String, String> op) {
             this.base = base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
+            String a = null;
+            try {
+                URI u = URI.create(this.base);
+                a = u.getPort() > 0 ? u.getRawAuthority() : null;
+            } catch (IllegalArgumentException e) {
+                // endereco torto: a primeira chamada diz o que esta errado
+            }
+            this.autoridade = a;
             this.espioes = Stream.of(op.getOrDefault("espiao", "").split(",")).map(String::trim).filter(e -> !e.isEmpty()).toList();
             this.espera = Duration.ofSeconds(Long.parseLong(op.getOrDefault("espera", "30")));
+        }
+
+        /**
+         * O endereco do servico muda entre o antigo e o novo; o que interessa e o resto do valor. Atras do proxy, o Liberty escreve
+         * o Location com o esquema do X-Forwarded-Proto e o Host do pedido (https://localhost:9280/...): a porta da copia sai como {autoridade}.
+         */
+        String semEndereco(String x) {
+            String y = x.replace(base, "{base}");
+            return autoridade == null ? y : Pattern.compile("(?<![A-Za-z0-9.-])" + Pattern.quote(autoridade) + "(?![0-9])").matcher(y).replaceAll("{autoridade}");
+        }
+
+        /**
+         * Para cada espiao: o endereco, o modo e o arquivo que ele grava. Repassa grava as chamadas de verdade (--destino);
+         * repete responde o que foi gravado (--repetir). O aviso vai com busca, que nao troca nada no arquivo.
+         */
+        List<String[]> modos() throws InterruptedException {
+            List<String[]> l = new ArrayList<>();
+            for (String e : espioes) {
+                try {
+                    HttpResponse<Void> h = http.send(HttpRequest.newBuilder(URI.create(e + "/__caso/__confere?busca")).timeout(espera).build(), HttpResponse.BodyHandlers.discarding());
+                    String arq = h.headers().firstValue("X-Kraken-Espiao").orElse("");
+                    String modo = h.headers().firstValue("X-Kraken-Modo").orElse(arq.startsWith("saidas-novo") ? "repete" : arq.startsWith("saidas") ? "repassa" : "");
+                    l.add(new String[] {e, modo, arq});
+                } catch (IOException | IllegalArgumentException x) {
+                    // espiao fora do ar: o primeiro caso diz
+                }
+            }
+            return l;
+        }
+
+        /** No fim, o espiao para de gravar: chamada que chega depois, de outra rodada ou de uma pessoa, nao entra no caso que rodou por ultimo. */
+        void desligar() throws InterruptedException {
+            try {
+                avisar("__fim", "busca");
+            } catch (IOException e) {
+                // espiao fora do ar
+            }
         }
 
         /** Os espioes que responderam ao ultimo aviso, pelo nome do arquivo que cada um grava. */
@@ -3284,11 +3550,10 @@ public class Contrato {
             if ("gzip".equalsIgnoreCase(juntar(r.cabecalhos.get("content-encoding"))) && r.corpo.length > 0) {
                 r.corpo = new GZIPInputStream(new ByteArrayInputStream(r.corpo)).readAllBytes();
             }
-            // O endereco do servico muda entre o antigo e o novo; o que interessa e o resto do valor.
-            r.cabecalhos.replaceAll((k, v) -> v.stream().map(x -> x.replace(base, "{base}")).collect(Collectors.toList()));
+            r.cabecalhos.replaceAll((k, v) -> v.stream().map(this::semEndereco).collect(Collectors.toList()));
             String t = utf8(r.corpo);
-            if (t != null && t.contains(base)) {
-                r.corpo = t.replace(base, "{base}").getBytes(StandardCharsets.UTF_8);
+            if (t != null && (t.contains(base) || autoridade != null && t.contains(autoridade))) {
+                r.corpo = semEndereco(t).getBytes(StandardCharsets.UTF_8);
             }
             guardar(c, r);
             r.cabecalhos.replaceAll((k, v) -> v.stream().map(x -> semSegredo(k, x)).collect(Collectors.toList()));
@@ -3367,7 +3632,7 @@ public class Contrato {
                     v = semAspas(buscar(r.json(), o));
                 }
                 if (v != null) {
-                    variaveis.put(nome, v.replace("{base}", base));
+                    variaveis.put(nome, v.replace("{base}", base).replace("{autoridade}", autoridade == null ? "{autoridade}" : autoridade));
                 }
             });
         }
@@ -3440,6 +3705,31 @@ public class Contrato {
 
     /** Na gravacao: a resposta deste caso muda depois dos casos que gravam. */
     static final String MUDA_DEPOIS = "mudaDepois";
+
+    /** Na consulta que vem depois de um caso que grava: antes da primeira escrita, no estado do comeco, a resposta era outra. */
+    static final String MUDA_ANTES = "mudaAntes";
+
+    /** A posicao do primeiro caso que grava, na ordem do arquivo de casos, ou -1 quando nenhum grava. */
+    static int primeiraEscrita(List<Caso> casos) {
+        for (int i = 0; i < casos.size(); i++) {
+            if (!casos.get(i).repetir && !casos.get(i).rascunho()) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * A consulta solta cuja resposta depende do que os casos que gravam deixaram no banco: era outra antes da primeira escrita
+     * (mudaAntes) ou ficou outra depois de todas (mudaDepois). Na gravacao sem a marca mudaAntes, vale a posicao: depois de um caso que grava.
+     */
+    static boolean dasEscritas(Map<String, Object> salvo, boolean depoisDeEscrita) {
+        return Boolean.TRUE.equals(salvo.get(MUDA_ANTES)) || Boolean.TRUE.equals(salvo.get(MUDA_DEPOIS)) || depoisDeEscrita && !salvo.containsKey(MUDA_ANTES);
+    }
+
+    static String alguns(List<String> l, int n) {
+        return String.join(", ", l.subList(0, Math.min(n, l.size()))) + (l.size() > n ? " e mais " + (l.size() - n) : "");
+    }
     static final String MANIFESTO = "MANIFESTO.sha256";
 
     static void gravarManifesto(Path dir) throws IOException {
@@ -3490,6 +3780,16 @@ public class Contrato {
         }
         ps.forEach(System.out::println);
         return 2;
+    }
+
+    /** As regras como o comparar le. O Espec roda isto antes de aprovar: linha que o comparar recusa trava a migracao depois. */
+    static int regras(Map<String, String> op) throws IOException {
+        Regras rs = Regras.ler(op, false);
+        Regras saida = Regras.ler(op, true);
+        int semNome = rs.semNome.size() + saida.semNome.size();
+        System.out.println("Como o comparar lê: " + (rs.ruido.size() + saida.ruido.size()) + " regras de ruído e " + (rs.aceites.size() + saida.aceites.size()) + " desvios aceitos"
+                + (semNome == 0 ? "." : ", e " + semNome + " desvios sem o motivo ou o nome de quem aceitou, que não valem até ter os dois."));
+        return 0;
     }
 
     // --------------------------------------------------------------- cobertura
@@ -3670,6 +3970,7 @@ public class Contrato {
                         conferidas.clear();
                     }
                     t.getResponseHeaders().add("X-Kraken-Espiao", arq.getFileName().toString());
+                    t.getResponseHeaders().add("X-Kraken-Modo", destino != null ? "repassa" : "repete");
                     t.sendResponseHeaders(204, -1);
                     return;
                 }
@@ -3736,6 +4037,21 @@ public class Contrato {
         System.out.println("Espião na porta " + porta + (destino != null ? ", repassando para " + destino : ", repetindo respostas gravadas")
                 + ". Gravando em " + arq + ". Pare com Ctrl+C.");
         return -1;
+    }
+
+    /** O --nome do espiao, tirado do arquivo que ele grava: saidas-NOME.json ou saidas-novo-NOME.json. */
+    static String nomeDoEspiao(String arquivo) {
+        Matcher m = Pattern.compile("^saidas(?:-novo)?-(.+)\\.json$").matcher(arquivo);
+        return m.find() ? " --nome " + m.group(1) : "";
+    }
+
+    static String porta(String url) {
+        try {
+            int n = URI.create(url).getPort();
+            return n > 0 ? String.valueOf(n) : "PORTA";
+        } catch (IllegalArgumentException e) {
+            return "PORTA";
+        }
     }
 
     static String nomeDoSistema(Map<String, String> op) {

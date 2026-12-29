@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Faz o papel da pessoa nas rodadas de teste. Só serve para o laboratório: em uma migração de verdade, quem aprova é gente.
 
-  pessoa.py responder PASTA_DO_REPOSITORIO                      responde às dúvidas previstas em servicos/NOME/pessoa.json, assina os desvios dela e mostra as dúvidas que sobraram
+  pessoa.py responder PASTA_DO_REPOSITORIO                      responde às dúvidas previstas em servicos/NOME/pessoa.json, confirma as libs da empresa, assina os desvios dela e mostra as dúvidas que sobraram
   pessoa.py aprovar PASTA_DO_REPOSITORIO URL_DO_ANTIGO [JAVA] [--tudo]   roda o Espec.java aprovar em um terminal de mentira e responde às perguntas
   pessoa.py juntar PASTA_DO_REPOSITORIO                         faz commit do que mudou e leva a branch atual para a main da origem, como o merge do pull request
 """
@@ -34,6 +34,11 @@ def responder(repo):
             if m.group(1) not in f["duvidas"]:
                 print("RESPONDIDA PELO ASSUNTO, confira:", linhas[i])
     open(p, "w", encoding="utf-8").write("\n".join(linhas))
+    e = os.path.join(repo, MUDANCA, "design.md")
+    t = open(e, encoding="utf-8").read()
+    t, n = re.subn(r"(?m)^([ \t]*(?:- )?Libs da empresa:).*PREENCHER.*$", lambda m: f"{m.group(1)} {f['libs']}. Confirmado por: {NOME}", t)
+    if n:
+        open(e, "w", encoding="utf-8").write(t)
     t = open(d, encoding="utf-8").read().replace("PREENCHER-NOME", NOME).replace("PREENCHER-DATA", hoje).rstrip("\n")
     for c, casos, onde, antes, depois, motivo in f["desvios"]:
         if c not in t:

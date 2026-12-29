@@ -52,8 +52,9 @@ public class Espec {
         aprovar    Para uma pessoa, no terminal. Compara o servi\u00e7o antigo com a linha de base, mostra o
                    que ser\u00e1 aprovado e grava aprovacao.md.
             --antigo URL          ambiente de teste do servi\u00e7o antigo, nunca o de produ\u00e7\u00e3o (obrigat\u00f3rio)
-            [--tudo]              compara tamb\u00e9m os casos que gravam ou apagam dado. Use s\u00f3 depois de
-                                  voltar a massa de teste ao estado da grava\u00e7\u00e3o
+            [--tudo]              compara tamb\u00e9m os casos que gravam ou apagam dado e as consultas cuja
+                                  resposta muda com eles. Use s\u00f3 com o antigo reiniciado e a massa de teste
+                                  no estado do come\u00e7o da grava\u00e7\u00e3o
         pronto     O implementador s\u00f3 come\u00e7a se isto sair com c\u00f3digo 0. Mostra a pr\u00f3xima tarefa.
         fim        Diz se a migra\u00e7\u00e3o pode ir para revis\u00e3o. Roda a compara\u00e7\u00e3o completa na hora. Os casos que
                    podem repetir s\u00e3o comparados com o antigo ao vivo, no endere\u00e7o gravado em aprovacao.md.
@@ -524,12 +525,15 @@ public class Espec {
         textos(p, ids, casos, a);
         tarefas(p, ids, a);
         desvios(p, a);
+        regras(p, a);
         origem(p, a);
         ruido(p, a);
         espioes(p, a);
         arquivosDosCasos(p, a);
         reprise(p, a);
         segundaVolta(p, a);
+        endereco(p, a);
+        relatorios(p, a);
         modelos(p, a);
         decisoes(p, casos, a);
         if (Files.exists(p.resolve("proposal.md"))) {
@@ -1226,19 +1230,26 @@ public class Espec {
         }
         String base = sha256(ler(manifesto).replace("\r\n", "\n").getBytes(StandardCharsets.UTF_8)).substring(0, 16);
         Path f = p.resolve("relatorios/reprise.md");
-        String comando = comando(p, "Contrato", "comparar --base ENDERECO-DO-ANTIGO --reprise");
+        List<String> sistemas = arquivosDeSaida(p).stream().map(x -> x.getFileName().toString().replaceFirst("^saidas-?", "").replaceFirst("\\.json$", "")).toList();
+        String comando = comando(p, "Contrato", "comparar --base ENDERECO-DO-ANTIGO --reprise" + (sistemas.isEmpty() ? "" : " --espiao http://localhost:9090"));
         // Com caso que grava, a reprise tambem ensaia a rodada final do fim, com as consultas que mudam depois das escritas.
         boolean grava = casos(p).values().stream().anyMatch(c -> Boolean.FALSE.equals(c.get("repetir")));
+        // A reprise grava e apaga dado como a gravacao. O espiao que repassa trocaria as chamadas gravadas: na reprise ele vai com --repetir.
+        String cuidado = (grava ? ". A reprise chama de novo os casos que gravam e apagam dado: rode s\u00f3 no antigo do ambiente de teste, nunca num servi\u00e7o com dado de algu\u00e9m" : "")
+                + (sistemas.isEmpty() ? "" : ". Antes, suba o espi\u00e3o com --repetir, que responde o que foi gravado sem mexer em contrato/saidas*.json: "
+                + comando(p, "Contrato", "espiao --porta 9090 --repetir" + (sistemas.get(0).isEmpty() ? "" : " --nome " + sistemas.get(0)))
+                + (sistemas.size() > 1 ? ". \u00c9 um espi\u00e3o por sistema, cada um na sua porta, e o --espiao leva os endere\u00e7os separados por v\u00edrgula" : ""));
         if (!Files.exists(f)) {
             a.avisos.add("falta a reprise. Reinicie o servi\u00e7o antigo, volte o banco de teste ao estado da grava\u00e7\u00e3o e compare o antigo com a pr\u00f3pria grava\u00e7\u00e3o: " + comando
                     + ". O que muda no pr\u00f3prio antigo, como a ordem das viola\u00e7\u00f5es de um campo com duas regras, vira alarme falso no fim"
-                    + (grava ? ". Com casos que gravam, ela tamb\u00e9m ensaia a rodada final do fim, com as consultas que mudam depois deles" : ""));
+                    + (grava ? ". Com casos que gravam, ela tamb\u00e9m ensaia a rodada final do fim, com as consultas que mudam depois deles" : "") + cuidado
+                    + ". O relat\u00f3rio fica em relatorios/reprise.md, que vai no commit");
             return;
         }
         String t = ler(f);
         Matcher lb = Pattern.compile("\\| Linha de base \\| (\\S+) \\|").matcher(t);
         if (!lb.find() || !lb.group(1).equals(base)) {
-            a.avisos.add("relatorios/reprise.md \u00e9 de outra grava\u00e7\u00e3o. Rode a reprise de novo: " + comando);
+            a.avisos.add("relatorios/reprise.md \u00e9 de outra grava\u00e7\u00e3o. Rode a reprise de novo: " + comando + cuidado);
             return;
         }
         if (!t.contains("**Veredito: IGUAL")) {
@@ -1253,7 +1264,7 @@ public class Espec {
             }
             Matcher cs = Pattern.compile("(?m)^Casos reprovados: (.*)\\.$").matcher(t);
             a.faltas.add("a reprise deu diferen\u00e7a no pr\u00f3prio servi\u00e7o antigo, depois de reiniciar" + (cs.find() ? ": " + cs.group(1).replace("`", "") : "")
-                    + ". Ajuste o caso para dar sempre a mesma resposta, como uma viola\u00e7\u00e3o por campo, ou escreva a regra de ru\u00eddo com prova. Depois grave de novo e repita a reprise: " + comando);
+                    + ". Ajuste o caso para dar sempre a mesma resposta, como uma viola\u00e7\u00e3o por campo, ou escreva a regra de ru\u00eddo com prova. Depois grave de novo e repita a reprise: " + comando + cuidado);
         }
     }
 
@@ -1271,14 +1282,23 @@ public class Espec {
         boolean completa = Json.ler(ler(arqOrigem)) instanceof Map<?, ?> o && Boolean.TRUE.equals(o.get("completa"));
         Pattern variavel = Pattern.compile("\\$\\{(?!env:|repetir:|basico:)");
         List<String> sem = new ArrayList<>();
+        List<String> semAntes = new ArrayList<>();
+        int escrita = primeiraEscrita(todos);
+        int pos = -1;
         for (Map<String, Object> c : todos.values()) {
+            pos++;
             Path r = p.resolve("contrato/respostas/" + texto(c, "id") + ".json");
             String pedido = c.get("caminho") + " " + c.get("corpo") + " " + c.get("corpoTexto") + " " + c.get("cabecalhos") + " " + c.get("partes");
             if (Boolean.FALSE.equals(c.get("repetir")) || c.get("guarda") != null || variavel.matcher(pedido).find() || !Files.exists(r)) {
                 continue;
             }
-            if (Json.ler(ler(r)) instanceof Map<?, ?> m && !m.containsKey("mudaDepois")) {
-                sem.add(texto(c, "id"));
+            if (Json.ler(ler(r)) instanceof Map<?, ?> m) {
+                if (!m.containsKey("mudaDepois")) {
+                    sem.add(texto(c, "id"));
+                }
+                if (escrita >= 0 && pos > escrita && !m.containsKey("mudaAntes")) {
+                    semAntes.add(texto(c, "id"));
+                }
             }
         }
         if (!completa || !sem.isEmpty()) {
@@ -1287,6 +1307,12 @@ public class Espec {
                     : sem.size() + (sem.size() == 1 ? " caso foi gravado" : " casos foram gravados") + " sem a segunda volta, que mostra se a resposta muda depois dos casos que gravam: "
                     + String.join(", ", sem.subList(0, Math.min(5, sem.size()))) + (sem.size() > 5 ? " e mais " + (sem.size() - 5) : ""))
                     + ". Volte o antigo ao estado do come\u00e7o e rode: " + comando(p, "Contrato", "gravar --base ENDERECO-DO-ANTIGO --versao VERSAO --regravar '*'"));
+        } else if (!semAntes.isEmpty()) {
+            boolean um = semAntes.size() == 1;
+            a.avisos.add(semAntes.size() + (um ? " consulta vem depois de um caso que grava e foi gravada" : " consultas v\u00eam depois de um caso que grava e foram gravadas")
+                    + " sem a marca mudaAntes, que diz se a resposta era outra antes das escritas: " + juntar(semAntes, 5) + ". At\u00e9 gravar de novo, o aprovar sem escrita deixa "
+                    + (um ? "essa" : "essas") + " de fora, e o fim compara " + (um ? "essa" : "essas") + " s\u00f3 com a grava\u00e7\u00e3o. Para conferir cada uma, volte o antigo ao estado do come\u00e7o e rode: "
+                    + comando(p, "Contrato", "gravar --base ENDERECO-DO-ANTIGO --versao VERSAO --regravar '*'"));
         }
     }
 
@@ -1423,6 +1449,21 @@ public class Espec {
             }
             if (!curtos.isEmpty()) {
                 a.faltas.add("design.md: " + d + " precisa de uma frase de verdade, com pelo menos tr\u00eas palavras, em " + juntar(curtos, 3));
+            }
+        }
+        // D06: as libs da empresa e quem confirmou. A pergunta, se a lib fica ou se outra entra no lugar, e da pessoa (skill kraken-libs).
+        String d06 = secao(t, "(?m)^#{2,4} D06\\b.*$");
+        if (d06 != null) {
+            Matcher libs = Pattern.compile("(?m)^[ \\t]*(?:- )?Libs da empresa:[ \\t]*(.*)$").matcher(d06);
+            if (!libs.find()) {
+                a.faltas.add("design.md: D06 precisa da linha Libs da empresa: as bibliotecas internas da empresa que o servi\u00e7o usa e o que acontece com cada uma (fica, troca por outra ou sai), "
+                        + "ou nenhuma, e no fim Confirmado por: o nome de quem respondeu. A pergunta \u00e9 da pessoa, antes de procurar vers\u00e3o nova (skill kraken-libs)");
+            } else if (!libs.group(1).contains("PREENCHER")) {
+                Matcher quem = Pattern.compile("(?i)Confirmado por:[ \\t]*(.*)$").matcher(libs.group(1));
+                String nome = quem.find() ? quem.group(1).replaceAll("[.;,\\s]+$", "").trim() : "";
+                if (nome.length() < 2 || NAO_PESSOA.matcher(nome).find()) {
+                    a.faltas.add("design.md: D06, a linha Libs da empresa: precisa terminar com Confirmado por: e o nome da pessoa que respondeu se cada lib fica, troca ou sai. Agente ou modelo n\u00e3o confirma");
+                }
             }
         }
         String sinais = secao(t, "(?m)^## Sinais do invent\u00e1rio\\s*$");
@@ -1967,6 +2008,100 @@ public class Espec {
         }
     }
 
+    /**
+     * As regras de ruido e as linhas de desvios.md lidas pelo proprio Contrato.java, como o comparar le. Linha que o comparar
+     * recusa, aprovada, trava a migracao inteira: todo comparar e o fim param nela.
+     */
+    static void regras(Path p, Achados a) throws IOException {
+        if (!Files.exists(p.resolve("contrato/ruido.json")) && lerDesvios(p).isEmpty() || !compilada("Contrato") && !Files.exists(p.resolve("ferramentas/Contrato.java"))) {
+            return;
+        }
+        Saida s = ferramenta(p, "Contrato", pasta(p, "regras"));
+        if (s.codigo != 0) {
+            String erro = s.texto.lines().filter(l -> l.startsWith("ERRO:")).findFirst().map(l -> l.substring(5).trim()).orElse(s.texto.trim());
+            a.faltas.add("o comparar recusa contrato/ruido.json ou desvios.md e pararia antes do primeiro caso: " + erro);
+        }
+    }
+
+    /** Desvio do corpo inteiro: Onde corpo, de (qualquer) para (qualquer). Vale tambem para o JSON, em $ e abaixo. */
+    static boolean corpoInteiro(List<String> d) {
+        return d.size() == 8 && d.get(2).replace("`", "").trim().equals("corpo") && d.get(3).replace("`", "").trim().equals("(qualquer)") && d.get(4).replace("`", "").trim().equals("(qualquer)");
+    }
+
+    /** A pasta relatorios/ vai no commit. O relatorio que o git ja tinha e sumiu daqui foi apagado, e quem revisa nao ve mais. */
+    static void relatorios(Path p, Achados a) {
+        Saida s = git(p, "ls-files", "--deleted", "-z", "--", "relatorios/");
+        if (s.codigo != 0 || s.texto.isBlank()) {
+            return;
+        }
+        List<String> fs = Stream.of(s.texto.split("\0")).map(String::trim).filter(x -> x.endsWith(".md") && !x.matches(".*/(comparacao-parcial|variacoes-sem-caso)\\.md")).toList();
+        if (!fs.isEmpty()) {
+            a.faltas.add("a pasta relatorios/ vai no commit, e " + juntar(fs, 3) + (fs.size() == 1 ? " foi apagado" : " foram apagados")
+                    + ". Quem revisa o pull request l\u00ea ali a compara\u00e7\u00e3o, a reprise e a prova da linha de base. Recupere: git checkout HEAD -- " + String.join(" ", fs));
+        }
+    }
+
+    /**
+     * A resposta gravada com o endereco do antigo fora do {base}, como o Location https://localhost:9280/... atras do proxy. O gravar
+     * troca host:porta por {autoridade}; na gravacao feita antes disso, o servico novo, em outra porta, da diferenca falsa ali.
+     */
+    static void endereco(Path p, Achados a) throws IOException {
+        Path arq = p.resolve("contrato/origem.json");
+        if (!Files.exists(arq) || !(Json.ler(ler(arq)) instanceof Map<?, ?> o)) {
+            return;
+        }
+        List<Object> todas = new ArrayList<>(List.of(o));
+        todas.addAll(lista(o.get("anteriores")));
+        List<Pattern> enderecos = new ArrayList<>();
+        Set<String> vistos = new LinkedHashSet<>();
+        for (Object x : todas) {
+            if (x instanceof Map<?, ?> m && m.get("base") != null) {
+                try {
+                    java.net.URI u = java.net.URI.create(String.valueOf(m.get("base")).trim());
+                    if (u.getPort() > 0 && u.getRawAuthority() != null && vistos.add(u.getRawAuthority())) {
+                        enderecos.add(Pattern.compile("(?<![A-Za-z0-9.-])" + Pattern.quote(u.getRawAuthority()) + "(?![0-9])"));
+                    }
+                } catch (IllegalArgumentException e) {
+                    // endereco torto: o origem() diz
+                }
+            }
+        }
+        if (enderecos.isEmpty()) {
+            return;
+        }
+        List<String> com = new ArrayList<>();
+        for (Path r : arquivos(p.resolve("contrato/respostas"))) {
+            if (r.getFileName().toString().endsWith(".json") && Json.ler(ler(r)) instanceof Map<?, ?> j) {
+                String resposta = String.valueOf(j.get("cabecalhos")) + " " + j.get("corpo");
+                if (enderecos.stream().anyMatch(e -> e.matcher(resposta).find())) {
+                    com.add(r.getFileName().toString().replaceFirst("\\.json$", ""));
+                }
+            }
+        }
+        if (!com.isEmpty()) {
+            boolean grava = casos(p).values().stream().anyMatch(c -> Boolean.FALSE.equals(c.get("repetir")));
+            a.faltas.add("a resposta gravada de " + juntar(com, 5) + " tem o endere\u00e7o do antigo (" + String.join(", ", vistos) + ") fora do {base}. O servi\u00e7o novo, em outra porta, "
+                    + "responde outro endere\u00e7o ali, e a diferen\u00e7a \u00e9 falsa. O gravar de agora troca esse endere\u00e7o por {autoridade}. Grave de novo: "
+                    + comando(p, "Contrato", "gravar --base ENDERECO-DO-ANTIGO --versao VERSAO --regravar " + (grava || com.size() > 8 ? "'*'" : String.join(",", com))));
+        }
+    }
+
+    /** A posicao do primeiro caso que grava, na ordem de contrato/casos.json, como o Contrato.java conta; -1 sem caso que grava. */
+    static int primeiraEscrita(Map<String, Map<String, Object>> casos) {
+        int i = 0;
+        for (Map<String, Object> c : casos.values()) {
+            if (Boolean.FALSE.equals(c.get("repetir")) && !pedidoDoCaso(c).contains("PREENCHER")) {
+                return i;
+            }
+            i++;
+        }
+        return -1;
+    }
+
+    static String pedidoDoCaso(Map<String, Object> c) {
+        return c.get("caminho") + " " + c.get("corpo") + " " + c.get("corpoTexto") + " " + c.get("cabecalhos") + " " + c.get("partes");
+    }
+
     static List<List<String>> lerDesvios(Path p) throws IOException {
         if (!Files.exists(p.resolve("desvios.md"))) {
             return List.of();
@@ -2022,8 +2157,31 @@ public class Espec {
         if (prova.codigo != 0) {
             prova.texto.lines().filter(l -> l.startsWith("REPROVA") || l.startsWith("   ")).limit(12).forEach(System.out::println);
             System.out.println("A linha de base n\u00e3o bate com o servi\u00e7o antigo: " + veredito + ". Nada foi gravado.");
-            System.out.println("Se a diferen\u00e7a \u00e9 data do dia, dado do ambiente de teste ou o antigo mudou, regrave esses casos: "
-                    + comando(p, "Contrato", "gravar --base " + antigo + " --versao VERSAO --regravar ID,ID") + ". Se a grava\u00e7\u00e3o foi alterada, recupere pelo git. Relat\u00f3rio: " + barra(rel.toString()));
+            // A consulta que vem depois de um caso que grava foi gravada com o banco que as escritas deixaram. Regravar so ela grava outro estado.
+            Map<String, Map<String, Object>> todos = casos(p);
+            List<String> ids = new ArrayList<>(todos.keySet());
+            int escrita = primeiraEscrita(todos);
+            List<String> reprovados = prova.texto.lines().filter(l -> l.startsWith("REPROVA ")).map(l -> l.substring(8).replaceFirst(":.*$", "").trim()).filter(ids::contains).distinct().toList();
+            List<String> depois = reprovados.stream().filter(id -> escrita >= 0 && ids.indexOf(id) > escrita).toList();
+            List<String> outros = reprovados.stream().filter(id -> !depois.contains(id)).toList();
+            String regravar = "regrave " + (outros.size() == 1 ? "o caso" : "os casos") + ": " + comando(p, "Contrato", "gravar --base " + antigo + " --versao VERSAO --regravar "
+                    + (outros.isEmpty() || outros.size() > 8 ? "ID,ID" : String.join(",", outros)));
+            if (tudo) {
+                System.out.println("Com --tudo, os casos que gravam rodaram de novo no antigo, e ele precisa estar como no come\u00e7o da grava\u00e7\u00e3o: reinicie e volte a massa de teste antes de repetir."
+                        + (outros.isEmpty() ? "" : " Se ele j\u00e1 estava assim e a diferen\u00e7a \u00e9 data do dia ou dado do ambiente de teste, " + regravar + "."));
+            } else {
+                if (!depois.isEmpty()) {
+                    System.out.println(depois.size() + (depois.size() == 1 ? " deles vem" : " deles v\u00eam") + " depois de um caso que grava (" + juntar(depois, 5)
+                            + "), e a grava\u00e7\u00e3o viu o banco que as escritas deixaram. N\u00e3o regrave esses sozinhos: fora da sequ\u00eancia, o caso grava outro estado. "
+                            + "Volte o antigo ao estado do come\u00e7o da grava\u00e7\u00e3o e rode " + comando(p, "Espec", "aprovar --antigo " + antigo + " --tudo")
+                            + ". Ou grave tudo de novo, do estado do come\u00e7o (" + comando(p, "Contrato", "gravar --base " + antigo + " --versao VERSAO --regravar '*'")
+                            + "): a grava\u00e7\u00e3o completa marca as consultas que mudam com as escritas, e o aprovar sem escrita deixa essas de fora.");
+                }
+                if (!outros.isEmpty() || reprovados.isEmpty()) {
+                    System.out.println("Se a diferen\u00e7a \u00e9 data do dia, dado do ambiente de teste ou o antigo mudou, " + regravar + ".");
+                }
+            }
+            System.out.println("Se a grava\u00e7\u00e3o foi alterada, recupere pelo git. Relat\u00f3rio: " + barra(rel.toString()));
             return 1;
         }
         int deFora = prova.texto.lines().map(l -> Pattern.compile("^Fora desta confer\u00eancia: (\\d+) ").matcher(l)).filter(Matcher::find).map(m -> Integer.parseInt(m.group(1))).findFirst().orElse(0);
@@ -2057,7 +2215,8 @@ public class Espec {
             amb.lines().filter(l -> l.trim().startsWith("- ")).forEach(l -> System.out.println("  " + l.trim().substring(2)));
         }
         System.out.println("Desvios aceitos (desvios.md):" + (ds.isEmpty() ? " nenhum" : ""));
-        ds.forEach(d -> System.out.println("  " + d.get(0) + " em " + d.get(2) + ": " + d.get(3) + " -> " + d.get(4) + " (aceito por " + d.get(6) + ")"));
+        ds.forEach(d -> System.out.println("  " + d.get(0) + " em " + d.get(2) + ": " + (corpoInteiro(d) ? "qualquer diferen\u00e7a no corpo inteiro, JSON ou n\u00e3o, nos casos " + d.get(1).replace("`", "")
+                : d.get(3) + " -> " + d.get(4)) + " (aceito por " + d.get(6) + ")"));
         System.out.println("Regras de ru\u00eddo (contrato/ruido.json), que deixam o valor mudar sem reprovar:" + (rs.isEmpty() ? " nenhuma" : ""));
         rs.forEach(r -> System.out.println("  " + texto(r, "onde") + " em " + texto(r, "caso") + ", formato " + texto(r, "formato") + ": " + texto(r, "motivo")
                 + (paradas.contains(texto(r, "caso") + " em " + texto(r, "onde")) ? " (n\u00e3o mudou agora, na confer\u00eancia)" : "")));
@@ -2260,7 +2419,9 @@ public class Espec {
             boolean igual = f.equals("tasks.md") ? semCaixas(la1).equals(semCaixas(ca)) : la1.equals(ca);
             if (!igual && erros++ < 20) {
                 faltas.add(f + " est\u00e1 diferente do que foi aprovado em " + ref + (f.equals("tasks.md") ? " (s\u00f3 as caixas [ ] e [x] podem mudar)" : "")
-                        + ". Se a especifica\u00e7\u00e3o precisa mudar, escreva em duvidas.md e avise a pessoa. Para voltar: git checkout " + ref + " -- " + rel + "/" + f);
+                        + ". Se a especifica\u00e7\u00e3o precisa mudar, escreva em duvidas.md e avise a pessoa. Para voltar: git checkout " + ref + " -- " + rel + "/" + f
+                        + ". Se foi uma pessoa que mudou de prop\u00f3sito, ela aprova de novo (" + comando(p, "Espec", "aprovar --antigo URL_DO_ANTIGO_EM_TESTE")
+                        + "), e o pull request com a mudan\u00e7a e a aprova\u00e7\u00e3o nova entra em " + ref.replaceFirst("^origin/", "") + " antes de seguir");
             }
         }
         if (erros > 20) {
@@ -2342,12 +2503,18 @@ public class Espec {
         List<Tarefa> ts = lerTarefas(p);
         // A estrutura vem depois da paridade. Enquanto nenhuma tarefa dela foi feita, a conferencia e a da paridade.
         boolean soParidade = ts.stream().anyMatch(t -> t.depois) && ts.stream().noneMatch(t -> t.depois && t.feita);
-        ts.stream().filter(t -> !t.feita && !(soParidade && t.depois)).forEach(t -> a.faltas.add("a tarefa " + t.numero + " est\u00e1 aberta"));
+        // A tarefa de conferencia so fecha com a comparacao inteira. Quando so falta fechar tarefa, a comparacao roda: o agente ve o que falta.
+        List<String> abertas = ts.stream().filter(t -> !t.feita && !(soParidade && t.depois)).map(t -> t.numero).toList();
         duvidas(p, a);
         a.faltas.addAll(gravacaoNoCodigo(p));
         if (!a.faltas.isEmpty()) {
+            abertas.forEach(n -> a.faltas.add("a tarefa " + n + " est\u00e1 aberta"));
             System.out.println("A compara\u00e7\u00e3o n\u00e3o rodou: resolva antes as pend\u00eancias abaixo.");
             return mostrar(a, "");
+        }
+        if (!abertas.isEmpty()) {
+            System.out.println((abertas.size() == 1 ? "A tarefa " + abertas.get(0) + " est\u00e1 aberta" : "As tarefas " + juntar(abertas, 6) + " est\u00e3o abertas")
+                    + ", e a migra\u00e7\u00e3o ainda n\u00e3o vai para a revis\u00e3o. A compara\u00e7\u00e3o roda assim mesmo, para mostrar o que falta.");
         }
         // R13: o antigo que vale e o do endereco que a pessoa conferiu na aprovacao. O implementador nao escolhe outro.
         String antigo = antigoAprovado(p);
@@ -2441,6 +2608,14 @@ public class Espec {
                     String v = s.texto.lines().filter(l -> l.startsWith("VEREDITO:") || l.startsWith("ERRO")).findFirst().orElse("sem resposta");
                     a.faltas.add("as chamadas a " + (nome.isEmpty() ? "outro sistema" : nome) + " mudaram: " + v.replaceFirst("^VEREDITO: ", "") + ". Veja " + barra(p.resolve("relatorios/saidas" + sufixo + ".md").toString()));
                 }
+            }
+        }
+        if (!abertas.isEmpty()) {
+            if (a.faltas.isEmpty()) {
+                a.faltas.add("a compara\u00e7\u00e3o passou, e falta fechar " + (abertas.size() == 1 ? "a tarefa " + abertas.get(0) : "as tarefas " + juntar(abertas, 6))
+                        + ". Marque [x] em cada uma cujo Confere passou e rode o fim de novo");
+            } else {
+                abertas.forEach(n -> a.faltas.add("a tarefa " + n + " est\u00e1 aberta"));
             }
         }
         return mostrar(a, "FIM" + (soParidade ? " DA PARIDADE" : "") + ": tarefas feitas e contrato igual em " + casos + " casos, comparado agora em " + base

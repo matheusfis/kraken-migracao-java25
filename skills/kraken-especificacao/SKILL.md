@@ -90,7 +90,7 @@ Rode tudo a partir da raiz do repositório do serviço. Se o repositório tem ma
    java openspec/changes/migrar-java25/ferramentas/Espec.java conferir
    ```
 
-   Cada linha `FALTA:` diz o que corrigir, e `AVISO:` não reprova. A sua parte acaba quando a única `FALTA:` é a das dúvidas em aberto: quem responde é uma pessoa, e não você. A exceção é a D06 com lib da empresa sem resposta, que continua com o `PREENCHER` dela até a consulta. Resolva a causa. Trocar `PREENCHER` por uma palavra qualquer não passa, e se passasse o próximo chat trabalharia sem saber o que fazer.
+   Cada linha `FALTA:` diz o que corrigir, e `AVISO:` não reprova. A sua parte acaba quando só sobra `FALTA:` do que uma pessoa responde: as dúvidas em aberto e a linha `Libs da empresa:` da D06, que continua com `PREENCHER` até ela confirmar. Resolva a causa. Trocar `PREENCHER` por uma palavra qualquer não passa, e se passasse o próximo chat trabalharia sem saber o que fazer.
 
 10. **Faça commit e passe para a pessoa.** Ela precisa:
     1. responder as dúvidas do `proposal.md`, na própria linha, com nome e data. Se a resposta da DUVIDA-05 é que ninguém lê as páginas do servidor antigo, assinar também as três linhas `DESVIO-PAGINA` do `desvios.md`. Se alguém lê, apagar as três;

@@ -57,7 +57,7 @@ Rode os comandos a partir da raiz do repositório. Neles, `URL` é o endereço d
 
 9. **Grave as chamadas a outros sistemas**, se o serviço faz alguma: [references/espiao.md](references/espiao.md).
 
-10. **Faça a reprise.** Reinicie o serviço antigo, volte o banco de teste ao estado da gravação e compare o antigo com a própria gravação, com os mesmos `--espiao`:
+10. **Faça a reprise.** Reinicie o serviço antigo, volte o banco de teste ao estado da gravação e compare o antigo com a própria gravação. Se há espião, suba-o de novo com `--repetir` no lugar do `--destino` e passe o mesmo `--espiao`, para o outro sistema responder o que respondeu na gravação:
 
     ```
     java openspec/changes/migrar-java25/ferramentas/Contrato.java comparar --base URL --reprise

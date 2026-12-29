@@ -50,21 +50,28 @@ Uma lib da empresa pode ter mudado de nome, sido trocada por outra ou deixado de
 
    Ele pula as libs sem resposta. Nas outras, baixa a lista de versões, olha da mais nova para a mais antiga e escreve `relatorios/libs.md`. O que cada resultado quer dizer e o que fazer está em [references/resultados.md](references/resultados.md).
 
-6. **Escreva a D06** do `design.md`, uma linha por lib, com o nome completo:
+6. **Escreva a D06** do `design.md`. A linha `Libs da empresa:` resume o que acontece com cada lib e diz quem respondeu. Abaixo dela vai uma linha por lib, com o nome completo:
 
    ```
+   Libs da empresa: lib fica, na versão 3.0.1. Confirmado por: Nome Sobrenome
    - `grupo:lib` 1.4.2 -> `grupo:lib` 3.0.1. DUVIDA-06. SERVE: compilada para Java 25, pede Spring Boot 4.1. Hoje põe o cabeçalho X em toda resposta (src/main/java/x/Classe.java:12): casos ROTA-001-ok e GERAL-v-rota-inexistente.
    ```
+
+   O campo `**Novo:**` leva uma frase na própria linha, como "cada lib na versão que a consulta aprovou". Só com a lista embaixo, o `Espec.java conferir` recusa.
 
    Diga o que a lib faz hoje na resposta do serviço e que caso gravado prova. Lib que age sozinha, como filtro ou tratador de erro, precisa de caso de sucesso e de erro.
 
 7. **Confira:** `java "BASE/scripts/Libs.java" conferir --empresa GRUPO` termina com código 0.
 
+## Se o serviço não usa lib da empresa
+
+Escreva os groupId que ele usa e pergunte: "Algum destes é da empresa?". Com o não, a linha da D06 fica `Libs da empresa: nenhuma. Confirmado por: Nome Sobrenome`. O nome é de quem respondeu neste chat: sem resposta, deixe `Libs da empresa: PREENCHER`.
+
 ## Se a pessoa não responder agora
 
 Se a sessão não deixa perguntar no meio, a sua mensagem final é a pergunta. Escreva uma linha por lib: o nome, onde é usada, o que ela publica sozinha e as três respostas possíveis. Dizer só que há dúvidas no arquivo não basta, porque a pessoa lê o chat e não abre o `proposal.md`.
 
-Deixe `PREENCHER-D06-NOVO` no `design.md` e siga nos outros passos da especificação. Assim o `Espec.java conferir` não deixa aprovar sem a consulta. No fim, avise: "Quando responder às libs, volte a este agente e peça para continuar pela D06". Essa é a única pendência que pode sobrar além das dúvidas.
+Deixe `PREENCHER-D06-NOVO` e `Libs da empresa: PREENCHER` no `design.md` e siga nos outros passos da especificação. Assim o `Espec.java conferir` não deixa aprovar sem a consulta. No fim, avise: "Quando responder às libs, volte a este agente e peça para continuar pela D06". Essa é a única pendência que pode sobrar além das dúvidas.
 
 ## Na implementação
 
