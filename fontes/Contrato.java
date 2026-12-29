@@ -633,7 +633,9 @@ public class Contrato {
             throw new Uso("Não achei o campo " + campo + " com um valor simples no pedido de " + texto(base, "id") + ".");
         }
         Path ouro = lugar(op, "ouro", "contrato/respostas");
-        boolean soNovas = casos.stream().map(Contrato::objeto).filter(c -> texto(c, "id").equals(rota + "-v-proxy"))
+        // Com valores de quem conhece a regra, e a -v-proxy ainda com erro na gravação, o valor próprio de antes foi recusado: troca todas de novo.
+        boolean recusado = m.group(3) != null && statusGravado(ouro, rota + "-v-proxy") >= 400;
+        boolean soNovas = !recusado && casos.stream().map(Contrato::objeto).filter(c -> texto(c, "id").equals(rota + "-v-proxy"))
                 .anyMatch(c -> !valor.equals(valorDoCampo(doPedido(c), campo)));
         int repetido = soNovas ? 0 : statusGravado(ouro, rota + "-v-proxy");
         List<Map<String, Object>> presas = new ArrayList<>();

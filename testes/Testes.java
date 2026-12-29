@@ -27,6 +27,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -664,7 +665,7 @@ public class Testes {
         escrever(src.resolve("S.java"), "package ex;\n@javax.servlet.annotation.WebServlet(\"/s\") public class S extends javax.servlet.http.HttpServlet { }\n");
         escrever(p.resolve("src/main/webapp/ajuda.html"), "oi");
         s = rodar(p, "Inventario");
-        espera("inventario: avisa o que nao enxerga", s, 0, "entrada HTTP fora do JAX-RS", "servido(s) direto de src/main/webapp");
+        espera("inventario: avisa o que nao enxerga", s, 0, "entrada HTTP fora do JAX-RS", "arquivo(s) que o servidor entrega direto de src/main/webapp");
         j = Files.readString(p.resolve(MUDANCA + "/inventario.json"));
         certo("inventario: rota aberta por outra classe entra com o caminho inteiro", j.contains("(aberta por Pai.sub)"), j);
         certo("inventario: verbo proprio e anotacao na interface", j.contains("\"PURGE\"") && j.contains("/app/api/impl/x/{a: [0-9]+}"), j);
@@ -1357,7 +1358,7 @@ public class Testes {
             espera("fim: paridade", rodar(p, "Espec", "fim", "--base", novo.base()), 0, "FIM DA PARIDADE", "pull request 2", "comparado agora em");
             Path lista = m.resolve("relatorios/mudancas.md");
             String completa = Files.readString(lista);
-            escrever(lista, completa.replaceFirst("aceitas: \\d+ de \\d+", "aceitas: 2 de 5"));
+            escrever(lista, completa.replaceFirst("preenchidas: \\d+ de \\d+", "preenchidas: 2 de 5"));
             espera("fim: ponto sem explicacao", rodar(p, "Espec", "fim", "--base", novo.base()), 1, "relatorios/mudancas.md tem 3 de 5 pontos sem explicacao aceita");
             escrever(lista, "# O que mudou no codigo\n\n41 PONTOS PARA EXPLICAR.\n");
             espera("fim: lista feita sem as explicacoes", rodar(p, "Espec", "fim", "--base", novo.base()), 1, "relatorios/mudancas.md nao tem as explicacoes");
@@ -2833,10 +2834,10 @@ public class Testes {
             espera("sugerir --chave: campo que nao existe", rodar(p, "Contrato", "sugerir", "--chave", "ROTA-002:x"), 2, "Nao achei o campo x");
             Saida chave = rodar(p, "Contrato", "sugerir", "--chave", "ROTA-002:id");
             String s = Files.readString(casos);
-            certo("sugerir --chave: valor proprio so em quem parou, e o id do caso fica", chave.texto().contains("7 variacoes de ROTA-002 com valor proprio em id") && s.contains("\"AB-9999\"")
-                    && s.contains("\"AB-9993\"") && !s.contains("AB-9992") && s.contains("\"ROTA-002-v-proxy\"") && s.split("\"AB-0012\"", -1).length == 4, chave.texto() + s);
-            espera("sugerir --chave: um valor para cada variacao", rodar(p, "Contrato", "sugerir", "--chave", "ROTA-002:id=AB-1,AB-2"), 2, "Sao 7 variacoes de ROTA-002 para 2 valores diferentes");
-            rodar(p, "Contrato", "sugerir", "--chave", "ROTA-002:id=AB-7001,AB-7002,AB-7003,AB-7004,AB-7005,AB-7006,AB-7007");
+            certo("sugerir --chave: valor proprio so em quem parou, e o id do caso fica", chave.texto().contains("50 variacoes de ROTA-002 com valor proprio em id") && s.contains("\"AB-9999\"")
+                    && s.contains("\"AB-9950\"") && !s.contains("AB-9949") && s.contains("\"ROTA-002-v-proxy\"") && s.split("\"AB-0012\"", -1).length == 4, chave.texto() + s);
+            espera("sugerir --chave: um valor para cada variacao", rodar(p, "Contrato", "sugerir", "--chave", "ROTA-002:id=AB-1,AB-2"), 2, "Sao 50 variacoes de ROTA-002 para 2 valores diferentes");
+            rodar(p, "Contrato", "sugerir", "--chave", "ROTA-002:id=" + IntStream.rangeClosed(7001, 7050).mapToObj(n -> "AB-" + n).collect(Collectors.joining(",")));
             certo("sugerir --chave: aceita os valores de quem conhece a regra", Files.readString(casos).contains("\"AB-7001\"") && !Files.readString(casos).contains("AB-99"), Files.readString(casos));
             antigo.jaVistos.clear();
             Saida depois = rodar(p, "Contrato", gravar);
