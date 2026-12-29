@@ -12,11 +12,16 @@ erro() { echo "ERRO: $*" >&2; exit 1; }
 [ -n "$URL" ] || erro "passe o endereço do repositório: ./refazer-commits.sh https://github.com/SUA-ORG/SEU-REPO.git"
 command -v git > /dev/null || erro "o git não está instalado"
 [ -f "$PACOTE" ] || erro "não achei kraken.bundle ao lado do script"
-[ -e "$PASTA" ] && erro "a pasta $PASTA já existe. Apague ou renomeie e rode de novo"
 NOME=$(git config user.name || true); EMAIL=$(git config user.email || true)
 [ -n "$NOME" ] && [ -n "$EMAIL" ] || erro "configure antes: git config --global user.name \"Seu Nome\" e git config --global user.email voce@empresa.com"
 
 echo "Conferindo o acesso a $URL"
+# Sobra de uma tentativa anterior: sai do caminho, sem apagar.
+if [ -e "$PASTA" ]; then
+  VELHA="$PASTA-antigo-$(date +%Y%m%d-%H%M%S)"
+  mv "$PASTA" "$VELHA" || erro "não consegui renomear $PASTA. Feche o que estiver usando essa pasta e rode de novo"
+  echo "A pasta da tentativa anterior agora é $VELHA"
+fi
 REMOTO=$(git ls-remote --heads "$URL") || erro "não consegui abrir o repositório. Confira o endereço e o login"
 
 git -c core.longpaths=true -c core.autocrlf=false clone -q "$URL" "$PASTA" 2> /dev/null || erro "o git clone falhou"
@@ -25,6 +30,8 @@ git config core.longpaths true
 git config core.autocrlf false
 git config user.name "$NOME"; git config user.email "$EMAIL"
 git fetch -q "$PACOTE" main:refs/kraken/origem
+# Há organizações que recusam qualquer commit que mexa em .github, então nenhum pode mexer.
+[ -z "$(git log --format= --name-only refs/kraken/origem -- .github)" ] || erro "o pacote tem commit que mexe em .github. Use o .zip mais novo"
 
 BASE=""; BRANCH=main
 if [ -n "$REMOTO" ]; then
@@ -65,6 +72,7 @@ git update-ref -d refs/kraken/origem
 echo; echo "$TOTAL commits prontos em $PASTA, na branch $BRANCH, como $NOME <$EMAIL>."
 printf 'Enviar para %s? [s/N] ' "$URL"; read -r R || R=n
 case "$R" in
-  s|S|sim) git push -u origin "$BRANCH"; echo "Enviado."; [ "$BRANCH" = kraken ] && echo "Abra um pull request da branch kraken." || true ;;
+  s|S|sim) git push -u origin "$BRANCH" || erro "o GitHub recusou o envio, e nada foi gravado lá. O motivo está nas linhas acima"
+     echo "Enviado."; [ "$BRANCH" = kraken ] && echo "Abra um pull request da branch kraken." || true ;;
   *) echo "Nada foi enviado. Para enviar depois: cd \"$PASTA\" && git push -u origin $BRANCH" ;;
 esac
