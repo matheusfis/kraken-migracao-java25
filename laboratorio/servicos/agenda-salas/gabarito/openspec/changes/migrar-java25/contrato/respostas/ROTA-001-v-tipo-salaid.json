@@ -20,13 +20,13 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 03:22:10 GMT"
+      "Tue, 29 Dec 2026 04:18:46 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "d0555c9d-56c0-429f-aa76-c08ade8fe0e4"
+      "0dcb378a-973f-45d3-8294-ff180275a5b6"
     ]
   },
   "corpo": "{\"mensagem\":\"Tente de novo mais tarde\",\"codigo\":\"ERRO_INTERNO\"}",

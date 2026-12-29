@@ -20,13 +20,13 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 03:22:11 GMT"
+      "Tue, 29 Dec 2026 04:18:47 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "dc070342-5952-4dd6-b796-e14d09522b1a"
+      "4663e5b7-85cc-49e6-ba70-ccda4015a600"
     ]
   },
   "corpo": "{\"mensagem\":\"Reserva nao-existe-999 não encontrada\",\"codigo\":\"RESERVA_NAO_ENCONTRADA\"}",

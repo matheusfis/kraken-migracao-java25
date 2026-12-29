@@ -1,6 +1,6 @@
 [
  {
-  "caso": "ROTA-005-ok,ROTA-005-so-o-obrigatorio",
+  "caso": "ROTA-005-ok,ROTA-005-so-o-obrigatorio,ROTA-005-v-proxy,ROTA-005-v-texto-depois,ROTA-005-v-tipo-malformado,ROTA-005-v-campo-desconhecido,ROTA-005-v-sem-minimo,ROTA-005-v-nulo-minimo,ROTA-005-v-sem-preco-medio,ROTA-005-v-nulo-preco-medio,ROTA-005-v-sem-validade,ROTA-005-v-nulo-validade,ROTA-005-v-vazio-validade,ROTA-005-v-outro-charset",
   "onde": "$.criado_em",
   "formato": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}-\\d{4}$",
   "motivo": "hora em que o item foi criado"
@@ -18,7 +18,7 @@
   "motivo": "hora em que o item foi criado"
  },
  {
-  "caso": "ROTA-005-xml",
+  "caso": "ROTA-005-xml,ROTA-005-v-accept-xml",
   "onde": "texto:<criadoEm>(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}-\\d{2}:\\d{2})</criadoEm>",
   "formato": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}-\\d{2}:\\d{2}$",
   "motivo": "hora em que o item foi criado, dentro do XML"

@@ -17,7 +17,7 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 03:22:10 GMT"
+      "Tue, 29 Dec 2026 04:18:45 GMT"
     ],
     "location": [
       "{base}/agenda/v1/reservas/RSV-1003"
@@ -26,10 +26,10 @@
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "c931fd53-e780-49c1-9bbe-d710bb5396ef"
+      "5019d1c0-9b12-4caa-be26-412d8e1db392"
     ]
   },
-  "corpo": "{\"fim\":1946559600000,\"avisos\":[\"Feriado: Independência do Brasil\"],\"salaId\":1,\"inicio\":1946548800000,\"responsavel\":\"Ana Conceição\",\"codigo\":\"RSV-1003\",\"situacao\":\"EM_ANALISE\",\"valorTotal\":540.00,\"percentualDesconto\":0.0}",
+  "corpo": "{\"salaId\":1,\"inicio\":1946548800000,\"fim\":1946559600000,\"avisos\":[\"Feriado: Independência do Brasil\"],\"responsavel\":\"Ana Conceição\",\"codigo\":\"RSV-1003\",\"situacao\":\"EM_ANALISE\",\"valorTotal\":540.00,\"percentualDesconto\":0.0}",
   "espioes": [
     "saidas-feriados-cliente.json"
   ],

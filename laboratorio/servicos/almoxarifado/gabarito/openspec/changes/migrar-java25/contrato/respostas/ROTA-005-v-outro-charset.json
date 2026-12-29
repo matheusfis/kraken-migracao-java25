@@ -1,0 +1,29 @@
+{
+  "caso": "ROTA-005-v-outro-charset",
+  "pedido": "92282907ea5fe0d778510d0a9899f2547f1167247c4a6d702ddc819637152b39",
+  "chamada": "POST /almoxarifado/api/itens",
+  "status": 201,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Tue, 29 Dec 2026 04:22:32 GMT"
+    ],
+    "location": [
+      "{base}/almoxarifado/api/itens/BRO-9123"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"codigo\":\"BRO-9123\",\"descricao\":\"Broca de vídea 10 ção\",\"unidade\":\"UN\",\"saldo\":0.000,\"minimo\":2.5,\"validade\":\"2026-12-31T00:00:00-0300\",\"criado_em\":\"2026-12-29T01:22:33-0300\",\"ativo\":true,\"abaixo_do_minimo\":true,\"versao\":1,\"preco_medio\":12.75}",
+  "gerados": [
+    "cabecalho:location",
+    "$.validade",
+    "$.criado_em"
+  ]
+}

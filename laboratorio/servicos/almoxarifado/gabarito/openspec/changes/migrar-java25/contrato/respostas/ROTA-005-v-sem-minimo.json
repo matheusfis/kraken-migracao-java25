@@ -1,12 +1,9 @@
 {
   "caso": "ROTA-005-v-sem-minimo",
-  "pedido": "2eacc84502ddf0cf70636bcf6375a39d14265ae5deba7d96377e8222fb83a880",
+  "pedido": "fc53edcf80d5dcf2f281ebbf97b5bd5fb043156d7ea55401904d5d290b799d26",
   "chamada": "POST /almoxarifado/api/itens",
-  "status": 409,
+  "status": 201,
   "cabecalhos": {
-    "connection": [
-      "Close"
-    ],
     "content-language": [
       "pt-BR"
     ],
@@ -14,11 +11,19 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 03:21:10 GMT"
+      "Tue, 29 Dec 2026 04:22:31 GMT"
+    ],
+    "location": [
+      "{base}/almoxarifado/api/itens/BRO-9056"
     ],
     "transfer-encoding": [
       "chunked"
     ]
   },
-  "corpo": "{\"codigo\":\"codigo.repetido\",\"mensagem\":\"Já existe um item com o código BRO-0062\"}"
+  "corpo": "{\"codigo\":\"BRO-9056\",\"descricao\":\"Broca de vídea 10 mm\",\"unidade\":\"UN\",\"saldo\":0.000,\"validade\":\"2026-12-31T00:00:00-0300\",\"criado_em\":\"2026-12-29T01:22:32-0300\",\"ativo\":true,\"abaixo_do_minimo\":false,\"versao\":1,\"preco_medio\":12.75}",
+  "gerados": [
+    "cabecalho:location",
+    "$.validade",
+    "$.criado_em"
+  ]
 }

@@ -17,7 +17,7 @@
       "application/json"
     ],
     "Date": [
-      "Tue, 29 Dec 2026 03:21:11 GMT"
+      "Tue, 29 Dec 2026 04:22:32 GMT"
     ],
     "Expires": [
       "Thu, 01 Dec 1994 16:00:00 GMT"
@@ -29,7 +29,7 @@
       "chunked"
     ]
   },
-  "corpo": "[{\"id\":6,\"quando\":\"2026-12-29T00:21:09-0300\",\"acao\":\"ITEM_INATIVO\",\"item\":\"OLE-0055\",\"detalhe\":\"AJUSTE 3\"},{\"id\":5,\"quando\":\"2026-12-29T00:21:09-0300\",\"acao\":\"EXCLUSAO\",\"item\":\"BRO-0086\",\"detalhe\":\"Broca longa\"},{\"id\":4,\"quando\":\"2026-12-29T00:21:09-0300\",\"acao\":\"EXCLUSAO\",\"item\":\"BRO-0079\",\"detalhe\":\"Broca\"},{\"id\":3,\"quando\":\"2026-12-29T00:21:09-0300\",\"acao\":\"ITEM_INATIVO\",\"item\":\"OLE-0055\",\"detalhe\":\"AJUSTE 3\"},{\"id\":2,\"quando\":\"2026-12-29T00:21:09-0300\",\"acao\":\"ITEM_INATIVO\",\"item\":\"OLE-0055\",\"detalhe\":\"ENTRADA 1\"},{\"id\":1,\"quando\":\"2026-12-29T00:21:09-0300\",\"acao\":\"SAIDA_NEGADA\",\"item\":\"TIN-0024\",\"detalhe\":\"4.000 < 4.001\"}]",
+  "corpo": "[{\"id\":6,\"quando\":\"2026-12-29T01:22:31-0300\",\"acao\":\"ITEM_INATIVO\",\"item\":\"OLE-0055\",\"detalhe\":\"AJUSTE 3\"},{\"id\":5,\"quando\":\"2026-12-29T01:22:31-0300\",\"acao\":\"EXCLUSAO\",\"item\":\"BRO-0086\",\"detalhe\":\"Broca longa\"},{\"id\":4,\"quando\":\"2026-12-29T01:22:31-0300\",\"acao\":\"EXCLUSAO\",\"item\":\"BRO-0079\",\"detalhe\":\"Broca\"},{\"id\":3,\"quando\":\"2026-12-29T01:22:31-0300\",\"acao\":\"ITEM_INATIVO\",\"item\":\"OLE-0055\",\"detalhe\":\"AJUSTE 3\"},{\"id\":2,\"quando\":\"2026-12-29T01:22:31-0300\",\"acao\":\"ITEM_INATIVO\",\"item\":\"OLE-0055\",\"detalhe\":\"ENTRADA 1\"},{\"id\":1,\"quando\":\"2026-12-29T01:22:31-0300\",\"acao\":\"SAIDA_NEGADA\",\"item\":\"TIN-0024\",\"detalhe\":\"4.000 < 4.001\"}]",
   "gerados": [
     "$[*].quando"
   ],

@@ -11,7 +11,7 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 03:21:10 GMT"
+      "Tue, 29 Dec 2026 04:22:32 GMT"
     ],
     "location": [
       "{base}/almoxarifado/api/itens/PAR-0017/movimentos/522"
@@ -20,7 +20,7 @@
       "chunked"
     ]
   },
-  "corpo": "{\"tipo\":\"ENTRADA\",\"quantidade\":30.5,\"documento\":\"NF 2001\",\"quando\":\"2026-12-29T00:21:11-0300\",\"id\":522}",
+  "corpo": "{\"tipo\":\"ENTRADA\",\"quantidade\":30.5,\"documento\":\"NF 2001\",\"quando\":\"2026-12-29T01:22:32-0300\",\"id\":522}",
   "gerados": [
     "cabecalho:location",
     "$.quando",

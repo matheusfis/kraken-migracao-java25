@@ -1263,7 +1263,7 @@
       "Forwarded": "proto=https;host=kraken.exemplo"
     },
     "corpo": {
-      "codigo": "BRO-0062",
+      "codigo": "BRO-9001",
       "descricao": " Broca de vídea 10 mm ",
       "unidade": "UN",
       "minimo": 2.5,
@@ -1310,7 +1310,7 @@
       "Content-Type": "application/json"
     },
     "repetir": false,
-    "corpoTexto": "{\"codigo\":\"BRO-0062\",\"descricao\":\" Broca de vídea 10 mm \",\"unidade\":\"UN\",\"minimo\":2.5,\"preco_medio\":12.75,\"validade\":\"31/12/2026\"} x"
+    "corpoTexto": "{\"codigo\":\"BRO-9018\",\"descricao\":\" Broca de vídea 10 mm \",\"unidade\":\"UN\",\"minimo\":2.5,\"preco_medio\":12.75,\"validade\":\"31/12/2026\"} x"
   },
   {
     "id": "ROTA-005-v-tipo-texto",
@@ -1337,7 +1337,7 @@
       "Content-Type": "json"
     },
     "corpo": {
-      "codigo": "BRO-0062",
+      "codigo": "BRO-9025",
       "descricao": " Broca de vídea 10 mm ",
       "unidade": "UN",
       "minimo": 2.5,
@@ -1369,7 +1369,7 @@
       "Accept": "application/xml"
     },
     "corpo": {
-      "codigo": "BRO-0062",
+      "codigo": "BRO-9032",
       "descricao": " Broca de vídea 10 mm ",
       "unidade": "UN",
       "minimo": 2.5,
@@ -1386,7 +1386,7 @@
       "Content-Type": "application/json"
     },
     "corpo": {
-      "codigo": "BRO-0062",
+      "codigo": "BRO-9049",
       "descricao": " Broca de vídea 10 mm ",
       "unidade": "UN",
       "minimo": 2.5,
@@ -1571,7 +1571,7 @@
       "Content-Type": "application/json"
     },
     "corpo": {
-      "codigo": "BRO-0062",
+      "codigo": "BRO-9056",
       "descricao": " Broca de vídea 10 mm ",
       "unidade": "UN",
       "preco_medio": 12.75,
@@ -1587,7 +1587,7 @@
       "Content-Type": "application/json"
     },
     "corpo": {
-      "codigo": "BRO-0062",
+      "codigo": "BRO-9063",
       "descricao": " Broca de vídea 10 mm ",
       "unidade": "UN",
       "minimo": null,
@@ -1621,7 +1621,7 @@
       "Content-Type": "application/json"
     },
     "corpo": {
-      "codigo": "BRO-0062",
+      "codigo": "BRO-9070",
       "descricao": " Broca de vídea 10 mm ",
       "unidade": "UN",
       "minimo": 2.5,
@@ -1637,7 +1637,7 @@
       "Content-Type": "application/json"
     },
     "corpo": {
-      "codigo": "BRO-0062",
+      "codigo": "BRO-9087",
       "descricao": " Broca de vídea 10 mm ",
       "unidade": "UN",
       "minimo": 2.5,
@@ -1671,7 +1671,7 @@
       "Content-Type": "application/json"
     },
     "corpo": {
-      "codigo": "BRO-0062",
+      "codigo": "BRO-9094",
       "descricao": " Broca de vídea 10 mm ",
       "unidade": "UN",
       "minimo": 2.5,
@@ -1687,7 +1687,7 @@
       "Content-Type": "application/json"
     },
     "corpo": {
-      "codigo": "BRO-0062",
+      "codigo": "BRO-9109",
       "descricao": " Broca de vídea 10 mm ",
       "unidade": "UN",
       "minimo": 2.5,
@@ -1704,7 +1704,7 @@
       "Content-Type": "application/json"
     },
     "corpo": {
-      "codigo": "BRO-0062",
+      "codigo": "BRO-9116",
       "descricao": " Broca de vídea 10 mm ",
       "unidade": "UN",
       "minimo": 2.5,
@@ -2653,7 +2653,7 @@
       "Content-Type": "application/json;charset=ISO-8859-1"
     },
     "corpo": {
-      "codigo": "BRO-0062",
+      "codigo": "BRO-9123",
       "descricao": " Broca de vídea 10 ção",
       "unidade": "UN",
       "minimo": 2.5,

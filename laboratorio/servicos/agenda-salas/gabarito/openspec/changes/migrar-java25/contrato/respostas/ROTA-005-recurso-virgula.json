@@ -17,19 +17,19 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 03:22:10 GMT"
+      "Tue, 29 Dec 2026 04:18:46 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "1f2e1383-2f7d-4ae1-aff7-92e9dcfc9fb0"
+      "09c77336-f639-48d5-bdc7-af5d6a517b08"
     ],
     "x-total": [
       "1"
     ]
   },
-  "corpo": "[{\"tipo\":\"AUDITORIO\",\"qlugares\":120,\"valorHora\":950.50,\"recursos\":[\"projetor\",\"som, palco\"],\"nome\":\"Jacarandá\",\"id\":2}]",
+  "corpo": "[{\"nome\":\"Jacarandá\",\"qlugares\":120,\"valorHora\":950.50,\"recursos\":[\"projetor\",\"som, palco\"],\"tipo\":\"AUDITORIO\",\"id\":2}]",
   "espioes": [
     "saidas-feriados-cliente.json"
   ],

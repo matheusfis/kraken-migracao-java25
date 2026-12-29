@@ -20,13 +20,13 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 03:22:11 GMT"
+      "Tue, 29 Dec 2026 04:18:47 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "d3bf609c-9047-4197-bea9-ed110b25232c"
+      "ab20e569-7105-4cf7-be16-1f7f45633fa6"
     ]
   },
   "corpo": "{\"mensagem\":\"Reserva RSV-1  não encontrada\",\"codigo\":\"RESERVA_NAO_ENCONTRADA\"}",

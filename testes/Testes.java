@@ -2500,12 +2500,15 @@ public class Testes {
             espera("sugerir --chave: campo que nao existe", rodar(p, "Contrato", "sugerir", "--chave", "ROTA-002:x"), 2, "Nao achei o campo x");
             Saida chave = rodar(p, "Contrato", "sugerir", "--chave", "ROTA-002:id");
             String s = Files.readString(casos);
-            certo("sugerir --chave: cada variacao com um valor, e o id do caso fica", chave.texto().contains("no mesmo desenho de AB-0012") && s.contains("\"AB-9999\"") && s.contains("AB-9998")
-                    && s.contains("\"ROTA-002-v-proxy\"") && s.split("\"AB-0012\"", -1).length == 2, chave.texto() + s);
+            certo("sugerir --chave: valor proprio so em quem parou, e o id do caso fica", chave.texto().contains("7 variacoes de ROTA-002 com valor proprio em id") && s.contains("\"AB-9999\"")
+                    && s.contains("\"AB-9993\"") && !s.contains("AB-9992") && s.contains("\"ROTA-002-v-proxy\"") && s.split("\"AB-0012\"", -1).length == 4, chave.texto() + s);
+            espera("sugerir --chave: um valor para cada variacao", rodar(p, "Contrato", "sugerir", "--chave", "ROTA-002:id=AB-1,AB-2"), 2, "Sao 7 variacoes de ROTA-002 para 2 valores diferentes");
+            rodar(p, "Contrato", "sugerir", "--chave", "ROTA-002:id=AB-7001,AB-7002,AB-7003,AB-7004,AB-7005,AB-7006,AB-7007");
+            certo("sugerir --chave: aceita os valores de quem conhece a regra", Files.readString(casos).contains("\"AB-7001\"") && !Files.readString(casos).contains("AB-99"), Files.readString(casos));
             antigo.jaVistos.clear();
             Saida depois = rodar(p, "Contrato", gravar);
             certo("gravar: com valor proprio nao avisa mais", depois.texto().contains("GRAVADO ROTA-002-v-proxy: 201") && !depois.texto().contains("AVISO ROTA-002"), depois.texto());
-            espera("sugerir --chave: rodar de novo nao muda", rodar(p, "Contrato", "sugerir", "--chave", "ROTA-002:id"), 1, "Nenhuma variacao de ROTA-002 repete o valor de id");
+            espera("sugerir --chave: rodar de novo nao muda", rodar(p, "Contrato", "sugerir", "--chave", "ROTA-002:id"), 1, "Nenhuma variacao de ROTA-002 parou por repetir id");
         }
         Path p = projeto("chave-texto");
         rodar(p, "Inventario");

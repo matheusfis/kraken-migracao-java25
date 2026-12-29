@@ -63,8 +63,9 @@ public class Contrato {
             [--faltam]            não escreve em casos.json: lista as variações que faltam e não têm
                                   linha "Dispensa:" em specs/, e escreve o rascunho das dispensas em
                                   relatorios/variacoes-sem-caso.md. Sai com 1 se faltar alguma.
-            [--chave ROTA:CAMPO]  a rota recusa valor repetido nesse campo: cada variação dela ganha um
-                                  valor próprio, para não parar no erro de repetido. O gravar avisa quando precisa
+            [--chave ROTA:CAMPO]  a rota recusa valor repetido nesse campo: cada variação que parou nesse erro
+                                  ganha um valor próprio. O gravar avisa quando precisa. Se o campo tem dígito
+                                  verificador, passe os valores: --chave ROTA:CAMPO=VALOR1,VALOR2
 
         gravar           Grava as respostas do serviço ANTIGO (a linha de base).
             --base URL            ambiente de teste do serviço antigo, nunca o de produção
@@ -325,7 +326,7 @@ public class Contrato {
             Files.createDirectories(arq.toAbsolutePath().getParent());
         }
         Object escrito = Json.ler(Json.escrever(raiz instanceof Map ? raiz : casos));
-        String comValor = op.containsKey("chave") ? chavePorCaso(listaDe(escrito, "casos", arq), op.get("chave")) : null;
+        String comValor = op.containsKey("chave") ? chavePorCaso(op, listaDe(escrito, "casos", arq)) : null;
         Files.writeString(arq, Json.escrever(escrito) + "\n");
         System.out.println(rascunhos + " rascunhos e " + novos + " variações novas em " + arq + ".");
         if (comValor != null) {
@@ -443,32 +444,55 @@ public class Contrato {
         return Files.exists(f) && objeto(Json.ler(Files.readString(f))).get("status") instanceof Json.Num n ? n.valor().intValue() : 0;
     }
 
-    /** Da a cada variacao da rota um valor proprio no campo. A que ja tem outro valor, ou que testa o proprio campo, fica como esta. */
-    static String chavePorCaso(List<Object> casos, String chave) {
-        String[] partes = chave.split(":", 2);
-        if (partes.length < 2 || partes[1].isBlank()) {
-            throw new Uso("Use --chave ROTA-nnn:campo, com o nome do campo como ele vai no corpo.");
+    /**
+     * Da um valor proprio no campo a cada variacao que parou no mesmo erro da -v-proxy, ou a todas, se ainda nao ha gravacao.
+     * A que testa o proprio campo, com ele nulo ou vazio, fica como esta.
+     */
+    static String chavePorCaso(Map<String, String> op, List<Object> casos) throws IOException {
+        Matcher m = Pattern.compile("([^:=]+):([^:=]+)(?:=(.+))?").matcher(op.get("chave"));
+        if (!m.matches()) {
+            throw new Uso("Use --chave ROTA-nnn:campo, com o nome do campo como ele vai no pedido, ou --chave ROTA-nnn:campo=VALOR1,VALOR2.");
         }
-        Map<String, Object> base = casos.stream().map(Contrato::objeto).filter(c -> texto(c, "id").startsWith(partes[0] + "-") && !texto(c, "id").startsWith(partes[0] + "-v-"))
-                .findFirst().orElseThrow(() -> new Uso("Não achei o caso de sucesso de " + partes[0] + " em contrato/casos.json."));
-        String valor = valorDoCampo(doPedido(base), partes[1]);
+        String rota = m.group(1);
+        String campo = m.group(2);
+        Map<String, Object> base = casos.stream().map(Contrato::objeto).filter(c -> texto(c, "id").startsWith(rota + "-") && !texto(c, "id").startsWith(rota + "-v-"))
+                .findFirst().orElseThrow(() -> new Uso("Não achei o caso de sucesso de " + rota + " em contrato/casos.json."));
+        String valor = valorDoCampo(doPedido(base), campo);
         if (valor == null) {
-            throw new Uso("Não achei o campo " + partes[1] + " com um valor simples no corpo de " + texto(base, "id") + ".");
+            throw new Uso("Não achei o campo " + campo + " com um valor simples no pedido de " + texto(base, "id") + ".");
         }
-        int n = 0;
+        Path ouro = lugar(op, "ouro", "contrato/respostas");
+        int repetido = statusGravado(ouro, rota + "-v-proxy");
+        List<Map<String, Object>> presas = new ArrayList<>();
         for (Object o : casos) {
             Map<String, Object> c = objeto(o);
-            Map<String, Object> pedido = doPedido(c);
-            if (texto(c, "id").startsWith(partes[0] + "-v-") && trocarCampo(pedido, partes[1], valor, outroValor(valor, n + 1))) {
-                c.putAll(pedido);
-                n++;
+            String daqui = texto(c, "id").startsWith(rota + "-v-") ? valorDoCampo(doPedido(c), campo) : null;
+            int status = statusGravado(ouro, texto(c, "id"));
+            if (daqui != null && (repetido == 0 ? daqui.equals(valor) : repetido >= 400 && (status == 0 || status == repetido) && formatoDoValor(daqui).equals(formatoDoValor(valor)))) {
+                presas.add(c);
             }
         }
-        if (n == 0) {
-            return "Nenhuma variação de " + partes[0] + " repete o valor de " + partes[1] + ".";
+        if (presas.isEmpty()) {
+            return "Nenhuma variação de " + rota + " parou por repetir " + campo + ".";
         }
-        return n + (n == 1 ? " variação" : " variações") + " de " + partes[0] + " com valor próprio em " + partes[1] + ", no mesmo desenho de " + valor
-                + ". Volte o antigo ao estado do começo e grave tudo de novo, com --regravar '*'. Se o campo tem dígito verificador, o antigo vai recusar: nesse caso, escreva os valores à mão.";
+        List<String> valores = m.group(3) == null ? List.of() : Stream.of(m.group(3).split(",")).map(String::trim).distinct().toList();
+        if (m.group(3) != null && valores.size() < presas.size()) {
+            throw new Uso("São " + presas.size() + " variações de " + rota + " para " + valores.size() + (valores.size() == 1 ? " valor" : " valores diferentes") + ". Passe um valor para cada uma.");
+        }
+        int n = 0;
+        for (Map<String, Object> c : presas) {
+            Map<String, Object> pedido = doPedido(c);
+            String daqui = valorDoCampo(pedido, campo);
+            trocarCampo(pedido, campo, daqui, valores.isEmpty() ? outroValor(valor, n + 1) : valores.get(n));
+            c.putAll(pedido);
+            n++;
+        }
+        return n + (n == 1 ? " variação" : " variações") + " de " + rota + " com valor próprio em " + campo + ". Volte o antigo ao estado do começo e grave tudo de novo, com --regravar '*'."
+                + (valores.isEmpty() ? " Se o antigo recusar os valores, porque o campo tem dígito verificador ou outra regra, passe " + n + " valores certos: --chave " + rota + ":" + campo + "=VALOR1,VALOR2" : "");
+    }
+
+    static String formatoDoValor(String v) {
+        return v.replaceAll("[0-9]", "9").replaceAll("[a-z]", "a").replaceAll("[A-Z]", "A");
     }
 
     /** So o que vai no pedido, porque o proprio caso tambem tem um campo chamado id. */

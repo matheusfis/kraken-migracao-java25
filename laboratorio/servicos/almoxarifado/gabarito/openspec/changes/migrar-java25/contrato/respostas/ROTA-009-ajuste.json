@@ -11,7 +11,7 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 03:21:08 GMT"
+      "Tue, 29 Dec 2026 04:22:30 GMT"
     ],
     "location": [
       "{base}/almoxarifado/api/itens/LUV-0048/movimentos/506"
@@ -20,7 +20,7 @@
       "chunked"
     ]
   },
-  "corpo": "{\"tipo\":\"AJUSTE\",\"quantidade\":1250.5,\"documento\":\"CONTAGEM\",\"quando\":\"2026-12-29T00:21:09-0300\",\"id\":506}",
+  "corpo": "{\"tipo\":\"AJUSTE\",\"quantidade\":1250.5,\"documento\":\"CONTAGEM\",\"quando\":\"2026-12-29T01:22:30-0300\",\"id\":506}",
   "gerados": [
     "cabecalho:location",
     "$.quando",

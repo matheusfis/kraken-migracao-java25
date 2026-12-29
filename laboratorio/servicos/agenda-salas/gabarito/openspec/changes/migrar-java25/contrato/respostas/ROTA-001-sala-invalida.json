@@ -20,13 +20,13 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 03:22:10 GMT"
+      "Tue, 29 Dec 2026 04:18:45 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "7431574a-9afe-48cf-a5c3-599ee2ee4ad6"
+      "a8c8b508-f342-4c11-b978-743154bfe93a"
     ]
   },
   "corpo": "{\"mensagem\":\"Sala 77 não existe\",\"codigo\":\"SALA_INVALIDA\"}",
