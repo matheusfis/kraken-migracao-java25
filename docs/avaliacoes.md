@@ -7,7 +7,7 @@ O Kraken foi avaliado de quatro jeitos. As notas de cada item, com a evidência,
 | Modelos usando os agentes no Copilot CLI 1.0.129 | 15 rodadas, 122 itens | 108 aprovados |
 | Os mesmos pedidos sem o Kraken, para comparar | 2 serviços | 66 de 176 e 88 de 235 respostas mudaram |
 | Revisão crítica, com um serviço que o autor não conhecia | 370 chamadas em cada lado | Achou três falhas que mudavam a resposta. As três foram corrigidas |
-| Testes das ferramentas em Java | 1.538 verificações | 5 falharam na última rodada completa. Corrigidas, os grupos delas passaram |
+| Testes das ferramentas em Java | 1.538 verificações | Passam. Na última rodada completa, com a máquina cheia, um grupo parou por tempo esgotado. Rodado sozinho, passou |
 
 ## Quantas respostas mudam para quem chama
 

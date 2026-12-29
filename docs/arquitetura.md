@@ -100,10 +100,4 @@ Mesmo com todos os ajustes, 14 pontos continuam diferentes. **Leia [quais são](
 | Ferramentas em Java, sem dependência | Quem migra já tem Java, e nada precisa ser baixado |
 | Paridade em um pull request e limpeza em outro | Juntas, não dá para saber qual das duas mudou uma resposta |
 
-## Como mudar o Kraken
-
-| O que mudar | Onde | Depois, na raiz |
-|---|---|---|
-| Uma ferramenta | `fontes/`, nunca a cópia em `skills/` | `java testes/Copiar.java` e os testes `Testes`, `TestesInventario`, `TestesMudancas`, `TestesServico` e `TestesLibs`, cada um com `java testes/NOME.java` |
-| A tabela | `fontes/diferencas.md` e `fontes/ajustes.md`, sem mudar o formato | `java fontes/Tabela.java`, e a linha de cima |
-| Um agente ou uma skill | `agents/` e `skills/` | `java testes/Testes.java pacote`, e instale de novo |
+Para mudar uma ferramenta, a tabela, um agente ou uma skill, veja [como contribuir](../CONTRIBUTING.md).

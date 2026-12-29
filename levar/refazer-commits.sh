@@ -47,32 +47,46 @@ gravar() {
 arquivos() { git -c core.quotepath=false ls-tree -r "$1"; }
 tem_kraken() { git cat-file -e "$1:agents/kraken-especificador.agent.md" 2> /dev/null; }
 
+# Acha a versão do Kraken que está em um commit do seu repositório: a mais parecida. Preenche VERSAO, e MENOR com os arquivos diferentes.
+achar_versao() {
+  local c d i melhor=""
+  arquivos "$1" > "$TMP/la"; VERSAO=""; MENOR=0
+  for c in $(git rev-list --topo-order $ORIGEM); do
+    # Quantos arquivos estão diferentes, e quantos iguais.
+    read -r d i < <(arquivos "$c" | awk -F '\t' 'NR == FNR { a[$2] = $1; next } a[$2] != $1 { n++; next } { i++ } END { print n + 0, i + 0 }' "$TMP/la" -)
+    if [ -z "$melhor" ] || [ $((i - d)) -gt "$melhor" ]; then melhor=$((i - d)); MENOR=$d; VERSAO=$c; fi
+    [ "$d" -gt 0 ] || break
+  done
+}
+
 BASE=""; BRANCH=main; DESTE=""; MEXIDOS=""
 if [ -n "$REMOTO" ]; then
   BASE=$(git rev-parse --verify -q HEAD) || erro "o repositório tem branches, mas não tem branch padrão"
   BRANCH=kraken
   if tem_kraken "$BASE"; then
-    BRANCH=kraken-atualizacao
-    if echo "$REMOTO" | grep -q "refs/heads/$BRANCH$"; then BRANCH="$BRANCH-$(date +%Y%m%d-%H%M%S)"; fi
-    DESTE="a branch padrão"
+    echo "Procurando a versão do Kraken que está lá"
+    DESTE="na branch padrão"; BRANCH=kraken-atualizacao; achar_versao "$BASE"
+    # Uma atualização que ainda não foi juntada recebe o commit novo, no mesmo pull request.
+    ABERTA=$(echo "$REMOTO" | sed -n 's#.*refs/heads/\(kraken-atualizacao[-0-9]*\)$#\1#p' | sort | tail -1)
+    if [ -n "$ABERTA" ]; then
+      BRANCH="kraken-atualizacao-$(date +%Y%m%d-%H%M%S)"
+      PADRAO=$VERSAO; PMENOR=$MENOR; PONTA=$(git rev-parse "refs/remotes/origin/$ABERTA")
+      if tem_kraken "$PONTA"; then achar_versao "$PONTA"; else VERSAO=$PADRAO; fi
+      if [ "$VERSAO" != "$PADRAO" ] && git merge-base --is-ancestor "$PADRAO" "$VERSAO"; then
+        BASE=$PONTA; BRANCH=$ABERTA; DESTE="na branch $ABERTA, ainda sem juntar"
+      else VERSAO=$PADRAO; MENOR=$PMENOR; fi
+    fi
   elif echo "$REMOTO" | grep -q "refs/heads/kraken$"; then
     BASE=$(git rev-parse refs/remotes/origin/kraken)
     tem_kraken "$BASE" || erro "o repositório já tem uma branch chamada kraken, e ela não tem o Kraken"
-    DESTE="a branch kraken"
+    echo "Procurando a versão do Kraken que está lá"
+    DESTE="na branch kraken, ainda sem juntar"; achar_versao "$BASE"
   fi
 fi
 
 if [ -n "$DESTE" ]; then
-  # Já tem o Kraken: acha a versão que está lá, que é a mais parecida, e leva só o que veio depois.
-  arquivos "$BASE" > "$TMP/la"
-  VERSAO=""; MELHOR=""
-  for C in $(git rev-list --topo-order $ORIGEM); do
-    # Quantos arquivos estão diferentes, e quantos iguais.
-    read -r D I < <(arquivos "$C" | awk -F '\t' 'NR == FNR { a[$2] = $1; next } a[$2] != $1 { n++; next } { i++ } END { print n + 0, i + 0 }' "$TMP/la" -)
-    if [ -z "$MELHOR" ] || [ $((I - D)) -gt "$MELHOR" ]; then MELHOR=$((I - D)); MENOR=$D; VERSAO=$C; fi
-    [ "$D" -gt 0 ] || break
-  done
-  echo "O repositório já tem o Kraken, n$DESTE, na versão \"$(git log -1 --format=%s "$VERSAO")\"."
+  # Já tem o Kraken: leva só o que veio depois da versão que está lá.
+  echo "O repositório já tem o Kraken, $DESTE, na versão \"$(git log -1 --format=%s "$VERSAO")\"."
   [ "$MENOR" = 0 ] || echo "Lá, $MENOR arquivos do Kraken estão diferentes dessa versão. As mudanças de vocês ficam, onde der."
   LISTA=$(git rev-list --reverse --first-parent "$VERSAO..$ORIGEM")
   if [ -z "$LISTA" ]; then echo "É a versão mais nova. Não há nada para levar."; exit 0; fi

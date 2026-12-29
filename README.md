@@ -4,11 +4,13 @@ Agentes e skills para o **GitHub Copilot CLI** que levam um serviço REST de Jav
 
 Antes de tocar no código, o Kraken grava o que o serviço antigo responde de verdade, inclusive nos erros. O serviço novo só fica pronto quando responde igual a essas gravações.
 
+> **Não confie ao pé da letra no que uma IA implementou.** O Kraken usa IA para escrever código. Teste, compare com o serviço antigo e peça a revisão de outra pessoa antes de cada entrega.
+
 ## Premissas
 
 - GitHub Copilot CLI instalado e com a sua conta. Os testes foram na versão 1.0.129.
 - JDK (o kit de desenvolvimento do Java) 17 ou mais novo no `PATH`, e o JDK 25 para compilar o serviço novo.
-- Git e Maven, com o Spring Boot 4 disponível no repositório Maven que a sua máquina usa.
+- Git e Maven, com o Spring Boot 4 disponível no repositório Maven que a sua máquina usa. Node e Python não são necessários.
 - O serviço antigo no ar com dados de teste, na mesma versão de produção. Nunca use produção nem dado de cliente.
 
 ## Instalar
@@ -66,8 +68,9 @@ Foram **15 avaliações com modelos no Copilot CLI**, com **108 de 122 itens apr
 | [Uso](docs/uso.md) | Como migrar um serviço, do primeiro chat ao pull request |
 | [Agentes e skills](docs/agentes.md) | O que faz cada agente e cada skill |
 | [Libs da empresa](docs/libs.md) | Como escolher a versão de cada lib e como atualizar uma |
-| [Arquitetura](docs/arquitetura.md) | O que protege quem chama, e como mudar o Kraken |
+| [Arquitetura](docs/arquitetura.md) | Como as peças se encaixam e o que protege quem chama |
 | [Avaliações](docs/avaliacoes.md) | O que foi testado, com que resultado e com que limite |
+| [Como contribuir](CONTRIBUTING.md) | O que instalar, como testar e como enviar uma mudança |
 
 ## Pastas
 

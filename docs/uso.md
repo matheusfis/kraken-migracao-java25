@@ -2,6 +2,8 @@
 
 O caminho inteiro, do primeiro chat ao pull request do código. Para instalar, veja [instalacao.md](instalacao.md).
 
+> **Não confie ao pé da letra no que a IA implementou.** Agente que diz "pronto" não é prova. Rode a comparação, leia o código e peça a revisão de outra pessoa.
+
 ## Antes de começar
 
 - Deixe o serviço **antigo** no ar com dados de teste, na mesma versão do serviço e do Liberty que está em produção, até o fim da migração. Nunca aponte para produção nem use dado de cliente.

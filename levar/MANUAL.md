@@ -4,10 +4,10 @@ O script serve nos dois casos, e descobre sozinho qual é o seu:
 
 | O seu repositório | O que o script faz |
 |---|---|
-| Está vazio | Cria os 70 commits do Kraken na `main`, na mesma ordem e com as mesmas mensagens |
-| Tem só commits seus | Cria os 70 na branch `kraken`, por cima dos seus. Falta abrir o pull request |
-| Já tem o Kraken, na branch padrão | Leva só o commit que falta, na branch `kraken-atualizacao`. Falta abrir o pull request |
-| Já tem o Kraken, na branch `kraken`, ainda sem juntar | Acrescenta o commit que falta nessa mesma branch |
+| Está vazio | Cria os 71 commits do Kraken na `main`, na mesma ordem e com as mesmas mensagens |
+| Tem só commits seus | Cria os 71 na branch `kraken`, por cima dos seus. Falta abrir o pull request |
+| Já tem o Kraken, em qualquer versão | Leva só os commits que faltam, na branch `kraken-atualizacao`. Falta abrir o pull request |
+| Tem um envio anterior ainda sem juntar, na branch `kraken` ou `kraken-atualizacao` | Acrescenta nela só os commits que faltam. Se o pull request já está aberto, ele se atualiza sozinho |
 
 ## Passo a passo
 
@@ -25,7 +25,7 @@ O script serve nos dois casos, e descobre sozinho qual é o seu:
 
 - **Autor e data:** os commits saem só com o seu nome e a data de hoje, sem coautor.
 - **Pasta `.github`:** nenhum commit mexe nela, porque há organizações que recusam.
-- **Arquivos que saem:** o commit novo tira `laboratorio/` e `evals/`. Eles continuam no histórico.
+- **Arquivos que saem:** a atualização tira `laboratorio/` e `evals/`, se estiverem lá. Eles continuam no histórico.
 - **Arquivo do Kraken que você mudou lá:** ele junta a sua mudança com a nova. Quando não dá, fica a versão nova, e o arquivo aparece em uma lista para você refazer a mudança.
 - **Para manter os commits separados,** não junte o pull request com "squash".
 - **Deu erro, ou o envio foi recusado:** rode de novo o mesmo comando. A pasta `kraken-novo` da tentativa anterior é renomeada.
