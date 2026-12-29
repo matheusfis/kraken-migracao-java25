@@ -1,6 +1,6 @@
 # Resultados dos testes com modelos
 
-Os agentes rodaram no Copilot CLI de verdade, na versão 1.0.129. Quem respondeu no lugar do modelo do Copilot foi o Haiku ou o Sonnet, por uma ponte que está no [laboratório](../../laboratorio/LEIAME.md). A licença do Copilot não foi usada. Os três serviços são inventados, e rodam no Liberty 17.0.0.2 com Java 8.
+Os agentes rodaram no Copilot CLI de verdade, na versão 1.0.129. Quem respondeu no lugar do modelo do Copilot foi o Haiku ou o Sonnet, por uma ponte que está no [laboratório](../../laboratorio/LEIAME.md). A licença do Copilot não foi usada. Os projetos são inventados: dois serviços e uma lib, que rodam no Liberty 17.0.0.2 com Java 8, e um projeto pequeno para as perguntas sobre libs.
 
 ## Com e sem o Kraken
 
@@ -20,8 +20,8 @@ Diferença que uma pessoa aceitou por escrito não entra na conta. O que mudou s
 | O que apareceu | O que mudou |
 |---|---|
 | Na 1ª migração do almoxarifado, o CORS e a mensagem em inglês sumiram e o `Link` ganhou um espaço. A comparação dizia IGUAL, porque nenhum caso da especificação mostrava essas partes | A especificação só fecha com um caso para cada cabeçalho, status, parâmetro e idioma que o código lê ou escreve. E o fim só passa com uma explicação aceita para cada mudança do código. Na 2ª rodada, o Haiku achou os três e mais o `If-Match`, que nenhum caso pedia |
-| A auditoria da agenda achou acento gravado errado quando o pedido declara outra codificação. O defeito era da camada do Kraken | A camada lê o corpo como o Liberty: 540 chamadas de cada lado |
-| `Accept-Language: pt_BR` funcionava no Liberty e dava erro 500 no serviço novo. A própria skill mandava usar o método do Spring | A camada ganhou peças para idioma, formato e condição do pedido, medidas com 461, 440 e 1.538 pedidos de cada lado |
+| A auditoria da agenda achou acento gravado errado quando o pedido declara outra codificação. O defeito era da camada do Kraken | A camada lê o corpo como o Liberty. Em 540 chamadas de cada lado, as diferentes caíram de 213 para 27, que são de codificação que não existe ou de rota que lê o corpo como `byte[]` |
+| `Accept-Language: pt_BR` funcionava no Liberty e dava erro 500 no serviço novo. A própria skill mandava usar o método do Spring | A camada ganhou peças para idioma, formato e condição do pedido, medidas com 461, 440 e 1.538 pedidos de cada lado. Sobraram 5, 0 e 20 diferentes: código antigo de idioma (`iw`), idioma entre aspas e data com a sigla `BRT` |
 | O implementador seguia com a especificação antiga depois que a pessoa corrigia a nova | O `Espec.java pronto` busca a branch principal e recusa a cópia velha |
 | Uma rota comparada sozinha falhava, porque dependia do que outra tinha gravado | A comparação diz quais casos dependem de outra rota e não reprova por isso |
 | Na lib, os filtros portados à mão erraram 7 e 8 de 27 chamadas, e em uma rodada o modelo nem abriu a skill | A skill traz os dois filtros prontos, e a especificação da lib só é aceita se mandar abrir a skill. Na 3ª rodada, 27 de 27 |

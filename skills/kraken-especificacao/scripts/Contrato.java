@@ -3783,7 +3783,11 @@ public class Contrato {
         if (e instanceof ConnectException) {
             return "ningu\u00e9m atende nesse endere\u00e7o. O servi\u00e7o est\u00e1 no ar?";
         }
-        return e instanceof Uso ? e.getMessage() : e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage());
+        // A frase da pr\u00f3pria ferramenta sai sem o nome da classe, que n\u00e3o ajuda quem l\u00ea.
+        if (e.getMessage() != null && (e instanceof Uso || e.getClass() == IOException.class)) {
+            return e.getMessage();
+        }
+        return e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage());
     }
 
     static class Executor {
