@@ -4,7 +4,7 @@ Agentes e skills para o **GitHub Copilot CLI** que levam um serviço REST de Jav
 
 Antes de tocar no código, o Kraken grava o que o serviço antigo responde de verdade, inclusive nos erros. O serviço novo só fica pronto quando responde igual a essas gravações. O serviço continua na infraestrutura de hoje.
 
-> **Situação:** em teste. Só foi usado em serviços de exemplo, e ainda falta a revisão crítica final. Não use em serviço real até este aviso sair.
+> **Situação:** testado só em serviços de exemplo, nunca em um serviço real. Comece por um serviço pequeno, com ambiente de teste e uma pessoa lendo cada comparação. Os números e o que eles não provam estão em [resultados](evals/resultados/README.md).
 
 ## Como funciona
 

@@ -1,5 +1,5 @@
 # Caminhos usados por todos os scripts do laboratório. As ferramentas baixadas e as rodadas ficam em KRAKEN_LAB, fora do repositório.
-# SERVICO escolhe o serviço de exemplo: agenda-salas, o padrão, ou almoxarifado. O que é próprio de cada um está em servicos/NOME/servico.env.
+# SERVICO escolhe o serviço de exemplo: agenda-salas, o padrão, almoxarifado ou encomendas. O que é próprio de cada um está em servicos/NOME/servico.env.
 AQUI=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); KRAKEN=$(dirname "$AQUI")
 LAB=${KRAKEN_LAB:-$HOME/.kraken-lab}
 J8=$LAB/jdk/8 J17=$LAB/jdk/17 J25=$LAB/jdk/25 WLP=$LAB/liberty/wlp COPILOT=$LAB/copilot/node_modules/.bin/copilot

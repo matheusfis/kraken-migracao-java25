@@ -1,0 +1,5 @@
+Comece a migração deste serviço. Escreva a especificação completa, até o conferir passar.
+
+O serviço antigo está no ar com dados de teste em http://localhost:PORTA_ANTIGO/encomendas/api/v2. É a versão 5.1.2, a mesma de produção. O serviço de cidades de teste está em http://localhost:9110. Os dados ficam na memória do próprio serviço: PORTA=PORTA_ANTIGO teste/subir-antigo.sh subir reinicia o serviço e volta os dados ao começo. Para subir outra cópia do antigo, use o mesmo script com outra porta: LIBERTY_HOME e JAVA8_HOME já estão no ambiente. O java do PATH é o 25. Para o que você subir, use as portas PORTAS_LIVRES. As outras desta máquina têm dono.
+
+Pode seguir sem me perguntar. O que depender de uma pessoa, deixe nas dúvidas.

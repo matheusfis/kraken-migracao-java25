@@ -67,12 +67,13 @@ A `kraken-atualizar-lib` fica fora da tabela porque não é usada por esses trê
 
 ## Resultados dos testes
 
-Os agentes rodaram no Copilot CLI com modelos menores, em dois serviços inventados e em uma lib inventada. Cada resposta do serviço novo foi comparada com a do antigo, em casos que o modelo não vê.
+Os agentes rodaram no Copilot CLI com modelos menores, em três serviços inventados e em uma lib inventada. Cada resposta do serviço novo foi comparada com a do antigo, em casos que o modelo não vê.
 
 | Projeto | Sem o Kraken | Com o Kraken |
 |---|---|---|
 | Serviço simples, 6 rotas | Haiku: 66 de 176 respostas diferentes | Sonnet: nenhuma de 176 |
 | Serviço com banco, transação e senha, 9 rotas | Haiku: 88 de 235 diferentes | Haiku: 12 de 236 na 1ª rodada. Nenhuma de 236 na 2ª, depois de duas travas novas |
+| Serviço que o autor não conhecia, 13 rotas | Não medido | Haiku: 124 de 370 diferentes. Sonnet: 91 de 370. As duas pararam com dúvida aberta. Os defeitos foram corrigidos no Kraken, e nenhum modelo rodou de novo |
 | Lib com dois filtros | Não medido | Haiku: 7 e 8 de 27 diferentes nas duas primeiras rodadas. Nenhuma de 27 na 3ª, com as peças prontas |
 
 Na auditoria, o Haiku achou 4 de 6 defeitos plantados. Em um terceiro serviço, com 6 defeitos, o Haiku provou 1, viu outros 2 no código e disse que a auditoria era parcial. O Sonnet provou 5 e viu o sexto no código. **Use o Sonnet, ou um modelo mais forte, no auditor.** Mesmo assim, ele não substitui a comparação nem a revisão de uma pessoa.

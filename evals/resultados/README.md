@@ -28,14 +28,30 @@ Diferença que uma pessoa aceitou por escrito não entra na conta. O que mudou s
 | A consulta dizia que a lib não existia quando o Maven rodava com `-ntp` | A consulta funciona com e sem essa opção |
 | Um `mvn test` da lib passou com zero testes, porque o arquivo do teste não tinha voltado para a pasta | O build da lib falha quando nenhum teste roda. No serviço, a lista de mudanças aponta teste que sumiu e teste do JUnit 4, que compila e não roda |
 
+## Revisão crítica, com um serviço que o autor não conhecia
+
+Outra sessão escreveu o serviço `encomendas` antes de ler a tabela de diferenças: 13 rotas, um servlet, filtros, sessão, formulário e arquivos estáticos. Ela fez 370 chamadas em cada lado, com um comparador próprio. As migrações pararam com dúvida aberta para uma pessoa, e nenhuma foi entregue como pronta.
+
+| Quem migrou | Chamadas diferentes | Sem a ordem do `Allow` e sem a página de erro, que sai vazia de propósito |
+|---|---|---|
+| Haiku, com o Kraken daquele dia | 124 de 370 | 78 |
+| Sonnet, com o Kraken daquele dia | 91 de 370 | 44 |
+| À mão, pelo autor, com as skills de agora | 58 de 370 | 9 |
+
+A última linha **não é um teste de modelo**: mostra até onde as peças de agora chegam. O total varia, porque o serviço antigo troca a ordem do `Allow` de uma partida para outra: em outra partida, foram 29. As 9 que sobram são método `TRACE`, `POST`, `HEAD` ou `OPTIONS` onde ninguém costuma chamar, número com casa decimal acima de 10 milhões e dois endereços proibidos. As 95 chamadas ao outro sistema saíram iguais, com cabeçalhos e corpo. Nas 2.520 chamadas ao mesmo tempo, nenhuma diferente.
+
+A revisão achou três falhas que mudavam a resposta com status 200 ou 201, e as três foram corrigidas: formulário em `PUT` que chegava vazio, data que ganhava um zero nos dias 1 a 9 e campo vazio no JSON que passava a dar 500. A especificação agora exige um caso para cada uma. A segunda rodada da revisão não foi feita, por decisão do dono do projeto.
+
+Na auditoria, com 6 defeitos plantados, o Haiku provou 1 e viu 2 no código. O Sonnet provou 5 e viu o sexto. As 5 tentativas de burlar as travas foram recusadas. Para repetir as chamadas: `laboratorio/servicos/encomendas/qa/repetir.sh`.
+
 ## O que estes números não provam
 
 - **O modelo do banco pode ser outro.** As respostas vieram do Haiku e do Sonnet pela ponte. O Copilot com licença não foi usado.
 - **Os projetos são inventados.** Um serviço de verdade tem mais código, libs internas e rede. O JFrog foi um repositório Maven na mesma máquina.
 - **Foram poucas rodadas.** Cada linha da tabela abaixo é uma execução, e outra pode dar um resultado diferente.
 - **Os dois modelos não fizeram a mesma coisa.** Na agenda, o Haiku rodou sem o Kraken e o Sonnet com ele. A comparação justa é a do almoxarifado, com o Haiku dos dois lados.
-- **O gabarito cresceu depois.** Ganhou um caso na agenda e oito no almoxarifado, tirados do que os testes mostraram. Com os sete mais novos, a migração da 2ª rodada erra 3 de 243, e a que usa as peças novas da camada acerta os 243.
-- **Quem escreveu o Kraken escreveu o gabarito.** Falta o teste de fora, com um serviço que o autor não conhece.
+- **O gabarito cresceu depois.** Hoje são 225 casos na agenda e 282 no almoxarifado, e a migração feita à mão com a camada de agora acerta todos. A do Haiku na 2ª rodada, medida de novo quando o gabarito tinha 243, errou 3.
+- **As últimas correções não passaram por modelo.** O que entrou depois da revisão crítica foi conferido com migração feita à mão e com os testes das ferramentas. Nenhum modelo migrou um serviço com a versão final.
 
 ## Cada etapa
 

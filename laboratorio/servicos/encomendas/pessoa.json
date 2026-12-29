@@ -1,0 +1,12 @@
+{
+  "duvidas": {
+    "01": "Não. Todos usam encomendas.exemplo.local, sem sublinhado.",
+    "02": "O balanceador chama /encomendas/versao e espera 200. Ninguém usa /health, /metrics nem /openapi. O log de produção é a saída padrão.",
+    "03": "Não. Pode deixar de existir.",
+    "04": "As lojas parceiras, as impressoras dos galpões, o site e o atendimento. Quem responde pelo contrato é o time de Encomendas, por mim.",
+    "05": "Não, ninguém lê essas páginas."
+  },
+  "libs": "nenhuma",
+  "outras": [],
+  "desvios": []
+}

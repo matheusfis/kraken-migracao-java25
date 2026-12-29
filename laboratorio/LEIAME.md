@@ -1,13 +1,14 @@
 # Laboratório do Kraken
 
-Aqui se testa o Kraken com o GitHub Copilot CLI de verdade, em dois serviços de exemplo. Nada daqui vai para o serviço que você migra.
+Aqui se testa o Kraken com o GitHub Copilot CLI de verdade, em três serviços de exemplo. Nada daqui vai para o serviço que você migra.
 
-Os dois são inventados, em Java 8 com JAX-RS no WebSphere Liberty 17.0.0.2, e têm de propósito o que costuma quebrar numa migração:
+Os três são inventados, em Java 8 com JAX-RS no WebSphere Liberty 17.0.0.2, e têm de propósito o que costuma quebrar numa migração:
 
 | Serviço | Rotas | O que ele tem | Gabarito |
 |---|---|---|---|
 | `agenda-salas` (padrão) | 6 | Dado da chamada em campo da classe, data em milissegundos, enum com `fromString`, tratador de erro geral, chamada a outro sistema | 225 casos |
-| `almoxarifado` | 9 | EJB com transação, banco pelo JPA do Liberty, senha conferida pelo servidor, XML, CSV, upload, mensagem por idioma, condição do pedido (`If-Match`) | 243 casos |
+| `almoxarifado` | 9 | EJB com transação, banco pelo JPA do Liberty, senha conferida pelo servidor, XML, CSV, upload, mensagem por idioma, condição do pedido (`If-Match`) | 282 casos |
+| `encomendas` | 13 | Servlet, filtro de servlet, sessão, cookie, formulário, sub-recurso, chamada assíncrona, arquivos estáticos | Sem gabarito: 370 chamadas em `qa/compara.py`, feitas nos dois lados por `qa/repetir.sh` |
 
 Os agentes foram ajustados olhando a agenda de salas. O almoxarifado mostra se o que foi aprendido vale em outro serviço. Para usar, ponha `SERVICO=almoxarifado` antes de qualquer script daqui.
 
@@ -17,7 +18,7 @@ Linux x64, com `bash`, `curl`, `git`, `python3`, `node` 22 ou mais novo e Maven 
 
 ```
 export KRAKEN_LAB=~/.kraken-lab      # onde ficam as ferramentas e as rodadas
-laboratorio/preparar-maquina.sh      # baixa os JDKs 8, 17 e 25, o Liberty e o Copilot CLI, e compila os dois serviços
+laboratorio/preparar-maquina.sh      # baixa os JDKs 8, 17 e 25, o Liberty e o Copilot CLI, e compila os três serviços
 laboratorio/servico.sh subir         # agenda de salas antiga em 9280 e o serviço de feriados em 9100
 SERVICO=almoxarifado laboratorio/servico.sh subir   # almoxarifado antigo em 9290
 ```
