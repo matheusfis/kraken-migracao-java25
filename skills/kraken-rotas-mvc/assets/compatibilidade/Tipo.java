@@ -1,6 +1,7 @@
 package exemplo.compatibilidade;
 
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -224,8 +225,20 @@ record Tipo(String tipo, String subtipo, Map<String, String> parametros) {
         return subtipo.endsWith("json");
     }
 
-    Tipo semParametros() {
-        return new Tipo(tipo, subtipo, Map.of());
+    boolean xml() {
+        return subtipo.endsWith("xml");
+    }
+
+    Tipo semCharset() {
+        Map<String, String> outros = new LinkedHashMap<>(parametros);
+        outros.remove(CHARSET);
+        return new Tipo(tipo, subtipo, outros);
+    }
+
+    /** O charset de um corpo lido como texto: UTF-8 sem nenhum declarado, e erro com um nome que o Java nao conhece. */
+    Charset charsetDeLeitura() {
+        String nome = parametros.get(CHARSET);
+        return nome == null ? StandardCharsets.UTF_8 : Charset.forName(nome);
     }
 
     /** O charset declarado, ou nulo quando nao ha nenhum ou quando o Java nao conhece o nome. */
@@ -240,12 +253,7 @@ record Tipo(String tipo, String subtipo, Map<String, String> parametros) {
 
     /** O Spring e o Tomcat nao aceitam escrever com um charset que o Java nao conhece. */
     Tipo semCharsetDesconhecido() {
-        if (!parametros.containsKey(CHARSET) || charset() != null) {
-            return this;
-        }
-        Map<String, String> outros = new LinkedHashMap<>(parametros);
-        outros.remove(CHARSET);
-        return new Tipo(tipo, subtipo, outros);
+        return !parametros.containsKey(CHARSET) || charset() != null ? this : semCharset();
     }
 
     /** Sem os pesos q e qs, que so servem para escolher. */

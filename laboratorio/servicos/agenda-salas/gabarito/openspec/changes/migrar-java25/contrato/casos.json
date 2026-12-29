@@ -1725,5 +1725,26 @@
     "id": "GERAL-v-muitos-parametros",
     "metodo": "GET",
     "caminho": "/agenda/v1/salas?tipo=REUNIAO&lugares=4&recurso=tv&pagina=1&tamanho=2${repetir:1200:&k=1}"
+  },
+  {
+    "id": "ROTA-001-v-outro-charset",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "X-Canal": "BALCAO",
+      "Content-Type": "application/json;charset=ISO-8859-1"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
   }
 ]

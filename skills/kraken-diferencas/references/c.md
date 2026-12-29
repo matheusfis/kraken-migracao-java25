@@ -68,13 +68,13 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Quem resolve no CXF:** nada a fazer
 - **Situação:** Testado. Fonte: Medição própria
 
-## C7 JSON em ISO-8859-1
+## C7 Charset declarado em um JSON
 
-- **Procure:** Consumidor antigo que declara `charset=ISO-8859-1`.
-- **Serviço antigo:** 500 sem corpo.
-- **Spring MVC, sem ajuste:** Passa a aceitar: 201, com o acento certo.
-- **Apache CXF, sem ajuste:** Igual.
-- **Ajuste medido:** `@ContratoLegado` já trata. Volta a responder 500, como antes.
+- **Procure:** Consumidor que manda `Content-Type: application/json; charset=ISO-8859-1`.
+- **Serviço antigo:** O charset não conta: a codificação sai dos primeiros bytes. Corpo em UTF-8 dá 201 com o acento certo. Corpo em ISO-8859-1 dá 500 sem corpo.
+- **Spring MVC, sem ajuste:** Obedece ao charset, com o mesmo status: corpo em UTF-8 é gravado com o acento trocado (`JoÃ£o`). Corpo em ISO-8859-1 passa a ser aceito.
+- **Apache CXF, sem ajuste:** Corpo em ISO-8859-1: igual. O resto não foi medido.
+- **Ajuste medido:** `@ContratoLegado` já trata.
 - **Quem resolve no MVC (D03):** a camada ignora o charset declarado, como antes
 - **Quem resolve no CXF:** nada a fazer
 - **Situação:** Testado. Fonte: Medição própria
@@ -195,3 +195,14 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Ajuste medido:** `server.tomcat.max-parameter-count=10000`. A camada lê a consulta e o formulário por conta própria, sem esse limite, mas o upload depende dele.
 - **Quem resolve no MVC (D02):** `server.tomcat.max-parameter-count=10000`, já na base
 - **Situação:** Testado. Fonte: [Tomcat 11](https://tomcat.apache.org/tomcat-11.0-doc/config/http.html)
+
+## C19 XML que declara ISO-8859-1
+
+- **Procure:** Rota com `@Consumes` de XML, e consumidor que manda `<?xml version="1.0" encoding="ISO-8859-1"?>` sem charset no `Content-Type`.
+- **Serviço antigo:** Vale a codificação escrita no documento: 200, com o acento certo.
+- **Spring MVC, sem ajuste:** 400, porque o Spring Boot impõe UTF-8 ao pedido. Sem acento no corpo, passa.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** `@ContratoLegado` já trata.
+- **Quem resolve no MVC (D04):** a camada obedece à codificação escrita no documento, como antes
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria

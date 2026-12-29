@@ -1,10 +1,12 @@
 # Diferenças que quem chama a API pode perceber
 
-Versão 4, de 25/12/2026. Assunto: levar um serviço REST de Java 8, JAX-RS e WebSphere Liberty direto para Java 25 e Spring Boot 4.2.1, sem mudar nada para quem chama.
+Versão 5, de 29/12/2026. Assunto: levar um serviço REST de Java 8, JAX-RS e WebSphere Liberty direto para Java 25 e Spring Boot 4.2.1, sem mudar nada para quem chama.
 
-São 141 linhas. Em 138, os dois lados foram executados e comparados. Em 3, só uma parte foi executada. Nenhum código do banco foi visto: tudo aqui saiu de serviços de exemplo.
+São 143 linhas. Em 140, os dois lados foram executados e comparados. Em 3, só uma parte foi executada. Nenhum código do banco foi visto: tudo aqui saiu de serviços de exemplo.
 
-**O caminho escolhido é o Spring MVC**, com a camada de compatibilidade da pasta `camada-mvc/`. Sem ajuste, ele muda 139 das 141 linhas. Com a camada e as peças das outras skills, sobram 14, explicadas no fim.
+**O caminho escolhido é o Spring MVC**, com a camada de compatibilidade da pasta `camada-mvc/`. Sem ajuste, ele muda 141 das 143 linhas. Com a camada e as peças das outras skills, sobram 14, explicadas no fim.
+
+O que mudou da versão 4 para a 5: entraram C19 e D14, e a C7 foi refeita. A auditoria de uma migração de exemplo mostrou que a camada ainda obedecia ao charset de um JSON. Foram 540 chamadas de cada lado, com 13 jeitos de ler o corpo e 12 de declarar o charset.
 
 O que mudou da versão 3 para a 4: entraram B8, C14 a C18, D13, E22, F33 a F38 e H13, medidas em um segundo serviço de exemplo, com banco, senha, XML e upload, e em serviços pequenos feitos para uma dúvida só.
 
@@ -94,7 +96,7 @@ Das 10 que sobram nas 187, 8 são de pedido HTTP fora da norma (E11), 1 é o `%`
 | C4 | Texto sobrando depois do JSON | Consumidor que envia algo após a última chave. | 201: a sobra é ignorada. | 400. | 500. | MVC: `JsonComoAntes` já trata. CXF: `READ_FULL_STREAM` desligado. | [JSTEP-2][jstep] | Testado |
 | C5 | Corpo vazio | `POST` ou `PUT` com corpo opcional. | Com Jackson no WAR, 201 e objeto nulo. Com o Jackson do Liberty, 500. | 400. | 201. | `@ContratoLegado` já trata. O 500 do JSON do Liberty volta com `compatibilidade.json=liberty`. | [Spring, `@RequestParam` e corpo][reqparam] | Testado |
 | C6 | Corpo com o texto `null` | O mesmo de C5. | 201 e objeto nulo. | 400. | Igual. | `@ContratoLegado` já trata. Sem a camada: `@RequestBody(required = false)`. | Medição própria | Testado |
-| C7 | JSON em ISO-8859-1 | Consumidor antigo que declara `charset=ISO-8859-1`. | 500 sem corpo. | Passa a aceitar: 201, com o acento certo. | Igual. | `@ContratoLegado` já trata. Volta a responder 500, como antes. | Medição própria | Testado |
+| C7 | Charset declarado em um JSON | Consumidor que manda `Content-Type: application/json; charset=ISO-8859-1`. | O charset não conta: a codificação sai dos primeiros bytes. Corpo em UTF-8 dá 201 com o acento certo. Corpo em ISO-8859-1 dá 500 sem corpo. | Obedece ao charset, com o mesmo status: corpo em UTF-8 é gravado com o acento trocado (`JoÃ£o`). Corpo em ISO-8859-1 passa a ser aceito. | Corpo em ISO-8859-1: igual. O resto não foi medido. | `@ContratoLegado` já trata. | Medição própria | Testado |
 | C8 | Tipo próprio com construtor de texto dentro do JSON | Classe com `public Documento(String numero)` usada como campo de DTO. | `{"documento":"123"}` funciona. | 400. | Igual. | `JsonComoAntes` já trata, com `configureForJackson2()`. Outra saída: `@JsonCreator(mode = DELEGATING)` no construtor. | Medição própria | Testado |
 | C9 | Formulário com mais de 2 MB | `@FormParam` com texto ou arquivo grande. | 200 com 3 MB. | 413. | Igual. | Tomcat: `server.tomcat.max-http-form-post-size=-1`. No Jetty, o `-1` é ignorado e o limite fica em 200 mil bytes: usar um número alto em `server.jetty.max-http-form-post-size`. | [Boot, propriedades][props] | Testado |
 | C10 | `Content-Type` malformado, como `json` | Consumidor antigo com cabeçalho errado. | 201. | 415. | Igual. | `@ContratoLegado` já trata. | Medição própria | Testado |
@@ -106,6 +108,7 @@ Das 10 que sobram nas 187, 8 são de pedido HTTP fora da norma (E11), 1 é o `%`
 | C16 | Upload grande, com muitas partes ou com nome de arquivo longo | Endpoint com `@Consumes("multipart/form-data")`. | 200 com arquivo de 11 MB, com 60 partes e com nome de arquivo de 700 letras. | Conexão cortada com o arquivo de 11 MB. 413 com 60 partes e com o nome longo. | Não medido. | `spring.servlet.multipart.max-file-size=-1` e `max-request-size=-1`, `server.tomcat.max-part-count=1000` e `server.tomcat.max-part-header-size=16KB`. O limite de partes do Tomcat existe por segurança: use um número alto, e não `-1`. | [Boot, propriedades][props]; [Tomcat 11][tomcat] | Testado |
 | C17 | Pedido grande recusado antes de ser lido | Upload ou JSON com mais de 2 MB que recebe 404, 405, 415 ou erro de senha. | O consumidor recebe o status, e a conexão continua aberta. Medido com 30 MB. | A conexão é cortada no meio do envio, e o consumidor vê um erro de rede no lugar do status. | Não medido. | `server.tomcat.max-swallow-size=-1`. | [Tomcat 11][tomcat] | Testado |
 | C18 | Mais de 1.000 parâmetros em um pedido | `@FormParam`, `MultivaluedMap` ou upload com muitos campos, e consulta com centenas de valores repetidos. | 200 com 1.200 campos na consulta, no formulário e no upload, e com 12.000 no formulário. | 400 no formulário e 413 no upload, acima de 1.000. | Não medido. | `server.tomcat.max-parameter-count=10000`. A camada lê a consulta e o formulário por conta própria, sem esse limite, mas o upload depende dele. | [Tomcat 11][tomcat] | Testado |
+| C19 | XML que declara ISO-8859-1 | Rota com `@Consumes` de XML, e consumidor que manda `<?xml version="1.0" encoding="ISO-8859-1"?>` sem charset no `Content-Type`. | Vale a codificação escrita no documento: 200, com o acento certo. | 400, porque o Spring Boot impõe UTF-8 ao pedido. Sem acento no corpo, passa. | Não medido. | `@ContratoLegado` já trata. | Medição própria | Testado |
 
 ### D. Parâmetros da URL e do cabeçalho
 
@@ -124,6 +127,7 @@ Das 10 que sobram nas 187, 8 são de pedido HTTP fora da norma (E11), 1 é o `%`
 | D11 | `int` em `@CookieParam`, sem o cookie | `@CookieParam` com tipo primitivo e sem `@DefaultValue`. | 500. | 500 com o JSON do Spring Boot, quando `required = false`. | Não medido. | `@ContratoLegado` já trata. Sai 500 sem corpo. | Medição própria | Testado |
 | D12 | Formulário com outro tipo ou outra codificação | `@FormParam` em rota sem `@Consumes`, ou consumidor que manda `charset=ISO-8859-1`. | Corpo em JSON dá 415. `t=%E7` com ISO-8859-1 chega `ç`. | Corpo em JSON dá 200 com o campo nulo. `t=%E7` com ISO-8859-1 dá 400. | Não medido. | `@Formulario`, da camada. | Medição própria | Testado |
 | D13 | Cabeçalho que chega em duas linhas, lido no código | `getHeaderString` em filtro, rota ou tratador de erro. | Junta as linhas com vírgula, sem espaço: `X-Canal: 1` e `X-Canal: 2` viram `1,2`. | O `getHeader` do servlet e o `getFirst` do Spring devolvem só a primeira linha: `1`. | Não medido. | `CabecalhoDoPedido.texto(pedido, nome)`, da camada. | [JAX-RS, HttpHeaders][cabjax] | Testado |
+| D14 | Formulário recebido como texto | Parâmetro `String` sem anotação em rota com `@Consumes` de formulário, como em um aviso assinado por outro sistema. | O texto como veio: `a=x%20y&b`. | O Spring monta o texto de novo a partir dos campos: `a=x+y&b=`. Troca a escrita e a ordem de campos repetidos, e uma assinatura calculada sobre o texto deixa de bater. | Não medido. | `@ContratoLegado` já trata. | Medição própria | Testado |
 
 ### E. Endereço e pedido HTTP
 

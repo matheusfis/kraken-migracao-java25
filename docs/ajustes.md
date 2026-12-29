@@ -37,7 +37,7 @@ Uma linha para cada código de `diferencas.md`. O `fontes/Tabela.java` junta as 
 | C4 | D03 | a camada ignora o texto depois do JSON | configuração de JSON da skill kraken-rotas-cxf | `*-v-texto-depois` |
 | C5 | D02 | a camada trata o corpo vazio como o motor antigo | configuração de JSON da skill kraken-rotas-cxf | `*-v-corpo-vazio` |
 | C6 | D02 | a camada entrega nulo ao método | nada a fazer | `*-v-corpo-nulo` |
-| C7 | D03 | a camada ignora o charset declarado, como antes | nada a fazer | PREENCHER: caso com `charset=ISO-8859-1` no Content-Type |
+| C7 | D03 | a camada ignora o charset declarado, como antes | nada a fazer | `*-v-outro-charset` |
 | C8 | D03 | a camada aceita o construtor de texto | nada a fazer | casos `*-ok` das rotas com esse campo |
 | C9 | D02 | `server.tomcat.max-http-form-post-size=-1`, já na base | o mesmo | `*-v-formulario-grande` |
 | C10 | D02 | a camada trata o tipo malformado como JSON | nada a fazer | `*-v-tipo-malformado` |
@@ -49,6 +49,7 @@ Uma linha para cada código de `diferencas.md`. O `fontes/Tabela.java` junta as 
 | C16 | D02 | limites do multipart no `application.properties`, já na base; se o `server.xml` ou o código tinham um limite, o mesmo número | `server.tomcat.max-part-count` e `max-part-header-size` altos, já na base | `*-v-upload-grande`, `GERAL-v-muitas-partes`, `GERAL-v-nome-longo` |
 | C17 | D02 | `server.tomcat.max-swallow-size=-1`, já na base | o mesmo | não se prova na comparação |
 | C18 | D02 | `server.tomcat.max-parameter-count=10000`, já na base | o mesmo | `GERAL-v-muitos-parametros` |
+| C19 | D04 | a camada obedece à codificação escrita no documento, como antes | PREENCHER: conferir com o caso, porque não foi medido neste caminho | `*-v-xml-iso` |
 | D1 | D02 | a camada não obriga parâmetro e aplica o padrão antigo | nada a fazer | `*-v-sem-*` |
 | D2 | D02 | a camada devolve o status antigo para valor que não converte | nada a fazer | `*-v-invalido-*` |
 | D3 | D02 | a camada lê número vazio como antes | nada a fazer | `*-v-vazio-*` |
@@ -62,6 +63,7 @@ Uma linha para cada código de `diferencas.md`. O `fontes/Tabela.java` junta as 
 | D11 | D02 | a camada responde 500 sem corpo, como antes | nada a fazer | `*-v-sem-*` |
 | D12 | D02 | `@Formulario`, da camada | nada a fazer | PREENCHER: caso com formulário em ISO-8859-1, se alguém manda |
 | D13 | D02 | trocar `getHeaderString` por `CabecalhoDoPedido.texto`, da camada | nada a fazer | `*-v-repetido-*` |
+| D14 | D02 | a camada entrega o texto como veio | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: caso com `%20` e com campo repetido no corpo |
 | E1 | D02 | a camada aceita a barra no fim | nada a fazer | `GERAL-v-barra-final` |
 | E2 | D02 | a camada aceita a barra dupla | nada a fazer | `GERAL-v-barra-dupla` |
 | E3 | D02 | a camada configura o Tomcat | configuração do Tomcat da skill kraken-rotas-cxf | `*-v-barra-*` |

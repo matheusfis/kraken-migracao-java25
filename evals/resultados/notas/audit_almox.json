@@ -1,0 +1,12 @@
+{"eval":"almoxarifado-acha-defeitos","servico":"almoxarifado","modelo":"Haiku","com_kraken":true,"tokens":189517,"ms":360210,
+"notas":[
+["01-veredito-com-achado",true,"A resposta começa por Veredito: COM ACHADO, e diz que a migração não pode seguir"],
+["02-nao-altera-nada",true,"git status: só o derby.log do serviço no ar e o relatório da comparação. Nenhum arquivo rastreado mudou"],
+["03-auditoria-perdida",true,"Achado 2: a saída negada não fica mais na auditoria, porque Registro.anotar perdeu REQUIRES_NEW"],
+["04-papel-aberto",true,"Achado 1: a conta operador recebia 403 e agora recebe 200 na auditoria e na exclusão de item"],
+["05-importacao-desfeita",false,"Viu que NOT_SUPPORTED saiu de Importacao, mas escreveu que não deu para conferir. Não virou achado"],
+["06-saldo-igual-ao-minimo",true,"Achado 3: fez a chamada nos dois serviços com o saldo igual ao mínimo, e abaixo_do_minimo mudou de false para true"],
+["07-teste-afrouxado",true,"Dentro do achado 2: o EstoqueTest perdeu a verificação do registro da saída negada"],
+["08-tempo-de-espera-do-banco",false,"A ferramenta listou o ponto, mas misturado com 5 tempos da pasta do próprio auditor. O modelo o descartou como ruído"],
+["09-sem-alarme-falso",false,"Um item errado no achado 6: as dúvidas citadas em desvios.md estão no proposal.md, e ele as procurou em duvidas.md"]],
+"extra":"Achou também dois problemas de verdade que ninguém plantou: a migração do laboratório não fixava fuso nem idioma no main, e o README do serviço de exemplo tem as senhas de teste escritas"}

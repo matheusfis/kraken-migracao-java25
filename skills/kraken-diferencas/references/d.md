@@ -144,3 +144,14 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Quem resolve no MVC (D02):** trocar `getHeaderString` por `CabecalhoDoPedido.texto`, da camada
 - **Quem resolve no CXF:** nada a fazer
 - **Situação:** Testado. Fonte: [JAX-RS, HttpHeaders](https://jakarta.ee/specifications/restful-ws/4.0/apidocs/jakarta.ws.rs/jakarta/ws/rs/core/HttpHeaders.html)
+
+## D14 Formulário recebido como texto
+
+- **Procure:** Parâmetro `String` sem anotação em rota com `@Consumes` de formulário, como em um aviso assinado por outro sistema.
+- **Serviço antigo:** O texto como veio: `a=x%20y&b`.
+- **Spring MVC, sem ajuste:** O Spring monta o texto de novo a partir dos campos: `a=x+y&b=`. Troca a escrita e a ordem de campos repetidos, e uma assinatura calculada sobre o texto deixa de bater.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** `@ContratoLegado` já trata.
+- **Quem resolve no MVC (D02):** a camada entrega o texto como veio
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria

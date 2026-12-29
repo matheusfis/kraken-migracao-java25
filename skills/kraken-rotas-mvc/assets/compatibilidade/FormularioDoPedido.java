@@ -28,8 +28,7 @@ final class FormularioDoPedido {
 
     private static MultiValueMap<String, String> abrir(HttpServletRequest pedido, Tipo tipo) throws IOException {
         if (tipo == null || tipo.combina(Tipo.FORMULARIO)) {
-            Charset declarado = tipo == null ? null : tipo.charset();
-            return doTexto(pedido, declarado == null ? StandardCharsets.UTF_8 : declarado);
+            return doTexto(pedido, tipo == null ? StandardCharsets.UTF_8 : tipo.charsetDeLeitura());
         }
         if (tipo.combina(Tipo.MULTIPARTE)) {
             return dasPartes(pedido);
@@ -41,7 +40,7 @@ final class FormularioDoPedido {
     private static MultiValueMap<String, String> doTexto(HttpServletRequest pedido, Charset charset)
             throws IOException {
         String corpo = new String(pedido.getInputStream().readAllBytes(), charset);
-        if (!corpo.isEmpty()) {
+        if (!corpo.isBlank()) {
             return Textos.pares(corpo, charset);
         }
         MultiValueMap<String, String> lido = new LinkedMultiValueMap<>();

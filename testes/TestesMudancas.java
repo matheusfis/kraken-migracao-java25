@@ -216,6 +216,7 @@ public class TestesMudancas {
         Files.delete(copia.resolve("Etiquetas.java").toFile().exists() ? copia.resolve("Etiquetas.java") : copia.resolve("Tipo.java"));
         s = mudancas(p);
         certo("mostra a linha trocada na camada", s.texto.contains("CAMADA DE COMPATIBILIDADE ALTERADA: src/main/java/ex/compatibilidade/Pedido.java") && s.texto.contains("texto.isBlank()"), s.texto);
+        certo("mostra o comando que copia a camada de novo", s.texto.contains("scripts/Camada.java\" copiar \"") && s.texto.contains("ex.compatibilidade src/main/java."), s.texto);
         certo("diz qual lado é a skill", s.texto.contains("- na skill: `") && s.texto.contains("- neste serviço: `"), s.texto);
         certo("mostra a classe que falta na camada", s.texto.contains("CAMADA DE COMPATIBILIDADE: falta "), s.texto);
         certo("controller sem a anotação", s.texto.contains("CONTROLLER SEM @ContratoLegado: RController"), s.texto);

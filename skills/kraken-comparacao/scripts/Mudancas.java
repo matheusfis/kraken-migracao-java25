@@ -276,14 +276,14 @@ public class Mudancas {
                 n++;
                 String copia = agora.arquivos.remove(raiz + f.getFileName());
                 if (copia == null) {
-                    pontos.add(new Ponto(1, "CAMADA DE COMPATIBILIDADE: falta " + f.getFileName(), List.of("Copie de novo com o Camada.java da skill kraken-rotas-mvc.")));
+                    pontos.add(new Ponto(1, "CAMADA DE COMPATIBILIDADE: falta " + f.getFileName(), List.of("Copie de novo" + deNovo(original, raiz, agora.arquivos.values()) + ".")));
                     continue;
                 }
                 List<String> a = semPacote(texto(Files.readAllBytes(f)));
                 List<String> b = semPacote(copia);
                 if (!a.equals(b)) {
                     List<String> d = daSkill(a, b);
-                    d.add("Ela foi medida contra o servidor antigo como est\u00e1 na skill. Qualquer troca muda resposta sem erro. Se foi a skill que mudou depois da c\u00f3pia, copie de novo e compare tudo outra vez.");
+                    d.add("Ela foi medida contra o servidor antigo como est\u00e1 na skill. Qualquer troca muda resposta sem erro. Se foi a skill que mudou depois da c\u00f3pia, copie de novo e compare tudo outra vez" + deNovo(original, raiz, List.of(copia)) + ".");
                     pontos.add(new Ponto(1, "CAMADA DE COMPATIBILIDADE ALTERADA: " + raiz + f.getFileName(), d));
                 }
             }
@@ -328,6 +328,19 @@ public class Mudancas {
             }
         }
         return n;
+    }
+
+    /** O comando que copia a camada outra vez, pronto para rodar. O pacote e a pasta saem da c\u00f3pia que o servi\u00e7o tem. */
+    static String deNovo(Path original, String raiz, Collection<String> copias) {
+        Path script = original.resolve("../../scripts/Camada.java").normalize();
+        for (String copia : copias) {
+            Matcher m = Pattern.compile("(?m)^package\\s+([\\w.]+)\\s*;").matcher(copia);
+            String pasta = m.find() ? m.group(1).replace('.', '/') + "/" : null;
+            if (pasta != null && raiz.endsWith("/" + pasta) && Files.exists(script)) {
+                return ": java \"" + script + "\" copiar \"" + original + "\" " + m.group(1) + " " + raiz.substring(0, raiz.length() - pasta.length() - 1);
+            }
+        }
+        return " com o Camada.java da skill kraken-rotas-mvc";
     }
 
     /** A diferen\u00e7a entre a pe\u00e7a da skill e a c\u00f3pia: antes e agora n\u00e3o diriam qual lado \u00e9 qual. */

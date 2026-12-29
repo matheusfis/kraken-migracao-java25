@@ -132,7 +132,7 @@ public class Inventario {
         C4|Texto sobrando depois do JSON|muda|muda|D03|a camada ignora o texto depois do JSON|configuração de JSON da skill kraken-rotas-cxf|`*-v-texto-depois`
         C5|Corpo vazio|muda|muda|D02|a camada trata o corpo vazio como o motor antigo|configuração de JSON da skill kraken-rotas-cxf|`*-v-corpo-vazio`
         C6|Corpo com o texto `null`|igual|muda|D02|a camada entrega nulo ao método|nada a fazer|`*-v-corpo-nulo`
-        C7|JSON em ISO-8859-1|igual|muda|D03|a camada ignora o charset declarado, como antes|nada a fazer|PREENCHER: caso com `charset=ISO-8859-1` no Content-Type
+        C7|Charset declarado em um JSON|muda|muda|D03|a camada ignora o charset declarado, como antes|nada a fazer|`*-v-outro-charset`
         C8|Tipo próprio com construtor de texto dentro do JSON|igual|muda|D03|a camada aceita o construtor de texto|nada a fazer|casos `*-ok` das rotas com esse campo
         C9|Formulário com mais de 2 MB|igual|muda|D02|`server.tomcat.max-http-form-post-size=-1`, já na base|`server.tomcat.max-http-form-post-size=-1`, já na base|`*-v-formulario-grande`
         C10|`Content-Type` malformado, como `json`|igual|muda|D02|a camada trata o tipo malformado como JSON|nada a fazer|`*-v-tipo-malformado`
@@ -144,6 +144,7 @@ public class Inventario {
         C16|Upload grande, com muitas partes ou com nome de arquivo longo|muda|muda|D02|limites do multipart no `application.properties`, já na base; se o `server.xml` ou o código tinham um limite, o mesmo número|`server.tomcat.max-part-count` e `max-part-header-size` altos, já na base|`*-v-upload-grande`, `GERAL-v-muitas-partes`, `GERAL-v-nome-longo`
         C17|Pedido grande recusado antes de ser lido|muda|muda|D02|`server.tomcat.max-swallow-size=-1`, já na base|`server.tomcat.max-swallow-size=-1`, já na base|não se prova na comparação
         C18|Mais de 1.000 parâmetros em um pedido|muda|muda|D02|`server.tomcat.max-parameter-count=10000`, já na base|`server.tomcat.max-parameter-count=10000`, já na base|`GERAL-v-muitos-parametros`
+        C19|XML que declara ISO-8859-1|muda|muda|D04|a camada obedece à codificação escrita no documento, como antes|PREENCHER: conferir com o caso, porque não foi medido neste caminho|`*-v-xml-iso`
         D1|Parâmetro que não veio|igual|muda|D02|a camada não obriga parâmetro e aplica o padrão antigo|nada a fazer|`*-v-sem-*`
         D2|Valor que não converte|igual|muda|D02|a camada devolve o status antigo para valor que não converte|nada a fazer|`*-v-invalido-*`
         D3|Número vazio, como `pagina=`|igual|muda|D02|a camada lê número vazio como antes|nada a fazer|`*-v-vazio-*`
@@ -157,6 +158,7 @@ public class Inventario {
         D11|`int` em `@CookieParam`, sem o cookie|muda|muda|D02|a camada responde 500 sem corpo, como antes|nada a fazer|`*-v-sem-*`
         D12|Formulário com outro tipo ou outra codificação|muda|muda|D02|`@Formulario`, da camada|nada a fazer|PREENCHER: caso com formulário em ISO-8859-1, se alguém manda
         D13|Cabeçalho que chega em duas linhas, lido no código|muda|muda|D02|trocar `getHeaderString` por `CabecalhoDoPedido.texto`, da camada|nada a fazer|`*-v-repetido-*`
+        D14|Formulário recebido como texto|muda|muda|D02|a camada entrega o texto como veio|PREENCHER: conferir com o caso, porque não foi medido neste caminho|PREENCHER: caso com `%20` e com campo repetido no corpo
         E1|Barra no fim do endereço|igual|muda|D02|a camada aceita a barra no fim|nada a fazer|`GERAL-v-barra-final`
         E2|Barra dupla|igual|muda|D02|a camada aceita a barra dupla|nada a fazer|`GERAL-v-barra-dupla`
         E3|`%2F` no caminho|muda|muda|D02|a camada configura o Tomcat|configuração do Tomcat da skill kraken-rotas-cxf|`*-v-barra-*`
@@ -2202,16 +2204,20 @@ public class Inventario {
                 String consome = String.valueOf(r.get("consome"));
                 if (tipo.equals("String")) {
                     sinal("C11", onde);
+                    if (consome.contains("form-urlencoded")) {
+                        sinal("D14", onde);
+                    }
                     continue;
                 }
                 if (consome.contains("xml")) {
                     sinal("C12", onde);
+                    sinal("C19", onde);
                 } else if (String.valueOf(r.get("classe")).contains("(aberta por ")) {
                     sinal("C15", onde);
                 }
                 if (!Set.of("UriInfo", "HttpHeaders", "Request", "SecurityContext", "AsyncResponse", "HttpServletRequest", "HttpServletResponse").contains(tipo)
                         && !consome.matches(".*(form|text/|octet).*")) {
-                    Stream.of("C1", "C2", "C4", "C5", "C6").forEach(c -> sinal(c, onde));
+                    Stream.of("C1", "C2", "C4", "C5", "C6", "C7").forEach(c -> sinal(c, onde));
                     if (t != null && t.campos.stream().anyMatch(c -> PRIMITIVOS.contains(c.tipo))) {
                         sinal("C3", onde + " (" + tipo + ")");
                     }

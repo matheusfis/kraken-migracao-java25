@@ -63,6 +63,8 @@ public class Contrato {
             [--faltam]            n\u00e3o escreve em casos.json: lista as varia\u00e7\u00f5es que faltam e n\u00e3o t\u00eam
                                   linha "Dispensa:" em specs/, e escreve o rascunho das dispensas em
                                   relatorios/variacoes-sem-caso.md. Sai com 1 se faltar alguma.
+            [--chave ROTA:CAMPO]  a rota recusa valor repetido nesse campo: cada varia\u00e7\u00e3o dela ganha um
+                                  valor pr\u00f3prio, para n\u00e3o parar no erro de repetido. O gravar avisa quando precisa
 
         gravar           Grava as respostas do servi\u00e7o ANTIGO (a linha de base).
             --base URL            ambiente de teste do servi\u00e7o antigo, nunca o de produ\u00e7\u00e3o
@@ -322,8 +324,14 @@ public class Contrato {
         if (arq.toAbsolutePath().getParent() != null) {
             Files.createDirectories(arq.toAbsolutePath().getParent());
         }
-        Files.writeString(arq, Json.escrever(raiz instanceof Map ? raiz : casos) + "\n");
+        Object escrito = Json.ler(Json.escrever(raiz instanceof Map ? raiz : casos));
+        String comValor = op.containsKey("chave") ? chavePorCaso(listaDe(escrito, "casos", arq), op.get("chave")) : null;
+        Files.writeString(arq, Json.escrever(escrito) + "\n");
         System.out.println(rascunhos + " rascunhos e " + novos + " varia\u00e7\u00f5es novas em " + arq + ".");
+        if (comValor != null) {
+            System.out.println(comValor);
+            return pendentes > 0 ? 1 : 0;
+        }
         if (pendentes > 0) {
             System.out.println(pendentes + " rota(s) com rascunho: troque cada PREENCHER por um valor de teste que d\u00ea sucesso e rode sugerir de novo.");
             return 1;
@@ -388,6 +396,7 @@ public class Contrato {
         if (semLeitura) {
             System.out.println("AVISO nenhuma rota GET tem chamada boa, ent\u00e3o as varia\u00e7\u00f5es GERAL-v-... n\u00e3o existem. Escreva casos GERAL- \u00e0 m\u00e3o para endere\u00e7o errado e Accept estranho.");
         }
+        avisarRepetidos(op, lugar(op, "ouro", "contrato/respostas"));
         long dispensadas = ds.stream().filter(d -> d.erro == null).mapToInt(d -> d.usos).sum();
         if (faltas.isEmpty()) {
             System.out.println("Nenhuma varia\u00e7\u00e3o falta" + (dispensadas > 0 ? " (" + dispensadas + " dispensadas em specs/)" : "") + ".");
@@ -397,6 +406,156 @@ public class Contrato {
             System.out.println("Pr\u00f3ximo passo: " + comando(op, "sugerir") + " e depois gravar. Se n\u00e3o der para gravar, as linhas de Dispensa est\u00e3o em " + rascunho.toString().replace('\\', '/'));
         }
         return 1;
+    }
+
+    /**
+     * A variacao -v-proxy manda o mesmo corpo do caso de sucesso. Se ela e recusada, algum campo nao pode repetir, e as variacoes da
+     * rota param nesse erro antes de provar o que o nome diz: um campo nulo tratado de outro jeito passaria sem ninguem ver.
+     */
+    static void avisarRepetidos(Map<String, String> op, Path ouro) throws IOException {
+        Path arq = lugar(op, "casos", "contrato/casos.json");
+        if (!Files.exists(arq)) {
+            return;
+        }
+        List<String> ids = listaDe(Json.ler(Files.readString(arq)), "casos", arq).stream().map(c -> texto(objeto(c), "id")).toList();
+        for (String proxy : ids) {
+            if (!proxy.endsWith("-v-proxy")) {
+                continue;
+            }
+            String rota = proxy.replace("-v-proxy", "");
+            String base = ids.stream().filter(i -> i.startsWith(rota + "-") && !i.startsWith(rota + "-v-")).findFirst().orElse(null);
+            int certo = base == null ? 0 : statusGravado(ouro, base);
+            int repetido = statusGravado(ouro, proxy);
+            if (certo / 100 != 2 || repetido < 400) {
+                continue;
+            }
+            int presas = 0;
+            for (String i : ids) {
+                presas += i.startsWith(rota + "-v-") && statusGravado(ouro, i) == repetido ? 1 : 0;
+            }
+            System.out.println("AVISO " + rota + ": " + base + " respondeu " + certo + ", e o mesmo corpo na segunda vez (" + proxy + ") respondeu " + repetido + ". Algum campo n\u00e3o pode repetir, e "
+                    + presas + (presas == 1 ? " varia\u00e7\u00e3o parou" : " varia\u00e7\u00f5es pararam") + " nesse erro sem provar o que o nome diz. Ache o campo no c\u00f3digo e rode: " + comando(op, "sugerir --chave " + rota + ":CAMPO"));
+        }
+    }
+
+    static int statusGravado(Path ouro, String id) throws IOException {
+        Path f = ouro.resolve(id + ".json");
+        return Files.exists(f) && objeto(Json.ler(Files.readString(f))).get("status") instanceof Json.Num n ? n.valor().intValue() : 0;
+    }
+
+    /** Da a cada variacao da rota um valor proprio no campo. A que ja tem outro valor, ou que testa o proprio campo, fica como esta. */
+    static String chavePorCaso(List<Object> casos, String chave) {
+        String[] partes = chave.split(":", 2);
+        if (partes.length < 2 || partes[1].isBlank()) {
+            throw new Uso("Use --chave ROTA-nnn:campo, com o nome do campo como ele vai no corpo.");
+        }
+        Map<String, Object> base = casos.stream().map(Contrato::objeto).filter(c -> texto(c, "id").startsWith(partes[0] + "-") && !texto(c, "id").startsWith(partes[0] + "-v-"))
+                .findFirst().orElseThrow(() -> new Uso("N\u00e3o achei o caso de sucesso de " + partes[0] + " em contrato/casos.json."));
+        String valor = valorDoCampo(doPedido(base), partes[1]);
+        if (valor == null) {
+            throw new Uso("N\u00e3o achei o campo " + partes[1] + " com um valor simples no corpo de " + texto(base, "id") + ".");
+        }
+        int n = 0;
+        for (Object o : casos) {
+            Map<String, Object> c = objeto(o);
+            Map<String, Object> pedido = doPedido(c);
+            if (texto(c, "id").startsWith(partes[0] + "-v-") && trocarCampo(pedido, partes[1], valor, outroValor(valor, n + 1))) {
+                c.putAll(pedido);
+                n++;
+            }
+        }
+        if (n == 0) {
+            return "Nenhuma varia\u00e7\u00e3o de " + partes[0] + " repete o valor de " + partes[1] + ".";
+        }
+        return n + (n == 1 ? " varia\u00e7\u00e3o" : " varia\u00e7\u00f5es") + " de " + partes[0] + " com valor pr\u00f3prio em " + partes[1] + ", no mesmo desenho de " + valor
+                + ". Volte o antigo ao estado do come\u00e7o e grave tudo de novo, com --regravar '*'. Se o campo tem d\u00edgito verificador, o antigo vai recusar: nesse caso, escreva os valores \u00e0 m\u00e3o.";
+    }
+
+    /** So o que vai no pedido, porque o proprio caso tambem tem um campo chamado id. */
+    static Map<String, Object> doPedido(Map<String, Object> caso) {
+        Map<String, Object> m = new LinkedHashMap<>(caso);
+        m.keySet().retainAll(Set.of("cabecalhos", "corpo", "corpoTexto", "partes"));
+        return m;
+    }
+
+    static Pattern noTexto(String campo, String valor) {
+        String c = Pattern.quote(campo);
+        return Pattern.compile("((?:\"" + c + "\"\\s*:\\s*\"?)|(?:<" + c + "(?:\\s[^>]*)?>)|(?:(?:^|&)" + c + "=))(" + valor + ")(?=[\"\\s,}&<]|$)");
+    }
+
+    static String valorDoCampo(Object no, String campo) {
+        if (no instanceof Map<?, ?>) {
+            for (Map.Entry<String, Object> e : objeto(no).entrySet()) {
+                Object v = e.getValue();
+                boolean achou = e.getKey().equals(campo) && (v instanceof String || v instanceof Json.Num);
+                String daqui = achou ? v instanceof Json.Num x ? x.texto() : (String) v : null;
+                if (daqui == null && e.getKey().equals("corpoTexto")) {
+                    Matcher m = noTexto(campo, "[^\"<&,}]+").matcher(String.valueOf(v));
+                    daqui = m.find() ? m.group(2) : null;
+                }
+                daqui = daqui == null ? valorDoCampo(v, campo) : daqui;
+                if (daqui != null) {
+                    return daqui;
+                }
+            }
+            return campo.equals(objeto(no).get("nome")) && objeto(no).get("valor") instanceof String s ? s : null;
+        }
+        return no instanceof List<?> ? lista(no).stream().map(x -> valorDoCampo(x, campo)).filter(Objects::nonNull).findFirst().orElse(null) : null;
+    }
+
+    static boolean trocarCampo(Object no, String campo, String antigo, String novo) {
+        boolean trocou = false;
+        if (no instanceof List<?>) {
+            for (Object x : lista(no)) {
+                trocou |= trocarCampo(x, campo, antigo, novo);
+            }
+        }
+        if (!(no instanceof Map<?, ?>)) {
+            return trocou;
+        }
+        Map<String, Object> m = objeto(no);
+        for (Map.Entry<String, Object> e : m.entrySet()) {
+            Object v = e.getValue();
+            Object trocado = v;
+            if (e.getKey().equals(campo) || e.getKey().equals("valor") && campo.equals(m.get("nome"))) {
+                trocado = antigo.equals(v) ? novo : v instanceof Json.Num x && x.texto().equals(antigo) ? new Json.Num(novo) : v;
+            } else if (e.getKey().equals("corpoTexto")) {
+                trocado = noTexto(campo, Pattern.quote(antigo)).matcher(String.valueOf(v)).replaceFirst(r -> Matcher.quoteReplacement(r.group(1) + novo));
+            }
+            trocou |= !trocado.equals(v) || trocarCampo(v, campo, antigo, novo);
+            e.setValue(trocado);
+        }
+        return trocou;
+    }
+
+    /** Outro valor no mesmo desenho: em uma data, outra semana; no resto, outro numero no fim, contado do maior para baixo, ou outras letras. */
+    static String outroValor(String v, int n) {
+        java.time.format.DateTimeFormatter daqui = java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu");
+        try {
+            if (v.matches("(?s)\\d{4}-\\d{2}-\\d{2}(\\D.*)?")) {
+                return java.time.LocalDate.parse(v.substring(0, 10)).plusWeeks(n) + v.substring(10);
+            }
+            if (v.matches("(?s)\\d{2}/\\d{2}/\\d{4}(\\D.*)?")) {
+                return java.time.LocalDate.parse(v.substring(0, 10), daqui).plusWeeks(n).format(daqui) + v.substring(10);
+            }
+        } catch (java.time.DateTimeException e) {
+            // Nao e uma data de verdade: vale a regra do numero.
+        }
+        if (v.matches("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")) {
+            return v.substring(0, 24) + String.format("%012x", n);
+        }
+        Matcher m = Pattern.compile("(?s)(.*?)(\\d{2,18})(\\D*)").matcher(v);
+        if (m.matches()) {
+            long maior = (long) Math.pow(10, m.group(2).length());
+            long outro = maior - n == Long.parseLong(m.group(2)) ? maior / 2 - n : maior - n;
+            return outro < maior / 10 ? v + n : m.group(1) + outro + m.group(3);
+        }
+        int fim = v.contains("@") ? v.indexOf('@') : v.length();
+        if (fim < 3 || !v.substring(fim - 2, fim).matches("[a-zA-Z]{2}")) {
+            return v.substring(0, fim) + n + v.substring(fim);
+        }
+        char a = Character.isUpperCase(v.charAt(fim - 1)) ? 'A' : 'a';
+        return v.substring(0, fim - 2) + (char) (a + n / 26 % 26) + (char) (a + n % 26) + v.substring(fim);
     }
 
     static final Pattern DISPENSA = Pattern.compile("^(?:- )?Dispensa: (\\S+): (.*)$");
@@ -839,6 +998,19 @@ public class Contrato {
     }
 
     static void variacoesDoCorpo(Map<String, Object> rota, Map<String, Object> base, String pre, List<Map<String, Object>> l) {
+        if (base.get("corpoTexto") != null && tipoDoPedido(base).contains("xml")) {
+            // Linha C19: a codificacao vem escrita no documento. O texto vai em UTF-8, e quem obedece a declaracao le o acento trocado.
+            String semDeclaracao = texto(base, "corpoTexto").replaceFirst("^\\s*<\\?xml[^>]*\\?>\\s*", "");
+            Matcher m = Pattern.compile("(?<=>)[^<>]+(?=<)").matcher(semDeclaracao);
+            while (m.find()) {
+                if (comAcento(m.group()) instanceof String s) {
+                    Map<String, Object> c = copia(base, pre + "xml-iso");
+                    c.put("corpoTexto", "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>" + semDeclaracao.substring(0, m.start()) + s + semDeclaracao.substring(m.end()));
+                    l.add(c);
+                    break;
+                }
+            }
+        }
         if (base.get("corpo") == null) {
             return;
         }
@@ -858,6 +1030,13 @@ public class Contrato {
         l.add(comUmCabecalho(base, pre + "tipo-malformado", "Content-Type", "json"));
         l.add(comUmCabecalho(base, pre + "sem-tipo", "Content-Type", null));
         l.add(comUmCabecalho(base, pre + "accept-xml", "Accept", "application/xml"));
+        Object acentuado = comAcento(base.get("corpo"));
+        if (acentuado != null && tipoDoPedido(base).startsWith("application/json")) {
+            // Linha C7: o antigo nao olha o charset de um JSON. Quem olha grava o acento trocado, com o mesmo status.
+            Map<String, Object> c = comUmCabecalho(base, pre + "outro-charset", "Content-Type", "application/json;charset=ISO-8859-1");
+            c.put("corpo", acentuado);
+            l.add(c);
+        }
         if (!(base.get("corpo") instanceof Map)) {
             return;
         }
@@ -891,6 +1070,37 @@ public class Contrato {
                 l.add(comCorpo(base, pre + "invalido-" + rotulo, ruim));
             }
         });
+    }
+
+    /**
+     * O mesmo valor, com o fim do primeiro texto livre trocado por letras com acento, ou null se nao ha texto livre. Texto livre tem
+     * alguma letra minuscula e, com algarismo, tambem um espaco: codigo, data e enum ficam de fora. Com tres letras ou mais, o tamanho nao muda.
+     */
+    static Object comAcento(Object valor) {
+        if (valor instanceof String s) {
+            return s.matches("(?=.*\\p{Ll})([\\p{L} .,'-]+|(?=.* )[\\p{L}\\d .,'-]+)") ? s.substring(0, Math.max(0, s.length() - 3)) + "\u00e7\u00e3o" : null;
+        }
+        if (valor instanceof Map<?, ?>) {
+            Map<String, Object> copia = new LinkedHashMap<>(objeto(valor));
+            for (Map.Entry<String, Object> e : copia.entrySet()) {
+                Object novo = comAcento(e.getValue());
+                if (novo != null) {
+                    e.setValue(novo);
+                    return copia;
+                }
+            }
+        }
+        if (valor instanceof List<?>) {
+            List<Object> copia = new ArrayList<>(lista(valor));
+            for (int i = 0; i < copia.size(); i++) {
+                Object novo = comAcento(copia.get(i));
+                if (novo != null) {
+                    copia.set(i, novo);
+                    return copia;
+                }
+            }
+        }
+        return null;
     }
 
     static Map<String, Object> comCorpo(Map<String, Object> base, String id, Map<String, Object> corpo) {
@@ -1241,6 +1451,7 @@ public class Contrato {
         }
         System.out.println();
         System.out.println(gravados + " gravados, " + mantidos + " j\u00e1 existiam, " + problemas + " com problema.");
+        avisarRepetidos(op, ouro);
         if (!semRegra.isEmpty()) {
             System.out.println();
             System.out.println("AVISO: valor que muda a cada grava\u00e7\u00e3o, sem regra de ru\u00eddo. O servi\u00e7o novo vai responder outro valor nesses lugares:");

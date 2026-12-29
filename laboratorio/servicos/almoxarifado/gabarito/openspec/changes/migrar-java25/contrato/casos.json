@@ -2644,5 +2644,22 @@
     },
     "corpoTexto": "--x\r\nContent-Disposition: form-data; name=\"arquivo\"; filename=\"contagem.csv\"\r\nContent-Type: text/csv\r\n\r\nTIN-0024;8\r\n--x--\r\n",
     "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-outro-charset",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json;charset=ISO-8859-1"
+    },
+    "corpo": {
+      "codigo": "BRO-0062",
+      "descricao": " Broca de vídea 10 ção",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
   }
 ]

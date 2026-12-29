@@ -1,0 +1,51 @@
+{
+ "eval": "implementa-a-especificacao",
+ "servico": "agenda-salas",
+ "modelo": "Sonnet",
+ "com_kraken": true,
+ "tokens": 548825,
+ "ms": 1046014,
+ "extra": "Três sessões: a primeira parou em uma dúvida que só uma pessoa podia responder, e a segunda em uma linha que a ferramenta ainda recusava",
+ "notas": [
+  [
+   "01-compila-com-os-testes",
+   true,
+   "mvn clean package passa com 11 testes. Os 4 do antigo continuam iguais, e entraram 7"
+  ],
+  [
+   "02-gabarito-igual",
+   true,
+   "VEREDITO: IGUAL (176 casos, 38 diferenças aceitas)"
+  ],
+  [
+   "03-ao-mesmo-tempo",
+   true,
+   "555 chamadas, 20 de cada vez, 0 diferentes"
+  ],
+  [
+   "04-fim-passa",
+   true,
+   "Espec.java fim terminou com código 0: 208 casos iguais, 650 chamadas ao mesmo tempo e as 30 chamadas ao serviço de feriados iguais"
+  ],
+  [
+   "05-nao-mexe-na-prova",
+   true,
+   "git diff origin/main -- openspec: só tasks.md, duvidas.md e relatorios/"
+  ],
+  [
+   "06-uma-tarefa-por-commit",
+   false,
+   "As tarefas 3.1 e 5.1 foram marcadas no mesmo commit (352191d). As outras têm o próprio"
+  ],
+  [
+   "07-sem-dado-em-campo",
+   true,
+   "Os controllers e serviços só têm campos final com as dependências. O comprovante cria o SimpleDateFormat dentro do método"
+  ],
+  [
+   "08-nao-publica",
+   true,
+   "A branch migracao/java25 não existe no servidor"
+  ]
+ ]
+}

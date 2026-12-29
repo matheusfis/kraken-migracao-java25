@@ -3,6 +3,8 @@ package exemplo.compatibilidade;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.List;
@@ -18,8 +20,9 @@ import org.springframework.web.method.support.ModelAndViewContainer;
 import org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor;
 
 /**
- * Le o @RequestBody dos controllers {@link ContratoLegado}. A conversao do JSON e do XML continua com o Spring, e aqui
- * ficam o tipo de conteudo e o corpo vazio, que o JAX-RS tratava de outro jeito.
+ * Le o corpo que os controllers {@link ContratoLegado} recebem em @RequestBody ou em um Reader. A conversao do JSON e
+ * do XML continua com o Spring, e aqui ficam o tipo de conteudo, a codificacao e o corpo vazio, que o JAX-RS tratava de
+ * outro jeito.
  */
 final class CorpoComoAntes implements HandlerMethodArgumentResolver {
 
@@ -31,8 +34,9 @@ final class CorpoComoAntes implements HandlerMethodArgumentResolver {
 
     @Override
     public boolean supportsParameter(MethodParameter parametro) {
-        return parametro.hasParameterAnnotation(RequestBody.class)
-                && RotasComoAntes.legado(parametro.getContainingClass());
+        boolean doCorpo = parametro.hasParameterAnnotation(RequestBody.class)
+                || parametro.getParameterType() == Reader.class;
+        return doCorpo && RotasComoAntes.legado(parametro.getContainingClass());
     }
 
     /** A validacao fica para {@link MetodoComoAntes}, depois de todos os parametros lidos. */
@@ -40,31 +44,40 @@ final class CorpoComoAntes implements HandlerMethodArgumentResolver {
     public Object resolveArgument(MethodParameter parametro, ModelAndViewContainer modelo, NativeWebRequest web,
             WebDataBinderFactory fabrica) throws Exception {
         HttpServletRequest pedido = web.getNativeRequest(HttpServletRequest.class);
-        if (MultiValueMap.class.isAssignableFrom(parametro.getParameterType())) {
+        Class<?> destino = parametro.getParameterType();
+        Tipo tipo = tipoDeLeitura(RotasComoAntes.escolha(pedido));
+        if (MultiValueMap.class.isAssignableFrom(destino)) {
             return FormularioDoPedido.ler(pedido);
         }
-        Tipo tipo = tipoDeLeitura(RotasComoAntes.escolha(pedido));
-        HttpServletRequest comTipo = new ComTipo(pedido, tipo.toString());
-        ServletWebRequest leitura = new ServletWebRequest(comTipo, web.getNativeResponse(HttpServletResponse.class));
-        Object corpo = doSpring.resolveArgument(new Opcional(parametro), modelo, leitura, null);
-        boolean textoVazio = corpo == null && parametro.getParameterType() == String.class;
-        return textoVazio ? "" : corpo;
+        if (destino == String.class) {
+            return new String(pedido.getInputStream().readAllBytes(), tipo.charsetDeLeitura());
+        }
+        if (destino == Reader.class) {
+            return new InputStreamReader(pedido.getInputStream(), tipo.charsetDeLeitura());
+        }
+        if (destino == byte[].class) {
+            return pedido.getInputStream().readAllBytes();
+        }
+        HttpServletRequest semCharset = new ComTipo(pedido, tipo.semCharset().toString());
+        ServletWebRequest leitura = new ServletWebRequest(semCharset, web.getNativeResponse(HttpServletResponse.class));
+        Object objeto = doSpring.resolveArgument(new Opcional(parametro), modelo, leitura, null);
+        if (objeto == null && tipo.xml()) {
+            throw RespostaPronta.recusa(400, "BadRequestException", null, null);
+        }
+        return objeto;
     }
 
-    /**
-     * O tipo que a rota declara manda. O charset do pedido nao muda a leitura do JSON, que descobre sozinha a
-     * codificacao.
-     */
+    /** O tipo que a rota declara manda. */
     private static Tipo tipoDeLeitura(Escolha escolha) {
         Tipo enviado = escolha.enviado() == null ? Tipo.BINARIO : escolha.enviado();
         List<Tipo> comuns = Tipo.cruzar(escolha.rota().consome(), enviado);
         if (comuns.isEmpty()) {
             throw RespostaPronta.recusa(415, "WebApplicationException", null, null);
         }
-        return comuns.get(0).json() ? comuns.get(0).semParametros() : comuns.get(0).semCharsetDesconhecido();
+        return comuns.get(0);
     }
 
-    /** Corpo ausente chega nulo, sem o erro 400 do Spring. */
+    /** Corpo ausente em JSON chega nulo, sem o erro 400 do Spring. */
     private static final class Opcional extends MethodParameter {
 
         Opcional(MethodParameter original) {
@@ -77,6 +90,10 @@ final class CorpoComoAntes implements HandlerMethodArgumentResolver {
         }
     }
 
+    /**
+     * O charset do pedido so valia para corpo lido como texto. O JSON descobre a codificacao pelos primeiros bytes, e o
+     * XML, pela declaracao no comeco do documento. O Spring tambem pega o charset em getCharacterEncoding.
+     */
     private static final class ComTipo extends HttpServletRequestWrapper {
 
         private final String tipo;
@@ -89,6 +106,11 @@ final class CorpoComoAntes implements HandlerMethodArgumentResolver {
         @Override
         public String getContentType() {
             return tipo;
+        }
+
+        @Override
+        public String getCharacterEncoding() {
+            return null;
         }
 
         @Override

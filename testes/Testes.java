@@ -86,6 +86,7 @@ public class Testes {
         grupos.put("ataques7", Testes::ataques7);
         grupos.put("rodada8", Testes::rodada8);
         grupos.put("rodada9", Testes::rodada9);
+        grupos.put("rodada10", Testes::rodada10);
         grupos.put("modulo", Testes::modulo);
         grupos.put("guarda", Testes::guarda);
         grupos.put("pacote", Testes::pacote);
@@ -415,6 +416,8 @@ public class Testes {
             } else if (c.matches("/app/api/itens") && m.equals("POST")) {
                 String b = new String(corpo, StandardCharsets.UTF_8);
                 status = b.contains("campoQueNaoExiste") || !b.startsWith("{") || !b.endsWith("}") ? 500 : b.contains("\"nome\"") ? 201 : 400;
+                Matcher chave = Pattern.compile("\"id\":\\s*\"([^\"]*)\"").matcher(b);
+                status = status == 201 && defeitos.contains("repetido") && chave.find() && !jaVistos.add("chave " + chave.group(1)) ? 409 : status;
                 int numero = status == 201 && defeitos.contains("gerado") ? contador.incrementAndGet() : 1;
                 r = status != 201 ? "" : defeitos.contains("gerado") ? "{\"codigo\":" + numero + ",\"nome\":\"a\"}" : "{\"nome\":\"a\",\"doc\":\"529.982.247-25\"}";
                 Matcher sala = Pattern.compile("\"salaId\":\\s*(\\d+)").matcher(b);
@@ -667,7 +670,7 @@ public class Testes {
             espera("sugerir: variacoes", rodar(p, "Contrato", "sugerir"), 0, "0 rascunhos e ");
             String casos = Files.readString(m.resolve("contrato/casos.json"));
             for (String v : List.of("ROTA-001-v-sem-nome", "ROTA-001-v-repetido-nome", "ROTA-001-v-virgula-tag", "ROTA-001-v-um-ativo", "ROTA-001-v-caixa-cor", "ROTA-001-v-vazio-pagina",
-                    "ROTA-002-v-campo-desconhecido", "ROTA-002-v-json-quebrado", "ROTA-002-v-nulo-vpeso", "ROTA-002-v-sem-nome", "ROTA-003-v-sem-x-cliente", "ROTA-005-v-invalido-id",
+                    "ROTA-002-v-campo-desconhecido", "ROTA-002-v-outro-charset", "ROTA-002-v-json-quebrado", "ROTA-002-v-nulo-vpeso", "ROTA-002-v-sem-nome", "ROTA-003-v-sem-x-cliente", "ROTA-005-v-invalido-id",
                     "GERAL-v-barra-final", "GERAL-v-caractere-cru", "GERAL-v-metodo-errado", "GERAL-v-cabecalho-grande", "GERAL-v-wadl")) {
                 certo("sugerir: tem " + v, casos.contains("\"" + v + "\""), "faltou");
             }
@@ -2471,6 +2474,72 @@ public class Testes {
                     "1 por virem depois de um caso que grava, numa gravacao sem a marca mudaAntes");
             espera("rodada 8: o conferir avisa da gravacao sem a marca", rodar(p, "Espec", "conferir"), 1, "AVISO", "mudaAntes");
         }
+    }
+
+    /** Rodada 10: o que a auditoria da migracao pronta mostrou. */
+    static void rodada10() throws Exception {
+        codificacaoDoCorpo();
+        chaveQueNaoRepete();
+    }
+
+    /** Um cadastro recusa codigo repetido: as variacoes param nesse erro, e o gravar precisa dizer isso. */
+    static void chaveQueNaoRepete() throws Exception {
+        try (Servico antigo = new Servico("repetido")) {
+            Path p = projeto("chave");
+            rodar(p, "Inventario");
+            Path casos = p.resolve(MUDANCA + "/contrato/casos.json");
+            escrever(casos, "[{\"id\": \"ROTA-002-ok\", \"metodo\": \"POST\", \"caminho\": \"/app/api/itens\", \"repetir\": false, \"corpo\": {\"id\": \"AB-0012\", \"nome\": \"Maria\"}}]");
+            rodar(p, "Contrato", "sugerir");
+            escrever(casos, Files.readString(casos).replace("\"metodo\": \"POST\",", "\"metodo\": \"POST\", \"repetir\": false,").replace("\"repetir\": false,\n      \"repetir\": false,", "\"repetir\": false,"));
+            String[] gravar = {"gravar", "--base", antigo.base(), "--versao", "1.0.0", "--regravar", "*", "--caso", "ROTA-002-*"};
+            // Sai com 1 porque as outras rotas do projeto de teste so tem rascunho.
+            espera("gravar: avisa que as variacoes pararam no erro de repetido", rodar(p, "Contrato", gravar), 1,
+                    "AVISO ROTA-002: ROTA-002-ok respondeu 201, e o mesmo corpo na segunda vez (ROTA-002-v-proxy) respondeu 409", "variacoes pararam nesse erro", "sugerir --chave ROTA-002:CAMPO");
+            Saida faltam = rodar(p, "Contrato", "sugerir", "--faltam");
+            certo("sugerir --faltam: repete o aviso", faltam.texto().contains("AVISO ROTA-002: ROTA-002-ok respondeu 201"), faltam.texto());
+            espera("sugerir --chave: campo que nao existe", rodar(p, "Contrato", "sugerir", "--chave", "ROTA-002:x"), 2, "Nao achei o campo x");
+            Saida chave = rodar(p, "Contrato", "sugerir", "--chave", "ROTA-002:id");
+            String s = Files.readString(casos);
+            certo("sugerir --chave: cada variacao com um valor, e o id do caso fica", chave.texto().contains("no mesmo desenho de AB-0012") && s.contains("\"AB-9999\"") && s.contains("AB-9998")
+                    && s.contains("\"ROTA-002-v-proxy\"") && s.split("\"AB-0012\"", -1).length == 2, chave.texto() + s);
+            antigo.jaVistos.clear();
+            Saida depois = rodar(p, "Contrato", gravar);
+            certo("gravar: com valor proprio nao avisa mais", depois.texto().contains("GRAVADO ROTA-002-v-proxy: 201") && !depois.texto().contains("AVISO ROTA-002"), depois.texto());
+            espera("sugerir --chave: rodar de novo nao muda", rodar(p, "Contrato", "sugerir", "--chave", "ROTA-002:id"), 1, "Nenhuma variacao de ROTA-002 repete o valor de id");
+        }
+        Path p = projeto("chave-texto");
+        rodar(p, "Inventario");
+        Path casos = p.resolve(MUDANCA + "/contrato/casos.json");
+        Map<String, String> desenhos = Map.of("ana@exemplo.com", "aab@exemplo.com", "BROCA", "BROAB", "2026-01-31", "2026-02-07", "31/01/2026 10:00", "07/02/2026 10:00",
+                "3f2b8c1e-0000-4000-8000-a1b2c3d4e5f6", "3f2b8c1e-0000-4000-8000-000000000001", "99", "49");
+        for (Map.Entry<String, String> d : desenhos.entrySet()) {
+            escrever(casos, ("[{\"id\": \"ROTA-002-ok\", \"metodo\": \"POST\", \"caminho\": \"/app/api/itens\", \"corpoTexto\": \"<item><cod x='1'>V</cod></item>\"},"
+                    + "{\"id\": \"ROTA-002-v-a\", \"metodo\": \"POST\", \"caminho\": \"/app/api/itens\", \"corpoTexto\": \"<item><cod x='1'>V</cod></item>\"}]").replace(">V<", ">" + d.getKey() + "<"));
+            rodar(p, "Contrato", "sugerir", "--chave", "ROTA-002:cod");
+            certo("sugerir --chave: outro valor no desenho de " + d.getKey(), Files.readString(casos).contains(">" + d.getValue() + "<"), Files.readString(casos));
+        }
+    }
+
+    /** O antigo nao olha o charset de um JSON e obedece ao que o XML declara. O caso sugerido precisa levar um acento, senao nao prova nada. */
+    static void codificacaoDoCorpo() throws Exception {
+        String post = """
+            [{"id": "ROTA-002-ok", "metodo": "POST", "caminho": "/app/api/itens", "cabecalhos": {"Content-Type": "%s"}, %s}]
+            """;
+        Path p = projeto("charset-json");
+        rodar(p, "Inventario");
+        Path casos = p.resolve(MUDANCA + "/contrato/casos.json");
+        escrever(casos, post.formatted("application/json", "\"corpo\": {\"codigo\": \"AB1\", \"tipo\": \"PADRAO\", \"chave\": \"a1b2\", \"donos\": [{\"dia\": \"2026-01-02\", \"nome\": \"Maria\"}]}"));
+        rodar(p, "Contrato", "sugerir");
+        String s = Files.readString(casos);
+        certo("sugerir: JSON com outro charset leva acento no texto livre, e so nele", s.contains("application/json;charset=ISO-8859-1") && s.contains("\"Mação\"")
+                && s.contains("\"AB1\"") && !s.contains("PADção") && !s.contains("\"ação\""), s);
+        p = projeto("charset-xml");
+        rodar(p, "Inventario");
+        casos = p.resolve(MUDANCA + "/contrato/casos.json");
+        escrever(casos, post.formatted("application/xml; charset=utf-8", "\"corpoTexto\": \"<?xml version='1.0'?>\\n<item><codigo>AB-1</codigo><nome>Broca de 10 mm</nome></item>\""));
+        rodar(p, "Contrato", "sugerir");
+        s = Files.readString(casos);
+        certo("sugerir: XML que declara ISO-8859-1", s.contains("ROTA-002-v-xml-iso") && s.contains("encoding=\\\"ISO-8859-1\\\"?><item><codigo>AB-1</codigo><nome>Broca de 10ção</nome></item>"), s);
     }
 
     /** Rodada 9: o que mais a cadeia mostrou, na hora de continuar uma implementacao em outro chat. */
