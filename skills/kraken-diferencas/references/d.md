@@ -155,3 +155,14 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Quem resolve no MVC (D02):** a camada entrega o texto como veio
 - **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
 - **Situação:** Testado. Fonte: Medição própria
+
+## D15 Idioma e formato pedidos, lidos no código
+
+- **Procure:** `getAcceptableLanguages`, `getAcceptableMediaTypes` ou `getLocale` em rota, filtro ou tratador de erro, para escolher a mensagem ou o formato da resposta.
+- **Serviço antigo:** Aceita quase tudo: idioma com sublinhado, como `pt_BR`, tipo sem barra, como `xml`, e peso inválido, como `q=2`.
+- **Spring MVC, sem ajuste:** O `getAcceptLanguageAsLocales` e o `getAccept` do Spring dão erro 500 para esses valores. O `getLocale` do Tomcat devolve um idioma vazio, e a mensagem sai de outro arquivo.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** `CabecalhoDoPedido.idiomas`, `.formatos` e `.idiomaDoServlet`, da camada.
+- **Quem resolve no MVC (D02):** trocar por `CabecalhoDoPedido.idiomas`, `.formatos` ou `.idiomaDoServlet`, da camada
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria

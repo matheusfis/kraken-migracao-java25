@@ -11,7 +11,7 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 04:22:31 GMT"
+      "Tue, 29 Dec 2026 08:10:20 GMT"
     ],
     "location": [
       "{base}/almoxarifado/api/itens/BRO-9094"
@@ -20,7 +20,7 @@
       "chunked"
     ]
   },
-  "corpo": "{\"codigo\":\"BRO-9094\",\"descricao\":\"Broca de vídea 10 mm\",\"unidade\":\"UN\",\"saldo\":0.000,\"minimo\":2.5,\"criado_em\":\"2026-12-29T01:22:32-0300\",\"ativo\":true,\"abaixo_do_minimo\":true,\"versao\":1,\"preco_medio\":12.75}",
+  "corpo": "{\"codigo\":\"BRO-9094\",\"descricao\":\"Broca de vídea 10 mm\",\"unidade\":\"UN\",\"saldo\":0.000,\"minimo\":2.5,\"criado_em\":\"2026-12-29T05:10:21-0300\",\"ativo\":true,\"abaixo_do_minimo\":true,\"versao\":1,\"preco_medio\":12.75}",
   "gerados": [
     "cabecalho:location",
     "$.criado_em"

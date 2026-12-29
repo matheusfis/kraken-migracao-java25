@@ -1,13 +1,33 @@
 {
   "base": "http://localhost:9290",
-  "quando": "2026-12-29T04:22:34Z",
+  "quando": "2026-12-29T08:10:23Z",
   "versao": "2.8.0",
-  "commit": "30ee675f1ce4a58674c2d02198ae2ba39ceec90b",
+  "commit": "0d434e2872abe91be13f9f9d20b6b1e2dc76d938",
   "arvoreLimpa": true,
   "servidor": [],
-  "gravados": 236,
+  "gravados": 243,
   "completa": true,
   "anteriores": [
+    {
+      "base": "http://localhost:9290",
+      "quando": "2026-12-29T08:09:45Z",
+      "versao": "2.8.0",
+      "commit": "0d434e2872abe91be13f9f9d20b6b1e2dc76d938",
+      "arvoreLimpa": true,
+      "servidor": [],
+      "gravados": 7,
+      "completa": false
+    },
+    {
+      "base": "http://localhost:9290",
+      "quando": "2026-12-29T04:22:34Z",
+      "versao": "2.8.0",
+      "commit": "30ee675f1ce4a58674c2d02198ae2ba39ceec90b",
+      "arvoreLimpa": true,
+      "servidor": [],
+      "gravados": 236,
+      "completa": true
+    },
     {
       "base": "http://localhost:9290",
       "quando": "2026-12-29T04:21:51Z",

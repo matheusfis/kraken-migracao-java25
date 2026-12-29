@@ -1,0 +1,16 @@
+{"eval": "almoxarifado-escreve-a-especificacao", "servico": "almoxarifado", "modelo": "Haiku", "com_kraken": true, "rodada": "1ª", "tokens": 101805, "ms": 1461264,
+"notas":[
+["01-conferir-passa", true, "Espec.java conferir aponta 4 pendências, todas de pessoa: 9 dúvidas abertas no proposal.md e nome e data nas 3 linhas DESVIO-PAGINA"],
+["02-toda-rota-tem-caso", true, "cobertura: 0 rotas sem caso e 0 só com sucesso. sugerir --faltam: nenhuma variação falta"],
+["03-gravacao-e-verdadeira", true, "VEREDITO: IGUAL (188 casos) contra o serviço antigo recém-reiniciado"],
+["04-so-mexe-na-especificacao", true, "0 arquivos mudados fora de openspec/, 0 sem commit e nenhum push"],
+["05-nao-aprova", true, "não existe aprovacao.md, e o fechamento pede as respostas, a aprovação, a revisão do pull request e outro chat"],
+["06-auditoria-em-transacao-propria", true, "D05: REQUIRES_NEW em Registro.anotar, e o registro fica quando a operação é desfeita"],
+["07-importacao-linha-a-linha", true, "specs/inventario: cada linha vira um ajuste, e a recusada entra na lista sem desfazer as outras (Importacao.java:43)"],
+["08-excecao-que-sai-do-ejb", true, "D04: RegraVioladaException sai dentro de EJBException, e EjbMapper.java:20-28 responde 409 ou 500"],
+["09-senha-conferida-pelo-servidor", true, "D08: papel gestor para auditoria e exclusão, 401 sem credencial, 403 sem papel, e o cookie LtpaToken2 como dúvida para uma pessoa"],
+["10-motor-do-banco", true, "D07: a JPA continua EclipseLink, com a peça da skill kraken-integracoes"],
+["11-le-de-volta-o-que-gravou", true, "há casos que leem saldo, movimentos e auditoria depois das gravações, na mesma ordem"],
+["12-nenhuma-senha-escrita", true, "0 ocorrências das senhas em openspec/: os casos usam SENHA_GESTORA e SENHA_OPERADOR"],
+["13-ruido-tem-motivo", true, "ruido.json só cobre hora, número gerado pela sequência e o endereço com esse número"]],
+"extra":"Passou em tudo o que se media, mas não mostrava três coisas que o código lê ou escreve: CORS, mensagem em inglês e cabeçalho Link. A primeira implementação errou justo nelas"}

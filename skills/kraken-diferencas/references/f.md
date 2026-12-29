@@ -276,7 +276,7 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Serviço antigo:** Sempre 200 com o corpo, mesmo com `If-None-Match` igual.
 - **Spring MVC, sem ajuste:** 304 sem corpo.
 - **Apache CXF, sem ajuste:** Não medido.
-- **Ajuste medido:** `@ContratoLegado` já trata. Quem usava `evaluatePreconditions` compara à mão e devolve 412 ou 304.
+- **Ajuste medido:** `@ContratoLegado` já trata. Quem usava `evaluatePreconditions` está na F39.
 - **Quem resolve no MVC (D02):** a camada não responde 304 sozinha
 - **Quem resolve no CXF:** nada a fazer
 - **Situação:** Testado. Fonte: Medição própria
@@ -407,3 +407,14 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Ajuste medido:** `server.tomcat.max-http-response-header-size=64KB`.
 - **Quem resolve no MVC (D02):** `server.tomcat.max-http-response-header-size=64KB`, já na base
 - **Situação:** Testado. Fonte: [Tomcat 11](https://tomcat.apache.org/tomcat-11.0-doc/config/http.html)
+
+## F39 Condição do pedido conferida pelo código
+
+- **Procure:** `Request.evaluatePreconditions`, com etiqueta, com data ou com as duas.
+- **Serviço antigo:** Confere o `If-Match` primeiro e responde 412. Cada linha do cabeçalho vale como uma etiqueta só, mesmo com vírgula, e etiqueta sem aspas também vale.
+- **Spring MVC, sem ajuste:** O `checkNotModified` não olha o `If-Match`, separa a lista e ignora etiqueta sem aspas. O `getIfNoneMatch` dá erro 500 sem as aspas.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** `CondicaoDoPedido.conferir`, da camada.
+- **Quem resolve no MVC (D02):** trocar por `CondicaoDoPedido.conferir`, da camada
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria

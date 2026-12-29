@@ -1,6 +1,7 @@
 package almox.rest;
 
 import almox.compatibilidade.Agrupado;
+import almox.compatibilidade.CondicaoDoPedido;
 import almox.compatibilidade.ContratoLegado;
 import almox.compatibilidade.EnderecoDoPedido;
 import almox.modelo.Item;
@@ -20,7 +21,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -28,6 +28,8 @@ import org.springframework.web.bind.annotation.RestController;
 @ContratoLegado("/api")
 @RequestMapping(path = "/api/itens", produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
 public class ItensController {
+
+    private static final String CACHE = "private,no-transform,max-age=60";
 
     private final Estoque estoque;
     private final int tamanhoMaximo;
@@ -59,15 +61,15 @@ public class ItensController {
     }
 
     @GetMapping("/{codigo}")
-    public ResponseEntity<ItemDto> buscar(@PathVariable("codigo") String codigo, @RequestHeader HttpHeaders cabecalhos)
-            throws ItemNaoEncontrado {
+    public ResponseEntity<ItemDto> buscar(@PathVariable("codigo") String codigo, HttpServletRequest pedido) throws ItemNaoEncontrado {
         Item item = estoque.buscar(codigo);
         String etiqueta = "\"" + item.getCodigo() + "-" + item.getVersao() + "\"";
-        int status = Precondicoes.status(cabecalhos, etiqueta);
-        ResponseEntity.BodyBuilder resposta = ResponseEntity.status(status)
-                .header(HttpHeaders.CACHE_CONTROL, "private,no-transform,max-age=60")
-                .header(HttpHeaders.ETAG, etiqueta);
-        return status == 200 ? resposta.lastModified(item.getCriadoEm().getTime()).body(new ItemDto(item)) : resposta.build();
+        ResponseEntity.BodyBuilder parada = CondicaoDoPedido.conferir(pedido, etiqueta);
+        if (parada != null) {
+            return parada.header(HttpHeaders.CACHE_CONTROL, CACHE).build();
+        }
+        return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, CACHE).eTag(etiqueta)
+                .lastModified(item.getCriadoEm().getTime()).body(new ItemDto(item));
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)

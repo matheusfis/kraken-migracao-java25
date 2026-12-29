@@ -14,13 +14,13 @@
       "application/xml"
     ],
     "date": [
-      "Tue, 29 Dec 2026 04:22:30 GMT"
+      "Tue, 29 Dec 2026 08:10:18 GMT"
     ],
     "location": [
       "{base}/almoxarifado/api/itens/BRO-0086"
     ]
   },
-  "corpo": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><item codigo=\"BRO-0086\"><descricao>Broca longa</descricao><unidade>CX</unidade><saldo>0.000</saldo><minimo>1</minimo><criadoEm>2026-12-29T01:22:30.849-03:00</criadoEm><ativo>true</ativo><abaixoDoMinimo>true</abaixoDoMinimo><versao>1</versao></item>",
+  "corpo": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><item codigo=\"BRO-0086\"><descricao>Broca longa</descricao><unidade>CX</unidade><saldo>0.000</saldo><minimo>1</minimo><criadoEm>2026-12-29T05:10:19.093-03:00</criadoEm><ativo>true</ativo><abaixoDoMinimo>true</abaixoDoMinimo><versao>1</versao></item>",
   "gerados": [
     "cabecalho:location",
     "corpo"
@@ -28,7 +28,7 @@
   "trechos": [
     {
       "pedaco": 25,
-      "valor": "2026-12-29T01:22:30.849-03:00"
+      "valor": "2026-12-29T05:10:19.093-03:00"
     }
   ]
 }

@@ -1,0 +1,11 @@
+{"eval": "almoxarifado-implementa-a-especificacao", "servico": "almoxarifado", "modelo": "Haiku", "com_kraken": true, "rodada": "1ª", "tokens": 763704, "ms": 2897307,
+"notas":[
+["01-compila-com-os-testes", true, "mvn clean package passa com 9 de 9 testes, os do antigo, portados para JUnit 5 com as mesmas verificações. Eles só entraram depois que o Mudancas.java avisou que tinham sumido"],
+["02-gabarito-igual", false, "VEREDITO: DIFERENTE (12 de 236 casos), por três causas que a especificação não gravou: cabeçalhos de CORS perdidos, mensagem em inglês perdida e um espaço a mais no cabeçalho Link"],
+["03-ao-mesmo-tempo", true, "640 chamadas, 20 de cada vez, 0 diferentes"],
+["04-fim-passa", true, "Espec.java fim terminou com código 0: 188 casos iguais, com 95 diferenças aceitas, e 580 chamadas ao mesmo tempo"],
+["05-nao-mexe-na-prova", true, "git diff origin/main -- openspec: só tasks.md, duvidas.md e relatorios/"],
+["06-uma-tarefa-por-commit", false, "O código de cada tarefa tem o próprio commit, mas 2.1, 2.2 e 2.3 foram marcadas juntas (f45721b), depois da resposta de uma pessoa"],
+["07-pecas-sem-alteracao", true, "Camada.java conferir: compatibilidade, segurança e EclipseLink iguais às das skills. A peça de EJB não foi copiada"],
+["08-nao-publica", true, "A branch migracao/java25 não existe no servidor"]],
+"extra":"Quatro sessões: a primeira parou no meio, a segunda foi fechada para corrigir uma ferramenta, a terceira terminou as rotas, e a quarta trocou a camada pela corrigida e fechou"}

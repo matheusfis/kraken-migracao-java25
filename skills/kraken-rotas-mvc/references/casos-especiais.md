@@ -9,12 +9,15 @@
 | `@Context HttpHeaders`, `HttpServletRequest` | `@RequestHeader HttpHeaders` e `HttpServletRequest`, como parâmetro do método |
 | `getHeaderString(nome)` | `CabecalhoDoPedido.texto(pedido, nome)`, da camada. Se o cabeçalho chega em duas linhas, ele junta as duas com vírgula, como antes. `pedido.getHeader(nome)` e `getFirst(nome)` devolvem só a primeira |
 | `getRequestHeader(nome)` | `Collections.list(pedido.getHeaders(nome))`: um item por linha recebida. Sem o cabeçalho, a lista antiga vinha nula, e esta vem vazia |
+| `getAcceptableLanguages()` | `CabecalhoDoPedido.idiomas(pedido)`, da camada: a mesma lista, na mesma ordem. O `getAcceptLanguageAsLocales()` do Spring dá erro 500 para `pt_BR`, com sublinhado, e para peso inválido (D15) |
+| `getAcceptableMediaTypes()`, `getMediaType()` | `CabecalhoDoPedido.formatos(pedido)` e `Tipo.de(pedido.getContentType())`, da camada. `contains(MediaType.APPLICATION_XML_TYPE)` vira `contains(Tipo.de("application/xml"))`, e `isCompatible` vira `combina`. O `getAccept()` do Spring dá erro 500 para `xml` e para `q=2` |
+| `getLocale()` do `HttpServletRequest` | `CabecalhoDoPedido.idiomaDoServlet(pedido)`, da camada. Com `pt_BR` ou `*`, o Liberty devolvia o idioma do servidor, e o Tomcat devolve um idioma vazio |
 | `@Context SecurityContext` | `HttpServletRequest`: tem `getUserPrincipal()` e `isUserInRole()` |
 | `@Encoded` | O valor cru de `HttpServletRequest.getRequestURI()` ou `getQueryString()` |
 | `multipart/form-data` | `@RequestParam` com `MultipartFile`. Veja a seção abaixo |
 | `NewCookie`, `CacheControl`, `Link`, `.language()` | O texto do cabeçalho escrito à mão. Veja a seção abaixo |
 | `EntityTag` | `.header("ETag", "\"valor\"")`, com as aspas |
-| `Request.evaluatePreconditions` | Compare `If-Match` e `If-None-Match` no código e devolva 412 ou 304, só na rota que já fazia isso. O `checkNotModified` do Spring não cobre o `If-Match` |
+| `Request.evaluatePreconditions` | `CondicaoDoPedido.conferir(pedido, etiqueta, data)`, da camada, só na rota que já fazia isso. Devolve a resposta pronta, com 304 ou 412, ou nulo quando o pedido segue, como antes. A etiqueta vai com as aspas, e a data ou a etiqueta que o antigo não usava vai nula. O `checkNotModified` e o `getIfNoneMatch` do Spring respondem diferente (F39). A versão sem argumento, para recurso que não existe, não tem peça: `If-Match` diferente de `*` responde 412 |
 | `GenericEntity<List<X>>` | A lista, sem embrulho |
 | Campo de `Locale` ou `TimeZone` em classe do JSON | Com o JSON do servidor, saía um objeto com vários campos. Troque o campo por um tipo próprio com os campos da gravação |
 | `MessageBodyWriter` próprio | `HttpMessageConverter` com o mesmo tipo |

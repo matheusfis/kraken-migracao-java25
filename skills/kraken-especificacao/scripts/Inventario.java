@@ -159,6 +159,7 @@ public class Inventario {
         D12|Formul\u00e1rio com outro tipo ou outra codifica\u00e7\u00e3o|muda|muda|D02|`@Formulario`, da camada|nada a fazer|PREENCHER: caso com formul\u00e1rio em ISO-8859-1, se algu\u00e9m manda
         D13|Cabe\u00e7alho que chega em duas linhas, lido no c\u00f3digo|muda|muda|D02|trocar `getHeaderString` por `CabecalhoDoPedido.texto`, da camada|nada a fazer|`*-v-repetido-*`
         D14|Formul\u00e1rio recebido como texto|muda|muda|D02|a camada entrega o texto como veio|PREENCHER: conferir com o caso, porque n\u00e3o foi medido neste caminho|PREENCHER: caso com `%20` e com campo repetido no corpo
+        D15|Idioma e formato pedidos, lidos no c\u00f3digo|muda|muda|D02|trocar por `CabecalhoDoPedido.idiomas`, `.formatos` ou `.idiomaDoServlet`, da camada|PREENCHER: conferir com o caso, porque n\u00e3o foi medido neste caminho|PREENCHER: caso com `Accept-Language: pt_BR` em um pedido que devolve mensagem
         E1|Barra no fim do endere\u00e7o|igual|muda|D02|a camada aceita a barra no fim|nada a fazer|`GERAL-v-barra-final`
         E2|Barra dupla|igual|muda|D02|a camada aceita a barra dupla|nada a fazer|`GERAL-v-barra-dupla`
         E3|`%2F` no caminho|muda|muda|D02|a camada configura o Tomcat|configura\u00e7\u00e3o do Tomcat da skill kraken-rotas-cxf|`*-v-barra-*`
@@ -220,6 +221,7 @@ public class Inventario {
         F36|Servidor que aparece no `Location`|muda|muda|D02|nada a fazer: o endere\u00e7o passa a trazer o nome que o consumidor chamou. Escrever em `duvidas.md` a pergunta: qual nome aparece no `Location` em produ\u00e7\u00e3o?|nada a fazer|casos `*-ok` das rotas com `Location` ou `Link`
         F37|Endere\u00e7o e cabe\u00e7alho montados pelas classes do JAX-RS|muda|muda|D02|`EnderecoDoPedido`, da camada, no lugar do `UriInfo`; nos outros cabe\u00e7alhos, o texto copiado da grava\u00e7\u00e3o|nada a fazer|casos `*-ok` das rotas com esses cabe\u00e7alhos
         F38|Cabe\u00e7alhos da resposta com mais de 8 KB|muda|muda|D02|`server.tomcat.max-http-response-header-size=64KB`, j\u00e1 na base|`server.tomcat.max-http-response-header-size=64KB`, j\u00e1 na base|n\u00e3o se prova na compara\u00e7\u00e3o, a n\u00e3o ser em rota que devolve a consulta no `Link`
+        F39|Condi\u00e7\u00e3o do pedido conferida pelo c\u00f3digo|muda|muda|D02|trocar por `CondicaoDoPedido.conferir`, da camada|PREENCHER: conferir com o caso, porque n\u00e3o foi medido neste caminho|PREENCHER: casos com `If-Match` e com `If-None-Match`, iguais e diferentes do valor de agora
         G1|Moeda em portugu\u00eas|muda|muda|D10|`FormatosComoAntes.moeda()`, da skill kraken-java25|`FormatosComoAntes.moeda()`, da skill kraken-java25|PREENCHER: caso com valor em reais na resposta
         G2|Datas em formato pronto ou com nome de m\u00eas|muda|muda|D10|`FormatosComoAntes`, da skill kraken-java25|`FormatosComoAntes`, da skill kraken-java25|PREENCHER: caso com essa data na resposta
         G3|Texto convertido sem dizer o charset|muda|muda|D10|charset escrito no c\u00f3digo, igual ao do Ambiente da grava\u00e7\u00e3o|charset escrito no c\u00f3digo, igual ao do Ambiente da grava\u00e7\u00e3o|PREENCHER: caso com acento
@@ -1593,6 +1595,11 @@ public class Inventario {
             }
         }
 
+        /** Se o argumento e deste tipo: um new, uma variavel ou o retorno de um metodo do projeto. */
+        boolean doTipo(ExpressionTree e, String tipo) {
+            return e instanceof NewClassTree n ? curto(n.getIdentifier().toString()).equals(tipo) : recebe(e, Pattern.compile(tipo));
+        }
+
         String cabecalho(ExpressionTree e) {
             String v = texto(e, classeAtual());
             if (v == null && e.toString().matches("(\\w+\\.)*HttpHeaders\\.[A-Z][A-Z_0-9]*")) {
@@ -1642,10 +1649,14 @@ public class Inventario {
             } else if (resposta && args >= 1 && nome.matches("status|setStatus|sendError|setStatusInfo")) {
                 status(a.get(0), m);
             }
-            if (nome.matches("getAcceptableLanguages|getLocales?") && args == 0 && recebe(m.getMethodSelect(), DO_PEDIDO)) {
-                conversa("le", "Accept-Language", onde(m));
-            } else if (nome.equals("evaluatePreconditions") && args > 0) {
-                conversa("le", "If-None-Match|If-Match|If-Modified-Since|If-Unmodified-Since", onde(m));
+            if (nome.matches("getAcceptable(Languages|MediaTypes)|getLocales?") && args == 0 && recebe(m.getMethodSelect(), DO_PEDIDO)) {
+                sinal("D15", onde(m));
+                conversa("le", nome.equals("getAcceptableMediaTypes") ? "Accept" : "Accept-Language", onde(m));
+            } else if (nome.equals("evaluatePreconditions")) {
+                boolean marca = a.stream().anyMatch(x -> doTipo(x, "EntityTag"));
+                boolean data = a.stream().anyMatch(x -> doTipo(x, "Date"));
+                Stream.of(marca || !data ? "If-Match,If-None-Match" : "", data || !marca && args > 0 ? "If-Modified-Since,If-Unmodified-Since" : "")
+                        .flatMap(x -> Stream.of(x.split(","))).filter(x -> !x.isEmpty()).forEach(x -> conversa("le", x, onde(m)));
             } else if (args == 1 && recebe(m.getMethodSelect(), DO_PEDIDO)) {
                 if (nome.matches("getHeaderString|getRequestHeader|get(Int|Date)?Headers?") || mapa && nome.matches("getFirst|get|containsKey")) {
                     conversa("le", cabecalho(a.get(0)), onde(m));
@@ -1757,7 +1768,9 @@ public class Inventario {
             } else if (s.matches("(.*\\.)?(ClientBuilder\\.new(Client|Builder)|HttpClient\\.newHttpClient|HttpClient\\.newBuilder|HttpClients\\.\\w+|HttpClientBuilder\\.create)") || nome.equals("openConnection")
                     || nome.equals("createProducer") || s.endsWith("Transport.send") || s.endsWith("JAXRSClientFactory.create")) {
                 saida(classeAtual(), m, s.contains("(") ? nome : s);
-            } else if (nome.equals("evaluatePreconditions") || args == 1 && nome.matches("tag|lastModified")) {
+            } else if (nome.equals("evaluatePreconditions")) {
+                sinal("F39", onde(m));
+            } else if (args == 1 && nome.matches("tag|lastModified")) {
                 sinal("F26", onde(m));
             } else if (nome.matches("(setP|p)ropertyNamingStrategy") && args == 1) {
                 REGRAS_DE_NOMES.put(m.getArguments().get(0).toString(), onde(m));

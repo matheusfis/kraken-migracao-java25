@@ -8,6 +8,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -441,6 +442,7 @@ public class TestesInventario {
         java(p, "Falha", "public enum Falha {\nSEM_LIMITE(422, \"Sem limite\"), FORA(javax.ws.rs.core.Response.Status.SERVICE_UNAVAILABLE, \"Fora\");\nfinal int statusHttp;\nFalha(Object s, String t) { statusHttp = 0; } }");
         java(p, "Tamanho", "public enum Tamanho {\nGRANDE(414), PEQUENO(416);\nfinal int largura;\nTamanho(int l) { largura = l; } }");
         java(p, "Erros", "import java.util.Locale;\npublic class Erros { @javax.ws.rs.core.Context javax.ws.rs.core.HttpHeaders h; Locale l() { return h.getAcceptableLanguages().get(0); } }");
+        java(p, "Marca", "import javax.ws.rs.core.*;\npublic class Marca {\nEntityTag marca;\nObject x(Request q) { return q.evaluatePreconditions(marca); } }");
         java(p, "ClienteCep", "import javax.ws.rs.client.*;\npublic class ClienteCep { Invocation.Builder b; java.net.HttpURLConnection c; java.util.Map<String, String> mapa;\n"
                 + "void x() throws Exception { b.header(\"X-Chave\", \"1\"); c.setRequestProperty(\"X-Outra\", \"1\"); c.getHeaderField(\"X-Volta\"); mapa.put(\"X-Mapa\", \"1\"); mapa.get(\"X-Pega\"); new IllegalStateException(\"418\"); int n = 425; } }");
         Path res = Files.createDirectories(p.resolve("src/main/resources"));
@@ -456,12 +458,29 @@ public class TestesInventario {
         Map<String, String> quer = new TreeMap<>();
         for (String s : ("status 422=Falha.java:3,status 503=Falha.java:3,le Origin=Cors.java:5,escreve Access-Control-Allow-Origin=Cors.java:6,escreve X-Total=Cors.java:7,escreve Content-Language=ItemResource.java:7,escreve Link=ItemResource.java:7,le X-Canal=ItemResource.java:8,"
                 + "le X-Loja=ItemResource.java:9,parametro filtro=ItemResource.java:10,parametro ordem=ItemResource.java:11,status 409=ItemResource.java:14,status 410=ItemResource.java:15,status 423=ItemResource.java:16,"
-                + "status 404=ItemResource.java:17,status 201=ItemResource.java:18,escreve Location=ItemResource.java:18,le Accept-Language=Erros.java:3,idioma en=mensagens_en.properties,idioma pt=mensagens_pt_BR.properties").split(",")) {
+                + "status 404=ItemResource.java:17,status 201=ItemResource.java:18,escreve Location=ItemResource.java:18,le Accept-Language=Erros.java:3,le If-Match=Marca.java:5,le If-None-Match=Marca.java:5,idioma en=mensagens_en.properties,idioma pt=mensagens_pt_BR.properties").split(",")) {
             quer.put(s.split("=")[0], s.split("=")[1]);
         }
         certo("conversa: tudo o que o codigo le e escreve, e nada da chamada a outro sistema", m.equals(quer), "saiu " + m + "\nquer " + quer);
         String t = Files.readString(p.resolve("openspec/changes/migrar-java25/inventario.md"));
         certo("conversa: a tabela no inventario.md", t.contains("| Escreve o cabeçalho | Access-Control-Allow-Origin | src/main/java/ex/Cors.java:6 |") && t.contains("| Responde o status | 409 |"), t);
+        for (String[] c : new String[][] {{"new java.util.Date()", "If-Modified-Since, If-Unmodified-Since"}, {"", "If-Match, If-None-Match"}, {"quando(), marca()", "If-Match, If-Modified-Since, If-None-Match, If-Unmodified-Since"},
+                {"deOutraClasse", "If-Match, If-Modified-Since, If-None-Match, If-Unmodified-Since"}}) {
+            p = projeto("conversa-condicao");
+            java(p, "Marca", "import javax.ws.rs.core.*;\npublic class Marca { java.util.Date quando() { return null; } EntityTag marca() { return null; }\nObject x(Request q) { return q.evaluatePreconditions(" + c[0] + "); } }");
+            TreeSet<String> le = new TreeSet<>();
+            x = Pattern.compile("\"tipo\": \"le\",\\s*\"nome\": \"([^\"]+)\"").matcher(sinais(p).get("json"));
+            while (x.find()) {
+                le.add(x.group(1));
+            }
+            certo("conversa: a condicao do pedido com (" + c[0] + ")", String.join(", ", le).equals(c[1]), le);
+        }
+        p = projeto("conversa-formato");
+        java(p, "Erros", "public class Erros { @javax.ws.rs.core.Context javax.ws.rs.core.HttpHeaders h; Object l() { return h.getAcceptableMediaTypes().get(0); } }");
+        liga(sinais(p), "D15", "Erros.java:2");
+        java(p, "Marca", "import javax.ws.rs.core.*;\npublic class Marca { Object x(Request q, EntityTag e) { return q.evaluatePreconditions(e); } }");
+        liga(sinais(p), "F39", "Marca.java:3");
+        naoLiga(sinais(p), "F26", "Marca");
         p = projeto("conversa-cors-do-servidor");
         servidorXml(p, "<cors domain=\"/app\" allowedOrigins=\"*\"/>");
         Files.writeString(Files.createDirectories(p.resolve("src/main/resources")).resolve("textos_en.properties"), "a=c\n");

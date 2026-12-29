@@ -2532,6 +2532,10 @@ public class Testes {
         escrever(p.resolve(MUDANCA + "/specs/comportamento-geral/spec.md"), "# Geral\n\n## ADDED Requirements\n\n### Requirement: GERAL-01\n\nDispensa: GERAL-v-status-409: so acontece com o banco travado, e o ambiente de teste nao trava\n");
         escrever(casos, caso.formatted("\"origin\": \"https://loja.exemplo\", \"Accept-Language\": \"en-US,pt;q=0.5\""));
         escrever(respostas.resolve("ROTA-001-ok.json"), "{\"status\": 200, \"cabecalhos\": {\"access-control-allow-origin\": [\"*\"]}, \"corpo\": []}");
+        s = rodar(p, "Contrato", "sugerir", "--faltam");
+        certo("conversa: quem le o idioma precisa de um caso com sublinhado", s.texto().contains("nenhum caso manda um idioma com sublinhado, como pt_BR, que o Liberty aceita e o Spring recusa (GERAL-v-le-accept-language)")
+                && !s.texto().contains("GERAL-v-idioma-en"), s.texto());
+        escrever(casos, caso.formatted("\"origin\": \"https://loja.exemplo\", \"Accept-Language\": \"en-US,pt_BR;q=0.5\""));
         String s2 = rodar(p, "Contrato", "sugerir", "--faltam").texto();
         certo("conversa: com o caso e a dispensa, nao cobra mais", Stream.of("le-origin", "le-accept", "escreve-access", "idioma-en", "status-409").noneMatch(i -> s2.contains("GERAL-v-" + i)), s2);
         Path inventario = p.resolve(MUDANCA + "/inventario.json");

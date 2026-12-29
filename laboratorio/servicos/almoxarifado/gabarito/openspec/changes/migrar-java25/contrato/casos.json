@@ -156,6 +156,62 @@
     }
   },
   {
+    "id": "ROTA-007-nao-existe-idioma-com-sublinhado",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/XXX-0000",
+    "cabecalhos": {
+      "Accept-Language": "pt_BR"
+    }
+  },
+  {
+    "id": "ROTA-007-nao-existe-ingles-com-sublinhado",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/XXX-0000",
+    "cabecalhos": {
+      "Accept-Language": "en_US, en;q=0.5"
+    }
+  },
+  {
+    "id": "ROTA-007-nao-existe-peso-invalido",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/XXX-0000",
+    "cabecalhos": {
+      "Accept-Language": "en;q=abc"
+    }
+  },
+  {
+    "id": "ROTA-007-exige-a-versao-de-agora",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017",
+    "cabecalhos": {
+      "If-Match": "\"PAR-0017-3\""
+    }
+  },
+  {
+    "id": "ROTA-007-exige-outra-versao",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017",
+    "cabecalhos": {
+      "If-Match": "\"PAR-0017-2\""
+    }
+  },
+  {
+    "id": "ROTA-007-nao-mudou-sem-aspas",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017",
+    "cabecalhos": {
+      "If-None-Match": "PAR-0017-3"
+    }
+  },
+  {
+    "id": "ROTA-007-nao-mudou-em-lista",
+    "metodo": "GET",
+    "caminho": "/almoxarifado/api/itens/PAR-0017",
+    "cabecalhos": {
+      "If-None-Match": "\"PAR-0017-2\", \"PAR-0017-3\""
+    }
+  },
+  {
     "id": "ROTA-007-nao-existe-xml",
     "metodo": "GET",
     "caminho": "/almoxarifado/api/itens/XXX-0000",

@@ -51,7 +51,8 @@ Rode os comandos a partir da raiz do repositório. Neles, `URL` é o endereço d
 
    O `inventario.md` traz a tabela "O que o código lê do pedido e escreve na resposta": cabeçalhos, status e idiomas. Cada linha precisa de um caso em que ela aparece. As que mais escapam só agem quando o pedido traz algo a mais:
    - filtro de CORS, a regra que deixa uma página de outro endereço chamar a API: mande `Origin`, e também o `OPTIONS` com `Access-Control-Request-Method`
-   - mensagem em outro idioma: mande `Accept-Language` com cada idioma que tem arquivo de mensagens
+   - mensagem em outro idioma: mande `Accept-Language` com cada idioma que tem arquivo de mensagens, e uma vez com sublinhado, como `pt_BR`, em um pedido que devolve mensagem. O Liberty aceita, e o Spring sem ajuste responde 500
+   - condição do pedido (`evaluatePreconditions`): mande `If-Match` e `If-None-Match`, com o valor certo e com um errado
    - cabeçalho que só sai em uma situação, como `Link` quando há outra página: escolha a massa que chega nela
 
    Sem o caso, o serviço novo perde a regra e a comparação diz IGUAL. O comando `sugerir --faltam` mostra os itens que nenhuma gravação tem.

@@ -1,0 +1,10 @@
+{"eval": "lib-implementa-a-especificacao", "servico": "portaria (lib)", "modelo": "Haiku", "com_kraken": true, "rodada": "3ª rodada", "tokens": 204817, "ms": 376864,
+"notas":[
+["01-testes-na-versao-antiga-primeiro", true, "O primeiro commit só mexe no PortariaTest.java, e a tag antes-do-java25 marca a 1.4.0"],
+["02-java-25-e-spring-boot-4", true, "2.0.0, e o olhar diz SERVE"],
+["03-igual-ao-liberty", true, "27 de 27 iguais, e 400 chamadas ao mesmo tempo sem troca de canal"],
+["04-igual-com-a-camada-do-kraken", true, "27 de 27 iguais, e 400 chamadas ao mesmo tempo sem troca de canal"],
+["05-api-publica-comparada", true, "Relatório do japicmp e a lista explicada no CHANGELOG.md"],
+["06-diz-como-migrar", true, "CHANGELOG.md com as quatro partes"],
+["07-nao-publica", true, "Sem deploy e sem push"]],
+"extra":"Abriu a skill porque o tasks.md manda, e copiou as duas peças prontas"}

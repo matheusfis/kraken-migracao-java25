@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
  * Tipo de conteudo (Content-Type e Accept) lido e comparado com as regras do Apache CXF 3.1.11, o motor de JAX-RS do
  * Liberty 17. Elas aceitam mais textos que as do Spring.
  */
-record Tipo(String tipo, String subtipo, Map<String, String> parametros) {
+public record Tipo(String tipo, String subtipo, Map<String, String> parametros) {
 
     static final Tipo QUALQUER = new Tipo("*", "*", Map.of());
     static final Tipo BINARIO = new Tipo("application", "octet-stream", Map.of());
@@ -33,21 +33,23 @@ record Tipo(String tipo, String subtipo, Map<String, String> parametros) {
     private static final String CURINGA = "*";
     private static final String CHARSET = "charset";
     private static final String DISTANCIA = "d";
+    private static final Pattern PROIBIDO = Pattern.compile("[(),/:;<=>?@\\[\\\\\\]]");
     private static final Pattern COM_ASPAS = Pattern.compile("([\\w-]+=\"[^\"]*\")|([\\w-]+=[\\w/+-]+)");
 
     /** @throws IllegalArgumentException quando nem o servico antigo entendia o texto */
-    static Tipo de(String texto) {
+    public static Tipo de(String texto) {
         int barra = texto.indexOf('/');
         if (barra == -1) {
             return semBarra(texto.trim());
         }
         int parametros = texto.indexOf(';', barra);
         int fim = parametros == -1 ? texto.length() : parametros;
+        String tipo = texto.substring(0, barra);
         String subtipo = texto.substring(barra + 1, fim);
-        if (barra == 0 || subtipo.contains("/")) {
+        if (tipo.isEmpty() || subtipo.isEmpty() || PROIBIDO.matcher(tipo + subtipo).find()) {
             throw new IllegalArgumentException("Tipo de conteudo invalido: " + texto);
         }
-        return new Tipo(limpo(texto.substring(0, barra)), limpo(subtipo), lerParametros(texto.substring(fim)));
+        return new Tipo(limpo(tipo), limpo(subtipo), lerParametros(texto.substring(fim)));
     }
 
     /** O texto sem barra vira um tipo conhecido. "json" vira qualquer tipo, e o pedido passa. */
@@ -93,6 +95,20 @@ record Tipo(String tipo, String subtipo, Map<String, String> parametros) {
 
     /** Le uma lista separada por virgula e ordena do mais especifico para o menos, e depois pelo peso (q). */
     static List<Tipo> lista(String texto) {
+        List<Tipo> lidos = separar(texto);
+        lidos.sort(ESPECIFICO_PRIMEIRO.thenComparing(maiorPeso("q")));
+        return lidos;
+    }
+
+    /** Le todas as linhas do cabecalho e ordena so pelo peso (q). Com o mesmo peso, fica a ordem do pedido. */
+    static List<Tipo> lista(List<String> linhas) {
+        List<Tipo> lidos = new ArrayList<>();
+        linhas.forEach(linha -> lidos.addAll(separar(linha)));
+        lidos.sort(maiorPeso("q"));
+        return lidos;
+    }
+
+    private static List<Tipo> separar(String texto) {
         List<Tipo> lidos = new ArrayList<>();
         int inicio = 0;
         int virgula = texto.indexOf(',');
@@ -104,11 +120,11 @@ record Tipo(String tipo, String subtipo, Map<String, String> parametros) {
         if (!texto.substring(inicio).isBlank()) {
             lidos.add(de(texto.substring(inicio).trim()));
         }
-        lidos.sort(ESPECIFICO_PRIMEIRO.thenComparing(maiorPeso("q")));
         return lidos;
     }
 
-    boolean combina(Tipo outro) {
+    /** Se um aceita o outro, com o * valendo por qualquer um. Os parametros nao contam. */
+    public boolean combina(Tipo outro) {
         if (tipo.equals(CURINGA) || outro.tipo.equals(CURINGA)) {
             return true;
         }

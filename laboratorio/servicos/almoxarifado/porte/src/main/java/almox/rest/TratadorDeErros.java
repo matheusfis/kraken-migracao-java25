@@ -1,5 +1,6 @@
 package almox.rest;
 
+import almox.compatibilidade.CabecalhoDoPedido;
 import almox.compatibilidade.ContratoLegado;
 import almox.compatibilidade.ErrosComoAntes;
 import almox.ejb.EjbException;
@@ -9,7 +10,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import java.text.MessageFormat;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
@@ -18,7 +18,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.server.ServletServerHttpRequest;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -54,8 +53,8 @@ class TratadorDeErros {
     }
 
     private static ResponseEntity<Erro> responder(int status, HttpServletRequest pedido, String chave, Object... valores) {
-        List<Locale> idiomas = new ServletServerHttpRequest(pedido).getHeaders().getAcceptLanguageAsLocales();
-        Locale idioma = idiomas.isEmpty() || "*".equals(idiomas.getFirst().getLanguage()) ? Locale.of("pt", "BR") : idiomas.getFirst();
+        Locale primeiro = CabecalhoDoPedido.idiomas(pedido).getFirst();
+        Locale idioma = "*".equals(primeiro.getLanguage()) ? Locale.of("pt", "BR") : primeiro;
         String mensagem = MessageFormat.format(ResourceBundle.getBundle("mensagens", idioma).getString(chave), valores);
         return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON).body(new Erro(chave, mensagem));
     }

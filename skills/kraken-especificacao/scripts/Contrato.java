@@ -444,14 +444,16 @@ public class Contrato {
         }
         Set<String> enviados = new HashSet<>();
         Set<String> idiomas = new HashSet<>();
+        boolean sublinhado = false;
         StringBuilder pedidos = new StringBuilder();
         for (Caso c : lerCasos(op)) {
-            c.cabecalhos.forEach((nome, valor) -> {
-                enviados.add(nome.toLowerCase(Locale.ROOT));
-                if (nome.equalsIgnoreCase("Accept-Language")) {
-                    Stream.of(String.valueOf(valor).toLowerCase(Locale.ROOT).split("[^a-z]+")).forEach(idiomas::add);
+            for (Map.Entry<String, ?> x : c.cabecalhos.entrySet()) {
+                enviados.add(x.getKey().toLowerCase(Locale.ROOT));
+                if (x.getKey().equalsIgnoreCase("Accept-Language")) {
+                    Stream.of(String.valueOf(x.getValue()).toLowerCase(Locale.ROOT).split("[^a-z]+")).forEach(idiomas::add);
+                    sublinhado |= String.valueOf(x.getValue()).contains("_");
                 }
-            });
+            }
             pedidos.append(c.caminho).append(" ").append(c.corpo).append('\n');
         }
         Set<String> devolvidos = new HashSet<>();
@@ -473,7 +475,8 @@ public class Contrato {
             List<Object> lugares = lista(m.get("onde"));
             String onde = lugares.get(0) + (lugares.size() > 1 ? " e mais " + (lugares.size() - 1) : "");
             String id = "GERAL-v-" + texto(m, "tipo") + "-" + minusculo.replaceAll("[^a-z0-9]+", "-");
-            boolean falta = switch (texto(m, "tipo")) {
+            boolean lingua = texto(m, "tipo").equals("le") && minusculo.equals("accept-language");
+            boolean falta = lingua ? !sublinhado : switch (texto(m, "tipo")) {
                 case "le" -> Stream.of(minusculo.split("\\|")).noneMatch(enviados::contains);
                 case "escreve" -> !devolvidos.contains(minusculo);
                 case "status" -> !status.contains(nome);
@@ -483,7 +486,8 @@ public class Contrato {
             };
             if (falta) {
                 faltam.put(id, switch (texto(m, "tipo")) {
-                    case "le" -> "O c\u00f3digo l\u00ea o cabe\u00e7alho " + nome.replace("|", " ou ") + " em " + onde + ", e nenhum caso manda esse cabe\u00e7alho";
+                    case "le" -> "O c\u00f3digo l\u00ea o cabe\u00e7alho " + nome.replace("|", " ou ") + " em " + onde + (lingua
+                            ? ", e nenhum caso manda um idioma com sublinhado, como pt_BR, que o Liberty aceita e o Spring recusa" : ", e nenhum caso manda esse cabe\u00e7alho");
                     case "escreve" -> "O c\u00f3digo escreve o cabe\u00e7alho " + nome + " em " + onde + ", e nenhuma resposta gravada tem esse cabe\u00e7alho";
                     case "status" -> "O c\u00f3digo responde " + nome + " em " + onde + ", e nenhuma resposta gravada tem esse status";
                     case "idioma" -> "H\u00e1 mensagens em outro idioma em " + onde + ", e nenhum caso manda Accept-Language: " + nome;

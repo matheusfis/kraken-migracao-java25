@@ -64,6 +64,7 @@ Uma linha para cada código de `diferencas.md`. O `fontes/Tabela.java` junta as 
 | D12 | D02 | `@Formulario`, da camada | nada a fazer | PREENCHER: caso com formulário em ISO-8859-1, se alguém manda |
 | D13 | D02 | trocar `getHeaderString` por `CabecalhoDoPedido.texto`, da camada | nada a fazer | `*-v-repetido-*` |
 | D14 | D02 | a camada entrega o texto como veio | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: caso com `%20` e com campo repetido no corpo |
+| D15 | D02 | trocar por `CabecalhoDoPedido.idiomas`, `.formatos` ou `.idiomaDoServlet`, da camada | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: caso com `Accept-Language: pt_BR` em um pedido que devolve mensagem |
 | E1 | D02 | a camada aceita a barra no fim | nada a fazer | `GERAL-v-barra-final` |
 | E2 | D02 | a camada aceita a barra dupla | nada a fazer | `GERAL-v-barra-dupla` |
 | E3 | D02 | a camada configura o Tomcat | configuração do Tomcat da skill kraken-rotas-cxf | `*-v-barra-*` |
@@ -125,6 +126,7 @@ Uma linha para cada código de `diferencas.md`. O `fontes/Tabela.java` junta as 
 | F36 | D02 | nada a fazer: o endereço passa a trazer o nome que o consumidor chamou. Escrever em `duvidas.md` a pergunta: qual nome aparece no `Location` em produção? | nada a fazer | casos `*-ok` das rotas com `Location` ou `Link` |
 | F37 | D02 | `EnderecoDoPedido`, da camada, no lugar do `UriInfo`; nos outros cabeçalhos, o texto copiado da gravação | nada a fazer | casos `*-ok` das rotas com esses cabeçalhos |
 | F38 | D02 | `server.tomcat.max-http-response-header-size=64KB`, já na base | o mesmo | não se prova na comparação, a não ser em rota que devolve a consulta no `Link` |
+| F39 | D02 | trocar por `CondicaoDoPedido.conferir`, da camada | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: casos com `If-Match` e com `If-None-Match`, iguais e diferentes do valor de agora |
 | G1 | D10 | `FormatosComoAntes.moeda()`, da skill kraken-java25 | o mesmo | PREENCHER: caso com valor em reais na resposta |
 | G2 | D10 | `FormatosComoAntes`, da skill kraken-java25 | o mesmo | PREENCHER: caso com essa data na resposta |
 | G3 | D10 | charset escrito no código, igual ao do Ambiente da gravação | o mesmo | PREENCHER: caso com acento |

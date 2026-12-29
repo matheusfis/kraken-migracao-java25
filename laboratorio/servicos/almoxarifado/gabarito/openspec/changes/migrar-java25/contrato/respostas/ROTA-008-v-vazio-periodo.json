@@ -17,7 +17,7 @@
       "text/plain"
     ],
     "date": [
-      "Tue, 29 Dec 2026 04:22:31 GMT"
+      "Tue, 29 Dec 2026 08:10:21 GMT"
     ]
   },
   "corpo": "Parameter Class almox.modelo.Periodo has no constructor with single String parameter, static valueOf(String) or fromString(String) methods",
