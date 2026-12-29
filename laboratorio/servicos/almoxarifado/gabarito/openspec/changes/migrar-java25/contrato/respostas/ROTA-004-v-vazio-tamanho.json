@@ -11,7 +11,7 @@
       "application/json"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:44:49 GMT"
+      "Tue, 29 Dec 2026 03:21:09 GMT"
     ],
     "link": [
       "<{base}/almoxarifado/api/itens?texto=a&unidade=UN&ativos=true&abaixo_do_minimo=true&ordem=codigo&pagina=2&tamanho>;rel=\"next\""
@@ -23,9 +23,10 @@
       "2"
     ]
   },
-  "corpo": "{\"total\":2,\"itens\":[{\"codigo\":\"BRO-0062\",\"descricao\":\"Broca de vídea 10 mm\",\"unidade\":\"UN\",\"saldo\":0.000,\"minimo\":2.5,\"validade\":\"2026-12-31T00:00:00-0300\",\"criado_em\":\"2026-12-25T17:44:47-0300\",\"ativo\":true,\"abaixo_do_minimo\":true,\"versao\":1,\"preco_medio\":12.75}]}",
+  "corpo": "{\"total\":2,\"itens\":[{\"codigo\":\"BRO-0062\",\"descricao\":\"Broca de vídea 10 mm\",\"unidade\":\"UN\",\"saldo\":0.000,\"minimo\":2.5,\"validade\":\"2026-12-31T00:00:00-0300\",\"criado_em\":\"2026-12-29T00:21:08-0300\",\"ativo\":true,\"abaixo_do_minimo\":true,\"versao\":1,\"preco_medio\":12.75}]}",
   "gerados": [
     "$.itens[*].criado_em"
   ],
+  "mudaAntes": true,
   "mudaDepois": false
 }

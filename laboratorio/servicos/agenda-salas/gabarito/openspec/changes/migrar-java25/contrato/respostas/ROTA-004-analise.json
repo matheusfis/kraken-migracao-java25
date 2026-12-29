@@ -17,15 +17,19 @@
       "text/plain"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:43:31 GMT"
+      "Tue, 29 Dec 2026 03:22:10 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "66390201-9162-4e8f-903c-7146c7befa47"
+      "a1d2a1d3-c17a-44af-8b5c-c3a75985b917"
     ]
   },
   "corpo": "Comprovante da reserva RSV-2\nSala: Jacarandá\nData: 22/11/2030\nResponsável: Paulo Conceição\nSituação: Em análise\nValor: R$ 3.421,80\nDesconto: 10.0%\n",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
+  "mudaAntes": false,
   "mudaDepois": false
 }

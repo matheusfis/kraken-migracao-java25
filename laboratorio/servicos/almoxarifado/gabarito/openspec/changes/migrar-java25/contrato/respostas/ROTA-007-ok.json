@@ -14,7 +14,7 @@
       "application/json"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:44:46 GMT"
+      "Tue, 29 Dec 2026 03:21:07 GMT"
     ],
     "etag": [
       "\"PAR-0017-3\""
@@ -27,5 +27,6 @@
     ]
   },
   "corpo": "{\"codigo\":\"PAR-0017\",\"descricao\":\"Parafuso sextavado 8 mm\",\"unidade\":\"CX\",\"saldo\":120.000,\"minimo\":20.000,\"criado_em\":\"2025-03-10T08:30:00-0300\",\"ativo\":true,\"abaixo_do_minimo\":false,\"versao\":3,\"preco_medio\":18.9000}",
+  "mudaAntes": false,
   "mudaDepois": true
 }

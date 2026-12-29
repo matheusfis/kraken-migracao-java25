@@ -20,16 +20,19 @@
       "application/json"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:43:31 GMT"
+      "Tue, 29 Dec 2026 03:22:11 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "98e95a9e-5fab-4395-babf-3b707c2c50ad"
+      "8de62acb-bc19-412e-9ac6-66b310c3553b"
     ]
   },
   "corpo": "{\"mensagem\":\"Tente de novo mais tarde\",\"codigo\":\"ERRO_INTERNO\"}",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
   "gerados": [
     "cabecalho:x-rastreio"
   ]

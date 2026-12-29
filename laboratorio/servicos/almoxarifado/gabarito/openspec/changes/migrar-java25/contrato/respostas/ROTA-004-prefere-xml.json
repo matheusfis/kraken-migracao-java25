@@ -14,7 +14,7 @@
       "application/xml"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:44:46 GMT"
+      "Tue, 29 Dec 2026 03:21:07 GMT"
     ],
     "link": [
       "<{base}/almoxarifado/api/itens?tamanho=1&pagina=2>;rel=\"next\""
@@ -24,5 +24,6 @@
     ]
   },
   "corpo": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><itens total=\"5\"><item codigo=\"CAB-0031\"><descricao>Cabo de aço 6 mm</descricao><unidade>KG</unidade><saldo>37.250</saldo><minimo>15.000</minimo><preco-medio>42.3750</preco-medio><criadoEm>2025-06-18T09:00:00-03:00</criadoEm><ativo>true</ativo><abaixoDoMinimo>false</abaixoDoMinimo><versao>7</versao></item></itens>",
+  "mudaAntes": false,
   "mudaDepois": true
 }

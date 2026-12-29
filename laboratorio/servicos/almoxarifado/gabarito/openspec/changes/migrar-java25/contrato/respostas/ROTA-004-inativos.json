@@ -11,7 +11,7 @@
       "application/json"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:44:46 GMT"
+      "Tue, 29 Dec 2026 03:21:07 GMT"
     ],
     "transfer-encoding": [
       "chunked"
@@ -21,5 +21,6 @@
     ]
   },
   "corpo": "{\"total\":1,\"itens\":[{\"codigo\":\"OLE-0055\",\"descricao\":\"Óleo de corte\",\"unidade\":\"UN\",\"saldo\":9.000,\"criado_em\":\"2024-11-20T16:45:30-0300\",\"ativo\":false,\"abaixo_do_minimo\":false,\"versao\":2,\"preco_medio\":61.0000}]}",
+  "mudaAntes": false,
   "mudaDepois": false
 }

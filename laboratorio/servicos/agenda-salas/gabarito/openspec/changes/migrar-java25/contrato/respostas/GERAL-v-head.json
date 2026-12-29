@@ -14,15 +14,19 @@
       "application/json"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:43:33 GMT"
+      "Tue, 29 Dec 2026 03:22:12 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "b2b75e13-b1f6-49af-b434-9888fd4ac73d"
+      "cc145c6b-232e-4b52-971a-47683cad2b11"
     ]
   },
   "corpo": "",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
+  "mudaAntes": false,
   "mudaDepois": false
 }

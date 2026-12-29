@@ -14,16 +14,19 @@
       "0"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:43:33 GMT"
+      "Tue, 29 Dec 2026 03:22:12 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "4ceb20e3-87b2-45cc-9368-42f44cbfd1e3"
+      "487a92c5-4af7-4dbe-af49-bd1e27870d2d"
     ]
   },
   "corpo": "",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
   "gerados": [
     "cabecalho:x-rastreio"
   ]

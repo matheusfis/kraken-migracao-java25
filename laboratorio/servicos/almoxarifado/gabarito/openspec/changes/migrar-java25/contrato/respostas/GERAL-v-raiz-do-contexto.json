@@ -20,7 +20,7 @@
       "text/html;charset=ISO-8859-1"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:44:49 GMT"
+      "Tue, 29 Dec 2026 03:21:11 GMT"
     ],
     "expires": [
       "Thu, 01 Dec 1994 16:00:00 GMT"
@@ -33,5 +33,6 @@
     ]
   },
   "corpoBase64": "RXJyb3IgNDA0OiBTUlZFMDE5MEU6IEFycXVpdm8gbuNvIGxvY2FsaXphZG86IC8K",
+  "mudaAntes": false,
   "mudaDepois": false
 }

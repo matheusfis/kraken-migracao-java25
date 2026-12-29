@@ -17,18 +17,22 @@
       "application/json"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:43:31 GMT"
+      "Tue, 29 Dec 2026 03:22:10 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "76d5998f-9fde-431e-8266-be37c5aa3299"
+      "141b038a-34dd-4f85-93b5-14c01b97e367"
     ],
     "x-total": [
       "5"
     ]
   },
-  "corpo": "[{\"valorHora\":120.00,\"tipo\":\"REUNIAO\",\"qlugares\":8,\"nome\":\"Ipê\",\"recursos\":[\"tv\",\"quadro\"],\"andar\":\"2º andar\",\"id\":1},{\"valorHora\":950.50,\"tipo\":\"AUDITORIO\",\"qlugares\":120,\"nome\":\"Jacarandá\",\"recursos\":[\"projetor\",\"som, palco\"],\"id\":2},{\"valorHora\":310.10,\"tipo\":\"TREINAMENTO\",\"qlugares\":30,\"nome\":\"Pau-brasil\",\"recursos\":[\"projetor\",\"quadro\"],\"andar\":\"1º andar\",\"id\":3}]",
+  "corpo": "[{\"tipo\":\"REUNIAO\",\"qlugares\":8,\"valorHora\":120.00,\"recursos\":[\"tv\",\"quadro\"],\"andar\":\"2º andar\",\"nome\":\"Ipê\",\"id\":1},{\"tipo\":\"AUDITORIO\",\"qlugares\":120,\"valorHora\":950.50,\"recursos\":[\"projetor\",\"som, palco\"],\"nome\":\"Jacarandá\",\"id\":2},{\"tipo\":\"TREINAMENTO\",\"qlugares\":30,\"valorHora\":310.10,\"recursos\":[\"projetor\",\"quadro\"],\"andar\":\"1º andar\",\"nome\":\"Pau-brasil\",\"id\":3}]",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
+  "mudaAntes": false,
   "mudaDepois": false
 }

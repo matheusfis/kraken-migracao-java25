@@ -17,15 +17,19 @@
       "application/json;charset=ISO-8859-1"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:43:33 GMT"
+      "Tue, 29 Dec 2026 03:22:12 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "74e01a47-1847-4491-94bb-e61502b80c0d"
+      "f1ce8458-e8ab-48f6-8301-a2885f6c6d7b"
     ]
   },
   "corpo": "{\"fim\":1930917600000,\"salaId\":1,\"inicio\":1930910400000,\"responsavel\":\"Marina Araújo\",\"observacao\":\"Café para 8 pessoas\",\"codigo\":\"RSV-1\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":240.00,\"percentualDesconto\":0.0}",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
+  "mudaAntes": false,
   "mudaDepois": false
 }

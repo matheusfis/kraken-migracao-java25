@@ -17,7 +17,7 @@
       "application/xml"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:44:50 GMT"
+      "Tue, 29 Dec 2026 03:21:11 GMT"
     ],
     "expires": [
       "Thu, 01 Dec 1994 16:00:00 GMT"
@@ -27,5 +27,6 @@
     ]
   },
   "corpo": "<application xmlns=\"http://wadl.dev.java.net/2009/02\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><grammars></grammars><resources base=\"{base}/almoxarifado/api/\"><resource path=\"/auditoria\"><method name=\"GET\"><request><param name=\"limite\" style=\"query\" default=\"10\" type=\"xs:int\"/></request><response><representation mediaType=\"application/json\"/></response></method></resource></resources></application>",
+  "mudaAntes": false,
   "mudaDepois": false
 }

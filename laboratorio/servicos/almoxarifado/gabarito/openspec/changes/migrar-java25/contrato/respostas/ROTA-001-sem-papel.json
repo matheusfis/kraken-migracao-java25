@@ -20,7 +20,7 @@
       "text/html;charset=ISO-8859-1"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:44:47 GMT"
+      "Tue, 29 Dec 2026 03:21:07 GMT"
     ],
     "expires": [
       "Thu, 01 Dec 1994 16:00:00 GMT"
@@ -33,5 +33,6 @@
     ]
   },
   "corpo": "Error 403: AuthorizationFailed\n",
+  "mudaAntes": false,
   "mudaDepois": false
 }

@@ -20,15 +20,19 @@
       "application/json"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:43:32 GMT"
+      "Tue, 29 Dec 2026 03:22:11 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "29652869-9b4d-47bb-89b0-302f7e01d8db"
+      "d19ac08e-1e59-409e-8a8c-28cab076acc4"
     ]
   },
   "corpo": "{\"mensagem\":\"HTTP 404 Not Found\",\"codigo\":\"HTTP_404\"}",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
+  "mudaAntes": false,
   "mudaDepois": false
 }

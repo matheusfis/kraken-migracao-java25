@@ -17,15 +17,19 @@
       "text/plain"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:43:30 GMT"
+      "Tue, 29 Dec 2026 03:22:10 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "e9e9de1b-f47a-413c-b533-cfe0a72a3544"
+      "7e335e25-6fc0-4bd0-ac11-93adfd91ac5b"
     ]
   },
   "corpo": "Comprovante da reserva RSV-1\nSala: Ipê\nData: 10/03/2031\nResponsável: Marina Araújo\nSituação: Confirmada\nValor: R$ 240,00\nDesconto: 0.0%\n",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
+  "mudaAntes": false,
   "mudaDepois": false
 }

@@ -11,7 +11,7 @@
       "application/json"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:44:47 GMT"
+      "Tue, 29 Dec 2026 03:21:08 GMT"
     ],
     "location": [
       "{base}/almoxarifado/api/itens/BRO-0079"
@@ -20,7 +20,7 @@
       "chunked"
     ]
   },
-  "corpo": "{\"codigo\":\"BRO-0079\",\"descricao\":\"Broca\",\"unidade\":\"CX\",\"saldo\":0.000,\"criado_em\":\"2026-12-25T17:44:47-0300\",\"ativo\":true,\"abaixo_do_minimo\":false,\"versao\":1}",
+  "corpo": "{\"codigo\":\"BRO-0079\",\"descricao\":\"Broca\",\"unidade\":\"CX\",\"saldo\":0.000,\"criado_em\":\"2026-12-29T00:21:08-0300\",\"ativo\":true,\"abaixo_do_minimo\":false,\"versao\":1}",
   "gerados": [
     "cabecalho:location",
     "$.criado_em"

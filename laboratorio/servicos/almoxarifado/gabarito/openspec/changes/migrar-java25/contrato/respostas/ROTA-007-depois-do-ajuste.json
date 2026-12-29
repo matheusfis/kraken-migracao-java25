@@ -14,7 +14,7 @@
       "application/json"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:44:47 GMT"
+      "Tue, 29 Dec 2026 03:21:08 GMT"
     ],
     "etag": [
       "\"LUV-0048-1\""
@@ -27,5 +27,6 @@
     ]
   },
   "corpo": "{\"codigo\":\"LUV-0048\",\"descricao\":\"Luva de proteção\",\"unidade\":\"CX\",\"saldo\":1250.5,\"minimo\":5.000,\"validade\":\"2026-06-30T00:00:00-0300\",\"criado_em\":\"2025-07-01T00:00:00-0300\",\"ativo\":true,\"abaixo_do_minimo\":false,\"versao\":1}",
+  "mudaAntes": true,
   "mudaDepois": true
 }

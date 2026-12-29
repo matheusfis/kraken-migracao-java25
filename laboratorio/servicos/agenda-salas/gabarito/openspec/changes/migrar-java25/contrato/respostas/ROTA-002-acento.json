@@ -20,15 +20,19 @@
       "application/json"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:43:30 GMT"
+      "Tue, 29 Dec 2026 03:22:10 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "e7444da6-71e0-4ead-a724-d56df22af7c2"
+      "3aeb9299-3ea4-4185-a4d7-80f2132e7188"
     ]
   },
   "corpo": "{\"mensagem\":\"Reserva café não encontrada\",\"codigo\":\"RESERVA_NAO_ENCONTRADA\"}",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
+  "mudaAntes": false,
   "mudaDepois": false
 }

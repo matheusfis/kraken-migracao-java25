@@ -17,18 +17,22 @@
       "application/json"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:43:32 GMT"
+      "Tue, 29 Dec 2026 03:22:11 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "1398ed0c-6ef4-471a-939d-5251e314095a"
+      "fb1be897-dfeb-4323-a4ee-2af2b08ae0f4"
     ],
     "x-total": [
       "3"
     ]
   },
-  "corpo": "[{\"valorHora\":120.00,\"tipo\":\"REUNIAO\",\"qlugares\":8,\"nome\":\"Ipê\",\"recursos\":[\"tv\",\"quadro\"],\"andar\":\"2º andar\",\"id\":1},{\"valorHora\":80.00,\"tipo\":\"REUNIAO\",\"qlugares\":4,\"nome\":\"Aroeira\",\"recursos\":[],\"andar\":\"2º andar\",\"id\":4}]",
+  "corpo": "[{\"tipo\":\"REUNIAO\",\"qlugares\":8,\"valorHora\":120.00,\"recursos\":[\"tv\",\"quadro\"],\"andar\":\"2º andar\",\"nome\":\"Ipê\",\"id\":1},{\"tipo\":\"REUNIAO\",\"qlugares\":4,\"valorHora\":80.00,\"recursos\":[],\"andar\":\"2º andar\",\"nome\":\"Aroeira\",\"id\":4}]",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
+  "mudaAntes": false,
   "mudaDepois": false
 }

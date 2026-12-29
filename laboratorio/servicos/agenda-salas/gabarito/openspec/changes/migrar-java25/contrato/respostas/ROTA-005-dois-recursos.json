@@ -17,18 +17,22 @@
       "application/json"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:43:31 GMT"
+      "Tue, 29 Dec 2026 03:22:10 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "bd25d8fa-0f02-4893-8e5e-9f465180e42d"
+      "6ff74d46-853a-43c2-8cbb-f0bfa2b74294"
     ],
     "x-total": [
       "1"
     ]
   },
-  "corpo": "[{\"valorHora\":310.10,\"tipo\":\"TREINAMENTO\",\"qlugares\":30,\"nome\":\"Pau-brasil\",\"recursos\":[\"projetor\",\"quadro\"],\"andar\":\"1º andar\",\"id\":3}]",
+  "corpo": "[{\"tipo\":\"TREINAMENTO\",\"qlugares\":30,\"valorHora\":310.10,\"recursos\":[\"projetor\",\"quadro\"],\"andar\":\"1º andar\",\"nome\":\"Pau-brasil\",\"id\":3}]",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
+  "mudaAntes": false,
   "mudaDepois": false
 }

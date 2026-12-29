@@ -17,7 +17,7 @@
       "application/json"
     ],
     "date": [
-      "Fri, 25 Dec 2026 20:43:30 GMT"
+      "Tue, 29 Dec 2026 03:22:10 GMT"
     ],
     "location": [
       "{base}/agenda/v1/reservas/RSV-1002"
@@ -26,10 +26,13 @@
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "239671e9-a89e-4c87-9f9f-b793c413acf7"
+      "0a91e90e-5441-44eb-a3a2-c09d8030b21e"
     ]
   },
   "corpo": "{\"fim\":1934553600000,\"avisos\":[\"Feriado: Tiradentes\"],\"salaId\":1,\"inicio\":1934550000000,\"responsavel\":\"Ana Conceição\",\"codigo\":\"RSV-1002\",\"situacao\":\"EM_ANALISE\",\"valorTotal\":180.00,\"percentualDesconto\":0.0}",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
   "gerados": [
     "cabecalho:location",
     "cabecalho:x-rastreio",
