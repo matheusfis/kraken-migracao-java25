@@ -1,6 +1,6 @@
 ---
 name: kraken-especificacao
-description: Monta, confere e leva para aprovação a especificação de uma migração de Java 8 com JAX-RS no WebSphere Liberty para Java 25 com Spring Boot 4, na pasta openspec/changes/migrar-java25. Traz as ferramentas Inventario.java, Contrato.java, Espec.java e Guarda.java e os modelos de proposal, design, tasks e desvios. Usa as pastas e o formato do OpenSpec sem precisar do programa dele. Use ao começar uma migração desse tipo, ao preencher design.md, specs ou tasks.md, ou para saber o que falta para aprovar.
+description: Monta, confere e leva para aprovação a especificação de uma migração de Java 8 com JAX-RS no WebSphere Liberty para Java 25 com Spring Boot 4, na pasta openspec/changes/migrar-java25. Traz as ferramentas Inventario.java, Contrato.java, Espec.java e Guarda.java e os modelos de proposal, design, tasks e desvios. Usa as pastas e o formato do OpenSpec sem precisar do programa dele. Use ao começar uma migração desse tipo, ao preencher design.md, specs ou tasks.md, ou para saber o que falta para aprovar. Não use no repositório de uma lib: para ela existe a kraken-atualizar-lib.
 ---
 
 # Especificação da migração

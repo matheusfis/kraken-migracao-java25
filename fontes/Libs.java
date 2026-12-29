@@ -56,7 +56,7 @@ public class Libs {
           pronta --empresa G         o mesmo, e mais: na especificação de uma lib, nada por preencher nem dúvida em aberto
         Opções de todos:
           --projeto DIR   o projeto (padrão: a pasta atual)
-          --pasta DIR     pasta da mudança (padrão: openspec/changes/migrar-java25)
+          --pasta DIR     pasta da mudança (padrão: openspec/changes/migrar-java25, ou a única que existe em openspec/changes)
           --boot VERSAO   Spring Boot do projeto novo (padrão: 4.2.1)
           --versoes N     quantas versões olhar, da mais nova para a mais antiga (padrão: 6)
           --settings ARQ  outro settings.xml para o Maven
@@ -90,7 +90,7 @@ public class Libs {
             }
         }
         projeto = Path.of(OP.getOrDefault("projeto", "")).toAbsolutePath().normalize();
-        pasta = projeto.resolve(OP.getOrDefault("pasta", "openspec/changes/migrar-java25"));
+        pasta = projeto.resolve(OP.getOrDefault("pasta", pastaPadrao()));
         boot = OP.getOrDefault("boot", "4.2.1");
         String comando = soltos.isEmpty() ? "" : soltos.get(0);
         if (!OP.getOrDefault("versoes", "6").matches("[1-9]\\d?") || !boot.matches("[\\w.-]+") || !OP.getOrDefault("artefato", "a:a").matches(COORDENADA)) {
@@ -842,6 +842,19 @@ public class Libs {
     }
 
     // ---------------------------------------------------------------- conferir
+
+    /** No repositório de uma lib, a mudança tem outro nome. Se só existe uma, é dela que se fala. */
+    static String pastaPadrao() throws IOException {
+        String padrao = "openspec/changes/migrar-java25";
+        Path mudancas = projeto.resolve("openspec/changes");
+        if (Files.exists(projeto.resolve(padrao)) || !Files.isDirectory(mudancas)) {
+            return padrao;
+        }
+        try (Stream<Path> s = Files.list(mudancas)) {
+            List<Path> l = s.filter(Files::isDirectory).filter(p -> !p.endsWith("archive")).toList();
+            return l.size() == 1 ? projeto.relativize(l.get(0)).toString() : padrao;
+        }
+    }
 
     static int conferir(boolean tudo) throws Exception {
         if (!OP.containsKey("empresa")) {

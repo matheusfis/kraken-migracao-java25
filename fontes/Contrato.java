@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
 import java.math.BigDecimal;
+import java.net.ConnectException;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.URI;
@@ -1403,7 +1404,7 @@ public class Contrato {
                     try {
                         ex.executar(c, "busca");
                     } catch (SemValor | IOException e) {
-                        System.out.println("FALHOU  " + c.id + " ao buscar o valor que outro caso usa: " + e.getMessage());
+                        System.out.println("FALHOU  " + c.id + " ao buscar o valor que outro caso usa: " + causa(e));
                         problemas++;
                     }
                 }
@@ -1458,7 +1459,10 @@ public class Contrato {
                 }
                 identidade(servidor, r1);
             } catch (SemValor | IOException e) {
-                System.out.println("FALHOU  " + c.id + ": " + e.getMessage());
+                if (e instanceof ConnectException && gravados == 0 && mantidos == 0) {
+                    throw new Uso("Ninguém atende em " + base + ". Suba o serviço antigo, espere ele responder e rode o gravar de novo. Nada foi gravado.");
+                }
+                System.out.println("FALHOU  " + c.id + ": " + causa(e));
                 problemas++;
                 continue;
             }
@@ -1629,7 +1633,7 @@ public class Contrato {
                     mudam++;
                 }
             } catch (IOException x) {
-                System.out.println("FALHOU  " + c.id + " na segunda volta: " + x.getMessage());
+                System.out.println("FALHOU  " + c.id + " na segunda volta: " + causa(x));
             }
         }
         if (mudam > 0) {
@@ -1968,7 +1972,7 @@ public class Contrato {
                     try {
                         vivo = exAntigo.executar(c);
                     } catch (IOException e) {
-                        resultados.add(new Resultado(c, "o antigo em " + antigo + " não respondeu: " + e.getMessage(), List.of()));
+                        resultados.add(new Resultado(c, "o antigo em " + antigo + " não respondeu: " + causa(e), List.of()));
                         continue;
                     }
                     List<String> mudou = daDeriva.aplicar(diferencas(c.id, antes, vivo)).stream().filter(d -> d.reprova(false)).map(d -> semIndice(d.onde)).distinct().toList();
@@ -2017,7 +2021,7 @@ public class Contrato {
                     resultados.add(new Resultado(c, e.getMessage(), List.of()));
                 }
             } catch (IOException e) {
-                resultados.add(new Resultado(c, "sem resposta: " + e, List.of()));
+                resultados.add(new Resultado(c, "sem resposta: " + causa(e), List.of()));
             }
         }
         Juntas juntas = null;
@@ -3762,6 +3766,14 @@ public class Contrato {
                     : String.valueOf(m.get("corpo")).getBytes(StandardCharsets.UTF_8);
             return r;
         }
+    }
+
+    /** O HttpClient nao diz nada quando ninguem atende na porta: a mensagem dele vem vazia. */
+    static String causa(Exception e) {
+        if (e instanceof ConnectException) {
+            return "ninguém atende nesse endereço. O serviço está no ar?";
+        }
+        return e instanceof Uso ? e.getMessage() : e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage());
     }
 
     static class Executor {

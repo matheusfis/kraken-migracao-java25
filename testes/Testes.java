@@ -654,6 +654,9 @@ public class Testes {
 
             p = gravado("contrato", antigo);
             Path m = p.resolve(MUDANCA);
+            Path semGravacao = copiar(p, raiz.resolve("sem-antigo"));
+            apagar(semGravacao.resolve(MUDANCA + "/contrato/respostas"));
+            espera("gravar: sem o antigo no ar, para antes de gravar", rodar(semGravacao, "Contrato", "gravar", "--base", "http://127.0.0.1:1"), 2, "Ninguem atende em http://127.0.0.1:1", "Nada foi gravado");
             espera("gravar: avisa dado pessoal sem mostrar", rodar(p, "Contrato", "gravar", "--base", antigo.base(), "--regravar", "ROTA-002-ok"), 0, "cara de CPF");
             certo("gravar: esconde o valor do cookie", Files.readString(m.resolve("contrato/respostas/ROTA-002-ok.json")).contains("sessao=[VALOR]"), "mostrou");
             espera("comparar: igual", rodar(p, "Contrato", "comparar", "--base", novo.base()), 0, "VEREDITO: IGUAL (8 casos)", "0 diferentes");
@@ -677,7 +680,7 @@ public class Testes {
             espera("comparar: so uma parte nao conta como completo", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--caso", "ROTA-005-*"), 0, "IGUAL NA PARTE COMPARADA (2 casos)");
             certo("comparar: relatorio parcial fica separado", Files.exists(m.resolve("relatorios/comparacao-parcial.md")), "nao existe");
             espera("comparar: filtro que nao acha nada", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--caso", "ROTA-777-*"), 1, "INCOMPLETO");
-            espera("comparar: servico fora do ar", rodar(p, "Contrato", "comparar", "--base", "http://127.0.0.1:1", "--juntas", "0"), 1, "sem resposta");
+            espera("comparar: servico fora do ar", rodar(p, "Contrato", "comparar", "--base", "http://127.0.0.1:1", "--juntas", "0"), 1, "sem resposta: ninguem atende nesse endereco");
 
             espera("sugerir: variacoes", rodar(p, "Contrato", "sugerir"), 0, "0 rascunhos e ");
             String casos = Files.readString(m.resolve("contrato/casos.json"));

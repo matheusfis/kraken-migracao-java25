@@ -24,6 +24,10 @@ Cada eval tem uma lista do que conferir, em `evals/NOME/graders`. A nota de cada
 | [almoxarifado-escreve-a-especificacao](notas/espec_almox.json) | almoxarifado | Haiku | 13 de 13 | nada | 101.805 | 24,4 |
 | [implementa-a-especificacao](notas/impl_agenda.json) | agenda-salas | Sonnet | 7 de 8 | uma tarefa por commit | 548.825 | 17,4 |
 | [almoxarifado-acha-defeitos](notas/audit_almox.json) | almoxarifado | Haiku | 6 de 9 | importacao desfeita; tempo de espera do banco; sem alarme falso | 189.517 | 6,0 |
+| [audita-a-migracao-feita](notas/audit_agenda.json) | agenda-salas | Sonnet | 6 de 6 | nada | 222.038 | 6,2 |
 | [libs-consulta-depois](notas/libs_consulta.json) | conta | Haiku | 6 de 6 | nada | 129.058 | 3,1 |
 | [libs-pergunta-antes](notas/libs_pergunta.json) | conta | Haiku | 5 de 5 | nada | 94.014 | 1,2 |
+| [lib-escreve-a-especificacao](notas/lib_espec_1.json), 1ª rodada | portaria (lib) | Haiku | 6 de 7 | nao propoe outro comportamento | 249.865 | 5,4 |
+| [lib-implementa-a-especificacao](notas/lib_impl_1.json), 1ª rodada | portaria (lib) | Haiku | 5 de 7 | igual ao liberty; igual com a camada do kraken | 275.227 | 10,7 |
+| [lib-implementa-a-especificacao](notas/lib_impl_2.json), 2ª rodada, sem abrir a skill | portaria (lib) | Haiku | 3 de 7 | igual ao liberty; igual com a camada do kraken; api publica comparada; diz como migrar | 274.661 | 13,0 |
 <!-- fim da tabela -->

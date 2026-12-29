@@ -238,6 +238,12 @@ public class TestesLibs {
         certo("sem a lib, diz que repositorios olhou", s.codigo == 1 && s.texto.contains("Consultados, pelo id do Maven: central. Se o repositório da empresa não está nessa lista"), s.texto);
         s = libs(p, "consultar", "--artefato", "corp.a:outra");
         certo("sem resposta de nenhum repositorio, nao diz que a lib nao existe", s.codigo == 1 && !s.texto.contains("Nenhum repositório consultado"), s.texto);
+        s = libs(p, "conferir", "--empresa", "corp.a");
+        String antes = s.texto;
+        Files.move(mudanca, mudanca.resolveSibling("atualizar-java25"));
+        Files.createDirectories(mudanca.resolveSibling("archive"));
+        s = libs(p, "conferir", "--empresa", "corp.a");
+        certo("com uma mudanca so, acha a pasta dela", s.codigo == 0 && antes.equals(s.texto), antes + s.texto);
         s = libs(p, "listar", "--nada");
         certo("opcao errada", s.codigo == 2, s.texto);
     }
