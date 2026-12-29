@@ -28,7 +28,7 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 
 - **Procure:** Enum que sobrescreve `toString()`.
 - **Serviço antigo:** Sai e entra pelo nome: `ATIVA`.
-- **Spring MVC, sem ajuste:** Sai `Simulação ativa`, e um pedido correto com `ATIVA` responde 400.
+- **Spring MVC, sem ajuste:** Sai `Pedido ativo`, e um pedido correto com `ATIVA` responde 400.
 - **Apache CXF, sem ajuste:** Igual.
 - **Ajuste medido:** `JsonComoAntes` já trata, com `configureForJackson2()`.
 - **Quem resolve no MVC (D03):** a camada usa o nome da constante

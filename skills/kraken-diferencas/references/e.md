@@ -101,7 +101,7 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 
 ## E10 Nome do servidor com sublinhado
 
-- **Procure:** Endereço que os consumidores usam, como `http://srv_simulacao:9080`.
+- **Procure:** Endereço que os consumidores usam, como `http://srv_pedidos:9080`.
 - **Serviço antigo:** 200.
 - **Spring MVC, sem ajuste:** 400 em toda chamada, com qualquer sublinhado no nome.
 - **Apache CXF, sem ajuste:** 400 em toda chamada, com qualquer sublinhado no nome.

@@ -46,7 +46,7 @@ Na auditoria, com 6 defeitos plantados, o Haiku provou 1 e viu 2 no código. O S
 
 ## O que estes números não provam
 
-- **O modelo do banco pode ser outro.** As respostas vieram do Haiku e do Sonnet pela ponte. O Copilot com licença não foi usado.
+- **O modelo da sua empresa pode ser outro.** As respostas vieram do Haiku e do Sonnet pela ponte. O Copilot com licença não foi usado.
 - **Os projetos são inventados.** Um serviço de verdade tem mais código, libs internas e rede. O JFrog foi um repositório Maven na mesma máquina.
 - **Foram poucas rodadas.** Cada linha da tabela abaixo é uma execução, e outra pode dar um resultado diferente.
 - **Os dois modelos não fizeram a mesma coisa.** Na agenda, o Haiku rodou sem o Kraken e o Sonnet com ele. A comparação justa é a do almoxarifado, com o Haiku dos dois lados.
