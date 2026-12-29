@@ -112,6 +112,7 @@ Não rode `openspec init` nem `openspec update` nesse repositório. O Kraken usa
 | O chat 2 se recusa a começar | Rode `java openspec/changes/migrar-java25/ferramentas/Espec.java pronto`: ele diz o que falta |
 | Falta variável de ambiente | Rode `java openspec/changes/migrar-java25/ferramentas/Contrato.java ambiente`, defina o valor no terminal e abra o Copilot de novo |
 | Só reprovam os casos que gravam ou apagam dado | O banco de teste não voltou ao estado da gravação |
+| Saiu versão nova do Kraken no meio da migração | Termine com a cópia que está em `ferramentas/`. Se precisar da nova, troque os arquivos numa branch da especificação, peça ao especificador para gravar tudo de novo e aprove outra vez |
 | O serviço antigo saiu do ar no fim | Acrescente `--so-gravacao` ao comando `fim`. Data do dia e dado do ambiente ficam sem prova |
 
 ## Em vários serviços

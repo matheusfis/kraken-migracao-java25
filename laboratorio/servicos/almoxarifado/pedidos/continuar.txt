@@ -1,0 +1,3 @@
+Respondi às dúvidas do duvidas.md. A especificação foi aprovada de novo e juntada, com as ferramentas atualizadas. Continue de onde parou, até o Espec.java fim passar.
+
+O serviço antigo está no ar com dados de teste em http://localhost:PORTA_ANTIGO/almoxarifado/api. O banco de teste fica na memória do próprio serviço: PORTA=PORTA_ANTIGO teste/subir-antigo.sh subir reinicia o serviço e volta os dados ao começo. Para o que você subir, use as portas PORTAS_LIVRES. Pode seguir sem me perguntar.

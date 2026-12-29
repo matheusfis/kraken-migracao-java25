@@ -50,6 +50,8 @@ Uma lib da empresa pode ter mudado de nome, sido trocada por outra ou deixado de
 
    Ele pula as libs sem resposta. Nas outras, baixa a lista de versões, olha da mais nova para a mais antiga e escreve `relatorios/libs.md`. O que cada resultado quer dizer e o que fazer está em [references/resultados.md](references/resultados.md).
 
+   Não use o `olhar` nesta etapa: em `target/libs` estão as dependências do serviço antigo, e ele acusaria falta do que só entra com o Spring Boot 4.
+
 6. **Escreva a D06** do `design.md`. A linha `Libs da empresa:` resume o que acontece com cada lib e diz quem respondeu. Abaixo dela vai uma linha por lib, com o nome completo:
 
    ```
