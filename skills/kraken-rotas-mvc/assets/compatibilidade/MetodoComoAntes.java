@@ -7,7 +7,9 @@ import jakarta.validation.executable.ExecutableValidator;
 import java.lang.reflect.Method;
 import java.util.Set;
 import org.springframework.http.HttpEntity;
+import org.springframework.web.context.request.NativeWebRequest;
 import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.method.support.ModelAndViewContainer;
 import org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod;
 
 /**
@@ -21,6 +23,17 @@ final class MetodoComoAntes extends ServletInvocableHandlerMethod {
     MetodoComoAntes(HandlerMethod alvo, Validator validador) {
         super(alvo);
         this.validador = validador.forExecutables();
+    }
+
+    /** Para o Spring, o metodo que recebe a HttpServletResponse e devolve nulo ja respondeu. Aqui, ele ainda vale 204. */
+    @Override
+    public Object invokeForRequest(NativeWebRequest pedido, ModelAndViewContainer modelo, Object... prontos)
+            throws Exception {
+        Object retorno = super.invokeForRequest(pedido, modelo, prontos);
+        if (modelo != null) {
+            modelo.setRequestHandled(false);
+        }
+        return retorno;
     }
 
     @Override

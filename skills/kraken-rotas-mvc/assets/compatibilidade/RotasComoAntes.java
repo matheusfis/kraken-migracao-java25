@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.lang.reflect.Method;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,9 +54,15 @@ final class RotasComoAntes extends RequestMappingHandlerMapping {
 
     /** Se o endereco e de uma aplicacao JAX-RS antiga, mesmo que nenhuma rota tenha sido escolhida. */
     static boolean dentroDoContrato(HttpServletRequest pedido) {
+        return aplicacaoDo(pedido) != null;
+    }
+
+    /** O caminho da aplicacao JAX-RS antiga que atende este endereco, como "/api", ou nulo quando ele e de fora. */
+    static String aplicacaoDo(HttpServletRequest pedido) {
         String endereco = pedido.getRequestURI().substring(pedido.getContextPath().length());
         Collection<?> todas = (Collection<?>) pedido.getServletContext().getAttribute(APLICACOES);
-        return todas.stream().anyMatch(cada -> ((Aplicacao) cada).depoisDaAplicacao(endereco) != null);
+        return todas.stream().map(Aplicacao.class::cast).filter(cada -> cada.depoisDaAplicacao(endereco) != null)
+                .map(Aplicacao::caminho).max(Comparator.comparingInt(String::length)).orElse(null);
     }
 
     @Override

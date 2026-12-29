@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.util.Map;
 import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageConversionException;
@@ -86,7 +87,7 @@ final class TratadoresComoAntes extends ExceptionHandlerExceptionResolver {
     private static void comTipoDaRota(HttpServletRequest pedido, HttpServletResponse saida) {
         Escolha escolha = RotasComoAntes.escolha(pedido);
         if (escolha != null && !saida.isCommitted()) {
-            saida.setContentType(escolha.resposta().toString());
+            saida.setHeader(HttpHeaders.CONTENT_TYPE, escolha.resposta().toString());
         }
     }
 
@@ -137,7 +138,7 @@ final class TratadoresComoAntes extends ExceptionHandlerExceptionResolver {
             chamar(tratador, erro, alvo, new ServletWebRequest(pedido, saida));
         } else {
             boolean ilegivel = naLeitura && !(erro instanceof RespostaPronta);
-            resposta.responder(ilegivel ? semLerOCorpo(alvo) : padrao(erro), null, pedido, saida);
+            resposta.responder(ilegivel ? semLerOCorpo(alvo) : padrao(erro), null, pedido, saida, null);
         }
     }
 

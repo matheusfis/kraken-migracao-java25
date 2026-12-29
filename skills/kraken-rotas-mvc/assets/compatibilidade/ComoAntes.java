@@ -1,10 +1,14 @@
 package exemplo.compatibilidade;
 
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.Filter;
 import jakarta.validation.Validator;
+import java.io.IOException;
+import java.util.List;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.web.error.ErrorPageRegistrar;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.webmvc.autoconfigure.WebMvcRegistrations;
 import org.springframework.context.annotation.Bean;
@@ -63,6 +67,24 @@ public class ComoAntes {
         });
         filtro.setOrder(Ordered.HIGHEST_PRECEDENCE);
         return filtro;
+    }
+
+    /** Logo depois dos tres primeiros desta camada e antes de qualquer filtro do servico, inclusive na pagina de erro. */
+    @Bean
+    FilterRegistrationBean<ServidorComoAntes> servidorComoAntes(ObjectProvider<ErrorPageRegistrar> paginas,
+            @Value("${spring.web.error.path:/error}") String paginaDaCamada) {
+        FilterRegistrationBean<ServidorComoAntes> filtro =
+                new FilterRegistrationBean<>(new ServidorComoAntes(paginas, paginaDaCamada));
+        filtro.setOrder(Ordered.HIGHEST_PRECEDENCE + 1);
+        filtro.setDispatcherTypes(DispatcherType.REQUEST, DispatcherType.ERROR);
+        return filtro;
+    }
+
+    /** So trabalha quando existe a pasta src/main/resources/webapp. */
+    @Bean
+    ArquivosComoAntes arquivosComoAntes(@Value("${compatibilidade.pagina-inicial:index.html}") String paginaInicial,
+            @Value("${compatibilidade.tipos-de-arquivo:}") List<String> tipos) throws IOException {
+        return new ArquivosComoAntes(paginaInicial, tipos);
     }
 
     @Bean

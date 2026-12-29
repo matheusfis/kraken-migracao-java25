@@ -2003,15 +2003,15 @@ public class Contrato {
                     }
                     Resposta depois = ex.executar(c);
                     identidade(servidor, depois);
-                    List<Dif> contraVivo = regras.aplicar(diferencas(c.id, vivo, depois));
+                    List<Dif> contraVivo = regras.aplicar(diferencas(c, vivo, depois));
                     if (!mudou.isEmpty() && contraVivo.stream().anyMatch(d -> d.reprova(estrito))
-                            && regras.aplicar(diferencas(c.id, antes, depois)).stream().noneMatch(d -> d.reprova(estrito))) {
+                            && regras.aplicar(diferencas(c, antes, depois)).stream().noneMatch(d -> d.reprova(estrito))) {
                         soOAntigo.add(c.id);
                     }
                     if (comSaida.contains(c.id)) {
                         // O novo recebe do espiao as respostas gravadas do outro sistema; o antigo de agora, as de agora.
                         // Cada campo vale se bate com um dos dois. Na rodada ao mesmo tempo, vale a resposta do proprio novo.
-                        Set<String> contraGravacao = regras.aplicar(diferencas(c.id, antes, depois)).stream().filter(d -> d.reprova(estrito)).map(d -> d.onde).collect(Collectors.toSet());
+                        Set<String> contraGravacao = regras.aplicar(diferencas(c, antes, depois)).stream().filter(d -> d.reprova(estrito)).map(d -> d.onde).collect(Collectors.toSet());
                         contraVivo = contraVivo.stream().filter(d -> !d.reprova(estrito) || contraGravacao.contains(d.onde)).collect(Collectors.toList());
                         esperado.put(c.id, depois);
                         misto++;
@@ -2024,7 +2024,7 @@ public class Contrato {
                 }
                 Resposta depois = ex.executar(c);
                 identidade(servidor, depois);
-                Resultado r = new Resultado(c, null, regras.aplicar(diferencas(c.id, antes, depois)));
+                Resultado r = new Resultado(c, null, regras.aplicar(diferencas(c, antes, depois)));
                 if (!pedido) {
                     if (r.reprova(estrito)) {
                         semPreparo.add(c);
@@ -2132,7 +2132,7 @@ public class Contrato {
                 // Uma chamada sozinha, depois dos casos que gravam. Se ela mudou e o antigo tambem mudava, ela diz o que esperar.
                 try {
                     Resposta agora = ex.chamar(c);
-                    if (regras.aplicar(diferencas(c.id, vale, agora)).stream().anyMatch(d -> d.reprova(false))) {
+                    if (regras.aplicar(diferencas(c, vale, agora)).stream().anyMatch(d -> d.reprova(false))) {
                         if (Boolean.TRUE.equals(salvo.get(MUDA_DEPOIS))) {
                             vale = agora;
                             mudaram++;
@@ -2166,7 +2166,7 @@ public class Contrato {
                     List<Dif> ds;
                     Resposta r = ex.chamar(c);
                     synchronized (regras) {
-                        ds = regras.aplicar(diferencas(c.id, antes.get(c.id), r));
+                        ds = regras.aplicar(diferencas(c, antes.get(c.id), r));
                     }
                     erro = ds.stream().filter(d -> d.reprova(false)).findFirst().map(Dif::linha).orElse(null);
                 } catch (Exception e) {
@@ -2331,6 +2331,10 @@ public class Contrato {
         if (!porTipo.isEmpty()) {
             sb.append("## Pontos de aten\u00e7\u00e3o, por tipo\n\nN\u00e3o reprovam: o valor \u00e9 o mesmo para quem l\u00ea o JSON ou o HTTP. Com --estrito, reprovam, menos os de transporte.\n\n")
                     .append(porTipo).append("\n");
+            if (rs.stream().flatMap(r -> r.difs.stream()).anyMatch(d -> d.tipo.equals(ATRAS_DO_PROXY))) {
+                sb.append("O **").append(ATRAS_DO_PROXY).append("** muda mesmo: o servi\u00e7o antigo repetia o esquema do primeiro pedido depois de subir, e o novo usa o do "
+                        + "pedido de cada um. Com todo o tr\u00e1fego vindo pelo proxy, os dois d\u00e3o `https`. Confira o `Location` de uma resposta de produ\u00e7\u00e3o (linha F36).\n\n");
+            }
         }
         secao(sb, "Pontos de aten\u00e7\u00e3o", rs, d -> d.atencao && !estrito && d.aceite == null);
         secao(sb, "Diferen\u00e7as aceitas", rs, d -> d.aceite != null);
@@ -2738,6 +2742,31 @@ public class Contrato {
         static String curto(String v) {
             return v == null ? "(ausente)" : v.isEmpty() ? "(vazio)" : v.length() > 90 ? v.substring(0, 90) + "..." : v;
         }
+    }
+
+    static final String ATRAS_DO_PROXY = "endere\u00e7o atr\u00e1s do proxy";
+
+    /**
+     * Linha F36: no Liberty, o endereco que o JAX-RS monta repete o esquema do primeiro pedido depois que o servico sobe. Na gravacao, esse
+     * pedido veio sem proxy, e o Location saiu com http mesmo com X-Forwarded-Proto: https. Em producao, todo pedido vem pelo proxy, e ele
+     * sai com https, como o do servico novo. A diferenca vira ponto de atencao, para uma pessoa conferir em producao.
+     */
+    static List<Dif> diferencas(Caso c, Resposta a, Resposta b) {
+        List<Dif> ds = diferencas(c.id, a, b);
+        boolean peloProxy = c.cabecalhos.entrySet().stream()
+                .anyMatch(e -> e.getKey().equalsIgnoreCase("X-Forwarded-Proto") && "https".equals(e.getValue()));
+        return !peloProxy ? ds : ds.stream().flatMap(d -> semOEsquema(d).stream()).collect(Collectors.toList());
+    }
+
+    /** O esquema vira ponto de atencao. O resto do endereco, como o codigo gerado no fim, continua comparado e sujeito as regras de ruido. */
+    static List<Dif> semOEsquema(Dif d) {
+        String comProxy = "https://{autoridade}";
+        if (d.textoAntes != null || d.antes == null || d.depois == null || !d.antes.contains("{base}") || !d.depois.contains(comProxy)) {
+            return List.of(d);
+        }
+        Dif esquema = new Dif(d.caso, d.onde, ATRAS_DO_PROXY, d.antes, d.depois, true);
+        String resto = d.depois.replace(comProxy, "{base}");
+        return resto.equals(d.antes) ? List.of(esquema) : List.of(esquema, new Dif(d.caso, d.onde, d.tipo, d.antes, resto, d.atencao));
     }
 
     static List<Dif> diferencas(String caso, Resposta a, Resposta b) {
@@ -3331,6 +3360,10 @@ public class Contrato {
         List<Dif> aplicar(List<Dif> ds) {
             List<Dif> restam = new ArrayList<>();
             for (Dif d : ds) {
+                if (d.tipo.equals(ATRAS_DO_PROXY)) {
+                    restam.add(d);
+                    continue;
+                }
                 if (d.onde.equals("corpo") && d.tipo.equals("corpo") && d.textoAntes != null && d.textoDepois != null) {
                     // Corpo que nao e JSON: as regras "texto:" do caso trocam o grupo delas por {ruido} dos dois lados. Se o resto
                     // ficou igual, so o ruido mudou. Valor fora do formato reprova; o resto diferente segue como diferenca do corpo.

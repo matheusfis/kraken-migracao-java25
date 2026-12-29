@@ -1,11 +1,14 @@
 package exemplo.compatibilidade;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Validator;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.HandlerMethodReturnValueHandler;
+import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter;
 import org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor;
 import org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod;
@@ -38,6 +41,13 @@ final class AdaptadorComoAntes extends RequestMappingHandlerAdapter {
         saida.add(0, new RespostaComoAntes(new EscritorComoAntes(getMessageConverters(), jsonDoLiberty)));
         setArgumentResolvers(entrada);
         setReturnValueHandlers(saida);
+    }
+
+    @Override
+    protected ModelAndView handleInternal(HttpServletRequest pedido, HttpServletResponse resposta, HandlerMethod alvo)
+            throws Exception {
+        boolean legado = RotasComoAntes.legado(alvo.getBeanType());
+        return super.handleInternal(pedido, legado ? RespostaNaRota.comecar(pedido, resposta) : resposta, alvo);
     }
 
     @Override

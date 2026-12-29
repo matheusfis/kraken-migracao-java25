@@ -125,7 +125,7 @@ final class Textos {
         return ultimo;
     }
 
-    private static String semAspas(String valor) {
+    static String semAspas(String valor) {
         boolean comAspas = valor.length() > 1 && valor.startsWith("\"") && valor.endsWith("\"");
         return comAspas ? valor.substring(1, valor.length() - 1) : valor;
     }

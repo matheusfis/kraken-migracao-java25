@@ -50,9 +50,13 @@ public abstract class FiltroDeResposta extends OncePerRequestFilter {
         }
     }
 
-    /** O ContainerResponseFilter so via os enderecos da aplicacao JAX-RS. Fora dela, quem respondia era o servidor. */
+    /**
+     * O ContainerResponseFilter so via os enderecos da aplicacao JAX-RS. Fora dela, quem respondia era o servidor. Ele
+     * tambem nao rodava quando a rota escrevia direto na resposta ou redirecionava.
+     */
     boolean valePara(HttpServletRequest pedido) {
-        return RotasComoAntes.dentroDoContrato(pedido);
+        RespostaNaRota rota = RespostaNaRota.de(pedido);
+        return RotasComoAntes.dentroDoContrato(pedido) && (rota == null || !rota.respondeu());
     }
 
     private static final class Vigiada extends HttpServletResponseWrapper {

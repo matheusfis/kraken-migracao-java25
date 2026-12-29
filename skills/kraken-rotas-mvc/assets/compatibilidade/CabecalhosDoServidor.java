@@ -19,7 +19,7 @@ import org.springframework.util.StringUtils;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 final class CabecalhosDoServidor extends FiltroDeResposta {
 
-    private static final String VENCIDO = "Thu, 01 Dec 1994 16:00:00 GMT";
+    static final String VENCIDO = "Thu, 01 Dec 1994 16:00:00 GMT";
 
     /** Quem poe e a skill kraken-seguranca, quando a senha do pedido esta certa. */
     private static final String ENTROU_COM_SENHA = "compatibilidade.entrou-com-senha";

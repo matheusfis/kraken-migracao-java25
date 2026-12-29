@@ -63,25 +63,35 @@ final class RespostaComoAntes implements HandlerMethodReturnValueHandler {
             throw new IllegalStateException("O tratador de erro " + retorno.getExecutable() + " devolveu nulo");
         }
         HttpServletRequest pedido = web.getNativeRequest(HttpServletRequest.class);
-        HttpServletResponse resposta = web.getNativeResponse(HttpServletResponse.class);
-        HttpEntity<?> inteira = valor instanceof HttpEntity<?> pronta ? pronta : comStatus(valor, resposta);
-        responder(inteira, retorno, pedido, resposta);
+        RespostaNaRota rota = web.getNativeResponse(RespostaNaRota.class);
+        if (rota == null) {
+            HttpServletResponse resposta = web.getNativeResponse(HttpServletResponse.class);
+            responder(inteira(valor, resposta.getStatus()), retorno, pedido, resposta, null);
+        } else {
+            responder(inteira(valor, rota.status(valor != null)), retorno, pedido, rota.original(), rota.tipo());
+        }
     }
 
-    private static ResponseEntity<?> comStatus(Object corpo, HttpServletResponse resposta) {
-        return ResponseEntity.status(corpo == null ? 204 : resposta.getStatus()).body(corpo);
+    private static HttpEntity<?> inteira(Object valor, int status) {
+        return valor instanceof HttpEntity<?> pronta ? pronta : ResponseEntity.status(status).body(valor);
     }
 
     /**
      * A resposta sai antes de voltar para os filtros, como no Liberty: cabecalho posto depois do doFilter se perdia.
      *
      * @param retorno o retorno do metodo, ou nulo quando a resposta nao veio de um
+     * @param jaPosto o tipo que a rota pos direto na resposta, ou nulo. So o tipo escrito no retorno vale mais do que ele
      */
     void responder(HttpEntity<?> valor, MethodParameter retorno, HttpServletRequest pedido,
-            HttpServletResponse resposta) throws IOException {
+            HttpServletResponse resposta, String jaPosto) throws IOException {
+        Escolha escolha = RotasComoAntes.escolha(pedido);
+        RespostaNaRota rota = RespostaNaRota.de(pedido);
+        if (rota != null && rota.respondeu()) {
+            rota.terminar(escolha == null ? null : escolha.resposta().toString(), "HEAD".equals(pedido.getMethod()));
+            return;
+        }
         int status = valor instanceof ResponseEntity<?> comStatus ? comStatus.getStatusCode().value() : 200;
         HttpHeaders cabecalhos = valor.getHeaders();
-        Escolha escolha = RotasComoAntes.escolha(pedido);
         String declarado = cabecalhos.getFirst(HttpHeaders.CONTENT_TYPE);
         boolean soCabecalhos = status == 200 && escolha != null && escolha.rota().metodos().equals(Set.of("HEAD"));
         if (valor.getBody() == null || soCabecalhos) {
@@ -104,7 +114,8 @@ final class RespostaComoAntes implements HandlerMethodReturnValueHandler {
             semEscritor(corpo, tipo, resposta);
             return;
         }
-        comecar(status, cabecalhos, escrita.tipo().toString(), pedido, resposta);
+        String tipoFinal = declarado == null && jaPosto != null ? jaPosto : escrita.tipo().toString();
+        comecar(status, cabecalhos, tipoFinal, pedido, resposta);
         OutputStream saida = resposta.getOutputStream();
         escrita.gravacao().em(saida);
         if (escrita.emPedacos() || "HEAD".equals(pedido.getMethod())) {
@@ -137,7 +148,7 @@ final class RespostaComoAntes implements HandlerMethodReturnValueHandler {
             }
         });
         if (tipo != null) {
-            resposta.setContentType(tipo);
+            resposta.setHeader(HttpHeaders.CONTENT_TYPE, tipo); // sem juntar o charset que um filtro ja tenha declarado
         }
     }
 
