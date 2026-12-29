@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Refaz os commits do Kraken, na mesma ordem, em um repositório seu.
 # Uso: ./refazer-commits.sh URL_DO_REPOSITORIO
-# Autor: o seu nome e e-mail do git. Data: a de agora. Nunca usa push forçado.
+# Autor: só o seu nome e e-mail do git, sem coautor. Data: a de agora. Nunca usa push forçado.
 set -euo pipefail
 AQUI=$(cd "$(dirname "$0")" && pwd)
 PACOTE="$AQUI/kraken.bundle"
@@ -47,8 +47,8 @@ for ANTIGO in $(git rev-list --reverse --topo-order refs/kraken/origem); do
   PAIS=()
   for P in $(git log -1 --format=%P "$ANTIGO"); do PAIS+=(-p "$(awk -v p="$P" '$1 == p { print $2 }' "$MAPA")"); done
   [ ${#PAIS[@]} -eq 0 ] && [ -n "$BASE" ] && PAIS=(-p "$BASE")
-  # A linha Claude-Session aponta para uma conversa privada, então não vai junto.
-  NOVO=$(git log -1 --format=%B "$ANTIGO" | sed '/^Claude-Session:/d' | git stripspace | git commit-tree "$ARVORE" ${PAIS[@]+"${PAIS[@]}"})
+  # O commit sai só com o seu nome: sem coautor e sem o link da conversa.
+  NOVO=$(git log -1 --format=%B "$ANTIGO" | sed -e '/^[Cc]o-[Aa]uthored-[Bb]y:/d' -e '/^Claude-Session:/d' | git stripspace | git commit-tree "$ARVORE" ${PAIS[@]+"${PAIS[@]}"})
   echo "$ANTIGO $NOVO" >> "$MAPA"
   printf '[%s/%s] %s\n' "$N" "$TOTAL" "$(git log -1 --format=%s "$NOVO")"
 done

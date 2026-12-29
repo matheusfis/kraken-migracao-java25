@@ -26,7 +26,7 @@ Os arquivos ficam na pasta `kraken-novo`, criada onde você rodou o comando.
 
 ## Bom saber
 
-- **Autor e data:** os commits saem com o seu nome e a data de hoje. A linha `Co-Authored-By` do Claude continua. A linha com o link da conversa sai.
+- **Autor e data:** os commits saem só com o seu nome e a data de hoje. O script tira das mensagens a linha de coautor (`Co-Authored-By`) e o link da conversa.
 - **Repositório que já tem commits:** o script não apaga nada. Ele põe os commits na branch `kraken`, e você abre um pull request. Se os dois tiverem um arquivo com o mesmo nome, como o README, fica o do Kraken. Para manter os 69 commits, não junte com "squash".
 - **Deu erro no meio:** apague a pasta `kraken-novo` e rode de novo.
 - **O envio foi recusado:** a organização pode proteger a `main`. Dentro de `kraken-novo`, rode `git push origin main:kraken` e fale com quem administra o repositório.
