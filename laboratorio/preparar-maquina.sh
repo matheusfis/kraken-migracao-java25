@@ -11,7 +11,8 @@ if [ ! -x "$WLP/bin/server" ]; then
   (cd "$LAB/liberty" && "$J17/bin/jar" xf "$LAB/baixados/wlp.zip" && chmod +x wlp/bin/*)
 fi
 [ -x "$COPILOT" ] || (cd "$LAB/copilot" && npm install --silent @github/copilot@1.0.129)
-for s in "$AQUI"/servicos/*/; do s=$(basename "$s"); (
+# Só os que têm código aqui. A "conta" e a "portaria" dependem de libs, e saem de libs/preparar.sh.
+for s in "$AQUI"/servicos/*/servico; do s=$(basename "$(dirname "$s")"); (
   export SERVICO=$s; . "$AQUI/comum.sh"
   if ! ls "$FEITO"/target/*.war > /dev/null 2>&1; then
     mkdir -p "$FEITO" && cp -r "$FICHA/servico/." "$FEITO/"
