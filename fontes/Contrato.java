@@ -73,7 +73,8 @@ public class Contrato {
 
         comparar         Chama o serviço NOVO e compara com a linha de base.
             --base URL
-            [--caso GLOB,GLOB]    compara só parte dos casos, por exemplo "ROTA-003-*"
+            [--caso GLOB,GLOB]    compara só parte dos casos, por exemplo "ROTA-003-*". Os casos de outras rotas
+                                  que gravam e vêm antes rodam como preparo, sem entrar no veredito
             [--estrito]           ordem dos campos e detalhes de escrita também reprovam
             [--juntas N]          depois dos casos, repete-os com N chamadas ao mesmo tempo, para achar dado
                                   de uma chamada na resposta de outra (padrão 20; 0 desliga)
@@ -1559,6 +1560,7 @@ public class Contrato {
         boolean semEscrita = op.containsKey("sem-escrita");
         exigirAmbiente(casos.stream().filter(c -> !(semEscrita && !c.solto()) && (filtro.matcher(c.id).matches() || c.usadoPorOutros)).toList());
         semSegredoEmArquivo(op, casos);
+        Set<String> preparo = semEscrita || !op.containsKey("caso") ? Set.of() : preparo(casos, filtro, ouro);
         for (String[] e : ex.modos()) {
             if (e[1].equals("repassa")) {
                 throw new Uso("O espião em " + e[0] + " repassa para o outro sistema e grava em contrato/" + e[2] + " (subiu com --destino). Numa comparação ou na reprise, ele trocaria "
@@ -1567,13 +1569,15 @@ public class Contrato {
                         + " com git diff e recupere pelo git o que mudou.");
             }
         }
-        List<String> grava = semEscrita ? List.of() : casos.stream().filter(c -> !c.repetir && !c.rascunho() && filtro.matcher(c.id).matches()).map(c -> c.id).toList();
+        List<String> grava = semEscrita ? List.of() : casos.stream().filter(c -> !c.repetir && !c.rascunho() && (preparo.contains(c.id) || filtro.matcher(c.id).matches())).map(c -> c.id).toList();
         if (!grava.isEmpty() && op.containsKey("reprise")) {
             System.out.println("ATENÇÃO: a reprise chama de novo " + grava.size() + (grava.size() == 1 ? " caso que grava ou apaga" : " casos que gravam ou apagam") + " dado (" + alguns(grava, 3)
                     + ") no serviço em " + base + ". Ele precisa ser o antigo do ambiente de teste, reiniciado e com a massa como no começo da gravação, nunca um serviço com dado de alguém.");
         } else if (!grava.isEmpty()) {
             System.out.println("ATENÇÃO: " + (grava.size() == 1 ? "o caso que grava ou apaga" : "os " + grava.size() + " casos que gravam ou apagam") + " dado (" + alguns(grava, 3) + ") "
-                    + (grava.size() == 1 ? "roda" : "rodam") + " no serviço em " + base + ": use só o ambiente de teste.");
+                    + (grava.size() == 1 ? "roda" : "rodam") + " no serviço em " + base + ": use só o ambiente de teste."
+                    + (preparo.isEmpty() ? "" : " Entre eles, " + preparo.size() + (preparo.size() == 1 ? " é de outra rota: roda" : " são de outras rotas: rodam")
+                            + " antes, para o dado chegar como na gravação, e não " + (preparo.size() == 1 ? "entra" : "entram") + " no veredito."));
         }
         String antigo = op.get("antigo");
         Executor exAntigo = null;
@@ -1600,7 +1604,7 @@ public class Contrato {
         int semMarcaAntes = 0;
         int peloGravado = 0;
         List<String> dependem = new ArrayList<>();
-        List<String> naoRodaram = new ArrayList<>();
+        List<Caso> semPreparo = new ArrayList<>();
         for (int i = 0; i < casos.size(); i++) {
             Caso c = casos.get(i);
             if (semEscrita && !c.solto()) {
@@ -1608,13 +1612,15 @@ public class Contrato {
                 continue;
             }
             boolean pedido = filtro.matcher(c.id).matches();
-            if (!pedido && !c.usadoPorOutros) {
-                if (!c.repetir && !c.rascunho()) {
-                    naoRodaram.add(c.id);
-                }
+            boolean soPreparo = !pedido && !c.usadoPorOutros;
+            if (soPreparo && !preparo.contains(c.id)) {
                 continue;
             }
             Path arq = ouro.resolve(c.id + ".json");
+            if (soPreparo && !(Files.exists(arq) && c.impressao().equals(objeto(Json.ler(Files.readString(arq))).get("pedido")))) {
+                semPreparo.add(c);
+                continue;
+            }
             if (!Files.exists(arq)) {
                 resultados.add(new Resultado(c, "sem linha de base", List.of()));
                 continue;
@@ -1630,11 +1636,6 @@ public class Contrato {
                 deFora++;
                 mudamComEscrita++;
                 semMarcaAntes += salvo.containsKey(MUDA_ANTES) || Boolean.TRUE.equals(salvo.get(MUDA_DEPOIS)) ? 0 : 1;
-                continue;
-            }
-            if (pedido && c.solto() && !naoRodaram.isEmpty() && Boolean.TRUE.equals(salvo.get(MUDA_ANTES))) {
-                // Com --caso, as escritas de outras rotas nao rodaram: a resposta seria a de antes delas, e o alarme seria falso.
-                dependem.add(c.id);
                 continue;
             }
             if (exAntigo != null && pedido && daEscrita) {
@@ -1678,11 +1679,24 @@ public class Contrato {
                 }
                 Resposta depois = ex.executar(c);
                 identidade(servidor, depois);
-                if (pedido) {
-                    resultados.add(new Resultado(c, null, regras.aplicar(diferencas(c.id, antes, depois))));
+                Resultado r = new Resultado(c, null, regras.aplicar(diferencas(c.id, antes, depois)));
+                if (!pedido) {
+                    if (r.reprova(estrito)) {
+                        semPreparo.add(c);
+                    }
+                } else if (r.reprova(estrito) && faltouPreparo(c, salvo, semPreparo)) {
+                    dependem.add(c.id);
+                } else {
+                    resultados.add(r);
                 }
             } catch (SemValor e) {
-                resultados.add(new Resultado(c, e.getMessage(), List.of()));
+                if (soPreparo) {
+                    semPreparo.add(c);
+                } else if (pedido && !semPreparo.isEmpty()) {
+                    dependem.add(c.id);
+                } else {
+                    resultados.add(new Resultado(c, e.getMessage(), List.of()));
+                }
             } catch (IOException e) {
                 resultados.add(new Resultado(c, "sem resposta: " + e, List.of()));
             }
@@ -1702,10 +1716,14 @@ public class Contrato {
                     + " com os casos que gravam" + (semMarcaAntes == 0 ? "" : " (" + semMarcaAntes + " por virem depois de um caso que grava, numa gravação sem a marca mudaAntes."
                     + " A gravação completa de novo diz quais podem entrar)") + "."));
         }
+        if (!semPreparo.isEmpty()) {
+            System.out.println("Preparo: " + semPreparo.size() + (semPreparo.size() == 1 ? " caso de outra rota ainda não responde" : " casos de outras rotas ainda não respondem")
+                    + " como na gravação (" + alguns(semPreparo.stream().map(c -> c.id).toList(), 5) + ").");
+        }
         if (!dependem.isEmpty()) {
-            System.out.println("NÃO COMPARADO: " + alguns(dependem, 5) + ". " + (dependem.size() == 1 ? "Essa consulta depende" : "Essas consultas dependem")
-                    + " de casos que gravam e que o --caso deixou de fora (" + alguns(naoRodaram, 5) + "): sem eles, a resposta é outra, e não é erro do serviço novo. Para comparar "
-                    + (dependem.size() == 1 ? "essa" : "essas") + ", reinicie o serviço com a massa do começo e rode o comparar sem --caso.");
+            System.out.println("NÃO COMPARADO: " + alguns(dependem, 5) + ". " + (dependem.size() == 1 ? "A resposta desse caso depende" : "A resposta desses casos depende")
+                    + " do dado que a outra rota grava, e ela ainda não responde como na gravação. A diferença pode ser só essa. "
+                    + (dependem.size() == 1 ? "Ele entra" : "Eles entram") + " na comparação quando a outra rota estiver pronta.");
         }
         if (antigo != null) {
             System.out.println("Antigo ao vivo: " + aoVivo + " casos comparados com " + antigo + " agora; " + derivas.size() + " mudaram desde a gravação."
@@ -1935,8 +1953,8 @@ public class Contrato {
             sb.append("\n");
         }
         if (!extra.dependem().isEmpty()) {
-            sb.append("## Não comparados: dependem de casos que gravam\n\nO --caso deixou de fora casos que gravam antes destas consultas, e sem eles a resposta é outra. "
-                    + "Elas ficam fora do veredito desta rodada, e a comparação sem --caso confere cada uma.\n\n");
+            sb.append("## Não comparados: dependem de outra rota\n\nA resposta destes casos depende do dado que outra rota grava, e ela ainda não responde como na gravação. "
+                    + "Eles ficam fora do veredito desta rodada, e a comparação sem --caso confere cada um.\n\n");
             extra.dependem().forEach(id -> sb.append("- `").append(id).append("`\n"));
             sb.append("\n");
         }
@@ -3708,6 +3726,40 @@ public class Contrato {
 
     /** Na consulta que vem depois de um caso que grava: antes da primeira escrita, no estado do comeco, a resposta era outra. */
     static final String MUDA_ANTES = "mudaAntes";
+
+    /**
+     * Com --caso, os casos de outras rotas que gravam e rodam antes, sem entrar no veredito. Vao ate o ultimo caso pedido que
+     * depende do dado: o que grava, o que usa valor de outro e a consulta que respondia outra coisa antes da primeira escrita.
+     */
+    static Set<String> preparo(List<Caso> casos, Pattern filtro, Path ouro) throws IOException {
+        int ultimo = -1;
+        int escrita = primeiraEscrita(casos);
+        for (int i = 0; i < casos.size(); i++) {
+            Caso c = casos.get(i);
+            Path arq = ouro.resolve(c.id + ".json");
+            if (!filtro.matcher(c.id).matches() || c.rascunho() || !Files.exists(arq)) {
+                continue;
+            }
+            Map<String, Object> salvo = objeto(Json.ler(Files.readString(arq)));
+            if (!c.solto() || Boolean.TRUE.equals(salvo.get(MUDA_ANTES)) || escrita >= 0 && i > escrita && !salvo.containsKey(MUDA_ANTES)) {
+                ultimo = i;
+            }
+        }
+        return casos.subList(0, Math.max(0, ultimo)).stream().filter(c -> !c.repetir && !c.rascunho() && !filtro.matcher(c.id).matches())
+                .map(c -> c.id).collect(Collectors.toCollection(LinkedHashSet::new));
+    }
+
+    /** O caso reprovou, e pode ser so porque outra rota ainda nao grava o dado: a consulta marcada, ou quem mexe no mesmo endereco. */
+    static boolean faltouPreparo(Caso c, Map<String, Object> salvo, List<Caso> semPreparo) {
+        return c.solto() ? !semPreparo.isEmpty() && Boolean.TRUE.equals(salvo.get(MUDA_ANTES)) : semPreparo.stream().anyMatch(x -> mesmoLugar(x.caminho, c.caminho));
+    }
+
+    /** O mesmo endereco, ou um dentro do outro: quem grava em /itens/7 mexe no que /itens/7/movimentos responde. */
+    static boolean mesmoLugar(String a, String b) {
+        String x = a.replaceFirst("[?].*", "").replaceFirst("/+$", "") + "/";
+        String y = b.replaceFirst("[?].*", "").replaceFirst("/+$", "") + "/";
+        return x.startsWith(y) || y.startsWith(x);
+    }
 
     /** A posicao do primeiro caso que grava, na ordem do arquivo de casos, ou -1 quando nenhum grava. */
     static int primeiraEscrita(List<Caso> casos) {

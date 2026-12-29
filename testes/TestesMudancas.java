@@ -34,6 +34,7 @@ public class TestesMudancas {
             testesETempo();
             entradas();
             mesmoNome();
+            classeAnonima();
             doServidor();
             copias();
         } finally {
@@ -215,6 +216,7 @@ public class TestesMudancas {
         Files.delete(copia.resolve("Etiquetas.java").toFile().exists() ? copia.resolve("Etiquetas.java") : copia.resolve("Tipo.java"));
         s = mudancas(p);
         certo("mostra a linha trocada na camada", s.texto.contains("CAMADA DE COMPATIBILIDADE ALTERADA: src/main/java/ex/compatibilidade/Pedido.java") && s.texto.contains("texto.isBlank()"), s.texto);
+        certo("diz qual lado é a skill", s.texto.contains("- na skill: `") && s.texto.contains("- neste serviço: `"), s.texto);
         certo("mostra a classe que falta na camada", s.texto.contains("CAMADA DE COMPATIBILIDADE: falta "), s.texto);
         certo("controller sem a anotação", s.texto.contains("CONTROLLER SEM @ContratoLegado: RController"), s.texto);
         certo("formulário lido com @RequestParam", s.texto.contains("CAMPO DE FORMULÁRIO LIDO COM @RequestParam: `nome`"), s.texto);
@@ -359,6 +361,16 @@ public class TestesMudancas {
         java(p, "v1/Regra", um[1].replace("TETO = 10", "TETO = 20"));
         s = mudancas(p);
         certo("quando so o valor da constante muda, a linha mostra o valor", s.texto.contains("que com os valores é `if (y<10)") || s.texto.contains("if (y < 10)"), s.texto);
+    }
+
+    /** Classe anônima só no código novo: o nome vazio dela não pode mudar a leitura do parâmetro de um lambda que ficou igual. */
+    static void classeAnonima() throws Exception {
+        String igual = "public class Vizinho { void subir(Servidor s) {\n s.rota(\"/f/\", (x) -> {\n String nome = x.getCaminho().replace(\"/f/\", \"\");\n x.responder(nome.isEmpty() ? 404 : 200, nome);\n x.fechar();\n });\n } }";
+        Path p = antigo("anonima", "Vizinho", igual, "Tarefa", "public class Tarefa { Runnable r() { return null; } }");
+        java(p, "Vizinho", igual);
+        java(p, "Tarefa", "public class Tarefa { Runnable r() { return new Runnable() { public void run() { } }; } }");
+        Saida s = mudancas(p);
+        certo("lambda igual não vira ponto", !s.texto.contains("Vizinho.subir"), s.texto);
     }
 
     static void entradas() throws Exception {

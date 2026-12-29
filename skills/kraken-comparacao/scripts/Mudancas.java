@@ -282,8 +282,8 @@ public class Mudancas {
                 List<String> a = semPacote(texto(Files.readAllBytes(f)));
                 List<String> b = semPacote(copia);
                 if (!a.equals(b)) {
-                    List<String> d = diferenca(a, b);
-                    d.add("Ela foi medida contra o servidor antigo como est\u00e1 na skill. Qualquer troca muda resposta sem erro.");
+                    List<String> d = daSkill(a, b);
+                    d.add("Ela foi medida contra o servidor antigo como est\u00e1 na skill. Qualquer troca muda resposta sem erro. Se foi a skill que mudou depois da c\u00f3pia, copie de novo e compare tudo outra vez.");
                     pontos.add(new Ponto(1, "CAMADA DE COMPATIBILIDADE ALTERADA: " + raiz + f.getFileName(), d));
                 }
             }
@@ -321,13 +321,18 @@ public class Mudancas {
                 agora.arquivos.remove(nome);
                 n++;
                 if (!a.equals(b)) {
-                    List<String> d = diferenca(a, b);
+                    List<String> d = daSkill(a, b);
                     d.add("Ela foi medida contra o servidor antigo como est\u00e1 em " + skills.relativize(f).toString().replace('\\', '/') + ".");
                     pontos.add(new Ponto(1, "PE\u00c7A DA SKILL ALTERADA: " + nome, d));
                 }
             }
         }
         return n;
+    }
+
+    /** A diferen\u00e7a entre a pe\u00e7a da skill e a c\u00f3pia: antes e agora n\u00e3o diriam qual lado \u00e9 qual. */
+    static List<String> daSkill(List<String> daSkill, List<String> copia) {
+        return diferenca(daSkill, copia).stream().map(x -> x.replaceFirst("^antes: ", "na skill: ").replaceFirst("^agora: ", "neste servi\u00e7o: ")).collect(Collectors.toCollection(ArrayList::new));
     }
 
     static List<String> semPacote(String s) {
@@ -366,7 +371,9 @@ public class Mudancas {
             new TreePathScanner<Void, Void>() {
                 @Override
                 public Void visitClass(ClassTree c, Void x) {
-                    l.tipos.add(c.getSimpleName().toString());
+                    if (!c.getSimpleName().isEmpty()) {
+                        l.tipos.add(c.getSimpleName().toString());
+                    }
                     for (Tree m : c.getMembers()) {
                         if (m instanceof VariableTree v && v.getInitializer() != null && (c.getKind() == Tree.Kind.INTERFACE || v.getModifiers().getFlags().contains(Modifier.FINAL))
                                 && v.getInitializer().toString().matches("\"[^\"]*\"|-?[\\w.]*\\d[\\w.]*( \\* \\d[\\w.]*)*")) {

@@ -29,7 +29,7 @@ A gravação do serviço antigo está certa por definição. Se a comparação r
 
 7. **No fim, rode tudo, sem `--caso`.** Só a comparação completa vale como prova. Ela termina com uma rodada de chamadas ao mesmo tempo, que acha dado de uma chamada na resposta de outra. Se o serviço grava dado, volte antes o banco de teste ao estado da gravação: os casos que gravam rodam de novo, na mesma ordem.
 
-8. **Feche com o `Espec.java fim`.** Além da gravação, ele chama o serviço antigo ao vivo, no endereço que está em `aprovacao.md`, e compara os dois na hora. Deixe o antigo no ar. Use `--so-gravacao` em dois casos, e conte isso à pessoa: o antigo não sobe mais, ou cada serviço tem o próprio banco de teste, como um banco em memória. No segundo, o antigo não vê o que o novo grava, e toda consulta depois de uma escrita sairia diferente.
+8. **Feche com o `Espec.java fim`.** Além da gravação, ele chama o serviço antigo ao vivo, no endereço que está em `aprovacao.md`, e compara os dois na hora. Deixe o antigo no ar. A consulta que muda com o que o novo grava é comparada com a gravação, então cada serviço pode ter o próprio banco de teste. Use `--so-gravacao` só se o antigo não sobe mais, ou se a ferramenta disser que ele está com outro dado e não dá para reiniciar. Conte isso à pessoa.
 
 ## Como ler o veredito
 
@@ -40,7 +40,7 @@ A gravação do serviço antigo está certa por definição. Se a comparação r
 | `DIFERENTE` | Há diferença para quem chama. Corrija |
 | `INCOMPLETO` | Nenhum caso pôde ser comparado. Não serve para marcar a tarefa |
 
-A linha `NÃO COMPARADO` aparece com `--caso`, quando a resposta de uma consulta depende do que outra rota grava. Não é erro do serviço novo: a consulta fica fora do veredito, e a comparação completa a prova. A tarefa pode ser marcada com os outros casos dela.
+Com `--caso`, os casos de outras rotas que gravam e vêm antes também rodam, para o dado chegar como na gravação. Eles não entram no veredito. Quando uma dessas rotas ainda não está pronta, o caso que depende dela sai na linha `NÃO COMPARADO`. Não é erro desta rota: marque a tarefa com os outros casos dela, e a comparação completa prova o que faltou.
 
 A seção `Pontos de atenção` não reprova. Leia uma vez cada linha. Ordem dos campos e `Content-Length` trocado por `chunked` raramente afetam alguém, mas afetam quem compara texto, assina o corpo ou lê com posição fixa.
 

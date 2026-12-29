@@ -2369,8 +2369,11 @@ public class Espec {
             faltas.add("a referência " + ref + " não existe aqui. Rode: git fetch origin");
             return faltas;
         }
+        // A especificacao pode ter sido aprovada de novo no servidor. Sem buscar, a copia velha daqui passaria por aprovada.
+        boolean buscou = ref.startsWith("origin/") && rodarGit(p, 60, "fetch", "-q", "origin", ref.substring("origin/".length())).codigo == 0;
         String curto = git(p, "rev-parse", "--short", ref + "^{commit}").texto.trim();
-        System.out.println("Referência: " + ref + " (" + curto + ")" + (ref.startsWith("origin/") ? "." : ". AVISO: não é branch do servidor; quem revisa o pull request confere."));
+        System.out.println("Referência: " + ref + " (" + curto + ")" + (!ref.startsWith("origin/") ? ". AVISO: não é branch do servidor; quem revisa o pull request confere."
+                : buscou ? ", buscada agora." : ". AVISO: não consegui buscar no servidor, e vale a cópia deste computador. Rode git fetch origin."));
         Path raiz = Path.of(top.texto.trim()).toRealPath();
         Path aqui = p.toRealPath();
         if (!aqui.startsWith(raiz)) {
@@ -2394,14 +2397,15 @@ public class Espec {
         for (Path f : arquivos(p)) {
             locais.add(barra(p.relativize(f).toString()));
         }
+        Set<String> outros = new TreeSet<>();
         int erros = 0;
         for (String f : locais) {
-            if (!livre.test(f) && !la.contains(f) && erros++ < 20) {
+            if (!livre.test(f) && !la.contains(f) && outros.add(f) && erros++ < 20) {
                 faltas.add(f + " não está em " + ref + ". Arquivo novo na especificação só entra por pull request revisado");
             }
         }
         for (String f : la) {
-            if (!livre.test(f) && !locais.contains(f) && erros++ < 20) {
+            if (!livre.test(f) && !locais.contains(f) && outros.add(f) && erros++ < 20) {
                 faltas.add(f + " sumiu daqui, e está em " + ref + ". Recupere: git checkout " + ref + " -- " + rel + "/" + f);
             }
         }
@@ -2417,7 +2421,7 @@ public class Espec {
             String la1 = new String(semCr(gitBytes(raiz, "show", ref + ":" + n)), StandardCharsets.UTF_8);
             String ca = ler(p.resolve(f));
             boolean igual = f.equals("tasks.md") ? semCaixas(la1).equals(semCaixas(ca)) : la1.equals(ca);
-            if (!igual && erros++ < 20) {
+            if (!igual && outros.add(f) && erros++ < 20) {
                 faltas.add(f + " está diferente do que foi aprovado em " + ref + (f.equals("tasks.md") ? " (só as caixas [ ] e [x] podem mudar)" : "")
                         + ". Se a especificação precisa mudar, escreva em duvidas.md e avise a pessoa. Para voltar: git checkout " + ref + " -- " + rel + "/" + f
                         + ". Se foi uma pessoa que mudou de propósito, ela aprova de novo (" + comando(p, "Espec", "aprovar --antigo URL_DO_ANTIGO_EM_TESTE")
@@ -2426,6 +2430,12 @@ public class Espec {
         }
         if (erros > 20) {
             faltas.add("... e mais " + (erros - 20) + " arquivos diferentes de " + ref);
+        }
+        // O que mudou la depois que esta branch saiu. Quem esta atrasado precisa juntar, e nao desfazer nem aprovar de novo.
+        Saida novos = git(raiz, "diff", "--name-only", "-z", "HEAD..." + ref, "--", rel + "/");
+        if (novos.codigo == 0 && Stream.of(novos.texto.split("\0")).anyMatch(n -> n.startsWith(rel + "/") && outros.contains(n.substring(rel.length() + 1)))) {
+            return List.of("a especificação aprovada em " + ref + " é mais nova que a desta branch. Traga: git merge " + ref + ". Se der conflito em relatorios/, fique com o desta branch, "
+                    + "que a próxima comparação refaz: git checkout --ours -- " + rel + "/relatorios. Em tasks.md, fique com o de " + ref + " e marque de novo as tarefas prontas");
         }
         return faltas;
     }
@@ -2443,11 +2453,23 @@ public class Espec {
 
     /** O git, sem shell. Caminho e fim de linha dos dois tipos funcionam no Windows e no Linux. */
     static Git rodarGit(Path dir, String... args) {
+        return rodarGit(dir, 0, args);
+    }
+
+    /** Com limite em segundos, para o que fala com o servidor. Ele usa a credencial que ja esta no computador, e nao pergunta. */
+    static Git rodarGit(Path dir, int limite, String... args) {
         List<String> c = new ArrayList<>(List.of("git", "-c", "core.quotepath=off"));
         c.addAll(List.of(args));
         try {
-            Process pr = new ProcessBuilder(c).directory(dir.toFile()).redirectError(ProcessBuilder.Redirect.DISCARD).start();
+            ProcessBuilder git = new ProcessBuilder(c).directory(dir.toFile()).redirectError(ProcessBuilder.Redirect.DISCARD);
+            git.environment().put("GIT_TERMINAL_PROMPT", "0");
+            git.environment().put("GCM_INTERACTIVE", "never");
+            Process pr = git.start();
             pr.getOutputStream().close();
+            if (limite > 0 && !pr.waitFor(limite, java.util.concurrent.TimeUnit.SECONDS)) {
+                pr.destroyForcibly();
+                return new Git(124, new byte[0]);
+            }
             byte[] b = pr.getInputStream().readAllBytes();
             return new Git(pr.waitFor(), b);
         } catch (IOException e) {

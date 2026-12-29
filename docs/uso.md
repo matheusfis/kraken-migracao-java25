@@ -58,7 +58,7 @@ copilot --agent kraken-implementador
 
 > Implemente a migração aprovada.
 
-Ele segue o `tasks.md`, com um commit por tarefa. Quando a especificação não bate com o código, ele escreve a pergunta em `duvidas.md` e para aquela tarefa. Responda na própria linha, com nome e data, e peça para continuar.
+Ele segue o `tasks.md`, com um commit por tarefa. Quando a especificação não bate com o código, ele escreve a pergunta em `duvidas.md` e para aquela tarefa. Responda na própria linha, com nome e data, e peça para continuar. Se for em outro chat, ele traz a branch principal antes de seguir.
 
 Quando preservar uma resposta custa caro demais, quem decide é uma pessoa. Se você aceitar a diferença, preencha a linha em `desvios.md`, com motivo, nome e data. Como o arquivo faz parte da especificação, isso pede aprovação nova e outro pull request dela, revisado e juntado, antes de continuar.
 

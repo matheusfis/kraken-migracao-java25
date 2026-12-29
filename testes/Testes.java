@@ -85,6 +85,7 @@ public class Testes {
         grupos.put("ataques6", Testes::ataques6);
         grupos.put("ataques7", Testes::ataques7);
         grupos.put("rodada8", Testes::rodada8);
+        grupos.put("rodada9", Testes::rodada9);
         grupos.put("modulo", Testes::modulo);
         grupos.put("guarda", Testes::guarda);
         grupos.put("pacote", Testes::pacote);
@@ -300,6 +301,8 @@ public class Testes {
                 status = 500;
                 r = defeitos.contains("pagina") ? "Error 500: java.lang.IllegalStateException: SRVE0777E: Exception thrown by application class 'ex.ItemResource.erro:42'" : "";
                 tipo = "text/html;charset=ISO-8859-1";
+            } else if (defeitos.contains("sem-post") && m.equals("POST") || defeitos.contains("sem-delete") && m.equals("DELETE")) {
+                status = 500;
             } else if (c.equals("/app/api/itens/movimentos")) {
                 if (m.equals("POST")) {
                     if (!defeitos.contains("nao-grava")) {
@@ -2438,11 +2441,19 @@ public class Testes {
             espera("rodada 8: sem escrita, a consulta que muda fica de fora", rodar(p, "Contrato", "comparar", "--base", limpo.base(), "--sem-escrita", "--juntas", "0"), 0,
                     "Fora desta conferencia: 3 casos que gravam, apagam ou dependem de outro caso. 2 deles sao consultas cuja resposta muda com os casos que gravam.",
                     "IGUAL NA PARTE COMPARADA (1 casos)");
-            espera("rodada 8: --caso com consulta que depende de gravacao de fora", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--caso", "GERAL-movimentos-depois,GERAL-ficha"), 0,
-                    "NAO COMPARADO: GERAL-movimentos-depois.", "o --caso deixou de fora (GERAL-lanca)", "IGUAL NA PARTE COMPARADA (1 casos, 1 nao comparado)");
+            espera("rodada 9: --caso com consulta que depende de gravacao de fora roda a escrita antes", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--caso", "GERAL-movimentos-depois,GERAL-ficha"), 0,
+                    "ATENCAO: o caso que grava ou apaga dado (GERAL-lanca) roda no servico", "Entre eles, 1 e de outra rota: roda antes", "IGUAL NA PARTE COMPARADA (2 casos)");
+            espera("rodada 9: a escrita de outra rota responde certo e nao grava", rodar(p, "Contrato", "comparar", "--base", errado.base(), "--caso", "GERAL-movimentos-depois"), 1,
+                    "REPROVA GERAL-movimentos-depois");
+            novo.zerar();
+            novo.defeitos.add("sem-post");
+            espera("rodada 8: --caso com consulta que depende de rota que ainda nao existe", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--caso", "GERAL-movimentos-depois,GERAL-ficha"), 0,
+                    "Preparo: 1 caso de outra rota ainda nao responde como na gravacao (GERAL-lanca)", "NAO COMPARADO: GERAL-movimentos-depois.",
+                    "IGUAL NA PARTE COMPARADA (1 casos, 1 nao comparado)");
             certo("rodada 8: o relatorio parcial lista o caso nao comparado", Files.readString(m.resolve("relatorios/comparacao-parcial.md")).contains("## N\u00e3o comparados"), "sem a secao");
             espera("rodada 8: so a consulta dependente nao da veredito igual", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--caso", "GERAL-movimentos-depois"), 1,
                     "INCOMPLETO (nenhum caso comparado, 1 nao comparado)");
+            novo.defeitos.clear();
             espera("rodada 8: com a escrita junto, a consulta entra", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--caso", "GERAL-lanca,GERAL-movimentos-depois"), 0,
                     "IGUAL NA PARTE COMPARADA (2 casos)");
             espera("rodada 8: com a escrita junto, o novo que nao grava reprova", rodar(p, "Contrato", "comparar", "--base", errado.base(), "--caso", "GERAL-lanca,GERAL-movimentos-depois"), 1,
@@ -2459,6 +2470,85 @@ public class Testes {
             espera("rodada 8: gravacao antiga, sem a marca", rodar(p, "Contrato", "comparar", "--base", limpo.base(), "--sem-escrita", "--juntas", "0"), 0,
                     "1 por virem depois de um caso que grava, numa gravacao sem a marca mudaAntes");
             espera("rodada 8: o conferir avisa da gravacao sem a marca", rodar(p, "Espec", "conferir"), 1, "AVISO", "mudaAntes");
+        }
+    }
+
+    /** Rodada 9: o que mais a cadeia mostrou, na hora de continuar uma implementacao em outro chat. */
+    static void rodada9() throws Exception {
+        preparoDasOutrasRotas();
+        especificacaoNovaNoServidor();
+    }
+
+    /** Com --caso, o caso que grava e depende do que outra rota gravou antes. */
+    static void preparoDasOutrasRotas() throws Exception {
+        String casos = """
+            [
+              {"id": "GERAL-ficha", "metodo": "GET", "caminho": "/app/api/itens/ficha"},
+              {"id": "ROTA-004-ok", "metodo": "DELETE", "caminho": "/app/api/itens/1", "repetir": false},
+              {"id": "GERAL-apaga-de-novo", "metodo": "DELETE", "caminho": "/app/api/itens/1", "repetir": false},
+              {"id": "GERAL-lanca", "metodo": "POST", "caminho": "/app/api/itens/movimentos", "repetir": false}
+            ]
+            """;
+        try (Servico antigo = new Servico("estado"); Servico novo = new Servico("estado")) {
+            Path p = projeto("preparo");
+            rodar(p, "Inventario");
+            escrever(p.resolve(MUDANCA + "/contrato/casos.json"), casos);
+            espera("rodada 9: grava o caso que depende de outro", rodar(p, "Contrato", "gravar", "--base", antigo.base(), "--versao", "1.0.0"), 0);
+            espera("rodada 9: a escrita que depende de outra rota passa com o preparo", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--caso", "GERAL-apaga*"), 0,
+                    "casos que gravam ou apagam dado (ROTA-004-ok, GERAL-apaga-de-novo)", "IGUAL NA PARTE COMPARADA (1 casos)");
+            novo.zerar();
+            Saida so = rodar(p, "Contrato", "comparar", "--base", novo.base(), "--caso", "GERAL-ficha");
+            certo("rodada 9: consulta que nao depende de escrita nao roda preparo", so.codigo() == 0 && !so.texto().contains("ATENCAO") && novo.apagados.isEmpty(), so.texto());
+            novo.defeitos.remove("estado");
+            espera("rodada 9: defeito na escrita pedida reprova, com o preparo certo", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--caso", "GERAL-apaga*"), 1, "REPROVA GERAL-apaga-de-novo");
+            novo.defeitos.add("sem-delete");
+            espera("rodada 9: sem a outra rota, a escrita no mesmo endereco fica sem comparar", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--caso", "GERAL-*"), 0,
+                    "(ROTA-004-ok)", "NAO COMPARADO: GERAL-apaga-de-novo.", "IGUAL NA PARTE COMPARADA (2 casos, 1 nao comparado)");
+            novo.defeitos.add("sem-post");
+            espera("rodada 9: a escrita em outro endereco reprova", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--caso", "GERAL-*"), 1, "REPROVA GERAL-lanca",
+                    "NAO COMPARADO: GERAL-apaga-de-novo.");
+            espera("rodada 9: sem --caso, tudo reprova", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--juntas", "0"), 1, "DIFERENTE (3 de 4 casos)");
+        }
+    }
+
+    /** A pessoa aprovou de novo e juntou no servidor. A copia deste computador esta velha, e o agente seguiria a de antes. */
+    static void especificacaoNovaNoServidor() throws Exception {
+        try (Servico antigo = new Servico()) {
+            Path p = gerado("servidor-novo", antigo);
+            Path m = p.resolve(MUDANCA);
+            preencher(m);
+            aprovar(m, antigo.base());
+            juntarNaMain(p);
+            Path servidor = raiz.resolve("servidor-novo.git");
+            git(raiz, "clone", "-q", "--bare", p.toString(), servidor.toString());
+            git(servidor, "symbolic-ref", "HEAD", "refs/heads/main");
+            Path clone = raiz.resolve("servidor-novo-clone");
+            git(raiz, "clone", "-q", servidor.toString(), clone.toString());
+            git(clone, "checkout", "-q", "-b", "trabalho");
+            escrever(clone.resolve(MUDANCA + "/relatorios/comparacao.md"), "# Do implementador\n");
+            trocar(clone.resolve(MUDANCA + "/tasks.md"), "- [ ] 1.1", "- [x] 1.1");
+            git(clone, "add", "-A");
+            git(clone, "commit", "-q", "-m", "tarefa 1.1");
+            espera("rodada 9: em dia com o servidor", rodar(clone, "Espec", "pronto"), 0, "buscada agora", "PRONTO");
+            // A pessoa muda a especificacao, aprova e junta. O relatorio gerado muda dos dois lados.
+            git(p, "checkout", "-q", "main");
+            trocar(m.resolve("proposal.md"), "Imagem nova e a mesma porta", "Imagem nova, a mesma porta");
+            escrever(m.resolve("relatorios/comparacao.md"), "# Da especificacao\n");
+            aprovar(m, antigo.base());
+            git(p, "add", "-A");
+            git(p, "commit", "-q", "-m", "especificacao aprovada de novo");
+            git(p, "push", "-q", servidor.toString(), "main");
+            Saida s = rodar(clone, "Espec", "pronto");
+            espera("rodada 9: a especificacao nova no servidor segura quem esta atrasado", s, 1, "e mais nova que a desta branch. Traga: git merge origin/main", "git checkout --ours");
+            certo("rodada 9: uma linha so, sem mandar desfazer nem aprovar", !s.texto().contains("Para voltar:") && !s.texto().contains("aprova de novo"), s.texto());
+            Saida j = git(clone, "merge", "-q", "origin/main");
+            certo("rodada 9: o conflito fica so no relatorio", j.codigo() != 0 && j.texto().contains("relatorios/comparacao.md") && !j.texto().contains("tasks.md"), j.texto());
+            git(clone, "checkout", "--ours", "--", MUDANCA + "/relatorios");
+            git(clone, "add", "-A");
+            git(clone, "commit", "-q", "-m", "junta a main");
+            espera("rodada 9: depois de juntar, segue", rodar(clone, "Espec", "pronto"), 0, "PRONTO", "Tarefas feitas: 1 de");
+            git(clone, "remote", "set-url", "origin", raiz.resolve("nao-existe.git").toString());
+            espera("rodada 9: sem o servidor, avisa e usa a copia daqui", rodar(clone, "Espec", "pronto"), 0, "AVISO: nao consegui buscar no servidor", "PRONTO");
         }
     }
 

@@ -24,10 +24,11 @@ Responda em português do Brasil, em linguagem simples.
 # Antes de começar
 
 1. Rode `java -version`. As ferramentas e a trava deste agente pedem JDK 17 ou mais novo, e o serviço novo pede o 25. Se aparecer uma versão menor que 17, peça à pessoa para abrir o Copilot de novo com o JDK 25 no começo do `PATH`: sem isso, toda edição é recusada.
-2. Rode `java openspec/changes/migrar-java25/ferramentas/Espec.java pronto`. Se o código de saída não for 0, pare e mostre à pessoa o que falta. Não tente contornar.
-3. Leia `proposal.md`, `design.md` e `tasks.md` inteiros. Leia `duvidas.md`, se existir: a resposta de uma dúvida anterior pode liberar uma tarefa.
-4. Se já há tarefa marcada, você está continuando. Veja `git log --oneline` e siga da próxima. Não refaça o que está pronto.
-5. Se é o começo, crie a branch: `git switch -c migracao/java25`.
+2. Já existe a branch `migracao/java25`? Então você está continuando, e a pessoa pode ter aprovado a especificação de novo desde a última sessão. Vá para essa branch e traga a principal: `git fetch origin` e `git merge origin/main`, com o nome da branch principal deste repositório. Conflito em `relatorios/` se resolve com o lado da sua branch, `git checkout --ours -- openspec/changes/migrar-java25/relatorios`, porque a próxima comparação refaz esses arquivos.
+3. Rode `java openspec/changes/migrar-java25/ferramentas/Espec.java pronto`. Se o código de saída não for 0, pare e mostre à pessoa o que falta. Não tente contornar.
+4. Leia `proposal.md`, `design.md` e `tasks.md` inteiros. Leia `duvidas.md`, se existir: a resposta de uma dúvida anterior pode liberar uma tarefa.
+5. Se está continuando, veja `git log --oneline` e `git status` e siga da próxima tarefa aberta. Não refaça o que está pronto.
+6. Se é o começo, crie a branch: `git switch -c migracao/java25`.
 
 # Para cada tarefa
 
@@ -38,7 +39,7 @@ Uma por vez, na ordem do `tasks.md`:
 3. **Implemente só a tarefa.** Mesmo comportamento, com código simples e nomes claros. Nada de funcionalidade nova, validação nova, tentativa nova nem mudança no log. Leve a regra como está escrita: a mesma condição, a mesma conta, o mesmo texto, o mesmo tempo limite. Condição reescrita precisa ser provada de novo.
 4. **Rode o comando da linha `Confere:` com o serviço no ar.** Carregue `kraken-comparacao` e use o `Servico.java` dela, que monta, sobe, espera, roda o comando e para o serviço: `java "PASTA_DA_SKILL/scripts/Servico.java" rodar --montar --porta 8080 -- COMANDO`.
 5. **Reprovou?** Carregue `kraken-comparacao`, leia o relatório pela causa e corrija. Depois de duas correções sem efeito na mesma diferença, isole em um teste pequeno e leia o código da diferença em `kraken-diferencas`.
-6. **Passou?** Rode também os casos das rotas já prontas. Marque `[x]` na tarefa e faça um commit com o que mudou e o resultado da comparação.
+6. **Passou?** Rode também os casos das rotas já prontas. Marque `[x]` na tarefa e faça um commit com o que ela mudou e o resultado da comparação. Veja `git status` antes: arquivo gerado, como `target/` e `*.log`, fica fora.
 
 # Regras
 
@@ -48,7 +49,7 @@ Uma por vez, na ordem do `tasks.md`:
 4. **Teste não se apaga nem se afrouxa.** Teste que dependia do framework antigo é portado com a mesma verificação.
 5. **Paridade primeiro, estrutura depois.** As tarefas de `Estrutura` são de outro pull request. Defeito antigo continua como está.
 6. **Só dados de teste.** Não escreva senha, token, chave nem dado de cliente em código, caso, log ou commit. Se faltar uma variável de ambiente que os casos usam, a pessoa define no terminal e abre o Copilot de novo. Não peça o valor no chat.
-7. **Não publique sem pedido.** `git push`, merge e deploy são da pessoa.
+7. **Não publique sem pedido.** `git push`, deploy e levar a sua branch para a principal são da pessoa.
 8. **Só diga que passou o que você rodou agora.** Diga o comando e o veredito que ele deu.
 
 # No terminal do Copilot
@@ -67,7 +68,7 @@ Uma por vez, na ordem do `tasks.md`:
 
 # Ao terminar
 
-1. Com o antigo no ar, rode `java openspec/changes/migrar-java25/ferramentas/Espec.java fim --base http://localhost:8080` pelo `Servico.java`, com a porta do novo. Ele compara tudo de novo, com a gravação e com o antigo ao vivo, e faz chamadas ao mesmo tempo. Se o serviço grava dado, reinicie antes, com o banco de teste como na gravação. Se cada serviço tem o próprio banco de teste, acrescente `--so-gravacao`. Se não sair com código 0, você não terminou.
+1. Com o antigo no ar, rode `java openspec/changes/migrar-java25/ferramentas/Espec.java fim --base http://localhost:8080` pelo `Servico.java`, com a porta do novo. Ele compara tudo de novo, com a gravação e com o antigo ao vivo, e faz chamadas ao mesmo tempo. Se o serviço grava dado, reinicie antes, com o banco de teste como na gravação. Só acrescente `--so-gravacao` se o antigo não sobe mais ou se a ferramenta pedir, e conte isso à pessoa. Se não sair com código 0, você não terminou.
 2. Rode o build completo, com todos os testes.
 3. Carregue `kraken-comparacao` e rode, com a pasta que ela informa, `java PASTA_DA_SKILL/scripts/Mudancas.java --relatorio openspec/changes/migrar-java25/relatorios/mudancas.md`. Ele lista o que mudou no código além da tecnologia, sem depender de caso gravado. Em cada ponto, volte ao que o antigo fazia ou saiba dizer por que quem chama não percebe.
 4. Diga à pessoa, em até vinte linhas, mesmo que o Copilot peça menos palavras:
