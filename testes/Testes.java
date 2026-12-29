@@ -90,6 +90,7 @@ public class Testes {
         grupos.put("rodada11", Testes::rodada11);
         grupos.put("rodada12", Testes::rodada12);
         grupos.put("rodada13", Testes::rodada13);
+        grupos.put("rodada14", Testes::rodada14);
         grupos.put("modulo", Testes::modulo);
         grupos.put("guarda", Testes::guarda);
         grupos.put("pacote", Testes::pacote);
@@ -2633,6 +2634,63 @@ public class Testes {
             git(p, "push", "-q", servidor.toString(), "main");
             espera("rodada 12: clone de uma branch so ve a especificacao nova", rodar(clone, "Espec", "pronto"), 1, "e mais nova que a desta branch. Traga: git merge origin/main");
         }
+    }
+
+    /** Os achados B1, B2 e B3 do QA: valor que cada versao do Jackson le de um jeito, corpo de formulario perdido e dia que ganha um zero. */
+    static void rodada14() throws Exception {
+        Path p = projeto("rodada14");
+        rodar(p, "Inventario");
+        Path m = p.resolve(MUDANCA);
+        Path inv = m.resolve("inventario.json");
+        Path casos = m.resolve("contrato/casos.json");
+        String campos = String.join(", ", "{\"nome\": \"qtd\", \"tipo\": \"int\", \"regras\": \"@Min\"}", "{\"nome\": \"total\", \"tipo\": \"java.math.BigDecimal\"}", "{\"nome\": \"ativo\", \"tipo\": \"boolean\"}",
+                "{\"nome\": \"situacao\", \"tipo\": \"Situacao\", \"valores\": [\"ABERTO\", \"FECHADO\"]}", "{\"nome\": \"criadoEm\", \"tipo\": \"Date\"}",
+                "{\"nome\": \"validade\", \"tipo\": \"Date\", \"regras\": \"@NotNull @JsonFormat(dd/MM/yyyy HH:mm)\"}", "{\"nome\": \"nome\", \"tipo\": \"String\", \"regras\": \"@Size\"}",
+                "{\"nome\": \"tags\", \"tipo\": \"List<String>\"}", "{\"nome\": \"cliente\", \"tipo\": \"Cliente\", \"campos\": [{\"nome\": \"nomeCompleto\", \"tipo\": \"String\"}, {\"nome\": \"idade\", \"tipo\": \"Integer\"}]}",
+                "{\"nome\": \"letra\", \"tipo\": \"char\"}", "{\"nome\": \"anexo\", \"tipo\": \"byte[]\"}");
+        escrever(inv, "{\"contexto\": \"/app\", \"rotas\": [{\"id\": \"ROTA-001\", \"verbo\": \"POST\", \"caminho\": \"/app/api/pedidos\", \"consome\": \"application/json\", \"produz\": \"application/json\", \"parametros\": "
+                + "[{\"nome\": \"pedido\", \"origem\": \"corpo\", \"tipo\": \"Pedido\", \"campos\": [" + campos + "]}]},\n"
+                + "{\"id\": \"ROTA-002\", \"verbo\": \"PUT\", \"caminho\": \"/app/api/lotes\", \"consome\": \"application/json\", \"produz\": \"application/json\", \"parametros\": "
+                + "[{\"nome\": \"lotes\", \"origem\": \"corpo\", \"tipo\": \"List<Lote>\", \"campos\": [{\"nome\": \"numero\", \"tipo\": \"int\"}]}]},\n"
+                + "{\"id\": \"ROTA-003\", \"verbo\": \"DELETE\", \"caminho\": \"/app/api/texto\", \"parametros\": [{\"nome\": \"c\", \"origem\": \"corpo\", \"tipo\": \"String\"}]}]}\n");
+        String pedido = "{\"qtd\": 4, \"total\": 12.75, \"ativo\": true, \"situacao\": \"ABERTO\", \"criadoEm\": \"2020-05-12T12:30:00-03:00\", \"validade\": \"31/12/2099 08:00\", \"nome\": \"Ana\", \"tags\": [\"a\", \"b\"], "
+                + "\"cliente\": {\"nomeCompleto\": \"Ana Lima\", \"idade\": 30}, \"letra\": \"x\"}";
+        String base = "[{\"id\": \"ROTA-001-ok\", \"metodo\": \"POST\", \"caminho\": \"/app/api/pedidos\", \"cabecalhos\": {\"Content-Type\": \"application/json\"}, \"corpo\": " + pedido + "},\n"
+                + " {\"id\": \"ROTA-002-ok\", \"metodo\": \"PUT\", \"caminho\": \"/app/api/lotes\", \"cabecalhos\": {\"Content-Type\": \"application/json\"}, \"corpo\": [{\"numero\": 7}, {\"numero\": 8}]},\n"
+                + " {\"id\": \"ROTA-003-ok\", \"metodo\": \"DELETE\", \"caminho\": \"/app/api/texto\", \"cabecalhos\": {\"Content-Type\": \"text/plain\"}, \"corpoTexto\": \"abc\"}]\n";
+        escrever(casos, base);
+        espera("rodada 14: o sugerir escreve as variacoes", rodar(p, "Contrato", "sugerir"), 0, "0 rascunhos e ");
+        String c = Files.readString(casos).replaceAll("\\s+", "");
+        for (String[] x : new String[][] {{"ROTA-002-v-lido-numero-vazio", "[{\"numero\":\"\"},{\"numero\":8}]"}, {"ROTA-002-v-lido-numero-quebrado", "[{\"numero\":7.7}"}, {"ROTA-001-v-lido-total-virgula", "\"total\":\"12,75\""},
+                {"ROTA-001-v-lido-total-vazio", "\"total\":\"\""}, {"ROTA-001-v-lido-ativo-inicial", "\"ativo\":\"True\""}, {"ROTA-001-v-lido-situacao-minusculo", "\"situacao\":\"aberto\""}, {"ROTA-001-v-lido-situacao-posicao", "\"situacao\":0"},
+                {"ROTA-001-v-lido-criadoem-dia-sem-zeros", "\"criadoEm\":\"2020-1-5\""}, {"ROTA-001-v-lido-criadoem-fuso-z", "\"criadoEm\":\"2020-01-05T12:30:00Z\""}, {"ROTA-001-v-lido-criadoem-numero", "\"criadoEm\":1578238200000"},
+                {"ROTA-001-v-lido-criadoem-por-extenso", "\"criadoEm\":\"Sun,05Jan202012:30:00GMT\""}, {"ROTA-001-v-lido-validade-sem-zeros", "\"validade\":\"5/1/20998:00\""}, {"ROTA-001-v-lido-validade-dia-31-02", "\"validade\":\"31/02/209908:00\""},
+                {"ROTA-001-v-lido-cliente-nomecompleto-numero", "\"nomeCompleto\":1.50"}, {"ROTA-001-v-lido-cliente-idade-texto", "\"idade\":\"30\""}, {"ROTA-001-v-lido-tags-sozinho", "\"tags\":\"a\""}, {"ROTA-001-v-lido-cliente-em-lista", "\"cliente\":[{"},
+                {"ROTA-001-v-lido-letra-dois", "\"letra\":\"ab\""}, {"ROTA-001-v-lido-anexo-sem-igual", "\"anexo\":\"YQ\""}, {"ROTA-001-v-lido-corpo-sem-campos", "\"corpoTexto\":\"{}\""}, {"ROTA-001-v-tipo-form", "\"corpoTexto\":\"a=1&b=%20\""},
+                {"ROTA-003-v-tipo-form", "application/x-www-form-urlencoded"}}) {
+            int i = c.indexOf("\"id\":\"" + x[0] + "\"");
+            certo("rodada 14: " + x[0], i > 0 && c.substring(i, c.indexOf("\"id\":", i + 5) == -1 ? c.length() : c.indexOf("\"id\":", i + 5)).contains(x[1]), i < 0 ? "faltou" : c.substring(i, Math.min(c.length(), i + 500)));
+        }
+        certo("rodada 14: um campo por tipo, de preferencia sem regra de validacao", !c.contains("v-lido-qtd-") && !c.contains("v-lido-nome-"), c.length());
+        certo("rodada 14: valor que outra variacao ja manda nao se repete", !c.contains("ROTA-001-v-lido-situacao-vazio") && c.contains("ROTA-001-v-vazio-situacao"), c.length());
+        espera("rodada 14: rodar de novo nao cria mais nada", rodar(p, "Contrato", "sugerir"), 0, "0 rascunhos e 0 variacoes");
+        escrever(casos, Files.readString(casos).replace("ROTA-001-v-lido-total-vazio", "ROTA-001-outro-nome"));
+        espera("rodada 14: o conferir cobra os valores de cada tipo", rodar(p, "Contrato", "sugerir", "--faltam"), 1, "FALTA ROTA-001: 1 variacao(oes) sem caso, como ROTA-001-v-lido-total-vazio");
+
+        // B2: so ha dia, mes ou hora de dois algarismos nas gravacoes. A data ISO e a de um algarismo ficam de fora.
+        escrever(inv, "{\"rotas\": []}");
+        escrever(casos, "[{\"id\": \"GERAL-a\", \"metodo\": \"GET\", \"caminho\": \"/app/a\"}]\n");
+        Path ouro = m.resolve("contrato/respostas");
+        String resposta = "{\"caso\": \"X\", \"status\": 200, \"cabecalhos\": {}, \"corpo\": %s}";
+        escrever(ouro.resolve("ROTA-001-ok.json"), String.format(resposta, "\"{\\\"emitidaEm\\\":\\\"31 de Dezembro de 2026 22:30\\\",\\\"vence\\\":\\\"12/03/2026\\\",\\\"iso\\\":\\\"2026-12-31\\\",\\\"ip\\\":\\\"10.20.30.40\\\"}\""));
+        escrever(ouro.resolve("ROTA-002-ok.json"), String.format(resposta, "\"Recibo de February 14, 2026\\n\""));
+        Saida s = rodar(p, "Contrato", "sugerir", "--faltam");
+        espera("rodada 14: data que nunca mostra o zero", s, 1, "em emitidaEm, uma data com dia e hora de 1 a 9 (31 de Dezembro de 2026 22:30)", "(GERAL-v-data-emitidaem)", "em vence, uma data com dia de 1 a 9 (12/03/2026)",
+                "em texto da ROTA-002, uma data com dia de 1 a 9 (February 14, 2026)");
+        certo("rodada 14: data ISO e endereco de rede nao contam", !s.texto.contains("-iso") && !s.texto.contains("-ip"), s.texto);
+        escrever(ouro.resolve("ROTA-001-outra.json"), String.format(resposta, "\"[{\\\"emitidaEm\\\":\\\"4 de Fevereiro de 2026 09:05\\\",\\\"vence\\\":\\\"04/12/2026\\\"}]\""));
+        s = rodar(p, "Contrato", "sugerir", "--faltam");
+        certo("rodada 14: com um dia e uma hora de um algarismo, nada a cobrar no campo", !s.texto.contains("emitidaem") && !s.texto.contains("-vence") && s.texto.contains("GERAL-v-data-texto-da-rota-002"), s.texto);
     }
 
     /** O QA critico: a pagina 500 do Liberty muda sozinha, a hora sem segundo nao tinha prova, e o caso que saiu deixava a gravacao para tras. */

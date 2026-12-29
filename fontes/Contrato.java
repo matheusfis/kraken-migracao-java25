@@ -1539,6 +1539,15 @@ public class Contrato {
         return c;
     }
 
+    /** Espaco e acento de um nome de arquivo, do jeito que o navegador manda. */
+    static String comoEndereco(String caminho) {
+        try {
+            return new URI(null, null, caminho, null).toASCIIString();
+        } catch (java.net.URISyntaxException e) {
+            return caminho;
+        }
+    }
+
     /** O que nao depende de uma rota: endereco, cabecalhos e paginas do proprio servidor. */
     static List<Map<String, Object>> variacoesGerais(Map<String, Object> inv, List<Object> rotas, Map<String, Object> base) {
         List<Map<String, Object>> l = new ArrayList<>();
@@ -1573,6 +1582,9 @@ public class Contrato {
         enderecos.put("health-live", "/health/live");
         enderecos.put("health-ready", "/health/ready");
         enderecos.put("metrics", "/metrics");
+        // Arquivo que o servidor entrega sem passar por rota nenhuma. O jar do Spring Boot nao leva o src/main/webapp, e o arquivo vira 404.
+        lista(inv.get("arquivosPublicos")).stream().map(String::valueOf).limit(60).forEach(a ->
+                enderecos.put("arquivo" + a.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-"), contexto + comoEndereco(a)));
         enderecos.put("openapi", "/openapi");
         enderecos.put("ibm-api", "/ibm/api");
         Set<String> doServidor = rotas.stream().map(Contrato::objeto).filter(Contrato::doServidor).map(r -> texto(r, "caminho")).collect(Collectors.toSet());

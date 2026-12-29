@@ -546,7 +546,8 @@ public class Inventario {
         }
         List<String> estaticos = arquivos.stream().map(Inventario::rel).filter(r -> r.contains("src/main/webapp/") && !r.contains("/WEB-INF/") && !r.contains("/META-INF/")).collect(Collectors.toList());
         if (!estaticos.isEmpty()) {
-            AVISOS.add("H\u00e1 " + estaticos.size() + " arquivo(s) servido(s) direto de src/main/webapp (" + poucos(estaticos) + "). Se algu\u00e9m acessa, declare em rotas-extra.json.");
+            AVISOS.add("H\u00e1 " + estaticos.size() + " arquivo(s) que o servidor entrega direto de src/main/webapp (" + poucos(estaticos) + "). O jar do Spring Boot n\u00e3o leva essa pasta: copie tudo, menos WEB-INF e META-INF, para src/main/resources/webapp. O sugerir cria um caso para cada um (C5 do QA, E37).");
+            INV.put("arquivosPublicos", estaticos.stream().map(r -> r.substring(r.indexOf("src/main/webapp/") + 15)).sorted().limit(200).collect(Collectors.toList()));
         }
     }
 
