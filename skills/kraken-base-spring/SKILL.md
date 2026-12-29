@@ -40,20 +40,25 @@ A migração acontece no mesmo repositório e no mesmo módulo. O código antigo
    @SpringBootApplication
    public class Aplicacao {
        public static void main(String[] args) {
+           TimeZone.setDefault(TimeZone.getTimeZone("America/Sao_Paulo"));
+           Locale.setDefault(Locale.of("pt", "BR"));
            SpringApplication.run(Aplicacao.class, args);
        }
    }
    ```
 
+   As duas linhas de fuso e idioma entram já nesta tarefa, com os valores do `jvm.options` antigo. Sem elas, data e texto de erro mudam conforme a máquina. Se o antigo não os fixava nesse arquivo, não escreva as linhas: o serviço novo segue a mesma variável ou o mesmo sistema de hoje.
+
+   Teste não passa pelo `main`. Se um teste confere data ou texto, repita os valores no `pom.xml`, no `argLine` do `maven-surefire-plugin`: `-Duser.timezone=America/Sao_Paulo -Duser.language=pt -Duser.country=BR`.
+
 7. **Copie [assets/application.properties](assets/application.properties)** para `src/main/resources/` e troque os valores marcados. Cada linha repõe algo que o Liberty fazia. Não apague linha sem saber qual código da tabela ela atende.
 
 8. **Troque os pacotes** `javax.*` do Java EE por `jakarta.*`. Continuam como `javax` os que são do próprio JDK: `javax.sql`, `javax.crypto`, `javax.net`, `javax.naming`, `javax.management`, `javax.xml` (menos `javax.xml.bind`, `javax.xml.ws` e `javax.xml.soap`), `javax.security.auth` e `javax.transaction.xa`.
 
-9. **Suba e chame uma rota:**
+9. **Suba e chame uma rota.** O `Servico.java` da skill `kraken-comparacao` monta, sobe, espera, faz a chamada e para o serviço:
 
    ```
-   mvn -q -DskipTests package
-   java -jar target/NOME.jar
+   java "PASTA_DA_KRAKEN_COMPARACAO/scripts/Servico.java" rodar --montar --porta 8080 -- curl -s -i http://localhost:8080/RAIZ/ROTA
    ```
 
 ## Textos de validação

@@ -7,6 +7,9 @@ As anotações comuns continuam em `com.fasterxml.jackson.annotation`. Todo o re
 O `JsonMapper` não pode mais ser alterado depois de criado. A configuração vai em um ajuste, sem `@Order`, para rodar depois do ajuste da camada:
 
 ```java
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
+import tools.jackson.databind.DeserializationFeature;
+
 @Configuration(proxyBeanMethods = false)
 class JsonDoServico {
     @Bean

@@ -21,11 +21,12 @@ Versão: deixe o Spring Boot escolher (sem `<version>`) tudo o que ele gerencia.
 | `jackson-databind` 2 (`com.fasterxml.jackson.databind`) | `spring-boot-starter-jackson` | No Jackson 3 o pacote é `tools.jackson`. As anotações continuam em `com.fasterxml.jackson.annotation` |
 | `jaxb-api`, JAXB do JDK 8 | `jakarta.xml.bind:jakarta.xml.bind-api` e `org.glassfish.jaxb:jaxb-runtime` | O JDK 25 não traz mais o JAXB |
 | `javax.mail` | `spring-boot-starter-mail` | |
-| JPA do servidor (OpenJPA, EclipseLink) | `spring-boot-starter-data-jpa` | O motor passa a ser o Hibernate. Compare o SQL e o que vem do banco |
+| JPA do servidor (EclipseLink ou OpenJPA) | O mesmo motor de hoje, e não o Hibernate que o `spring-boot-starter-data-jpa` traz | Trocar o motor muda resposta sem dar erro. Veja `jpa.md`, na skill `kraken-integracoes` |
 | `DataSource` do `server.xml` | `spring-boot-starter-jdbc` e o driver do banco | Tamanho do pool, isolamento e JNDI mudam (H9, H10, H11) |
 | JMS do servidor | `spring-boot-starter-jms` e o cliente da fila | O cliente precisa ser a versão `jakarta.jms` |
 | `log4j` 1.2 | o Logback que já vem no Spring Boot | Mantenha o formato da linha, porque alguém pode ler esse log |
 | `commons-lang` 2, `commons-httpclient` 3 | a versão atual, ou a API do JDK | Só troque o que quebra em Java 25. O resto fica para o pull request 2 |
+| Banco embutido dos testes (Derby, H2, HSQLDB) | a versão que o serviço já usa, se ela sobe no Java 25 | No Derby 10.15 ou mais novo, o driver fica em outro jar: acrescente `derbytools`. Se o script de carga tem acento e o serviço roda com outro `file.encoding`, use `spring.sql.init.encoding=UTF-8` |
 | JUnit 4 | `spring-boot-starter-webmvc-test` (JUnit 6) | Teste portado mantém as mesmas verificações |
 | Arquillian, `jersey-test-framework` | `MockMvc` ou `@SpringBootTest` | O que prova o contrato é a comparação, e não estes testes |
 
