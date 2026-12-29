@@ -582,6 +582,11 @@ public class Inventario {
         if (!estaticos.isEmpty()) {
             AVISOS.add("H\u00e1 " + estaticos.size() + " arquivo(s) que o servidor entrega direto de src/main/webapp (" + poucos(estaticos) + "). O jar do Spring Boot n\u00e3o leva essa pasta: copie tudo, menos WEB-INF e META-INF, para src/main/resources/webapp. O sugerir cria um caso para cada um (E27).");
             INV.put("arquivosPublicos", estaticos.stream().map(r -> r.substring(r.indexOf("src/main/webapp/") + 15)).sorted().limit(200).collect(Collectors.toList()));
+            List<String> jsps = estaticos.stream().filter(r -> r.matches("(?i).*\\.jsp[xf]?")).collect(Collectors.toList());
+            if (!jsps.isEmpty()) {
+                AVISOS.add("H\u00e1 " + jsps.size() + " p\u00e1gina(s) JSP (" + poucos(jsps) + "). JSP n\u00e3o roda no jar do Spring Boot, e a camada responde 404 no lugar, para o c\u00f3digo da p\u00e1gina n\u00e3o sair na resposta. "
+                        + "A que algu\u00e9m chama vira uma rota que devolve o mesmo HTML. Pergunte \u00e0 pessoa quais s\u00e3o.");
+            }
         }
     }
 

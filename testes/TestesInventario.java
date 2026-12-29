@@ -275,6 +275,7 @@ public class TestesInventario {
         arquivo(p, "src/main/resources/ValidationMessages.properties", "b=não\n".getBytes(StandardCharsets.UTF_8));
         arquivo(p, "src/main/resources/outros.properties", "c=não\n".getBytes(StandardCharsets.UTF_8));
         arquivo(p, "src/main/webapp/contrato/api.json", "{}".getBytes(StandardCharsets.UTF_8));
+        arquivo(p, "src/main/webapp/painel.jsp", "<%= 1 %>".getBytes(StandardCharsets.UTF_8));
         arquivo(p, "src/main/webapp/WEB-INF/web.xml", ("<web-app><context-param><param-name>a</param-name><param-value>b</param-value></context-param>"
                 + "<session-config><session-timeout>5</session-timeout></session-config><error-page><error-code>404</error-code><location>/erro.html</location></error-page></web-app>").getBytes(StandardCharsets.UTF_8));
         Map<String, String> s = sinais(p);
@@ -301,6 +302,7 @@ public class TestesInventario {
         liga(s, "G22", "ValidationMessages.properties");
         naoLiga(s, "G22", "outros.properties");
         naoLiga(s, "C20", "Pedidos.java:4");
+        certo("a pagina JSP tem um aviso proprio", s.get("tela").contains("1 pagina(s) JSP (src/main/webapp/painel.jsp)"), s.get("tela"));
         certo("o aviso do arquivo publico cita a linha certa", s.get("tela").contains("(E27)") || s.get("json").contains("(E27)"), s.get("tela"));
     }
 

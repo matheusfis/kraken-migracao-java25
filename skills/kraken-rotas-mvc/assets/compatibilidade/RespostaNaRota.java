@@ -61,7 +61,10 @@ final class RespostaNaRota extends HttpServletResponseWrapper {
         return tipo;
     }
 
-    /** O status era sempre 200, mesmo que a rota tivesse pedido outro. O charset posto a parte so ia nos tipos text/. */
+    /**
+     * O status era sempre 200, mesmo que a rota tivesse pedido outro. O charset posto a parte so ia nos tipos
+     * text/.
+     */
     void terminar(String tipoDaRota, boolean soCabecalhos) throws IOException {
         if (saida == null) {
             return;

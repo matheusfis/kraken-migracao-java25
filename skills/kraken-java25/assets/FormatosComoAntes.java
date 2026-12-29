@@ -30,11 +30,11 @@ public final class FormatosComoAntes {
     private static final Locale BRASIL = Locale.of("pt", "BR");
     private static final Pattern NOMES = Pattern.compile("'(?:[^']|'')*'|M+|L+|E+|[^'MLE]+");
 
-    /** Na ordem de DateFormat e de FormatStyle: FULL, LONG, MEDIUM e SHORT. Primeiro as quatro datas, depois as quatro horas. */
-    private static final String[] DO_BRASIL = {"EEEE, d' de 'MMMM' de 'yyyy", "d' de 'MMMM' de 'yyyy", "dd/MM/yyyy", "dd/MM/yy",
-        "HH'h'mm'min'ss's' z", "H'h'm'min's's' z", "HH:mm:ss", "HH:mm"};
-    private static final String[] DO_PORTUGUES = {"EEEE, d' de 'MMMM' de 'yyyy", "d' de 'MMMM' de 'yyyy", "d/MMM/yyyy", "dd-MM-yyyy",
-        "HH'H'mm'm' z", "H:mm:ss z", "H:mm:ss", "H:mm"};
+    /** Na ordem de DateFormat e de FormatStyle: FULL, LONG, MEDIUM e SHORT. Quatro datas, e depois quatro horas. */
+    private static final String[] DO_BRASIL = {"EEEE, d' de 'MMMM' de 'yyyy", "d' de 'MMMM' de 'yyyy", "dd/MM/yyyy",
+        "dd/MM/yy", "HH'h'mm'min'ss's' z", "H'h'm'min's's' z", "HH:mm:ss", "HH:mm"};
+    private static final String[] DO_PORTUGUES = {"EEEE, d' de 'MMMM' de 'yyyy", "d' de 'MMMM' de 'yyyy", "d/MMM/yyyy",
+        "dd-MM-yyyy", "HH'H'mm'm' z", "H:mm:ss z", "H:mm:ss", "H:mm"};
     private static final String[] DO_INGLES = {"EEEE, MMMM d, yyyy", "MMMM d, yyyy", "MMM d, yyyy", "M/d/yy",
         "h:mm:ss a z", "h:mm:ss a z", "h:mm:ss a", "h:mm a"};
 
@@ -47,7 +47,8 @@ public final class FormatosComoAntes {
             return new SimpleDateFormat(padrao, idioma);
         }
         // LLLL e o mes solto no texto. O Java 8 escrevia o mesmo nome de MMMM.
-        String comMes = NOMES.matcher(padrao).replaceAll(p -> Matcher.quoteReplacement(p.group().startsWith("L") ? p.group().replace('L', 'M') : p.group()));
+        String comMes = NOMES.matcher(padrao).replaceAll(parte -> Matcher.quoteReplacement(
+                parte.group().startsWith("L") ? parte.group().replace('L', 'M') : parte.group()));
         SimpleDateFormat formato = new SimpleDateFormat(comMes, idioma);
         formato.setDateFormatSymbols(nomes(idioma));
         return formato;
@@ -60,10 +61,11 @@ public final class FormatosComoAntes {
 
     /** No lugar de DateFormat.getTimeInstance(estilo, idioma). */
     public static DateFormat hora(int estilo, Locale idioma) {
-        return conhecido(idioma) ? data(estilos(idioma)[4 + estilo], idioma) : DateFormat.getTimeInstance(estilo, idioma);
+        return conhecido(idioma)
+                ? data(estilos(idioma)[4 + estilo], idioma) : DateFormat.getTimeInstance(estilo, idioma);
     }
 
-    /** No lugar de DateFormat.getDateTimeInstance(estiloDaData, estiloDaHora, idioma). new SimpleDateFormat() e SHORT com SHORT. */
+    /** No lugar de DateFormat.getDateTimeInstance(estilos, idioma). new SimpleDateFormat() e SHORT com SHORT. */
     public static DateFormat dataHora(int estiloDaData, int estiloDaHora, Locale idioma) {
         return conhecido(idioma) ? data(estilos(idioma)[estiloDaData] + " " + estilos(idioma)[4 + estiloDaHora], idioma)
                 : DateFormat.getDateTimeInstance(estiloDaData, estiloDaHora, idioma);
@@ -90,7 +92,8 @@ public final class FormatosComoAntes {
                 case "MMMM" -> formato.appendText(ChronoField.MONTH_OF_YEAR, porNumero(nomes.getMonths(), 0));
                 // O Java 8 escrevia o numero do mes para LLL e LLLL.
                 case "LLL", "LLLL" -> formato.appendValue(ChronoField.MONTH_OF_YEAR);
-                case "E", "EE", "EEE" -> formato.appendText(ChronoField.DAY_OF_WEEK, porNumero(nomes.getShortWeekdays(), 1));
+                case "E", "EE", "EEE" ->
+                    formato.appendText(ChronoField.DAY_OF_WEEK, porNumero(nomes.getShortWeekdays(), 1));
                 case "EEEE" -> formato.appendText(ChronoField.DAY_OF_WEEK, porNumero(nomes.getWeekdays(), 1));
                 default -> {
                     formato.appendPattern(parte);
@@ -102,7 +105,7 @@ public final class FormatosComoAntes {
         return formato.toFormatter(fuso ? BRASIL : idioma);
     }
 
-    /** No lugar de DateTimeFormatter.ofLocalizedDate, ofLocalizedTime e ofLocalizedDateTime. O estilo que nao existia vai como null. */
+    /** No lugar de DateTimeFormatter.ofLocalizedDate, ofLocalizedTime e ofLocalizedDateTime. O que falta e null. */
     public static DateTimeFormatter tempo(FormatStyle data, FormatStyle hora, Locale idioma) {
         if (!conhecido(idioma)) {
             return new DateTimeFormatterBuilder().appendLocalized(data, hora).toFormatter(idioma);
@@ -124,7 +127,7 @@ public final class FormatosComoAntes {
         return comMoeda(numero(formato.toPattern().replace('\u00a0', ' '), idioma), formato.getCurrency());
     }
 
-    /** No lugar de new DecimalFormat(padrao) e de NumberFormat.getInstance: conta que deu NaN sai como U+FFFD, e nao "NaN" (G16). */
+    /** No lugar de new DecimalFormat(padrao) e de NumberFormat.getInstance: NaN sai como U+FFFD, e nao "NaN" (G16). */
     public static DecimalFormat numero(String padrao, Locale idioma) {
         DecimalFormatSymbols simbolos = new DecimalFormatSymbols(idioma);
         simbolos.setNaN("\ufffd");
@@ -163,9 +166,10 @@ public final class FormatosComoAntes {
         }
         nomes.setMonths(new String[] {"Janeiro", "Fevereiro", "Mar\u00e7o", "Abril", "Maio", "Junho", "Julho", "Agosto",
             "Setembro", "Outubro", "Novembro", "Dezembro", ""});
-        nomes.setShortMonths(new String[] {"jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez", ""});
-        nomes.setWeekdays(new String[] {"", "Domingo", "Segunda-feira", "Ter\u00e7a-feira", "Quarta-feira", "Quinta-feira",
-            "Sexta-feira", "S\u00e1bado"});
+        nomes.setShortMonths(new String[] {
+            "jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez", ""});
+        nomes.setWeekdays(new String[] {"", "Domingo", "Segunda-feira", "Ter\u00e7a-feira", "Quarta-feira",
+            "Quinta-feira", "Sexta-feira", "S\u00e1bado"});
         nomes.setShortWeekdays(new String[] {"", "Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "S\u00e1b"});
         return nomes;
     }
@@ -184,7 +188,7 @@ public final class FormatosComoAntes {
         return linhas;
     }
 
-    /** Mes e dia da semana de java.time: 1 e janeiro e 1 e segunda. Na lista de DateFormatSymbols, a semana comeca no domingo, em 1. */
+    /** Em java.time, 1 e janeiro e 1 e segunda. Na lista de DateFormatSymbols, a semana comeca no domingo, em 1. */
     private static Map<Long, String> porNumero(String[] nomes, int semana) {
         int quantos = semana == 1 ? 7 : 12;
         return IntStream.rangeClosed(1, quantos).boxed()

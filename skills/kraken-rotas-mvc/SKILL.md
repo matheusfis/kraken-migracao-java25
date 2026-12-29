@@ -19,9 +19,9 @@ O Spring escolhe a rota, lê parâmetro vazio, trata erro e escreve cabeçalho c
 
 2. **Confira as opções no `application.properties`.** O modelo da skill `kraken-base-spring` já traz as que a camada precisa. Duas dependem do serviço:
    - `compatibilidade.idioma`: o valor de `Content-Language` das gravações.
-   - `compatibilidade.json=liberty`: só quando `motorJson` é `do servidor` no `inventario.json`.
+   - `compatibilidade.json`: o valor de `propriedadeDoJson` no `inventario.json`, que é `liberty` ou a versão do Jackson que ia no WAR, como `2.8.11`. O serviço não sobe sem ele, porque cada versão lê campo vazio, data e número de um jeito. A skill `kraken-json` explica.
 
-3. **Porte primeiro os filtros e os tratadores de erro**, com [references/filtros-e-erros.md](references/filtros-e-erros.md), junto com a primeira rota. Eles mudam todas as respostas. Leve só os que o inventário marca com "sim" em **Roda hoje?**. O que não tem `@Provider`, ou está fora da lista do `Application`, nunca rodou, e no Spring passaria a rodar (E22). O que tem um `.jar` no lugar do arquivo mora em uma biblioteca e deixa de rodar no Spring (E23): a D06 diz se a versão nova dela faz o mesmo ou se o serviço passa a fazer.
+3. **Porte primeiro os filtros e os tratadores de erro**, com [references/filtros-e-erros.md](references/filtros-e-erros.md), junto com a primeira rota. Eles mudam todas as respostas. Leve só os que o inventário marca com "sim" em **Roda hoje?**. O que não tem `@Provider`, ou está fora da lista do `Application`, nunca rodou, e no Spring passaria a rodar (E22). O que tem um `.jar` no lugar do arquivo mora em uma biblioteca e deixa de rodar no Spring (E23): a D06 diz se a versão nova dela faz o mesmo ou se o serviço passa a fazer. Filtro e servlet comuns, `web.xml` e arquivos de `src/main/webapp` estão em [references/servlets.md](references/servlets.md).
 
 4. **Porte uma classe por vez** com a tabela abaixo. O controller só traduz HTTP: chama a mesma classe de serviço que o endpoint antigo chamava.
 
@@ -48,7 +48,8 @@ O Spring escolhe a rota, lê parâmetro vazio, trata erro e escreve cabeçalho c
 | `throw new WebApplicationException(resposta)` | `throw new RespostaPronta(resposta)`, da camada |
 | `throw new NotFoundException()` e outras filhas | `throw new RespostaPronta(404).daClasse("NotFoundException")` |
 | Método que devolve `null` ou `void` | Igual: a camada responde 204 |
-| `ExceptionMapper`, filtros | [references/filtros-e-erros.md](references/filtros-e-erros.md) |
+| `ExceptionMapper`, filtros do JAX-RS | [references/filtros-e-erros.md](references/filtros-e-erros.md) |
+| `Filter`, `HttpServlet`, `web.xml`, `src/main/webapp` | [references/servlets.md](references/servlets.md) |
 | Sub-recurso, assíncrono, `multipart`, `StreamingOutput`, cookie, `@Context` | [references/casos-especiais.md](references/casos-especiais.md) |
 
 ## Exemplo
@@ -113,7 +114,7 @@ Estas diferenças ficam, e cada uma que aparecer na comparação é uma decisão
 - As páginas HTML que o próprio servidor montava: a de endereço fora da aplicação e a de erro que ninguém tratou. O status continua o mesmo.
 - `X-Powered-By`, e o texto ao lado do status.
 - `%` inválido ou `#` cru no endereço, que o servidor novo recusa com 400.
-- Mensagem que o serviço copiava de uma exceção do Java ou do Jackson: o texto mudou com a versão.
+- Mensagem que o serviço copiava de uma exceção do Java ou do Jackson: o texto mudou com a versão (G14). O nulo do `NullPointerException` volta com uma opção da JVM, que está na skill `kraken-java25`.
 
 ## Pronto quando
 

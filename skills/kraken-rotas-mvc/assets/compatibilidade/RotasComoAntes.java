@@ -42,6 +42,12 @@ final class RotasComoAntes extends RequestMappingHandlerMapping {
 
     private final Map<String, Aplicacao> aplicacoes = new LinkedHashMap<>();
     private final Map<RequestMappingInfo, HandlerMethod> declaradas = new LinkedHashMap<>();
+    private final List<AntesDaEscolha> filtros;
+
+    /** @param filtros os antigos filtros {@code @PreMatching}, na ordem em que rodam */
+    RotasComoAntes(List<AntesDaEscolha> filtros) {
+        this.filtros = filtros;
+    }
 
     static boolean legado(Class<?> controller) {
         return AnnotatedElementUtils.hasAnnotation(ClassUtils.getUserClass(controller), ContratoLegado.class);
@@ -151,11 +157,18 @@ final class RotasComoAntes extends RequestMappingHandlerMapping {
             return super.lookupHandlerMethod(caminhoDoSpring, pedido);
         }
         List<Aplicacao.Candidato> candidatos = aplicacao.candidatos(aplicacao.depoisDaAplicacao(endereco));
-        if (candidatos.isEmpty()) {
-            return foraDoContrato(aplicacao, caminhoDoSpring, pedido);
+        HandlerMethod doSpring = candidatos.isEmpty() ? super.lookupHandlerMethod(caminhoDoSpring, pedido) : null;
+        if (doSpring != null) {
+            return doSpring; // um controller novo, sem o ContratoLegado, pode morar na mesma aplicacao
         }
+        boolean primeiraVez = pedido.getAttribute(BASE) == null;
         pedido.setAttribute(BASE, pedido.getContextPath() + aplicacao.caminho());
-        return escolher(aplicacao, candidatos, pedido);
+        if (primeiraVez) {
+            for (AntesDaEscolha filtro : filtros) {
+                filtro.aoReceber(pedido);
+            }
+        }
+        return candidatos.isEmpty() ? naoAchou(aplicacao, pedido) : escolher(aplicacao, candidatos, pedido);
     }
 
     private Aplicacao aplicacao(String endereco) {
@@ -169,14 +182,8 @@ final class RotasComoAntes extends RequestMappingHandlerMapping {
         return achada;
     }
 
-    /** Um controller novo, sem {@link ContratoLegado}, pode morar na mesma aplicacao. Sem ele, e 404 sem Allow. */
-    private HandlerMethod foraDoContrato(Aplicacao aplicacao, String caminhoDoSpring, HttpServletRequest pedido)
-            throws Exception {
-        HandlerMethod doSpring = super.lookupHandlerMethod(caminhoDoSpring, pedido);
-        if (doSpring != null) {
-            return doSpring;
-        }
-        pedido.setAttribute(BASE, pedido.getContextPath() + aplicacao.caminho());
+    /** 404 sem Allow. Um Accept que nao da para ler era recusado antes, com 406. */
+    private static HandlerMethod naoAchou(Aplicacao aplicacao, HttpServletRequest pedido) {
         new Pedido(pedido).aceitos();
         if (aplicacao.caminho().isEmpty()) {
             return null;
@@ -214,11 +221,15 @@ final class RotasComoAntes extends RequestMappingHandlerMapping {
         ServerHttpObservationFilter.findObservationContext(pedido).ifPresent(medida -> medida.setPathPattern(modelo));
     }
 
-    /** O OPTIONS que ninguem declarou era respondido pelo proprio JAX-RS, sem passar pelos filtros de pedido. */
+    /**
+     * Os interceptadores do servico, que eram filtros de pedido, so rodam em rota do servico. O OPTIONS que ninguem
+     * declarou era respondido pelo proprio JAX-RS, e a pagina de erro, pelo servidor.
+     */
     @Override
     protected HandlerExecutionChain getHandlerExecutionChain(Object alvo, HttpServletRequest pedido) {
-        boolean automatico = alvo instanceof HandlerMethod metodo && metodo.getBean() instanceof Opcoes;
-        return automatico ? new HandlerExecutionChain(alvo) : super.getHandlerExecutionChain(alvo, pedido);
+        boolean daCamada = alvo instanceof HandlerMethod metodo
+                && (metodo.getBean() instanceof Opcoes || metodo.getBeanType() == PaginaDeErro.class);
+        return daCamada ? new HandlerExecutionChain(alvo) : super.getHandlerExecutionChain(alvo, pedido);
     }
 
     /** Sem CORS configurado, a consulta previa do navegador recebe a mesma resposta de qualquer OPTIONS. */

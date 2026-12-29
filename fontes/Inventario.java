@@ -582,6 +582,11 @@ public class Inventario {
         if (!estaticos.isEmpty()) {
             AVISOS.add("Há " + estaticos.size() + " arquivo(s) que o servidor entrega direto de src/main/webapp (" + poucos(estaticos) + "). O jar do Spring Boot não leva essa pasta: copie tudo, menos WEB-INF e META-INF, para src/main/resources/webapp. O sugerir cria um caso para cada um (E27).");
             INV.put("arquivosPublicos", estaticos.stream().map(r -> r.substring(r.indexOf("src/main/webapp/") + 15)).sorted().limit(200).collect(Collectors.toList()));
+            List<String> jsps = estaticos.stream().filter(r -> r.matches("(?i).*\\.jsp[xf]?")).collect(Collectors.toList());
+            if (!jsps.isEmpty()) {
+                AVISOS.add("Há " + jsps.size() + " página(s) JSP (" + poucos(jsps) + "). JSP não roda no jar do Spring Boot, e a camada responde 404 no lugar, para o código da página não sair na resposta. "
+                        + "A que alguém chama vira uma rota que devolve o mesmo HTML. Pergunte à pessoa quais são.");
+            }
         }
     }
 

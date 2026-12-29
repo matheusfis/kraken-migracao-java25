@@ -1,5 +1,7 @@
 # Filtros e tratadores de erro
 
+Aqui ficam as classes do JAX-RS: `ContainerRequestFilter`, `ContainerResponseFilter`, `ReaderInterceptor`, `WriterInterceptor` e `ExceptionMapper`. O filtro comum, de `javax.servlet.Filter`, segue outras regras e está em [servlets.md](servlets.md).
+
 ## Filtros
 
 O motor antigo não rodava todo filtro em todo pedido. A diferença aparece nos erros: um 404 de rota inexistente saía sem o cabeçalho que o filtro de entrada preparava. Escolha a peça pela anotação antiga:
@@ -7,9 +9,9 @@ O motor antigo não rodava todo filtro em todo pedido. A diferença aparece nos 
 | Filtro JAX-RS | Rodava em | No Spring, com a camada |
 |---|---|---|
 | `ContainerRequestFilter` | Pedido que achou uma rota. **Não** rodava em 404, 405, 406 e 415 da escolha da rota, nem no `OPTIONS` automático | `HandlerInterceptor`, no `preHandle` |
-| `ContainerRequestFilter` com `@PreMatching` | Todo pedido | `OncePerRequestFilter` (filtro de servlet), com `@Order` maior que o do filtro de resposta |
+| `ContainerRequestFilter` com `@PreMatching` | Todo pedido da aplicação JAX-RS, antes da escolha da rota | `@Component` que implementa `AntesDaEscolha`, da camada |
 | `ContainerResponseFilter` | Toda resposta da aplicação JAX-RS, inclusive erro. Só não rodava no 500 que nenhum tratador pegou | `@Component` que estende `FiltroDeResposta`, da camada |
-| Filtro com `@NameBinding` | Só nos métodos com a anotação | `HandlerInterceptor` que olha a anotação no `HandlerMethod` |
+| Filtro com `@NameBinding` | Só nos métodos com a anotação | A mesma peça, que olha a anotação no `HandlerMethod`: é o terceiro parâmetro do `preHandle` e, no `FiltroDeResposta`, o atributo `HandlerMapping.BEST_MATCHING_HANDLER_ATTRIBUTE` do pedido |
 
 Uma classe que era filtro de entrada e de saída vira duas, que trocam dado por um atributo do pedido:
 
@@ -33,10 +35,60 @@ class RastreioDaResposta extends FiltroDeResposta {
 }
 ```
 
-- Registre os interceptadores em `WebMvcConfigurer.addInterceptors`, na ordem do `@Priority`: número menor entra primeiro. Nos filtros de resposta a ordem era a contrária: o de número maior rodava primeiro.
-- `abortWith(resposta)` vira `throw RespostaPronta.barrar(resposta)` no `preHandle`. Nenhum tratador de erro vê essa resposta, como antes.
-- Filtro de servlet que põe cabeçalho depois do `doFilter`: no Liberty a resposta já tinha saído, e o cabeçalho nunca chegava a quem chama. Não traga essa linha.
-- `postHandle` e `ResponseBodyAdvice` não servem no lugar do `FiltroDeResposta`: chegam tarde ou não rodam em erro.
+- **Ordem.** Registre os interceptadores em `WebMvcConfigurer.addInterceptors`, na ordem do `@Priority`: número menor entra primeiro. No `AntesDaEscolha` e no `FiltroDeResposta`, use `@Order` com o mesmo número. Na resposta a ordem sempre foi a contrária: o de número maior roda primeiro, e a camada já faz isso.
+- **`postHandle` e `ResponseBodyAdvice` não servem** no lugar do `FiltroDeResposta`: chegam tarde ou não rodam em erro.
+- **Rota assíncrona** passa duas vezes pelo `preHandle`, e o filtro antigo rodava uma vez só. Se ele conta, grava ou gera número, comece com `if (pedido.getDispatcherType() == DispatcherType.ASYNC) return true;`.
+
+### O que o filtro de pedido lia e trocava (E34)
+
+Vale para o `HandlerInterceptor` e para o `AntesDaEscolha`. O `HttpServletRequest` sozinho não troca cabeçalho nem corpo, e a rota receberia o original.
+
+| `ContainerRequestContext` | Com a camada |
+|---|---|
+| `getHeaderString(nome)` | `CabecalhoDoPedido.texto(pedido, nome)` |
+| `getHeaders().putSingle(nome, valor)`, `add`, `remove(nome)` | `CabecalhoDoPedido.trocar(pedido, nome, valor)`, `acrescentar(pedido, nome, valor)`, `trocar(pedido, nome)` sem valor. O `@RequestHeader` da rota recebe o novo. O `pedido.getHeader(nome)` continua com o original, como antes |
+| `getEntityStream()` | `CorpoDoPedido.ler(pedido)`, que devolve os bytes e deixa o corpo para a rota. Se o filtro antigo lia e **não** devolvia com `setEntityStream`, a rota recebia corpo vazio: chame também `CorpoDoPedido.trocar(pedido, new byte[0])` |
+| `setEntityStream(fluxo)` | `CorpoDoPedido.trocar(pedido, bytes)` |
+| `hasEntity()`, `getLength()` | `pedido.getContentLength() > 0`, `pedido.getContentLength()` |
+| `getMediaType()`, `getAcceptableMediaTypes()`, `getAcceptableLanguages()` | `CabecalhoDoPedido.tipo(pedido)`, `.formatos(pedido)`, `.idiomas(pedido)` |
+| `getUriInfo().getPath()` | `EnderecoDoPedido.relativo(pedido)` |
+| `getUriInfo().getPathParameters()` | `pedido.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE)`, um `Map<String, String>`. Só existe depois da escolha da rota |
+| `getCookies()`, `setProperty`, `getProperty` | `pedido.getCookies()`, `pedido.setAttribute`, `pedido.getAttribute` |
+| `setSecurityContext(novo)` | Guarde o usuário em um atributo do pedido e leia dele onde a rota usava `SecurityContext`. O `pedido.getUserPrincipal()` continua com o original, como antes |
+| `abortWith(resposta)` | `throw RespostaPronta.barrar(resposta)`. Nenhum tratador de erro vê essa resposta, e os filtros de resposta rodam, como antes. Sem `type`, ela sai como `application/octet-stream`, e não com o tipo da rota. A camada repete isso: não acrescente o tipo |
+| `setMethod`, `setRequestUri` | Filtro de servlet com um `HttpServletRequestWrapper` que troca `getMethod`, `getRequestURI` e `getRequestURL` |
+
+Em `multipart/form-data`, o `CorpoDoPedido` devolve vazio e não troca nada. Se o filtro antigo lia o corpo do upload, registre a dúvida.
+
+### O que o filtro de resposta lia e trocava (F47)
+
+| `ContainerResponseContext` | No `FiltroDeResposta` |
+|---|---|
+| `getStatus()`, `setStatus(n)` | No `aoResponder`: `resposta.getStatus()`, `resposta.setStatus(n)` |
+| `getHeaders().putSingle(nome, valor)`, `remove(nome)` | No `aoResponder`: `resposta.setHeader(nome, valor)`, `resposta.setHeader(nome, null)` |
+| `getHeaders().add(nome, valor)` | No `aoResponder`: os valores saíam em uma linha só, com vírgula e sem espaço: `setHeader(nome, atual + "," + valor)` |
+| `getEntity()`, `hasEntity()`, `getMediaType()` | No `trocar`: `resposta.getBody()`, `resposta.hasBody()`, `resposta.getHeaders().getContentType()` |
+| `setEntity(novo)` | No `trocar`: `return comCorpo(resposta, novo);` |
+| `setEntity(novo, null, tipo)` e troca do `Content-Type` | No `trocar`, com o tipo novo, como no exemplo abaixo |
+| `setEntityStream(fluxo)` | Filtro de servlet que embrulha a resposta e troca o `getOutputStream` |
+
+```java
+@Component
+class ErroPadrao extends FiltroDeResposta {
+    @Override
+    protected ResponseEntity<?> trocar(HttpServletRequest pedido, ResponseEntity<?> resposta) {
+        if (!resposta.getStatusCode().isError() || resposta.hasBody()) {
+            return resposta;
+        }
+        return ResponseEntity.status(resposta.getStatusCode()).headers(resposta.getHeaders())
+                .contentType(MediaType.APPLICATION_JSON).body(new Erro(resposta.getStatusCode().value()));
+    }
+}
+```
+
+- **Corpo em resposta que não tinha nenhum**, como 204 e 404, saía como `application/octet-stream` quando o filtro não dizia o tipo. Texto e bytes saem assim; objeto vira erro 500. A camada repete os dois. Não "corrija" pondo o tipo.
+- **Filtro que falha** dá 500, mesmo que exista um tratador para a exceção.
+- **Interceptadores.** O que o `WriterInterceptor` fazia **antes** do `proceed()` segue a tabela, só quando `resposta.hasBody()`: `setEntity` no `trocar`, cabeçalho no `aoResponder`, `setOutputStream` no filtro que embrulha a resposta. Cabeçalho posto **depois** do `proceed()` nunca chegava a quem chama: não traga. O `ReaderInterceptor` que trocava o `InputStream` vira `CorpoDoPedido.trocar` no `preHandle`, só nas rotas que recebem o corpo como objeto: em rota com `@FormParam` ele não rodava. O que ele fazia com o objeto lido vai para o começo da rota.
 
 ## Tratadores de erro
 

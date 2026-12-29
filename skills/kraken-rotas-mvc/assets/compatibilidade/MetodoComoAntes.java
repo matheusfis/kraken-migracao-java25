@@ -25,7 +25,10 @@ final class MetodoComoAntes extends ServletInvocableHandlerMethod {
         this.validador = validador.forExecutables();
     }
 
-    /** Para o Spring, o metodo que recebe a HttpServletResponse e devolve nulo ja respondeu. Aqui, ele ainda vale 204. */
+    /**
+     * Para o Spring, o metodo que recebe a HttpServletResponse e devolve nulo ja respondeu. Aqui, ele ainda vale
+     * 204.
+     */
     @Override
     public Object invokeForRequest(NativeWebRequest pedido, ModelAndViewContainer modelo, Object... prontos)
             throws Exception {

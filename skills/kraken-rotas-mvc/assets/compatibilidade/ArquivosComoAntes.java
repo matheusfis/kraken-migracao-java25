@@ -90,10 +90,11 @@ final class ArquivosComoAntes implements HandlerMapping, Ordered {
         }
     }
 
+    /** Pagina JSP fica de fora: ela nao roda aqui, e entregar o arquivo mostraria o codigo dela. */
     private void guardar(String raiz, Resource[] achados) throws IOException {
         for (Resource achado : achados) {
             String caminho = achado.getURL().toString().substring(raiz.length() - 1);
-            String reservado = caminho.toUpperCase().replaceFirst("^/(WEB|META)-INF/.*", "");
+            String reservado = caminho.toUpperCase().replaceFirst("^/(WEB|META)-INF/.*|.*\\.JSP[XF]?$", "");
             if (achado.isReadable() && !reservado.isEmpty()) {
                 String nome = UriUtils.decode(caminho, StandardCharsets.UTF_8);
                 arquivos.put(nome, achado);

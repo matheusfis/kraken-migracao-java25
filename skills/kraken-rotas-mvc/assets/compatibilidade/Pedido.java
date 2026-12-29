@@ -35,8 +35,8 @@ final class Pedido {
     }
 
     /**
-     * So o primeiro cabecalho Accept vale. Texto que nao da para ler e recusado com 406. Sem o cabecalho, ainda vale o que um filtro
-     * que embrulha o pedido responde em getHeader.
+     * So o primeiro cabecalho Accept vale. Texto que nao da para ler e recusado com 406. Sem o cabecalho, ainda
+     * vale o que um filtro que embrulha o pedido responde em getHeader.
      */
     List<Tipo> aceitos() {
         String atalho = consulta.getFirst("_type");

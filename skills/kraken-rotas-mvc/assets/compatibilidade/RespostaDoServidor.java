@@ -221,7 +221,10 @@ final class RespostaDoServidor extends HttpServletResponseWrapper {
         return escritor;
     }
 
-    /** Depois que a rota escreveu, o erro com tratador nao trocava mais a resposta. O Spring limpa o corpo antes dele. */
+    /**
+     * Depois que a rota escreveu, o erro com tratador nao trocava mais a resposta. O Spring limpa o corpo antes
+     * dele.
+     */
     @Override
     public void resetBuffer() {
         RespostaNaRota rota = RespostaNaRota.de(pedido);

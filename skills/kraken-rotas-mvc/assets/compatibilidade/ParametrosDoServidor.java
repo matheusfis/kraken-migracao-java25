@@ -19,9 +19,9 @@ final class ParametrosDoServidor {
     }
 
     /**
-     * No mesmo nome, primeiro o valor do endereco, depois o do corpo. Quem ler o corpo depois disso encontra ele vazio.
-     * Quem percorre getParameterNames ou getParameterMap recebe os nomes na ordem do Liberty: a de uma Hashtable com os do
-     * corpo, que recebia depois os do endereco.
+     * No mesmo nome, primeiro o valor do endereco, depois o do corpo. Quem ler o corpo depois disso encontra ele
+     * vazio. Quem percorre getParameterNames ou getParameterMap recebe os nomes na ordem do Liberty: a de uma
+     * Hashtable com os do corpo, que recebia depois os do endereco.
      */
     static Map<String, String[]> ler(HttpServletRequest pedido, boolean comCorpo) throws IOException {
         String declarado = pedido.getCharacterEncoding() == null ? "" : pedido.getCharacterEncoding();

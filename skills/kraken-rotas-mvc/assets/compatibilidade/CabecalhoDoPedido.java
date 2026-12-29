@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * O que {@code getHeaderString} devolvia no filtro, na rota e no tratador. O {@code getHeader} do servlet traz so a
@@ -15,19 +16,53 @@ import java.util.Map;
  */
 public final class CabecalhoDoPedido {
 
+    private static final String TROCADOS = CabecalhoDoPedido.class.getName();
+
     private CabecalhoDoPedido() {
     }
 
     /**
-     * Uma linha por vez que o cabecalho veio, ou a lista vazia. O motor antigo so via o nome que aparece em getHeaderNames: um filtro
-     * que embrulha o pedido e troca so o getHeader, ou esquece os nomes, nao mudava o que a rota recebia.
+     * Uma linha por vez que o cabecalho veio, ou a lista vazia. O motor antigo so via o nome que aparece em
+     * getHeaderNames: um filtro que embrulha o pedido e troca so o getHeader, ou esquece os nomes, nao mudava o que
+     * a rota recebia.
      */
     public static List<String> linhas(HttpServletRequest pedido, String nome) {
+        List<String> doFiltro = trocados(pedido).get(nome);
+        if (doFiltro != null) {
+            return doFiltro;
+        }
         return veio(pedido, nome) ? Collections.list(pedido.getHeaders(nome)) : List.of();
     }
 
     private static boolean veio(HttpServletRequest pedido, String nome) {
-        return Collections.list(pedido.getHeaderNames()).stream().anyMatch(nome::equalsIgnoreCase);
+        List<String> doFiltro = trocados(pedido).get(nome);
+        return doFiltro != null ? !doFiltro.isEmpty()
+                : Collections.list(pedido.getHeaderNames()).stream().anyMatch(nome::equalsIgnoreCase);
+    }
+
+    /**
+     * No lugar de {@code getHeaders().putSingle(nome, valor)} em um filtro de pedido. Sem valor nenhum, o cabecalho
+     * sai. Muda o que a rota recebe em {@code @RequestHeader} e o que esta classe le, e nao o {@code getHeader} do
+     * servlet, como antes.
+     */
+    public static void trocar(HttpServletRequest pedido, String nome, String... valores) {
+        Map<String, List<String>> trocados = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        trocados.putAll(trocados(pedido));
+        trocados.put(nome, List.of(valores));
+        pedido.setAttribute(TROCADOS, trocados);
+    }
+
+    /** No lugar de {@code getHeaders().add(nome, valor)} em um filtro de pedido. */
+    public static void acrescentar(HttpServletRequest pedido, String nome, String valor) {
+        List<String> linhas = new ArrayList<>(linhas(pedido, nome));
+        linhas.add(valor);
+        trocar(pedido, nome, linhas.toArray(String[]::new));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, List<String>> trocados(HttpServletRequest pedido) {
+        Object trocados = pedido.getAttribute(TROCADOS);
+        return trocados == null ? Map.of() : (Map<String, List<String>>) trocados;
     }
 
     /** So a primeira linha, ou nulo se o cabecalho nao veio. */
@@ -36,7 +71,10 @@ public final class CabecalhoDoPedido {
         return linhas.isEmpty() ? null : linhas.get(0);
     }
 
-    /** As linhas juntas por virgula, sem espaco, ou nulo se o cabecalho nao veio. A linha vazia so entra na conta das virgulas. */
+    /**
+     * As linhas juntas por virgula, sem espaco, ou nulo se o cabecalho nao veio. A linha vazia so entra na conta
+     * das virgulas.
+     */
     public static String texto(HttpServletRequest pedido, String nome) {
         if (!veio(pedido, nome)) {
             return null;
@@ -52,8 +90,9 @@ public final class CabecalhoDoPedido {
     }
 
     /**
-     * O que {@code HttpHeaders.getAcceptableLanguages()} devolvia: o idioma preferido primeiro e, sem o cabecalho, so o "*".
-     * As classes do Spring e do Java recusam valor que o motor antigo aceitava, como {@code pt_BR}, e a chamada vira erro 500.
+     * O que {@code HttpHeaders.getAcceptableLanguages()} devolvia: o idioma preferido primeiro e, sem o cabecalho,
+     * so o "*". As classes do Spring e do Java recusam valor que o motor antigo aceitava, como {@code pt_BR}, e a
+     * chamada vira erro 500.
      */
     public static List<Locale> idiomas(HttpServletRequest pedido) {
         List<Locale> idiomas = new ArrayList<>();
@@ -70,8 +109,8 @@ public final class CabecalhoDoPedido {
     }
 
     /**
-     * O que {@code HttpServletRequest.getLocale()} devolvia: sem idioma no pedido, ou com valor que nao e idioma, como {@code pt_BR},
-     * vale o do servidor. O Tomcat devolve um idioma vazio, e a mensagem sai de outro arquivo.
+     * O que {@code HttpServletRequest.getLocale()} devolvia: sem idioma no pedido, ou com valor que nao e idioma,
+     * como {@code pt_BR}, vale o do servidor. O Tomcat devolve um idioma vazio, e a mensagem sai de outro arquivo.
      */
     public static Locale idiomaDoServlet(HttpServletRequest pedido) {
         String linha = pedido.getHeader("Accept-Language");
@@ -82,14 +121,18 @@ public final class CabecalhoDoPedido {
             float peso = peso(parte);
             if (peso > maior && !nome.isEmpty() && !nome.equals("*")) {
                 String[] n = nome.split("-", 3);
-                melhor = !nome.matches("[A-Za-z0-9-]+") ? Locale.getDefault() : Locale.of(n[0], n.length > 1 ? n[1] : "", n.length > 2 ? n[2] : "");
+                melhor = !nome.matches("[A-Za-z0-9-]+") ? Locale.getDefault()
+                        : Locale.of(n[0], n.length > 1 ? n[1] : "", n.length > 2 ? n[2] : "");
                 maior = peso;
             }
         }
         return melhor;
     }
 
-    /** O que {@code HttpHeaders.getAcceptableMediaTypes()} devolvia: o formato preferido primeiro e, sem o Accept, so o tipo com curinga. */
+    /**
+     * O que {@code HttpHeaders.getAcceptableMediaTypes()} devolvia: o formato preferido primeiro e, sem o Accept,
+     * so o tipo com curinga.
+     */
     public static List<Tipo> formatos(HttpServletRequest pedido) {
         List<String> linhas = linhas(pedido, "Accept");
         return linhas.isEmpty() ? List.of(Tipo.QUALQUER) : Tipo.lista(linhas);
@@ -101,7 +144,10 @@ public final class CabecalhoDoPedido {
         return declarado == null ? null : Tipo.de(declarado);
     }
 
-    /** O texto do Content-Type. Sem o cabecalho, ainda vale o que um filtro que embrulha o pedido responde em getContentType. */
+    /**
+     * O texto do Content-Type. Sem o cabecalho, ainda vale o que um filtro que embrulha o pedido responde em
+     * getContentType.
+     */
     static String tipoDeclarado(HttpServletRequest pedido) {
         String declarado = primeira(pedido, "Content-Type");
         return declarado == null ? pedido.getContentType() : declarado;

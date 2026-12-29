@@ -67,8 +67,8 @@ public final class EnderecoDoPedido {
     }
 
     /**
-     * O que {@code UriInfo.getPath()} devolvia: o caminho depois do valor do {@link ContratoLegado}, ja decodificado e sem a barra do
-     * comeco. Para "/servico/api/itens/a%20b", da "itens/a b".
+     * O que {@code UriInfo.getPath()} devolvia: o caminho depois do valor do {@link ContratoLegado}, ja
+     * decodificado e sem a barra do comeco. Para "/servico/api/itens/a%20b", da "itens/a b".
      */
     public static String relativo(HttpServletRequest pedido) {
         String cru = pedido.getRequestURI().substring(base(pedido).length());
@@ -87,7 +87,8 @@ public final class EnderecoDoPedido {
     /** Um filtro de servlet roda antes da escolha da rota, e ali so da para saber qual e a aplicacao. */
     private static String base(HttpServletRequest pedido) {
         String daRota = RotasComoAntes.base(pedido);
-        return daRota != null ? daRota : pedido.getContextPath() + Objects.toString(RotasComoAntes.aplicacaoDo(pedido), "");
+        return daRota != null ? daRota
+                : pedido.getContextPath() + Objects.toString(RotasComoAntes.aplicacaoDo(pedido), "");
     }
 
     /**
@@ -171,7 +172,8 @@ public final class EnderecoDoPedido {
             if (livres.contains(letra)) {
                 pronto.append(letra);
             } else {
-                pronto.append(noCaminho && letra.equals(" ") ? "%20" : URLEncoder.encode(letra, StandardCharsets.UTF_8));
+                pronto.append(noCaminho && letra.equals(" ") ? "%20"
+                        : URLEncoder.encode(letra, StandardCharsets.UTF_8));
             }
         });
         return pronto.toString();

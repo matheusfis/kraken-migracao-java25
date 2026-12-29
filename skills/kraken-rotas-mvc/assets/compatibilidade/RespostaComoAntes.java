@@ -7,6 +7,7 @@ import java.io.OutputStream;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletionStage;
@@ -80,7 +81,8 @@ final class RespostaComoAntes implements HandlerMethodReturnValueHandler {
      * A resposta sai antes de voltar para os filtros, como no Liberty: cabecalho posto depois do doFilter se perdia.
      *
      * @param retorno o retorno do metodo, ou nulo quando a resposta nao veio de um
-     * @param jaPosto o tipo que a rota pos direto na resposta, ou nulo. So o tipo escrito no retorno vale mais do que ele
+     * @param jaPosto o tipo que a rota pos direto na resposta, ou nulo. So o tipo escrito no retorno vale mais do
+     *     que ele
      */
     void responder(HttpEntity<?> valor, MethodParameter retorno, HttpServletRequest pedido,
             HttpServletResponse resposta, String jaPosto) throws IOException {
@@ -91,31 +93,31 @@ final class RespostaComoAntes implements HandlerMethodReturnValueHandler {
             return;
         }
         int status = valor instanceof ResponseEntity<?> comStatus ? comStatus.getStatusCode().value() : 200;
-        HttpHeaders cabecalhos = valor.getHeaders();
-        String declarado = cabecalhos.getFirst(HttpHeaders.CONTENT_TYPE);
         boolean soCabecalhos = status == 200 && escolha != null && escolha.rota().metodos().equals(Set.of("HEAD"));
-        if (valor.getBody() == null || soCabecalhos) {
-            String tipo = declarado == null && soCabecalhos ? escolha.resposta().toString() : declarado;
-            comecar(status, cabecalhos, tipo, pedido, resposta);
+        Tipo daRota = escolha == null ? Tipo.QUALQUER : rota == null ? Tipo.BINARIO : escolha.resposta();
+        ResponseEntity<?> pronta = comTipo(status, valor.getHeaders(), soCabecalhos ? null : valor.getBody(),
+                jaPosto != null ? jaPosto : daRota.toString(), soCabecalhos);
+        ResponseEntity<?> trocada = FiltroDeResposta.trocada(pedido, pronta);
+        String declarado = declarado(valor, pronta, trocada);
+        Object corpo = trocada.getBody();
+        if (corpo == null) {
+            comecar(trocada, trocada.getHeaders().getFirst(HttpHeaders.CONTENT_TYPE), pedido, resposta);
             if (!resposta.isCommitted()) {
                 resposta.setContentLength(0);
             }
             resposta.flushBuffer();
             return;
         }
-        Tipo daRota = escolha == null ? Tipo.QUALQUER : escolha.resposta();
         Tipo tipo = declarado == null ? daRota : Tipo.de(declarado);
         boolean livre = escolha == null || escolha.rota().semProduces();
-        Object corpo = valor.getBody();
         EscritorComoAntes.Escrita escrita =
-                escritor.preparar(corpo, tipoJava(corpo, retorno), retorno, tipo, livre);
+                escritor.preparar(corpo, tipoJava(corpo, valor, retorno), retorno, tipo, livre);
         if (escrita == null) {
-            comecar(status, cabecalhos, tipo.toString(), pedido, resposta);
+            comecar(trocada, tipo.toString(), pedido, resposta);
             semEscritor(corpo, tipo, resposta);
             return;
         }
-        String tipoFinal = declarado == null && jaPosto != null ? jaPosto : escrita.tipo().toString();
-        comecar(status, cabecalhos, tipoFinal, pedido, resposta);
+        comecar(trocada, declarado == null && jaPosto != null ? jaPosto : escrita.tipo().toString(), pedido, resposta);
         OutputStream saida = resposta.getOutputStream();
         escrita.gravacao().em(saida);
         if (escrita.emPedacos() || "HEAD".equals(pedido.getMethod())) {
@@ -124,9 +126,31 @@ final class RespostaComoAntes implements HandlerMethodReturnValueHandler {
         saida.close(); // sem o flush, e com o corpo todo ainda guardado, o Content-Length vai
     }
 
+    /** A resposta como os filtros viam: com corpo, o tipo da rota ja aparecia nos cabecalhos. */
+    private static ResponseEntity<?> comTipo(int status, HttpHeaders cabecalhos, Object corpo, String daRota,
+            boolean soCabecalhos) {
+        HttpHeaders todos = new HttpHeaders();
+        todos.addAll(cabecalhos);
+        if (!todos.containsHeader(HttpHeaders.CONTENT_TYPE) && (corpo != null || soCabecalhos)) {
+            todos.set(HttpHeaders.CONTENT_TYPE, daRota);
+        }
+        return ResponseEntity.status(status).headers(todos).body(corpo);
+    }
+
+    /** O tipo que a rota ou um filtro escreveu, ou nulo quando vale o da rota. */
+    private static String declarado(HttpEntity<?> valor, ResponseEntity<?> pronta, ResponseEntity<?> trocada) {
+        String visto = pronta.getHeaders().getFirst(HttpHeaders.CONTENT_TYPE);
+        String fim = trocada.getHeaders().getFirst(HttpHeaders.CONTENT_TYPE);
+        if (Objects.equals(visto, fim) && fim != null) {
+            return valor.getHeaders().getFirst(HttpHeaders.CONTENT_TYPE);
+        }
+        return fim == null ? Tipo.BINARIO.toString() : fim;
+    }
+
     /** O tipo generico do metodo so valia para retorno direto. Dentro de um Response, valia a classe do objeto. */
-    private static ResolvableType tipoJava(Object corpo, MethodParameter retorno) {
-        if (retorno == null || HttpEntity.class.isAssignableFrom(retorno.getParameterType())) {
+    private static ResolvableType tipoJava(Object corpo, HttpEntity<?> valor, MethodParameter retorno) {
+        boolean trocado = corpo != valor.getBody();
+        if (trocado || retorno == null || HttpEntity.class.isAssignableFrom(retorno.getParameterType())) {
             return ResolvableType.forClass(corpo.getClass());
         }
         ResolvableType declarado = ResolvableType.forType(
@@ -135,10 +159,10 @@ final class RespostaComoAntes implements HandlerMethodReturnValueHandler {
     }
 
     /** O servico antigo juntava com virgula os valores de um mesmo cabecalho, sem repetir, menos nestes dois. */
-    private static void comecar(int status, HttpHeaders cabecalhos, String tipo, HttpServletRequest pedido,
+    private static void comecar(ResponseEntity<?> pronta, String tipo, HttpServletRequest pedido,
             HttpServletResponse resposta) {
-        resposta.setStatus(status);
-        cabecalhos.forEach((nome, valores) -> {
+        resposta.setStatus(pronta.getStatusCode().value());
+        pronta.getHeaders().forEach((nome, valores) -> {
             if (nome.equalsIgnoreCase(HttpHeaders.SET_COOKIE) || nome.equalsIgnoreCase(HttpHeaders.LINK)) {
                 valores.stream().distinct().forEach(valor -> resposta.addHeader(nome, valor));
             } else if (nome.equalsIgnoreCase(HttpHeaders.LOCATION)) {

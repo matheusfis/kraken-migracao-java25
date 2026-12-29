@@ -1,7 +1,6 @@
 package exemplo.compatibilidade;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -124,11 +123,13 @@ final class Aplicacao {
         return RespostaPronta.recusa(status, "ClientErrorException", comPermitidos ? permitidos() : null, null);
     }
 
-    /** A ordem dos nomes sai do HashSet, como antes. */
+    /** A ordem sai do HashSet, como antes. Nele, PUT e PATCH caem juntos, e vem na frente o que entrou primeiro. */
     String permitidos() {
-        Collection<Set<String>> porClasse = recursos.values().stream().map(Aplicacao::metodos).toList();
         Set<String> todos = new HashSet<>();
-        porClasse.forEach(todos::addAll);
+        recursos.values().stream().flatMap(recurso -> recurso.rotas().stream())
+                .flatMap(rota -> rota.metodos().stream())
+                .sorted(Comparator.comparing((String nome) -> nome.equals("PATCH")).thenComparing(nome -> nome))
+                .forEach(todos::add);
         List<String> nomes = new ArrayList<>(todos);
         if (!todos.contains("OPTIONS")) {
             nomes.add("OPTIONS");
@@ -137,11 +138,5 @@ final class Aplicacao {
             nomes.add("HEAD");
         }
         return String.join(",", nomes);
-    }
-
-    private static Set<String> metodos(Recurso recurso) {
-        Set<String> metodos = new HashSet<>();
-        recurso.rotas().forEach(rota -> metodos.addAll(rota.metodos()));
-        return metodos;
     }
 }

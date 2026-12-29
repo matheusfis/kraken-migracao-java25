@@ -12,8 +12,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.ResponseEntity.BodyBuilder;
 
 /**
- * O que o {@code Request.evaluatePreconditions} decidia, com as regras do Apache CXF 3.1.11. Cada linha do cabecalho vale como uma
- * etiqueta so, mesmo com virgula dentro, e etiqueta sem aspas tambem vale. O Spring separa a lista e da erro 500 sem as aspas.
+ * O que o {@code Request.evaluatePreconditions} decidia, com as regras do Apache CXF 3.1.11. Cada linha do
+ * cabecalho vale como uma etiqueta so, mesmo com virgula dentro, e etiqueta sem aspas tambem vale. O Spring separa
+ * a lista e da erro 500 sem as aspas.
  */
 public final class CondicaoDoPedido {
 
@@ -64,7 +65,8 @@ public final class CondicaoDoPedido {
         boolean consulta = "GET".equals(pedido.getMethod()) || "HEAD".equals(pedido.getMethod());
         List<String> conhecidas = linhas(pedido, HttpHeaders.IF_NONE_MATCH, atual);
         if (!conhecidas.isEmpty()) {
-            return algumaServe(conhecidas, atual, !consulta) ? ResponseEntity.status(consulta ? 304 : 412).header(HttpHeaders.ETAG, etiqueta) : null;
+            return algumaServe(conhecidas, atual, !consulta)
+                    ? ResponseEntity.status(consulta ? 304 : 412).header(HttpHeaders.ETAG, etiqueta) : null;
         }
         String mudouDesde = CabecalhoDoPedido.primeira(pedido, HttpHeaders.IF_MODIFIED_SINCE);
         if (alterado == null || mudouDesde == null) {

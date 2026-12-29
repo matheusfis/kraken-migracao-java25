@@ -26,7 +26,8 @@ final class LeituraDeAntes extends ValueDeserializerModifier {
 
     private static final Set<Class<?>> PRIMITIVOS_GRANDES = Set.of(int.class, long.class, float.class, double.class);
     private static final Set<Class<?>> OUTROS_NUMEROS =
-            Set.of(byte.class, Byte.class, short.class, Short.class, Integer.class, Long.class, Float.class, Double.class);
+            Set.of(byte.class, Byte.class, short.class, Short.class, Integer.class, Long.class, Float.class,
+                    Double.class);
     private static final Set<Class<?>> DECIMAIS = Set.of(BigDecimal.class, BigInteger.class);
     private static final Set<Class<?>> LOGICOS = Set.of(boolean.class, Boolean.class);
     private static final Set<Class<?>> LETRAS = Set.of(char.class, Character.class);

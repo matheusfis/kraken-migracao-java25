@@ -35,13 +35,14 @@ public class ComoAntes {
 
     @Bean
     static WebMvcRegistrations pecasDoSpring(ObjectProvider<Conversor<?>> conversores,
-            ObjectProvider<Validator> validador, @Value("${compatibilidade.json:}") String json) {
+            ObjectProvider<AntesDaEscolha> filtros, ObjectProvider<Validator> validador,
+            @Value("${compatibilidade.json:}") String json) {
         boolean jsonDoLiberty = json.equals("liberty");
         return new WebMvcRegistrations() {
 
             @Override
             public RequestMappingHandlerMapping getRequestMappingHandlerMapping() {
-                return new RotasComoAntes();
+                return new RotasComoAntes(filtros.orderedStream().toList());
             }
 
             @Override
@@ -69,7 +70,10 @@ public class ComoAntes {
         return filtro;
     }
 
-    /** Logo depois dos tres primeiros desta camada e antes de qualquer filtro do servico, inclusive na pagina de erro. */
+    /**
+     * Logo depois dos tres primeiros desta camada e antes de qualquer filtro do servico, inclusive na pagina de
+     * erro.
+     */
     @Bean
     FilterRegistrationBean<ServidorComoAntes> servidorComoAntes(ObjectProvider<ErrorPageRegistrar> paginas,
             @Value("${spring.web.error.path:/error}") String paginaDaCamada) {

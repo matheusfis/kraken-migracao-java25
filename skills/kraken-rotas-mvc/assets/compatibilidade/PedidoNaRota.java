@@ -15,8 +15,9 @@ import org.springframework.util.MultiValueMap;
 
 /**
  * O {@code HttpServletRequest} que a rota recebe. O motor antigo abria o corpo antes de chamar a rota, e por isso
- * {@code getParameter} so achava ali o que vinha no endereco. O campo de formulario saia do que o motor leu, em UTF-8, e so no
- * POST com o tipo escrito sem charset. No filtro e no servlet, quem le o formulario e o {@link ParametrosDoServidor}.
+ * {@code getParameter} so achava ali o que vinha no endereco. O campo de formulario saia do que o motor leu, em
+ * UTF-8, e so no POST com o tipo escrito sem charset. No filtro e no servlet, quem le o formulario e
+ * {@link ParametrosDoServidor}.
  */
 final class PedidoNaRota extends HttpServletRequestWrapper {
 
@@ -47,7 +48,8 @@ final class PedidoNaRota extends HttpServletRequestWrapper {
     @Override
     public ServletInputStream getInputStream() throws IOException {
         if (corpo == null) {
-            corpo = super.getInputStream();
+            byte[] doFiltro = CorpoDoPedido.trocado(this);
+            corpo = doFiltro == null ? super.getInputStream() : CorpoDoPedido.entrada(doFiltro);
         }
         return corpo;
     }

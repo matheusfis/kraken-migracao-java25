@@ -26,11 +26,15 @@ final class FormularioDoPedido {
         return lido(pedido);
     }
 
-    /** O que os parametros da rota ja leram ou, sem isso, so o que estiver no corpo. E o que o pedido entregue a rota mostrava. */
+    /**
+     * O que os parametros da rota ja leram ou, sem isso, so o que estiver no corpo. E o que o pedido entregue a
+     * rota mostrava.
+     */
     static MultiValueMap<String, String> lerSoDoCorpo(HttpServletRequest pedido) throws IOException {
         if (pedido.getAttribute(LIDO) == null) {
             String corpo = new String(pedido.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-            pedido.setAttribute(LIDO, corpo.isBlank() ? new LinkedMultiValueMap<>() : Textos.pares(corpo, StandardCharsets.UTF_8));
+            pedido.setAttribute(LIDO, corpo.isBlank() ? new LinkedMultiValueMap<>()
+                    : Textos.pares(corpo, StandardCharsets.UTF_8));
         }
         return lido(pedido);
     }

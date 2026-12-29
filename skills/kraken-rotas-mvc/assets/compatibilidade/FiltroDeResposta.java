@@ -8,6 +8,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpServletResponseWrapper;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.util.List;
+import java.util.stream.Stream;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
@@ -18,9 +21,45 @@ import org.springframework.web.filter.OncePerRequestFilter;
  */
 public abstract class FiltroDeResposta extends OncePerRequestFilter {
 
+    private static final String DO_PEDIDO = FiltroDeResposta.class.getName();
+
     private final String chave = getClass().getName() + ".vigiada." + System.identityHashCode(this);
 
-    protected abstract void aoResponder(HttpServletRequest pedido, HttpServletResponse resposta);
+    /** Le e muda o status e os cabecalhos. Quando roda, o corpo ja esta escolhido e ainda nao saiu. */
+    protected void aoResponder(HttpServletRequest pedido, HttpServletResponse resposta) {
+        // quem so troca o corpo nao precisa deste
+    }
+
+    /**
+     * No lugar de {@code getEntity}, {@code setEntity} e da troca do Content-Type. Recebe a resposta inteira antes de
+     * o corpo virar bytes e devolve a que deve sair. Roda antes do {@link #aoResponder} de todos os filtros.
+     *
+     * <p>O tipo da rota ja vem nos cabecalhos quando ha corpo. Corpo posto em resposta que nao tinha nenhum sai como
+     * {@code application/octet-stream} se o filtro nao disser o tipo, e nesse tipo um objeto e erro 500, como antes.
+     */
+    protected ResponseEntity<?> trocar(HttpServletRequest pedido, ResponseEntity<?> resposta) {
+        return resposta;
+    }
+
+    /** O mesmo que {@code setEntity(corpo)}: o status, os cabecalhos e o tipo ficam. */
+    protected static ResponseEntity<?> comCorpo(ResponseEntity<?> resposta, Object corpo) {
+        return ResponseEntity.status(resposta.getStatusCode()).headers(resposta.getHeaders()).body(corpo);
+    }
+
+    /** O ultimo filtro a receber o pedido e o primeiro a ver a resposta, como antes com o {@code @Priority}. */
+    static ResponseEntity<?> trocada(HttpServletRequest pedido, ResponseEntity<?> resposta) {
+        ResponseEntity<?> atual = resposta;
+        for (FiltroDeResposta filtro : doPedido(pedido).reversed()) {
+            atual = filtro.valePara(pedido) ? filtro.trocar(pedido, atual) : atual;
+        }
+        return atual;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<FiltroDeResposta> doPedido(HttpServletRequest pedido) {
+        Object filtros = pedido.getAttribute(DO_PEDIDO);
+        return filtros == null ? List.of() : (List<FiltroDeResposta>) filtros;
+    }
 
     /** A resposta que sai mais tarde (DeferredResult) volta por aqui para ser avisada. */
     @Override
@@ -35,6 +74,7 @@ public abstract class FiltroDeResposta extends OncePerRequestFilter {
         if (vigiada == null) {
             vigiada = new Vigiada(resposta, () -> avisarSeCabe(pedido, resposta));
             pedido.setAttribute(chave, vigiada);
+            pedido.setAttribute(DO_PEDIDO, Stream.concat(doPedido(pedido).stream(), Stream.of(this)).toList());
             segue.doFilter(pedido, vigiada);
         } else {
             segue.doFilter(pedido, resposta);
@@ -68,11 +108,18 @@ public abstract class FiltroDeResposta extends OncePerRequestFilter {
             this.aviso = aviso;
         }
 
+        /** Se o filtro falha, ele roda de novo na resposta do erro, e o segundo erro vira 500, como antes. */
         void avisar() {
             Runnable pendente = aviso;
             aviso = null;
             if (pendente != null && !isCommitted()) {
-                pendente.run();
+                boolean rodou = false;
+                try {
+                    pendente.run();
+                    rodou = true;
+                } finally {
+                    aviso = rodou ? null : pendente;
+                }
             }
         }
 
