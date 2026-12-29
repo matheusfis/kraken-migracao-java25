@@ -43,6 +43,9 @@ public class TestesInventario {
             conversa();
             respostasEErros();
             semRespostasEErros();
+            servletsEJava();
+            servletsEJavaQuietos();
+            dataEmTexto();
             motorDeRotas();
             outraClasse();
             nomesDoJson();
@@ -201,6 +204,150 @@ public class TestesInventario {
             certo(c + " fica quieto quando nada muda", !s.containsKey(c), c + " = " + s.get(c));
         }
         naoLiga(s, "F28", "Trocas.java");
+    }
+
+    static void arquivo(Path p, String nome, byte[] conteudo) throws IOException {
+        Path f = p.resolve(nome);
+        Files.createDirectories(f.getParent());
+        Files.write(f, conteudo);
+    }
+
+    /** Linhas E24 a E31, F40 a F46 e G14 a G23: filtro, servlet, web.xml, arquivo publico e chamadas do Java que mudam sem erro de compilacao. */
+    static void servletsEJava() throws Exception {
+        Path p = projeto("servlets");
+        java(p, "Porteiro", """
+                import java.io.*; import javax.servlet.*; import javax.servlet.http.*;
+                @javax.servlet.annotation.WebFilter("/*") public class Porteiro implements Filter {
+                    public void init(FilterConfig c) { } public void destroy() { }
+                    public void doFilter(ServletRequest a, ServletResponse b, FilterChain c) throws IOException, ServletException {
+                        HttpServletRequest pedido = (HttpServletRequest) a; HttpServletResponse saida = (HttpServletResponse) b;
+                        if (pedido.getPathInfo().startsWith("/livre")) { c.doFilter(a, b); return; }
+                        for (Cookie k : pedido.getCookies()) { k.getName(); }
+                        String nome = pedido.getParameter("nome");
+                        if (!pedido.isSecure()) { saida.sendRedirect("/entrar"); return; }
+                        saida.sendError(401, "Token inválido");
+                        saida.setContentType("text/plain");
+                        saida.addCookie(new Cookie("a", "b"));
+                        pedido.getSession().setAttribute("x", "y");
+                        pedido.getServletContext().getRealPath("/");
+                    } }""");
+        java(p, "Limpador", """
+                import javax.servlet.http.*;
+                public class Limpador extends HttpServletRequestWrapper { public Limpador(HttpServletRequest r) { super(r); }
+                    public String getParameter(String n) { return super.getParameter(n).trim(); } }""");
+        java(p, "Relatorio", """
+                import javax.servlet.http.*;
+                @javax.servlet.annotation.WebServlet("/relatorio") public class Relatorio extends HttpServlet {
+                    protected void doGet(HttpServletRequest q, HttpServletResponse r) throws java.io.IOException { r.getWriter().print("a"); } }""");
+        java(p, "Pedidos", """
+                import javax.ws.rs.*; import javax.ws.rs.core.*; import java.util.*;
+                @Path("/pedidos") @Consumes("application/json") @Produces("application/json") public class Pedidos {
+                    @POST public Pedido novo(Pedido p) { return p; }
+                    @POST @Path("/lote") public List<Pedido> lote(List<Pedido> p) { return p; }
+                    @PUT @Path("/{id}") @Consumes("application/x-www-form-urlencoded") public Pedido troca(@FormParam("n") String n) { return null; }
+                    @GET @Path("/baixa") public void baixa(@Context javax.servlet.http.HttpServletResponse r) { } }""");
+        java(p, "Pedido", "import java.util.*;\npublic class Pedido { private String nome; private List<Item> itens; private Prazo prazo; public String getNome() { return nome; } }");
+        java(p, "Item", "public class Item { private java.math.BigDecimal valor; public java.math.BigDecimal getValor() { return valor; } }");
+        java(p, "Prazo", "public class Prazo { private java.util.Date ate; public java.util.Date getAte() { return ate; } }");
+        java(p, "Contas", """
+                import java.text.*; import java.util.*; import java.util.regex.*; import java.math.*; import javax.xml.transform.*;
+                public class Contas {
+                    static final String PALAVRA = "\\\\bação\\\\b";
+                    Map<BigDecimal, String> faixas = new HashMap<>();
+                    String erro(String s) { try { return s.trim(); } catch (RuntimeException e) { return "falhou: " + e.getMessage(); } }
+                    String troca(String s) { return s.replaceAll(PALAVRA, "x"); }
+                    @javax.validation.constraints.Pattern(regexp = "^\\\\w+\\\\b.*") String campo;
+                    String media(double a, double b) { return new DecimalFormat("0.00").format(a / b); }
+                    Date le(String s) throws Exception { return new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSX").parse(s); }
+                    Object quando(String s) { return java.time.Instant.parse(s); }
+                    void busca(java.net.URL u) throws Exception { u.openConnection().getInputStream(); }
+                    String tipo(String n) { return java.net.URLConnection.guessContentTypeFromName(n); }
+                    void xml() throws Exception { Transformer t = TransformerFactory.newInstance().newTransformer(); t.setOutputProperty(OutputKeys.INDENT, "yes"); }
+                    Object chaves(Properties q) { return new ArrayList<>(q.keySet()); }
+                    String texto() { return ResourceBundle.getBundle("textos.avisos").getString("a"); } }""");
+        arquivo(p, "src/main/resources/textos/avisos_pt_BR.properties", "a=ação\n".getBytes(StandardCharsets.UTF_8));
+        arquivo(p, "src/main/resources/ValidationMessages.properties", "b=não\n".getBytes(StandardCharsets.UTF_8));
+        arquivo(p, "src/main/resources/outros.properties", "c=não\n".getBytes(StandardCharsets.UTF_8));
+        arquivo(p, "src/main/webapp/contrato/api.json", "{}".getBytes(StandardCharsets.UTF_8));
+        arquivo(p, "src/main/webapp/WEB-INF/web.xml", ("<web-app><context-param><param-name>a</param-name><param-value>b</param-value></context-param>"
+                + "<session-config><session-timeout>5</session-timeout></session-config><error-page><error-code>404</error-code><location>/erro.html</location></error-page></web-app>").getBytes(StandardCharsets.UTF_8));
+        Map<String, String> s = sinais(p);
+        Map.ofEntries(Map.entry("E24", "Porteiro.java:7"), Map.entry("E26", "Porteiro.java:8"), Map.entry("E30", "Porteiro.java:9"), Map.entry("E31", "Porteiro.java:10"), Map.entry("F42", "Porteiro.java:10"),
+                Map.entry("F40", "Porteiro.java:11"), Map.entry("F43", "Porteiro.java:12"), Map.entry("F44", "Porteiro.java:13"), Map.entry("F46", "Porteiro.java:14"), Map.entry("E28", "Porteiro.java:15"),
+                Map.entry("E29", "(Relatorio)"), Map.entry("E27", "/contrato/api.json"), Map.entry("F41", "error-page"), Map.entry("F45", "Pedidos.java:7"), Map.entry("C20", "Pedidos.java:6"),
+                Map.entry("C13", "Pedidos.java:4"), Map.entry("C21", "Pedidos.java:5"), Map.entry("G14", "Contas.java:6"), Map.entry("G15", "Contas.java:7"), Map.entry("G16", "Contas.java:9"),
+                Map.entry("G17", "Contas.java:10"), Map.entry("G18", "Contas.java:12"), Map.entry("G19", "Contas.java:13"), Map.entry("G20", "Contas.java:14"), Map.entry("G23", "Contas.java:14"),
+                Map.entry("G21", "Contas.java:15"), Map.entry("G22", "textos/avisos_pt_BR.properties")).forEach((c, l) -> liga(s, c, l));
+        liga(s, "E30", "Limpador.java:4");
+        liga(s, "F43", "Relatorio.java:4");
+        liga(s, "F46", "session-config");
+        liga(s, "E28", "context-param");
+        liga(s, "G15", "Contas.java:8");
+        liga(s, "G17", "Contas.java:11");
+        liga(s, "G21", "Contas.java:5");
+        liga(s, "G22", "ValidationMessages.properties");
+        naoLiga(s, "G22", "outros.properties");
+        naoLiga(s, "C20", "Pedidos.java:4");
+        certo("o aviso do arquivo publico cita a linha certa", s.get("tela").contains("(E27)") || s.get("json").contains("(E27)"), s.get("tela"));
+    }
+
+    /** Parecidos que nao mudam: excecao do projeto, texto que vai para o log, expressao sem borda de palavra, Accept escrito e arquivo em ISO-8859-1. */
+    static void servletsEJavaQuietos() throws Exception {
+        Path p = projeto("servlets-quietos");
+        java(p, "Negocio", "public class Negocio extends RuntimeException { public Negocio(String m) { super(m); } }");
+        java(p, "Pedidos", """
+                import javax.ws.rs.*; import javax.ws.rs.core.*;
+                @Path("/pedidos") @Consumes("application/json") @Produces("application/json") public class Pedidos {
+                    @POST public Nome novo(Nome n) { return n; }
+                    @PUT public Nome troca(Nome n) { return n; }
+                    @POST @Path("/form") @Consumes("application/x-www-form-urlencoded") public Nome form(@FormParam("n") String n) { return null; } }""");
+        java(p, "Nome", "public class Nome { private String nome; private java.util.List<String> partes; public String getNome() { return nome; } }");
+        java(p, "Contas", """
+                import java.util.*; import java.math.*; import java.text.*;
+                public class Contas { org.slf4j.Logger log; HttpHeadersFalso cabecalhos;
+                    static final String PASTA = "C:\\\\backup"; static final String BARRA = "a\\\\\\\\b";
+                    Map<String, BigDecimal> faixas = new HashMap<>(); Map<BigDecimal, String> emOrdem = new TreeMap<>();
+                    String erro(String s) { try { return s; } catch (Negocio e) { return e.getMessage(); } }
+                    void registra(String s) { try { s.trim(); } catch (RuntimeException e) { log.error("falhou " + e.getMessage(), e); } }
+                    String troca(String s) { return s.replaceAll("\\\\d+", "x").replaceAll(BARRA, "y") + PASTA; }
+                    String valor(BigDecimal v) { return new DecimalFormat("0.00").format(v); }
+                    void busca(java.net.HttpURLConnection c, java.net.URL u) throws Exception { c = (java.net.HttpURLConnection) u.openConnection(); c.setRequestProperty("Accept", "application/json"); }
+                    Object chaves(Map<String, String> q) { return q.keySet(); }
+                    String texto() { return ResourceBundle.getBundle("avisos").getString("a"); } }""");
+        java(p, "HttpHeadersFalso", "public class HttpHeadersFalso { public String getParameter(String n) { return n; } public void sendError(int n) { } }");
+        arquivo(p, "src/main/resources/avisos.properties", "a=ação\n".getBytes(StandardCharsets.ISO_8859_1));
+        arquivo(p, "src/main/resources/ValidationMessages.properties", "b=n\\u00e3o\n".getBytes(StandardCharsets.UTF_8));
+        Map<String, String> s = sinais(p);
+        for (String c : List.of("C13", "C20", "C21", "E24", "E26", "E27", "E28", "E29", "E30", "E31", "F40", "F41", "F42", "F43", "F44", "F45", "F46", "G14", "G15", "G16", "G17", "G18", "G19", "G20", "G21", "G22", "G23", "B9")) {
+            certo(c + " fica quieto quando nada muda", !s.containsKey(c), c + " = " + s.get(c));
+        }
+    }
+
+    /** Linha B9: so aparece quando o JSON e do WAR, porque o do servidor ignora o Jackson do projeto. */
+    static void dataEmTexto() throws Exception {
+        for (boolean doWar : new boolean[] {true, false}) {
+            Path p = projeto("data-em-texto-" + doWar);
+            if (doWar) {
+                java(p, "Json", "@javax.ws.rs.ext.Provider public class Json extends com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider { }");
+            }
+            java(p, "Config", """
+                    import com.fasterxml.jackson.databind.*;
+                    public class Config { ObjectMapper m = new ObjectMapper(); { m.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false); m.configure(SerializationFeature.INDENT_OUTPUT, true); } }""");
+            java(p, "Prazo", """
+                    import com.fasterxml.jackson.annotation.*;
+                    public class Prazo { @JsonFormat(shape = JsonFormat.Shape.STRING) java.util.Date a;
+                        @JsonFormat(pattern = "dd/MM/yyyy") java.util.Date b; }""");
+            Map<String, String> s = sinais(p);
+            if (doWar) {
+                liga(s, "B9", "Config.java:3 (configure WRITE_DATES_AS_TIMESTAMPS)");
+                liga(s, "B9", "Prazo.java:3");
+                naoLiga(s, "B9", "Prazo.java:4");
+                naoLiga(s, "B9", "INDENT_OUTPUT");
+                liga(s, "B8", "INDENT_OUTPUT");
+            } else {
+                certo("B9 fica quieto com o JSON do servidor", !s.containsKey("B9"), s.get("B9"));
+            }
+        }
     }
 
     /** A camada e a tabela foram medidas com o jaxrs-2.0. Com outro motor, quem especifica precisa saber. */

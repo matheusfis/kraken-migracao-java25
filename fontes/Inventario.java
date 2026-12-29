@@ -296,6 +296,10 @@ public class Inventario {
     static final Map<String, String> REGRAS_DE_NOMES = new LinkedHashMap<>();
     /** Cada opcao que o servico liga em um ObjectMapper dele. */
     static final Set<String> MAPPERS = new LinkedHashSet<>();
+    /** Onde um @JsonFormat manda a data sair em texto sem dizer o padrao: quem escolhe o fuso e a versao do Jackson. */
+    static final Set<String> DATA_EM_TEXTO = new LinkedHashSet<>();
+    /** Os arquivos de mensagem que o codigo abre com ResourceBundle. O texto vazio e "nao deu para saber qual". */
+    static final Set<String> MENSAGENS = new LinkedHashSet<>();
     static final Set<String> INJETADOS = new LinkedHashSet<>();
     static final Map<String, List<String>> CAPTURADAS = new TreeMap<>();
     static final Map<String, Map<String, Object>> SAIDAS = new LinkedHashMap<>();
@@ -574,7 +578,7 @@ public class Inventario {
         }
         List<String> estaticos = arquivos.stream().map(Inventario::rel).filter(r -> r.contains("src/main/webapp/") && !r.contains("/WEB-INF/") && !r.contains("/META-INF/")).collect(Collectors.toList());
         if (!estaticos.isEmpty()) {
-            AVISOS.add("Há " + estaticos.size() + " arquivo(s) que o servidor entrega direto de src/main/webapp (" + poucos(estaticos) + "). O jar do Spring Boot não leva essa pasta: copie tudo, menos WEB-INF e META-INF, para src/main/resources/webapp. O sugerir cria um caso para cada um (C5 do QA, E37).");
+            AVISOS.add("Há " + estaticos.size() + " arquivo(s) que o servidor entrega direto de src/main/webapp (" + poucos(estaticos) + "). O jar do Spring Boot não leva essa pasta: copie tudo, menos WEB-INF e META-INF, para src/main/resources/webapp. O sugerir cria um caso para cada um (E27).");
             INV.put("arquivosPublicos", estaticos.stream().map(r -> r.substring(r.indexOf("src/main/webapp/") + 15)).sorted().limit(200).collect(Collectors.toList()));
         }
     }
@@ -1239,6 +1243,19 @@ public class Inventario {
 
     static final Pattern DA_RESPOSTA = Pattern.compile("ResponseBuilder|HttpServletResponse(Wrapper)?|ServletResponse|ContainerResponseContext|ContainerResponse");
     static final Pattern DO_PEDIDO = Pattern.compile("HttpHeaders|ContainerRequestContext|ContainerRequest|HttpServletRequest(Wrapper)?|ServletRequest|UriInfo|Request");
+    /** O pedido e a resposta do proprio servidor, que filtro, servlet, rota e classe de apoio leem sem passar pelo JAX-RS. */
+    static final Pattern PEDIDO_DO_SERVLET = Pattern.compile("(Http)?ServletRequest(Wrapper)?");
+    static final Pattern RESPOSTA_DO_SERVLET = Pattern.compile("(Http)?ServletResponse(Wrapper)?");
+    static final Map<String, String> NO_PEDIDO = Map.of("get(ServletPath|PathInfo|PathTranslated)", "E24", "getCookies", "E26", "getParameter\\w*|getReader|[gs]etCharacterEncoding", "E30",
+            "isSecure|getScheme|getServer(Name|Port)|getRemote(Addr|Host)|getRequestURL", "E31", "getSession", "F46");
+    static final Map<String, String> NA_RESPOSTA = Map.of("sendError", "F40", "sendRedirect", "F42", "setContentType|setCharacterEncoding|getWriter|getOutputStream", "F43", "addCookie", "F44");
+    /** Excecao que o Java lanca com texto dele. A do projeto traz o texto do projeto, que nao muda. */
+    static final Pattern ERRO_DO_JAVA = Pattern.compile("(.*\\W)?(Throwable|Exception|RuntimeException|NullPointerException|(Array|String)?IndexOutOfBoundsException|NumberFormatException|ClassCastException|IllegalArgumentException"
+            + "|IllegalStateException|ArithmeticException|NegativeArraySizeException|NoSuchElementException|DateTimeException|DateTimeParseException|ParseException|SAXException|SAXParseException)(\\W.*)?");
+    /** O Java 19 deixou de contar letra com acento na borda de palavra: a barra e o b (ou B) fora de uma barra dobrada. */
+    static final Pattern BORDA_DE_PALAVRA = Pattern.compile("(?s)(?:[^\\\\]|\\\\[^bB])*\\\\[bB].*");
+    static final Map<String, Set<String>> CONEXOES = new LinkedHashMap<>();
+    static final Set<String> COM_ACCEPT = new HashSet<>();
     static final Map<String, String> CABECALHO_DO_METODO = Map.ofEntries(Map.entry("links", "Link"), Map.entry("tag", "ETag"), Map.entry("lastModified", "Last-Modified"), Map.entry("location", "Location"),
             Map.entry("created", "Location"), Map.entry("seeOther", "Location"), Map.entry("temporaryRedirect", "Location"), Map.entry("cookie", "Set-Cookie"), Map.entry("addCookie", "Set-Cookie"),
             Map.entry("expires", "Expires"), Map.entry("cacheControl", "Cache-Control"), Map.entry("contentLocation", "Content-Location"), Map.entry("encoding", "Content-Encoding"));
@@ -1602,6 +1619,11 @@ public class Inventario {
             if (ANOTACOES.contains(n) || DO_JACKSON.contains(n)) {
                 USOS.computeIfAbsent(n, k -> new ArrayList<>()).add(onde(a));
             }
+            if (n.equals("JsonFormat") && !a.toString().contains("pattern")) {
+                DATA_EM_TEXTO.add(onde(a));
+            } else if (n.equals("Pattern") && a.getArguments().stream().anyMatch(e -> e instanceof AssignmentTree i && i.getVariable().toString().equals("regexp") && borda(i.getExpression()))) {
+                sinal("G15", onde(a));
+            }
             return super.visitAnnotation(a, x);
         }
 
@@ -1658,6 +1680,9 @@ public class Inventario {
                     && e.getMembers().stream().anyMatch(m -> m instanceof VariableTree f && !(f.getInitializer() instanceof NewClassTree) && f.getName().toString().matches("(?i).*(status|http).*"))) {
                 n.getArguments().forEach(a -> status(a, v));
             }
+            if (v.getType() != null && v.getType().toString().matches("(\\w+\\.)*(Hash)?(Map|Set)<(\\w+\\.)*Big(Decimal|Integer)\\b.*") && !String.valueOf(v.getInitializer()).matches("(?s).*new (\\w+\\.)*(Tree|Linked).*")) {
+                sinal("G21", onde(v));
+            }
             return super.visitVariable(v, x);
         }
 
@@ -1695,6 +1720,88 @@ public class Inventario {
             }
         }
 
+        boolean borda(ExpressionTree e) {
+            String r = texto(e, classeAtual());
+            return r != null && BORDA_DE_PALAVRA.matcher(r).matches();
+        }
+
+        /** Linhas E24 a E31 e F40 a F46: o que o codigo le e escreve direto no pedido e na resposta do servidor. */
+        void doServidor(MethodInvocationTree m, String s, String nome) {
+            ExpressionTree quem = m.getMethodSelect();
+            boolean envelope = s.startsWith("super.") && getCurrentPath() != null && classeAtual() != null;
+            Tipo t = envelope ? TIPOS.get(classeAtual()) : null;
+            if (recebe(quem, PEDIDO_DO_SERVLET) || t != null && t.supertipos.stream().anyMatch(p -> PEDIDO_DO_SERVLET.matcher(p).matches())) {
+                NO_PEDIDO.forEach((k, c) -> {
+                    if (nome.matches(k)) {
+                        sinal(c, onde(m));
+                    }
+                });
+            }
+            if (recebe(quem, RESPOSTA_DO_SERVLET) || t != null && t.supertipos.stream().anyMatch(p -> RESPOSTA_DO_SERVLET.matcher(p).matches())) {
+                NA_RESPOSTA.forEach((k, c) -> {
+                    if (nome.matches(k)) {
+                        sinal(c, onde(m));
+                    }
+                });
+            }
+            if (nome.matches("getInitParameter|getResource(AsStream|Paths)?|getRealPath|getMimeType") && (s.contains("getServletContext().") || recebe(quem, Pattern.compile("ServletContext")))) {
+                sinal("E28", onde(m));
+            }
+        }
+
+        /** Linhas G14 a G23: o que o Java 25 faz diferente do 8 sem reclamar na compilacao. */
+        void doJava(MethodInvocationTree m, String s, String nome, int args) {
+            ExpressionTree quem = m.getMethodSelect();
+            ExpressionTree primeiro = args > 0 ? m.getArguments().get(0) : null;
+            if (args == 0 && nome.matches("get(Localized)?Message|toString") && s.contains(".") && erroDoJava(quem) && !paraOLog()) {
+                sinal("G14", onde(m));
+            } else if (args > 0 && nome.matches("matches|replaceAll|replaceFirst|split|compile") && borda(primeiro)) {
+                sinal("G15", onde(m));
+            } else if (s.matches("(.*\\.)?NumberFormat\\.get\\w*Instance") && declarados.tipos.values().stream().flatMap(Set::stream).anyMatch(d -> d.matches("[dD]ouble|[fF]loat"))) {
+                sinal("G16", onde(m));
+            } else if (args == 1 && s.matches("(.*\\.)?(Instant|OffsetDateTime)\\.parse")) {
+                sinal("G17", onde(m));
+            } else if (nome.equals("openConnection")) {
+                CONEXOES.computeIfAbsent(classeAtual(), k -> new LinkedHashSet<>()).add(onde(m));
+            } else if (args == 2 && nome.matches("(set|add)RequestProperty") && "Accept".equalsIgnoreCase(texto(primeiro, classeAtual()))) {
+                COM_ACCEPT.add(classeAtual());
+            } else if (nome.matches("guessContentTypeFromName|getContentTypeFor|probeContentType")) {
+                sinal("G19", onde(m));
+            } else if (args == 2 && nome.equals("setParameter") && "format-pretty-print".equals(texto(primeiro, classeAtual()))) {
+                sinal("G20", onde(m));
+            } else if (s.matches("(.*\\.)?(TransformerFactory|SAXTransformerFactory|XMLOutputFactory)\\.new(Instance|Factory|DefaultFactory)")) {
+                sinal("G23", onde(m));
+            } else if (nome.equals("stringPropertyNames") || nome.matches("keySet|entrySet|values|forEach|elements|keys|getKeys") && recebe(quem, Pattern.compile("Properties|(Property)?ResourceBundle"))) {
+                sinal("G21", onde(m));
+            } else if (s.matches("(.*\\.)?ResourceBundle\\.getBundle") && args > 0) {
+                String base = texto(primeiro, classeAtual());
+                MENSAGENS.add(base == null ? "" : base.replace('.', '/'));
+            }
+        }
+
+        /** O mesmo nome, como e, serve a varios catch do arquivo: vale o tipo do catch ou do parametro mais perto. */
+        boolean erroDoJava(ExpressionTree quem) {
+            String variavel = quem.toString().replaceFirst("(?s)[^\\w].*", "");
+            for (TreePath c = getCurrentPath().getParentPath(); c != null; c = c.getParentPath()) {
+                VariableTree v = c.getLeaf() instanceof CatchTree t ? t.getParameter()
+                        : c.getLeaf() instanceof MethodTree m ? m.getParameters().stream().filter(p -> p.getName().contentEquals(variavel)).findFirst().orElse(null) : null;
+                if (v != null && v.getName().contentEquals(variavel)) {
+                    return ERRO_DO_JAVA.matcher(v.getType().toString()).matches();
+                }
+            }
+            return recebe(quem, ERRO_DO_JAVA);
+        }
+
+        /** Se a chamada esta dentro de uma linha de log, que ninguem de fora le. */
+        boolean paraOLog() {
+            for (TreePath c = getCurrentPath().getParentPath(); c != null && !(c.getLeaf() instanceof StatementTree); c = c.getParentPath()) {
+                if (c.getLeaf() instanceof MethodInvocationTree i && i.getMethodSelect().toString().matches("(?is)(.*\\.)?(\\w*log(ger)?\\w*(\\(\\))?\\.\\w+|trace|debug|info|warn|warning|severe|fine|printStackTrace)")) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         void risco(String nome, Tree t) {
             RISCOS.computeIfAbsent(nome, k -> new ArrayList<>()).add(onde(t));
         }
@@ -1705,6 +1812,11 @@ public class Inventario {
             int args = n.getArguments().size();
             if (c.equals("SimpleDateFormat") || c.equals("DecimalFormat")) {
                 String formato = args > 0 ? texto(n.getArguments().get(0), "") : null;
+                if (c.equals("SimpleDateFormat") && formato != null && formato.matches(".*SSS'?[ZX].*")) {
+                    sinal("G17", onde(n));
+                } else if (c.equals("DecimalFormat") && declarados.tipos.values().stream().flatMap(Set::stream).anyMatch(d -> d.matches("[dD]ouble|[fF]loat"))) {
+                    sinal("G16", onde(n));
+                }
                 if (c.equals("SimpleDateFormat") && (formato == null || formato.matches(".*(MMM|E|z).*"))) {
                     sinal("G2", onde(n));
                 } else if (c.equals("DecimalFormat") && args == 1) {
@@ -1712,6 +1824,8 @@ public class Inventario {
                 }
             } else if (c.equals("MathContext")) {
                 sinal("G6", onde(n));
+            } else if (c.equals("MimetypesFileTypeMap")) {
+                sinal("G19", onde(n));
             } else if (c.equals("String") && args == 1 && !(n.getArguments().get(0) instanceof LiteralTree)
                     || Set.of("InputStreamReader", "OutputStreamWriter", "FileReader", "FileWriter", "PrintWriter", "Scanner").contains(c) && args == 1) {
                 sinal("G3", onde(n));
@@ -1744,6 +1858,8 @@ public class Inventario {
             int args = m.getArguments().size();
             if (jar == null) {
                 conversar(m, s, nome, args);
+                doServidor(m, s, nome);
+                doJava(m, s, nome, args);
             }
             boolean doUriInfo = nome.matches("get(AbsolutePath|RequestUri|BaseUri)(Builder)?") && args == 0;
             boolean paraOutroLugar = s.matches("(.*\\.)?(Response\\.)?(created|seeOther|temporaryRedirect)") && args == 1 || nome.equals("location") && args == 1;
@@ -1816,6 +1932,8 @@ public class Inventario {
         public Void visitMemberSelect(MemberSelectTree m, Void x) {
             if (m.toString().matches("(.*\\.)?MathContext\\.DECIMAL\\d+")) {
                 sinal("G6", onde(m));
+            } else if (m.toString().matches("(.*\\.)?OutputKeys\\.INDENT")) {
+                sinal("G20", onde(m));
             }
             return super.visitMemberSelect(m, x);
         }
@@ -2185,6 +2303,7 @@ public class Inventario {
             mesmoEndereco.computeIfAbsent(modelo, k -> new ArrayList<>()).add(r.get("id") + " " + r.get("onde"));
         }
         mesmoEndereco.values().stream().filter(l -> l.size() > 1).forEach(l -> l.forEach(o -> sinal("E20", o)));
+        doServidorEDoJava(config, arquivos);
         tratadoresEFiltros(rotas);
         ROTAS_DO_SERVIDOR.forEach(r -> sinal("E16", r.get("caminho") + ", " + r.get("onde")));
         transacoes();
@@ -2197,7 +2316,8 @@ public class Inventario {
             Stream.of("XmlElement", "XmlTransient", "XmlAttribute").flatMap(a -> USOS.getOrDefault(a, List.of()).stream()).forEach(o -> sinal("A10", o));
             DO_JACKSON.stream().sorted().flatMap(a -> USOS.getOrDefault(a, List.of()).stream()).forEach(o -> sinal("A11", o));
         } else {
-            MAPPERS.forEach(o -> sinal("B8", o));
+            MAPPERS.forEach(o -> sinal(o.contains("WRITE_DATES_AS_TIMESTAMPS") ? "B9" : "B8", o));
+            DATA_EM_TEXTO.forEach(o -> sinal("B9", o));
             if (REGRAS_DE_NOMES.size() > 1) {
                 AVISOS.add("O serviço tem ObjectMapper com regras de nome diferentes: " + REGRAS_DE_NOMES + ". Os nomes de campo do inventário seguem a primeira. Confira com uma resposta gravada.");
             }
@@ -2245,6 +2365,75 @@ public class Inventario {
             }
         }
         return l;
+    }
+
+    /** O que se ve no web.xml, na pasta publica, nos servlets e nos arquivos de mensagem, e nao em uma linha de codigo. */
+    @SuppressWarnings("unchecked")
+    static void doServidorEDoJava(Map<String, Object> config, List<Path> arquivos) throws IOException {
+        config.forEach((arquivo, v) -> {
+            if (arquivo.endsWith("web.xml") && v instanceof Map<?, ?> w) {
+                Map.of("error-page", "F41", "session-config", "F46", "context-param", "E28").forEach((tag, codigo) -> {
+                    if (w.containsKey(tag)) {
+                        sinal(codigo, arquivo + " (" + tag + ")");
+                    }
+                });
+            }
+        });
+        if (INV.get("arquivosPublicos") instanceof Collection<?> publicos) {
+            sinal("E27", "src/main/webapp (" + publicos.size() + " arquivo(s): " + poucos(publicos.stream().map(String::valueOf).collect(Collectors.toList())) + ")");
+        }
+        for (Tipo t : TIPOS.values()) {
+            if (t.jar == null && !t.abstrata && t.supertipos.stream().anyMatch(p -> p.matches("(Http|Generic)Servlet"))) {
+                sinal("E29", t.onde + " (" + t.nome + ")");
+            }
+            t.campos.stream().filter(c -> t.jar == null && curto(c.tipo).equals("HttpServletResponse")).forEach(c -> sinal("F45", c.onde + " (" + t.nome + "." + c.nome + ")"));
+        }
+        CONEXOES.forEach((classe, linhas) -> {
+            if (!COM_ACCEPT.contains(classe)) {
+                linhas.forEach(o -> sinal("G18", o));
+            }
+        });
+        // O Hibernate Validator abre o ValidationMessages do mesmo jeito, sem ninguem pedir no codigo.
+        for (Path p : arquivos) {
+            String r = rel(p);
+            if (!r.endsWith(".properties") || r.contains("src/test/")) {
+                continue;
+            }
+            String nome = r.replaceFirst(".*?src/main/resources/", "").replaceFirst("(_[a-zA-Z]{2,3}){0,3}\\.properties$", "");
+            if ((nome.equals("ValidationMessages") || MENSAGENS.contains("") || MENSAGENS.contains(nome)) && acentoEmUtf8(Files.readAllBytes(p))) {
+                sinal("G22", r);
+            }
+        }
+    }
+
+    /** Se ha letra acentuada escrita em UTF-8. Em ISO-8859-1, o Java novo percebe o erro e le como o antigo. */
+    static boolean acentoEmUtf8(byte[] b) {
+        boolean tem = false;
+        for (byte x : b) {
+            tem |= x < 0;
+        }
+        try {
+            StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(b));
+            return tem;
+        } catch (java.nio.charset.CharacterCodingException e) {
+            return false;
+        }
+    }
+
+    /** Os tipos dos campos que o corpo do pedido preenche, com os das classes de dentro. */
+    static Set<String> tiposDoCorpo(Tipo t, Set<String> vistos) {
+        Set<String> r = new LinkedHashSet<>();
+        if (t == null || !vistos.add(t.nome)) {
+            return r;
+        }
+        for (Campo c : t.campos) {
+            for (String p : c.tipo.split("[<>,\\s\\[\\]?]+")) {
+                r.add(p.equals("java.sql.Date") ? p : curto(p));
+                r.addAll(tiposDoCorpo(TIPOS.get(curto(p)), vistos));
+            }
+        }
+        r.addAll(tiposDoCorpo(t.pai == null ? null : TIPOS.get(t.pai), vistos));
+        return r;
     }
 
     /** Quem trata erro e quem mexe em toda chamada. No Spring, a peça parecida roda em outra hora ou recebe outro erro. */
@@ -2405,8 +2594,18 @@ public class Inventario {
             if (p.containsKey("regras")) {
                 sinal("F11", quem);
             }
+            if (tipo.equals("HttpServletResponse")) {
+                sinal("F45", onde);
+            }
+            if (origem.equals("FormParam") && !"POST".equals(r.get("verbo"))) {
+                sinal("C20", onde);
+            }
             if (origem.equals("corpo")) {
                 String consome = String.valueOf(r.get("consome"));
+                boolean qualquerCorpo = r.get("consome") == null && tipo.matches("String|byte\\[\\]|InputStream|Reader|File|MultivaluedMap.*");
+                if (!"POST".equals(r.get("verbo")) && (qualquerCorpo || consome.contains("form-urlencoded") || consome.contains("*/*"))) {
+                    sinal("C20", onde);
+                }
                 if (tipo.equals("String")) {
                     sinal("C11", onde);
                     if (consome.contains("form-urlencoded")) {
@@ -2425,6 +2624,14 @@ public class Inventario {
                     Stream.of("C1", "C2", "C4", "C5", "C6", "C7").forEach(c -> sinal(c, onde));
                     if (t != null && t.campos.stream().anyMatch(c -> PRIMITIVOS.contains(c.tipo))) {
                         sinal("C3", onde + " (" + tipo + ")");
+                    }
+                    Set<String> campos = new LinkedHashSet<>();
+                    Stream.of(String.valueOf(p.get("tipo")).split("[<>,\\s\\[\\]?]+")).forEach(c -> campos.addAll(tiposDoCorpo(TIPOS.get(curto(c)), new HashSet<>())));
+                    if (campos.stream().anyMatch(c -> NUMEROS.contains(c) || PRIMITIVOS.contains(c) || c.matches("Boolean|Character") || TIPOS.containsKey(c) && TIPOS.get(c).enumeracao)) {
+                        sinal("C13", onde + " (" + tipo + ")");
+                    }
+                    if (campos.stream().anyMatch(c -> c.matches("Date|java\\.sql\\.Date|Calendar|GregorianCalendar|Timestamp|Time"))) {
+                        sinal("C21", onde + " (" + tipo + ")");
                     }
                 }
                 continue;
@@ -2808,7 +3015,7 @@ public class Inventario {
                         }
                     }
                     Map<String, Object> w = new LinkedHashMap<>();
-                    for (String tag : List.of("servlet-mapping", "filter-mapping", "listener", "error-page", "security-constraint", "session-config", "welcome-file", "resource-ref")) {
+                    for (String tag : List.of("servlet-mapping", "filter-mapping", "listener", "error-page", "security-constraint", "session-config", "welcome-file", "resource-ref", "context-param")) {
                         int q = d.getElementsByTagName(tag).getLength();
                         if (q > 0) {
                             w.put(tag, q);
