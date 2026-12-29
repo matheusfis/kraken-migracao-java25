@@ -3,6 +3,7 @@ package exemplo.compatibilidade;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.util.Collections;
@@ -47,7 +48,7 @@ final class CorpoComoAntes implements HandlerMethodArgumentResolver {
         Class<?> destino = parametro.getParameterType();
         Tipo tipo = tipoDeLeitura(RotasComoAntes.escolha(pedido));
         if (MultiValueMap.class.isAssignableFrom(destino)) {
-            return FormularioDoPedido.ler(pedido);
+            return formulario(pedido, tipo);
         }
         if (destino == String.class) {
             return new String(pedido.getInputStream().readAllBytes(), tipo.charsetDeLeitura());
@@ -65,6 +66,18 @@ final class CorpoComoAntes implements HandlerMethodArgumentResolver {
             throw RespostaPronta.recusa(400, "BadRequestException", null, null);
         }
         return objeto;
+    }
+
+    /** O mapa de campos so vinha de formulario. Um "%zz" no corpo dava 400; no campo anotado da 500, como antes. */
+    private static Object formulario(HttpServletRequest pedido, Tipo tipo) throws IOException {
+        if (!tipo.combina(Tipo.FORMULARIO) && !tipo.combina(Tipo.MULTIPARTE)) {
+            throw RespostaPronta.recusa(415, "WebApplicationException", null, null);
+        }
+        try {
+            return FormularioDoPedido.ler(pedido);
+        } catch (IllegalArgumentException e) {
+            throw RespostaPronta.recusa(400, "BadRequestException", null, e);
+        }
     }
 
     /** O tipo que a rota declara manda. */

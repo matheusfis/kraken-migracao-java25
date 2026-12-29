@@ -1,16 +1,29 @@
 package exemplo.compatibilidade;
 
+import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.MappingMatch;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.Reader;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
+import java.util.Map;
 
 /** O pedido como o Liberty mostrava para filtros e servlets. O caminho das rotas nao muda: ele sai do texto cru. */
 final class PedidoDoServidor extends HttpServletRequestWrapper {
+
+    private static final String FORMULARIO = "application/x-www-form-urlencoded";
+
+    private Map<String, String[]> parametros;
+    private boolean corpoAberto;
+    private boolean corpoNosParametros;
 
     PedidoDoServidor(HttpServletRequest pedido) {
         super(pedido);
@@ -114,6 +127,52 @@ final class PedidoDoServidor extends HttpServletRequestWrapper {
             caminho = caminho.substring(0, caminho.lastIndexOf('/', volta - 1)) + caminho.substring(volta + 3);
         }
         return servidor() + caminho + depois;
+    }
+
+    /** So o POST de formulario entra nos parametros, e so se ninguem abriu o corpo antes. */
+    @Override
+    public Map<String, String[]> getParameterMap() {
+        if (parametros == null) {
+            String tipo = getContentType() == null ? "" : getContentType();
+            if (tipo.startsWith("multipart/") && !peloSpring()) {
+                return super.getParameterMap();
+            }
+            corpoNosParametros = getMethod().equals("POST") && tipo.startsWith(FORMULARIO) && !corpoAberto;
+            try {
+                parametros = ParametrosDoServidor.ler(this, corpoNosParametros);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+        return parametros;
+    }
+
+    @Override
+    public String getParameter(String nome) {
+        String[] valores = getParameterValues(nome);
+        return valores == null ? null : valores[0];
+    }
+
+    @Override
+    public String[] getParameterValues(String nome) {
+        return getParameterMap().get(nome);
+    }
+
+    @Override
+    public Enumeration<String> getParameterNames() {
+        return Collections.enumeration(getParameterMap().keySet());
+    }
+
+    @Override
+    public ServletInputStream getInputStream() throws IOException {
+        corpoAberto = true;
+        return super.getInputStream();
+    }
+
+    @Override
+    public BufferedReader getReader() throws IOException {
+        corpoAberto = true;
+        return corpoNosParametros ? new BufferedReader(Reader.nullReader()) : super.getReader();
     }
 
     /** O Tomcat joga fora o cookie com espaco, virgula, barra invertida ou JSON, e deixa as aspas no valor. */
