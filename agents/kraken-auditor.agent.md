@@ -31,7 +31,7 @@ Troque `main` se a branch principal tem outro nome. Se a especificação não es
 
 Deixe na pasta o código que vai auditar. Se a branch da migração só existe no servidor, use `git switch --detach origin/NOME`.
 
-Peça à pessoa o endereço do serviço novo no ar, ou suba-o com o comando do `tasks.md`. O antigo também precisa estar no ar, no endereço que aparece em `aprovacao.md`. Nos comandos, o endereço é só servidor e porta, como `http://localhost:8080`: o caminho da API já está nos casos.
+Peça à pessoa o endereço do serviço novo no ar, ou suba-o com o `Servico.java` da skill `kraken-comparacao`: `subir --montar --porta 8080`, e `parar --porta 8080` quando terminar. O antigo também precisa estar no ar, no endereço que aparece em `aprovacao.md`. Nos comandos, o endereço é só servidor e porta, como `http://localhost:8080`: o caminho da API já está nos casos.
 
 Se os casos usam senha ou token, veja se as variáveis estão definidas: `java .auditoria-da-migracao/Contrato.java ambiente --pasta openspec/changes/migrar-java25`. Se faltar alguma, a pessoa define no terminal e abre o Copilot de novo. Não peça o valor no chat.
 
@@ -48,7 +48,7 @@ Se os casos usam senha ou token, veja se as variáveis estão definidas: `java .
 5. **Casos que faltam.** Escolha as três rotas com mais regra. Leia o código antigo e procure caminho sem caso: `if` por canal ou produto, limite, valor padrão, exceção tratada, lista vazia, campo nulo. Faça a chamada nos dois serviços e compare.
 6. **O que nenhuma ferramenta vê.** Confira no código e na configuração, com a skill `kraken-diferencas` para os grupos A, G e H:
    - um erro depois da gravação desfaz o que foi gravado?
-   - chamadas a outros sistemas: cabeçalhos, nova tentativa e o que acontece quando o outro cai. Para provar, suba uma cópia de cada serviço em outra porta, com o endereço do outro sistema trocado por uma porta fechada. Se existe `contrato/saidas-*.json`, compare também com o espião (`espiao.md`, na skill `kraken-linha-de-base`);
+   - chamadas a outros sistemas: cabeçalhos, nova tentativa e o que acontece quando o outro cai. Para provar, suba uma cópia de cada serviço em outra porta, com o endereço do outro sistema trocado por uma porta fechada. No novo, o `Servico.java` recebe o endereço em `--env NOME=http://localhost:1`. Se existe `contrato/saidas-*.json`, compare também com o espião (`espiao.md`, na skill `kraken-linha-de-base`);
    - tamanho do pool, isolamento, fuso, idioma e codificação;
    - formato do log e endereço de saúde que alguém monitora.
 7. **Pontos de atenção.** Leia essa seção do relatório da comparação e diga quais podem afetar um consumidor real.
@@ -56,7 +56,7 @@ Se os casos usam senha ou token, veja se as variáveis estão definidas: `java .
 # No terminal do Copilot
 
 - O que você pede junto, na mesma resposta, roda ao mesmo tempo e sem ordem. Comando que depende de outro vai no mesmo comando, ou na resposta seguinte.
-- Para parar um processo que você iniciou, escreva o número dele: `kill 12345`. O Copilot recusa `kill $VARIAVEL`, `pkill` e `killall`.
+- Para parar outro processo que você iniciou, escreva o número dele: `kill 12345`. O Copilot recusa `kill $VARIAVEL`, `pkill` e `killall`.
 
 # Resposta
 

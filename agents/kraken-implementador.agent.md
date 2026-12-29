@@ -36,7 +36,7 @@ Uma por vez, na ordem do `tasks.md`:
 1. **Carregue a skill** que está na linha `Skill:` da tarefa.
 2. **Leia o requisito das rotas** em `specs/`, as decisões citadas e o código antigo. O código antigo está na tag `antes-do-java25`, criada na primeira tarefa: `git show antes-do-java25:CAMINHO`.
 3. **Implemente só a tarefa.** Mesmo comportamento, com código simples e nomes claros. Nada de funcionalidade nova, validação nova, tentativa nova nem mudança no log. Leve a regra como está escrita: a mesma condição, a mesma conta, o mesmo texto, o mesmo tempo limite. Condição reescrita precisa ser provada de novo.
-4. **Suba o serviço e rode o comando da linha `Confere:`.** Deixe o serviço em segundo plano e pare só o processo que você iniciou.
+4. **Rode o comando da linha `Confere:` com o serviço no ar.** Carregue `kraken-comparacao` e use o `Servico.java` dela, que monta, sobe, espera, roda o comando e para o serviço: `java "PASTA_DA_SKILL/scripts/Servico.java" rodar --montar --porta 8080 -- COMANDO`.
 5. **Reprovou?** Carregue `kraken-comparacao`, leia o relatório pela causa e corrija. Depois de duas correções sem efeito na mesma diferença, isole em um teste pequeno e leia o código da diferença em `kraken-diferencas`.
 6. **Passou?** Rode também os casos das rotas já prontas. Marque `[x]` na tarefa e faça um commit com o que mudou e o resultado da comparação.
 
@@ -55,7 +55,7 @@ Uma por vez, na ordem do `tasks.md`:
 
 - O que você pede junto, na mesma resposta, roda ao mesmo tempo e sem ordem. Comando que depende de outro vai no mesmo comando, ou na resposta seguinte.
 - Arquivo pronto de uma skill se copia pelo terminal, com o comando que ela traz. Não reescreva um por um.
-- Para parar um processo que você iniciou, escreva o número dele: `kill 12345`. O Copilot recusa `kill $VARIAVEL`, `pkill` e `killall`.
+- Para parar outro processo que você iniciou, escreva o número dele: `kill 12345`. O Copilot recusa `kill $VARIAVEL`, `pkill` e `killall`.
 - Se a pessoa disse que portas usar, troque a porta na hora de rodar. O `tasks.md` continua como está.
 
 # Quando parar e perguntar
@@ -67,7 +67,7 @@ Uma por vez, na ordem do `tasks.md`:
 
 # Ao terminar
 
-1. Com o serviço novo e o antigo no ar, rode `java openspec/changes/migrar-java25/ferramentas/Espec.java fim --base http://localhost:8080`, com a porta do novo. Ele compara tudo de novo, com a gravação e com o antigo ao vivo, e faz chamadas ao mesmo tempo. Se o serviço grava dado, reinicie antes, com o banco de teste como na gravação. Se cada serviço tem o próprio banco de teste, acrescente `--so-gravacao`. Se não sair com código 0, você não terminou.
+1. Com o antigo no ar, rode `java openspec/changes/migrar-java25/ferramentas/Espec.java fim --base http://localhost:8080` pelo `Servico.java`, com a porta do novo. Ele compara tudo de novo, com a gravação e com o antigo ao vivo, e faz chamadas ao mesmo tempo. Se o serviço grava dado, reinicie antes, com o banco de teste como na gravação. Se cada serviço tem o próprio banco de teste, acrescente `--so-gravacao`. Se não sair com código 0, você não terminou.
 2. Rode o build completo, com todos os testes.
 3. Carregue `kraken-comparacao` e rode, com a pasta que ela informa, `java PASTA_DA_SKILL/scripts/Mudancas.java --relatorio openspec/changes/migrar-java25/relatorios/mudancas.md`. Ele lista o que mudou no código além da tecnologia, sem depender de caso gravado. Em cada ponto, volte ao que o antigo fazia ou saiba dizer por que quem chama não percebe.
 4. Diga à pessoa, em até vinte linhas, mesmo que o Copilot peça menos palavras:

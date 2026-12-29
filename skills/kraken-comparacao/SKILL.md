@@ -9,23 +9,21 @@ A gravação do serviço antigo está certa por definição. Se a comparação r
 
 ## Passos
 
-1. **Suba o serviço novo** com o mesmo fuso, idioma e codificação da seção `Ambiente da gravação` do `design.md`. Exemplo:
+1. **Suba o serviço novo e compare, em um comando só.** O `Servico.java` monta o JAR, sobe, espera a porta responder, roda o que vem depois do `--`, para o serviço e devolve o código do comando:
 
    ```
-   java -Duser.timezone=America/Sao_Paulo -Duser.language=pt -Duser.country=BR -jar target/NOME.jar
+   java "PASTA_DA_SKILL/scripts/Servico.java" rodar --montar --porta 8080 -- java openspec/changes/migrar-java25/ferramentas/Contrato.java comparar --base http://localhost:8080 --caso "ROTA-003-*"
    ```
 
-2. **Compare só o que a tarefa mexeu:**
+   Se o serviço não sobe, ele mostra a causa. Se a comparação reprova, ele mostra as exceções do log, que fica em `target/servico-8080.log`. Se a porta já tem dono, ele não sobe nada: comparar com um serviço esquecido no ar engana. Para vários comandos seguidos, use `subir` no lugar de `rodar` e, no fim, `parar --porta 8080`.
 
-   ```
-   java openspec/changes/migrar-java25/ferramentas/Contrato.java comparar --base http://localhost:8080 --caso "ROTA-003-*"
-   ```
+2. **Compare só o que a tarefa mexeu**, com `--caso`, e no ambiente da gravação. O serviço recebe as variáveis do seu terminal. O que a seção `Ambiente da gravação` do `design.md` pede e o `main` não fixa vai antes do `--`: `--jvm "-Dfile.encoding=ISO-8859-1"` ou `--env TZ=America/Sao_Paulo`.
 
 3. **Leia o relatório** em `relatorios/comparacao.md`, começando pela tabela `Diferenças que reprovam`. Ela junta os casos pela diferença. Comece pela linha com mais casos: uma configuração errada aparece em dezenas deles e se resolve em um lugar só.
 
 4. **Ache a causa** em [references/sintomas.md](references/sintomas.md) antes de mudar código. Ela leva do sintoma para o código da tabela de diferenças e para a skill certa.
 
-5. **Corrija, suba de novo e compare de novo.** Depois de duas correções sem efeito na mesma diferença, pare de tentar por aproximação. Escreva um teste pequeno que isole o caso e leia a referência do código em `kraken-diferencas`.
+5. **Corrija e rode o mesmo comando de novo.** Depois de duas correções sem efeito na mesma diferença, pare de tentar por aproximação. Escreva um teste pequeno que isole o caso e leia a referência do código em `kraken-diferencas`.
 
 6. **Antes de marcar a tarefa**, rode também os casos das rotas já prontas. Uma correção global pode quebrar o que estava certo.
 

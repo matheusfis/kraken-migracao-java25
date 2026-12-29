@@ -65,6 +65,7 @@ Cada uma é um arquivo Java só, sem biblioteca externa. A `Libs` também precis
 | `Guarda` | Recusa edição em arquivo que o agente não pode mudar |
 | `Camada` | Copia a camada de compatibilidade para o serviço novo |
 | `Mudancas` | Lista o que mudou no código além da troca de tecnologia |
+| `Servico` | Sobe o serviço novo, roda a comparação e para o serviço, em um comando |
 | `Libs` | Lista as libs da empresa, consulta o repositório Maven pelo `mvn` e diz se uma versão serve |
 | `Tabela` | Gera as referências da skill `kraken-diferencas`. Só serve para quem muda o Kraken |
 
@@ -109,6 +110,7 @@ java testes/Copiar.java
 java testes/Testes.java
 java testes/TestesInventario.java
 java testes/TestesMudancas.java
+java testes/TestesServico.java
 java testes/TestesLibs.java
 ```
 
