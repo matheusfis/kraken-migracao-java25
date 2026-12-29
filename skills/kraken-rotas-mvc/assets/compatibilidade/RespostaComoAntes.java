@@ -72,7 +72,11 @@ final class RespostaComoAntes implements HandlerMethodReturnValueHandler {
         return ResponseEntity.status(corpo == null ? 204 : resposta.getStatus()).body(corpo);
     }
 
-    /** @param retorno o retorno do metodo, ou nulo quando a resposta nao veio de um */
+    /**
+     * A resposta sai antes de voltar para os filtros, como no Liberty: cabecalho posto depois do doFilter se perdia.
+     *
+     * @param retorno o retorno do metodo, ou nulo quando a resposta nao veio de um
+     */
     void responder(HttpEntity<?> valor, MethodParameter retorno, HttpServletRequest pedido,
             HttpServletResponse resposta) throws IOException {
         int status = valor instanceof ResponseEntity<?> comStatus ? comStatus.getStatusCode().value() : 200;
@@ -83,9 +87,10 @@ final class RespostaComoAntes implements HandlerMethodReturnValueHandler {
         if (valor.getBody() == null || soCabecalhos) {
             String tipo = declarado == null && soCabecalhos ? escolha.resposta().toString() : declarado;
             comecar(status, cabecalhos, tipo, pedido, resposta);
-            if ("OPTIONS".equals(pedido.getMethod())) {
-                resposta.flushBuffer(); // senao o servlet do Spring acrescenta o Allow dele
+            if (!resposta.isCommitted()) {
+                resposta.setContentLength(0);
             }
+            resposta.flushBuffer();
             return;
         }
         Tipo daRota = escolha == null ? Tipo.QUALQUER : escolha.resposta();
@@ -100,8 +105,12 @@ final class RespostaComoAntes implements HandlerMethodReturnValueHandler {
             return;
         }
         comecar(status, cabecalhos, escrita.tipo().toString(), pedido, resposta);
-        escrita.gravacao().em(resposta.getOutputStream());
-        resposta.flushBuffer();
+        OutputStream saida = resposta.getOutputStream();
+        escrita.gravacao().em(saida);
+        if (escrita.emPedacos() || "HEAD".equals(pedido.getMethod())) {
+            saida.flush(); // o tamanho nao vai na resposta
+        }
+        saida.close(); // sem o flush, e com o corpo todo ainda guardado, o Content-Length vai
     }
 
     /** O tipo generico do metodo so valia para retorno direto. Dentro de um Response, valia a classe do objeto. */

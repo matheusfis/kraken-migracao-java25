@@ -35,6 +35,7 @@ class RastreioDaResposta extends FiltroDeResposta {
 
 - Registre os interceptadores em `WebMvcConfigurer.addInterceptors`, na ordem do `@Priority`: número menor entra primeiro. Nos filtros de resposta a ordem era a contrária: o de número maior rodava primeiro.
 - `abortWith(resposta)` vira `throw RespostaPronta.barrar(resposta)` no `preHandle`. Nenhum tratador de erro vê essa resposta, como antes.
+- Filtro de servlet que põe cabeçalho depois do `doFilter`: no Liberty a resposta já tinha saído, e o cabeçalho nunca chegava a quem chama. Não traga essa linha.
 - `postHandle` e `ResponseBodyAdvice` não servem no lugar do `FiltroDeResposta`: chegam tarde ou não rodam em erro.
 
 ## Tratadores de erro

@@ -15,10 +15,12 @@ final class AdaptadorComoAntes extends RequestMappingHandlerAdapter {
 
     private final ParametrosComoAntes parametros;
     private final Validator validador;
+    private final boolean jsonDoLiberty;
 
-    AdaptadorComoAntes(ParametrosComoAntes parametros, Validator validador) {
+    AdaptadorComoAntes(ParametrosComoAntes parametros, Validator validador, boolean jsonDoLiberty) {
         this.parametros = parametros;
         this.validador = validador;
+        this.jsonDoLiberty = jsonDoLiberty;
     }
 
     @Override
@@ -33,7 +35,7 @@ final class AdaptadorComoAntes extends RequestMappingHandlerAdapter {
                 .orElseThrow();
         entrada.add(0, new CorpoComoAntes(doCorpo));
         entrada.add(0, parametros);
-        saida.add(0, new RespostaComoAntes(new EscritorComoAntes(getMessageConverters())));
+        saida.add(0, new RespostaComoAntes(new EscritorComoAntes(getMessageConverters(), jsonDoLiberty)));
         setArgumentResolvers(entrada);
         setReturnValueHandlers(saida);
     }

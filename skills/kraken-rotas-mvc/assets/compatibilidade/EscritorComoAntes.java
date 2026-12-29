@@ -3,6 +3,7 @@ package exemplo.compatibilidade;
 import com.fasterxml.jackson.annotation.JsonView;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FilterOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -33,13 +34,23 @@ final class EscritorComoAntes {
             List.of(Tipo.XML, new Tipo("text", "xml", Map.of()), new Tipo("application", "*+xml", Map.of()));
 
     private final List<HttpMessageConverter<?>> conversores;
+    private final boolean jsonDoLiberty;
 
-    EscritorComoAntes(List<HttpMessageConverter<?>> conversores) {
+    EscritorComoAntes(List<HttpMessageConverter<?>> conversores, boolean jsonDoLiberty) {
         this.conversores = List.copyOf(conversores);
+        this.jsonDoLiberty = jsonDoLiberty;
     }
 
-    /** O corpo pronto para sair. So o que ja e um fluxo de bytes fica para ser lido na hora de gravar. */
-    record Escrita(Tipo tipo, Gravacao gravacao) {
+    /**
+     * O corpo pronto para sair. So o que ja e um fluxo de bytes fica para ser lido na hora de gravar.
+     *
+     * @param emPedacos verdadeiro quando o servico antigo mandava este corpo sem dizer o tamanho, por menor que fosse
+     */
+    record Escrita(Tipo tipo, Gravacao gravacao, boolean emPedacos) {
+
+        Escrita(Tipo tipo, Gravacao gravacao) {
+            this(tipo, gravacao, false);
+        }
     }
 
     interface Gravacao {
@@ -74,7 +85,7 @@ final class EscritorComoAntes {
     private static Gravacao direta(Object corpo) {
         return switch (corpo) {
             case byte[] bytes -> saida -> saida.write(bytes);
-            case StreamingResponseBody fluxo -> fluxo::writeTo;
+            case StreamingResponseBody fluxo -> saida -> fluxo.writeTo(new SemDescarga(saida));
             case Resource recurso -> saida -> copiar(recurso.getInputStream(), saida);
             case InputStream entrada -> saida -> copiar(entrada, saida);
             case File arquivo -> saida -> Files.copy(arquivo.toPath(), saida);
@@ -105,7 +116,8 @@ final class EscritorComoAntes {
         // O JSON sempre saiu em UTF-8, mesmo quando o Content-Type declarava outro charset.
         MediaType lido = fim.json() ? MediaType.APPLICATION_JSON : MediaType.parseMediaType(fim.toString());
         byte[] bytes = converter(corpo, tipoJava, retorno, lido);
-        return bytes == null ? null : new Escrita(fim, saida -> saida.write(bytes));
+        // O Jackson que vinha no WAR mandava o corpo assim que terminava, e ele saia em pedacos. O do Liberty, nao.
+        return bytes == null ? null : new Escrita(fim, saida -> saida.write(bytes), fim.json() && !jsonDoLiberty);
     }
 
     /** Converte antes de qualquer cabecalho sair, para um erro aqui ainda virar resposta de erro. */
@@ -158,6 +170,24 @@ final class EscritorComoAntes {
             return Tipo.BINARIO;
         }
         throw RespostaPronta.recusa(406, "NotAcceptableException", null, null);
+    }
+
+    /** No Liberty, o flush de quem escrevia o corpo aos poucos nao mandava nada: quem decidia era o servidor. */
+    private static final class SemDescarga extends FilterOutputStream {
+
+        SemDescarga(OutputStream saida) {
+            super(saida);
+        }
+
+        @Override
+        public void write(byte[] bytes, int inicio, int tamanho) throws IOException {
+            out.write(bytes, inicio, tamanho);
+        }
+
+        @Override
+        public void flush() {
+            // de proposito
+        }
     }
 
     private static final class Memoria implements HttpOutputMessage {

@@ -42,6 +42,8 @@ O código entre parênteses é a linha da tabela na skill `kraken-diferencas`.
 | Texto da validação diferente | Mensagem padrão nova (F11) | `ValidationMessages.properties`, em `kraken-base-spring` |
 | JSON do Spring (`timestamp`, `status`, `error`, `path`) no lugar de corpo vazio | Página de erro do Spring Boot (F6) | Camada de compatibilidade, ou erro lançado fora dela |
 | Página HTML do servidor antigo, e o novo vem vazio | Erro que ninguém tratava (F7) | Não recrie a página. Leve para a pessoa aceitar |
+| `Content-Length` virou `chunked`, ou o contrário, nos pontos de atenção | Quem escreveu o corpo não foi a camada (F14), ou `compatibilidade.json` não combina com o `motorJson` do inventário | `kraken-rotas-mvc` e `kraken-json` |
+| Cabeçalho do serviço a mais, que o antigo nunca mandou | O filtro põe o cabeçalho depois do `doFilter`. No Liberty a resposta já tinha saído, e ele se perdia. A camada repete isso nas rotas dela | Apague a linha que põe o cabeçalho |
 
 ## No status
 

@@ -193,7 +193,7 @@ public class Inventario {
         F11|Texto padrão das validações|muda|muda|D04|textos do motor antigo em `ValidationMessages.properties`, da skill kraken-base-spring|textos do motor antigo em `ValidationMessages.properties`, da skill kraken-base-spring|PREENCHER: caso que viola cada regra com texto padrão
         F12|`X-Powered-By` e `Content-Language`|muda|muda|D02|`compatibilidade.idioma` devolve o `Content-Language`; o `X-Powered-By` só volta se alguém depender dele|`compatibilidade.idioma` devolve o `Content-Language`; o `X-Powered-By` só volta se alguém depender dele|todos os casos
         F13|Texto ao lado do status|muda|muda|D02|nada a fazer: pela norma, quem chama ignora o texto ao lado do status|nada a fazer: pela norma, quem chama ignora o texto ao lado do status|não se prova
-        F14|Tamanho do corpo|igual|muda|D02|nada a fazer: os dois são padrão do HTTP 1.1|nada a fazer|não se prova
+        F14|Tamanho do corpo|igual|muda|D02|a camada informa o tamanho ou manda em pedaços, como o servidor antigo|nada a fazer|linha `transporte` nos pontos de atenção da comparação
         F15|Conexão parada|muda|muda|D09|`server.tomcat.keep-alive-timeout=30s`, já na base|`server.tomcat.keep-alive-timeout=30s`, já na base|não se prova na comparação
         F16|Presença do Spring Security|muda|muda|D08|||PREENCHER: caso sem credencial e caso sem o papel exigido
         F17|`Content-Disposition` que ninguém pediu|igual|muda|D02|a camada não deixa o cabeçalho sair|nada a fazer|`*-v-ponto-*`

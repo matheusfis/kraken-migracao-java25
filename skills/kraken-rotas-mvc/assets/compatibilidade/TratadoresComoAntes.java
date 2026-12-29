@@ -39,7 +39,12 @@ final class TratadoresComoAntes extends ExceptionHandlerExceptionResolver {
     private static final ResponseEntity<?> ERRO_500 = ResponseEntity.internalServerError().build();
 
     private final HandlerMethodReturnValueHandlerComposite saidas = new HandlerMethodReturnValueHandlerComposite();
+    private final boolean jsonDoLiberty;
     private RespostaComoAntes resposta;
+
+    TratadoresComoAntes(boolean jsonDoLiberty) {
+        this.jsonDoLiberty = jsonDoLiberty;
+    }
 
     /** Um tratador do servico e a distancia entre o tipo que ele declara e o do erro. */
     private record Tratador(ControllerAdviceBean dono, ExceptionHandlerMappingInfo alvo, int distancia) {
@@ -48,7 +53,7 @@ final class TratadoresComoAntes extends ExceptionHandlerExceptionResolver {
     @Override
     public void afterPropertiesSet() {
         super.afterPropertiesSet();
-        resposta = new RespostaComoAntes(new EscritorComoAntes(getMessageConverters()));
+        resposta = new RespostaComoAntes(new EscritorComoAntes(getMessageConverters(), jsonDoLiberty));
         saidas.addHandler(resposta);
         saidas.addHandlers(getReturnValueHandlers().getHandlers());
     }

@@ -98,7 +98,7 @@ Uma linha para cada código de `diferencas.md`. O `fontes/Tabela.java` junta as 
 | F11 | D04 | textos do motor antigo em `ValidationMessages.properties`, da skill kraken-base-spring | o mesmo | PREENCHER: caso que viola cada regra com texto padrão |
 | F12 | D02 | `compatibilidade.idioma` devolve o `Content-Language`; o `X-Powered-By` só volta se alguém depender dele | o mesmo | todos os casos |
 | F13 | D02 | nada a fazer: pela norma, quem chama ignora o texto ao lado do status | o mesmo | não se prova |
-| F14 | D02 | nada a fazer: os dois são padrão do HTTP 1.1 | nada a fazer | não se prova |
+| F14 | D02 | a camada informa o tamanho ou manda em pedaços, como o servidor antigo | nada a fazer | linha `transporte` nos pontos de atenção da comparação |
 | F15 | D09 | `server.tomcat.keep-alive-timeout=30s`, já na base | o mesmo | não se prova na comparação |
 | F16 | D08 | | | PREENCHER: caso sem credencial e caso sem o papel exigido |
 | F17 | D02 | a camada não deixa o cabeçalho sair | nada a fazer | `*-v-ponto-*` |

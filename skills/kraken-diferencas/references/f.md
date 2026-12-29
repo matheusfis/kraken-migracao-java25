@@ -142,12 +142,12 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 
 ## F14 Tamanho do corpo
 
-- **Procure:** Consumidor que não entende envio em pedaços, ou que depende dele.
-- **Serviço antigo:** `Transfer-Encoding: chunked`.
-- **Spring MVC, sem ajuste:** `Content-Length`.
-- **Apache CXF, sem ajuste:** Igual: `chunked`.
-- **Ajuste medido:** `@ContratoLegado` já trata. O corpo em JSON volta a sair em pedaços.
-- **Quem resolve no MVC (D02):** nada a fazer: os dois são padrão do HTTP 1.1
+- **Procure:** Consumidor que lê o `Content-Length`, ou que não entende envio em pedaços.
+- **Serviço antigo:** Até 32 KB, `Content-Length`. Daí em diante, em pedaços (`Transfer-Encoding: chunked`). O JSON escrito pelo Jackson do próprio WAR sai sempre em pedaços.
+- **Spring MVC, sem ajuste:** Depende do retorno do método: texto sempre com `Content-Length`; download escrito aos poucos e JSON dentro de `ResponseEntity`, sempre em pedaços.
+- **Apache CXF, sem ajuste:** Igual no JSON do Jackson. O resto não foi medido.
+- **Ajuste medido:** `@ContratoLegado` já trata. Só não volta o `Content-Length: 0` do 204 e do 304, que o Tomcat não manda.
+- **Quem resolve no MVC (D02):** a camada informa o tamanho ou manda em pedaços, como o servidor antigo
 - **Quem resolve no CXF:** nada a fazer
 - **Situação:** Testado. Fonte: Medição própria
 

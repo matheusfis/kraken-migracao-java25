@@ -193,7 +193,7 @@ public class Inventario {
         F11|Texto padr\u00e3o das valida\u00e7\u00f5es|muda|muda|D04|textos do motor antigo em `ValidationMessages.properties`, da skill kraken-base-spring|textos do motor antigo em `ValidationMessages.properties`, da skill kraken-base-spring|PREENCHER: caso que viola cada regra com texto padr\u00e3o
         F12|`X-Powered-By` e `Content-Language`|muda|muda|D02|`compatibilidade.idioma` devolve o `Content-Language`; o `X-Powered-By` s\u00f3 volta se algu\u00e9m depender dele|`compatibilidade.idioma` devolve o `Content-Language`; o `X-Powered-By` s\u00f3 volta se algu\u00e9m depender dele|todos os casos
         F13|Texto ao lado do status|muda|muda|D02|nada a fazer: pela norma, quem chama ignora o texto ao lado do status|nada a fazer: pela norma, quem chama ignora o texto ao lado do status|n\u00e3o se prova
-        F14|Tamanho do corpo|igual|muda|D02|nada a fazer: os dois s\u00e3o padr\u00e3o do HTTP 1.1|nada a fazer|n\u00e3o se prova
+        F14|Tamanho do corpo|igual|muda|D02|a camada informa o tamanho ou manda em peda\u00e7os, como o servidor antigo|nada a fazer|linha `transporte` nos pontos de aten\u00e7\u00e3o da compara\u00e7\u00e3o
         F15|Conex\u00e3o parada|muda|muda|D09|`server.tomcat.keep-alive-timeout=30s`, j\u00e1 na base|`server.tomcat.keep-alive-timeout=30s`, j\u00e1 na base|n\u00e3o se prova na compara\u00e7\u00e3o
         F16|Presen\u00e7a do Spring Security|muda|muda|D08|||PREENCHER: caso sem credencial e caso sem o papel exigido
         F17|`Content-Disposition` que ningu\u00e9m pediu|igual|muda|D02|a camada n\u00e3o deixa o cabe\u00e7alho sair|nada a fazer|`*-v-ponto-*`
