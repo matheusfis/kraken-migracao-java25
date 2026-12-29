@@ -824,9 +824,11 @@ public class TestesInventario {
         certo("e o aviso diz para nao criar", s.get("tela").contains("2 classe(s) com @Path fora da lista do Application") && s.get("tela").contains("Escondida"), s.get("tela"));
         certo("E22 aponta a rota escondida e o tratador fora da lista", s.getOrDefault("E22", "").contains("Escondida") && s.getOrDefault("E22", "").contains("TrataFora") && !s.getOrDefault("E22", "").contains("TrataErro"), s.get("E22"));
         certo("tratador fora da lista nao gera o F21", !s.containsKey("F21"), s.keySet());
+        certo("com o JSON do servidor, a camada le e escreve como o Liberty", s.get("json").contains("\"propriedadeDoJson\": \"compatibilidade.json=liberty\""), s.get("json"));
         certo("JSON do servidor: a lista nao cita o provider da biblioteca", s.get("json").contains("\"motorJson\": \"do servidor (o WAR traz") && s.containsKey("A11"), s.get("B5"));
         java(q, "App", rs + "@ApplicationPath(\"/api\") public class App extends Application { @Override public Set<Class<?>> getClasses() { return new HashSet<Class<?>>(Arrays.asList(A.class, com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider.class)); } }");
         s = sinais(q);
+        certo("e a camada fica sabendo a versao do Jackson", s.get("json").contains("\"propriedadeDoJson\": \"compatibilidade.json=2.8.11\""), s.get("json"));
         certo("com o provider na lista, o JSON e o da biblioteca", s.get("json").contains("\"motorJson\": \"biblioteca do WAR (JacksonJsonProvider, na lista do Application)") && !s.containsKey("A11"), s.get("B5"));
         java(q, "App", rs + "@ApplicationPath(\"/api\") public class App extends Application { }");
         java(q, "MeuJson", "public class MeuJson extends com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider { }");

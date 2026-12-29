@@ -2162,6 +2162,7 @@ public class Inventario {
         Stream.of("AroundInvoke", "Interceptors").flatMap(x -> USOS.getOrDefault(x, List.of()).stream()).forEach(o -> sinal("H14", o));
         String motor = motorDeJson(config);
         INV.put("motorJson", motor);
+        INV.put("propriedadeDoJson", propriedadeDoJson(motor, config));
         sinal("B5", motor);
         if (motor.startsWith("do servidor")) {
             Stream.of("XmlElement", "XmlTransient", "XmlAttribute").flatMap(a -> USOS.getOrDefault(a, List.of()).stream()).forEach(o -> sinal("A10", o));
@@ -2529,6 +2530,23 @@ public class Inventario {
             return "do servidor (o WAR traz " + lib + ", e a lista do Application não registra o provider dela)" + naoUsada;
         }
         return lib != null ? "biblioteca do WAR (" + lib + ")" + naoUsada : "do servidor (nenhum provider de JSON no código nem no pom)" + naoUsada;
+    }
+
+    /** O valor de compatibilidade.json: cada versão do Jackson lê e escreve de um jeito, e a camada precisa saber qual era. */
+    static String propriedadeDoJson(String motor, Map<String, Object> config) {
+        if (motor.startsWith("do servidor")) {
+            return "compatibilidade.json=liberty";
+        }
+        String libs = config + " " + String.join(" ", JARS_DO_WAR);
+        for (String lib : List.of("jackson-databind", "jackson-mapper-asl", "jackson-jaxrs-json-provider", "jackson-jaxrs")) {
+            Matcher m = Pattern.compile("(?<![\\w-])" + lib + "[:-](\\d+\\.\\d+[\\w.-]*?)(:(compile|runtime)|\\.jar)").matcher(libs);
+            if (m.find()) {
+                return "compatibilidade.json=" + m.group(1);
+            }
+        }
+        return libs.contains("jackson") || motor.contains("Jackson")
+                ? "compatibilidade.json=PREENCHER: a versão do jackson-databind que o mvn dependency:tree mostra no projeto antigo"
+                : "compatibilidade.json=outro";
     }
 
     static boolean escreveJson(Tipo t) {
@@ -3513,7 +3531,7 @@ public class Inventario {
             sb.append("| ").append(r.get("id")).append(" | ").append(r.get("verbo")).append(" | `").append(r.get("caminho")).append("` | ").append(traco(r.get("consome"))).append(" | ")
                     .append(traco(r.get("produz"))).append(", ").append(barra(String.valueOf(r.get("retorno")))).append(" | ").append(barra(ps)).append(" | ").append(r.get("onde")).append(" |\n");
         }
-        sb.append("\n## O que o serviço usa hoje\n\n| Parte | Quem faz |\n|---|---|\n| Rotas | ").append(barra(String.valueOf(INV.get("motorJaxrs")))).append(" |\n| JSON | ").append(barra(String.valueOf(INV.get("motorJson")))).append(" |\n");
+        sb.append("\n## O que o serviço usa hoje\n\n| Parte | Quem faz |\n|---|---|\n| Rotas | ").append(barra(String.valueOf(INV.get("motorJaxrs")))).append(" |\n| JSON | ").append(barra(INV.get("motorJson") + "; na camada, `" + INV.get("propriedadeDoJson") + "`")).append(" |\n");
         for (Object o : (List<Object>) INV.getOrDefault("aplicacoes", List.of())) {
             Map<String, Object> m = (Map<String, Object>) o;
             sb.append("| `Application` ").append(m.get("classe")).append(", em `").append(m.get("endereco")).append("` | publica ").append(m.get("publica") instanceof List<?> l ? "só " + String.join(", ", (List<String>) l) : m.get("publica")).append(" |\n");
