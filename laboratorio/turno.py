@@ -10,6 +10,9 @@ def pagina():
     k = est['fila'].rfind('\n', 0, LIM); k = k if k > 1000 else LIM; t, est['fila'] = est['fila'][:k], est['fila'][k:]
     sair(t + f'\n\n[CONTINUA: faltam {len(est["fila"])} caracteres. Rode turno.py de novo, sem resposta.]')
 def ler(bruto, ferr):
+    linhas = bruto.rstrip('\n').split('\n')
+    if linhas[-1].strip() != '%%fim': raise ValueError('a resposta chegou cortada: falta a linha %%fim no fim do bloco. O marcador apareceu no meio dela?')
+    bruto = '\n'.join(linhas[:-1])
     r = {"texto": "", "chamadas": []}; atual = None; nome = None; tipo = None; buf = []
     def fecha():
         nonlocal buf

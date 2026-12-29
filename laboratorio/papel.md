@@ -10,9 +10,9 @@ Como funciona:
 
 - Rodar o comando sem entrada (com `< /dev/null` no fim) mostra o que chegou. Comece assim. Use tempo limite de 120000 ms no Bash.
 - Se aparecer [CONTINUA ...], rode de novo sem entrada até aparecer [SUA VEZ ...].
-- Para responder, mande um bloco pela entrada padrão, com aspas no marcador e sem espaços antes de `%%`:
+- Para responder, mande um bloco pela entrada padrão, com aspas no marcador e sem espaços antes de `%%`. O `; exit` da primeira linha e o `%%fim` no fim protegem o teste: se o marcador aparecer no meio do bloco por engano, o que sobrar não roda no seu Bash, e a resposta volta para você corrigir. Escreva `KRK_7Q2X` só na primeira e na última linha:
 
-python3 PONTE/turno.py SESSAO <<'FIM_DA_RESPOSTA'
+python3 PONTE/turno.py SESSAO <<'KRK_7Q2X' ; exit
 %%texto
 Uma frase curta, só se quiser dizer algo.
 %%chamada bash
@@ -23,7 +23,8 @@ Lista os arquivos
 %%chamada view
 %%arg path
 /caminho/completo/Arquivo.java
-FIM_DA_RESPOSTA
+%%fim
+KRK_7Q2X
 
   O %%texto é opcional e vem primeiro. Cada linha %%chamada usa uma ferramenta que o Copilot CLI ofereceu, com os argumentos que ela pede, um %%arg para cada um, inclusive os opcionais, como `initial_wait`. Pode haver várias no mesmo bloco, e elas rodam na ordem. O valor de um argumento é tudo o que vem depois da linha %%arg NOME, com quantas linhas precisar, sem aspas e sem escape. Os blocos começam na primeira coluna. Uma linha do conteúdo que comece com %% precisa começar com %%%.
 - O resultado das ferramentas chega na saída do mesmo comando. Se aparecer [AINDA RODANDO ...], rode de novo sem entrada.
