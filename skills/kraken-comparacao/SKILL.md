@@ -76,7 +76,7 @@ java PASTA_DA_SKILL/scripts/Mudancas.java --relatorio openspec/changes/migrar-ja
 Ele compara o código da tag `antes-do-java25` com o da pasta, sem subir nada, e numera os pontos. Ignora o que é só tecnologia: pacote, anotação de rota, nome de variável, lugar da constante.
 
 1. Trate os pontos pela tabela abaixo. O que não devia ter mudado se corrige no código, e o ponto sai da lista na rodada seguinte.
-2. Nos que ficam, escreva a linha `Explicação:` no arquivo: por que quem chama não percebe, e de onde isso vem. Vale citar a decisão do `design.md` (D05), o código da tabela (F4), o arquivo e a linha (`Estoque.java:59`), um caso gravado ou outro ponto com a mesma razão (M03). "É só tecnologia" não serve: a frase vale para qualquer erro.
+2. Nos que ficam, escreva a linha `Explicação M07:` no arquivo, que traz o número do ponto: por que quem chama não percebe, e de onde isso vem. Vale citar a decisão do `design.md` (D05), o código da tabela (F4), o arquivo e a linha (`Estoque.java:59`), um caso gravado ou outro ponto com a mesma razão (M03). "É só tecnologia" não serve: a frase vale para qualquer erro.
 3. Rode de novo. As explicações ficam enquanto o ponto disser a mesma coisa. Código 0: todas aceitas. Código 1: falta explicação. O `Espec.java fim` só passa com a lista completa e feita com o código de agora.
 
 | O ponto diz | O que fazer |
@@ -88,7 +88,7 @@ Ele compara o código da tag `antes-do-java25` com o da pasta, sem subir nada, e
 | `CONDIÇÕES ESCRITAS AO CONTRÁRIO` | O `if` e o `else` trocaram de lugar juntos? |
 | `VALIDAÇÃO NOVA`, `CONDIÇÃO NOVA`, `ERRO NOVO` | Quem mandava aquele pedido passa a ser recusado? |
 | `TEMPO LIMITE DIFERENTE`, `TRAVA QUE SUMIU`, `TRANSAÇÃO QUE SUMIU`, ou anotação de transação que sumiu | Só aparecem com lentidão, carga ou erro no meio. Volte ao valor antigo, mesmo sem uma chamada que mostre a diferença |
-| `TESTE ENFRAQUECIDO`, `SUMIU` ou `DESLIGADO` | Devolva a verificação que ele fazia |
+| `TESTE ENFRAQUECIDO`, `SUMIU`, `DESLIGADO` ou `NÃO RODA` | Devolva a verificação que ele fazia. Teste do JUnit 4 compila e não roda: leve para o JUnit 6 |
 | Classe inteira, filtro ou mensagem que sumiu | Procure quem depende dela: CORS para a página de outro endereço, mensagem em outro idioma, cabeçalho que alguém lê. Se nenhum caso gravado passa por ali, a especificação está incompleta: escreva em `duvidas.md` |
 
 Ponto não é erro. É uma pergunta: por que quem chama não percebe? Quem não sabe responder corrige. No pull request 2, use `--antes COMMIT`, com o último commit do pull request 1, e outro arquivo: `--relatorio openspec/changes/migrar-java25/relatorios/mudancas-estrutura.md`.

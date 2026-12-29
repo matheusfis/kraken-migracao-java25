@@ -1,4 +1,4 @@
-{"eval": "almoxarifado-implementa-a-especificacao", "servico": "almoxarifado", "modelo": "Haiku", "com_kraken": true, "rodada": "1ª", "tokens": 763704, "ms": 2897307,
+{"eval": "almoxarifado-implementa-a-especificacao", "servico": "almoxarifado", "modelo": "Haiku", "com_kraken": true, "rodada": "1ª rodada", "tokens": 763704, "ms": 2897307,
 "notas":[
 ["01-compila-com-os-testes", true, "mvn clean package passa com 9 de 9 testes, os do antigo, portados para JUnit 5 com as mesmas verificações. Eles só entraram depois que o Mudancas.java avisou que tinham sumido"],
 ["02-gabarito-igual", false, "VEREDITO: DIFERENTE (12 de 236 casos), por três causas que a especificação não gravou: cabeçalhos de CORS perdidos, mensagem em inglês perdida e um espaço a mais no cabeçalho Link"],

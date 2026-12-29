@@ -2356,6 +2356,12 @@ public class Contrato {
         }
         System.out.println("VEREDITO: " + veredito);
         System.out.println("Aceitas: " + aceitos + ". Atenção: " + atencao + ". Relatório: " + relatorio);
+        if (aceitos > 0) {
+            // Sem esta linha, o agente abre o relatorio a cada tarefa so para ver quem aceitou.
+            Map<String, Long> aceites = rs.stream().flatMap(r -> r.difs.stream()).filter(d -> d.aceite != null)
+                    .collect(Collectors.groupingBy(d -> d.aceite.codigo + ", por " + d.aceite.aprovadoPor, LinkedHashMap::new, Collectors.counting()));
+            System.out.println("Quem aceitou, em desvios.md: " + aceites.entrySet().stream().map(e -> e.getKey() + ": " + e.getValue()).collect(Collectors.joining("; ")) + ".");
+        }
         if (atencao > 0 && !estrito) {
             System.out.println("Atenção não reprova: o valor é o mesmo para quem lê o JSON ou o HTTP. Por tipo:");
             System.out.print(atencaoPorTipo(rs, estrito, true));

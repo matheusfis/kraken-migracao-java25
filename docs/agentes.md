@@ -67,6 +67,14 @@ A `kraken-atualizar-lib` fica fora da tabela porque não é usada por esses trê
 
 ## Resultados dos testes
 
-Os agentes estão sendo medidos com modelos menores, em dois serviços de exemplo, com e sem o Kraken. A rodada final ainda não terminou. Os números entram aqui quando ela fechar.
+Os agentes rodaram no Copilot CLI com modelos menores, em dois serviços inventados e em uma lib inventada. Cada resposta do serviço novo foi comparada com a do antigo, em casos que o modelo não vê.
 
-<!-- PENDENTE: resultados finais dos evals, com modelo, serviço, casos iguais e diferentes, com e sem o Kraken. -->
+| Projeto | Sem o Kraken | Com o Kraken |
+|---|---|---|
+| Serviço simples, 6 rotas | Haiku: 66 de 176 respostas diferentes | Sonnet: nenhuma de 176 |
+| Serviço com banco, transação e senha, 9 rotas | Haiku: 88 de 235 diferentes | Haiku: 12 de 236 na 1ª rodada. Nenhuma de 236 na 2ª, depois de duas travas novas |
+| Lib com dois filtros | Não medido | Haiku: 7 e 8 de 27 diferentes nas duas primeiras rodadas. Nenhuma de 27 na 3ª, com as peças prontas |
+
+Na auditoria, o Haiku achou 4 de 6 defeitos plantados. Por isso o auditor não substitui a comparação nem a revisão de uma pessoa.
+
+O modelo que o Copilot da empresa usa pode ser outro, e nenhum serviço de verdade passou por aqui ainda. Cada nota, com a evidência, e o que estes números não provam estão em [evals/resultados](../evals/resultados/README.md).

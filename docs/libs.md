@@ -91,7 +91,7 @@ Ele escreve primeiro os testes do comportamento na versão antiga. Só depois tr
 | Ferramenta com Maven de verdade, em um repositório de exemplo com senha, inclusive senha errada e servidor fora do ar | Sim |
 | Uma lib de exemplo levada de Java 8 para Java 25 e Spring Boot 4 | Sim |
 | As duas skills carregando no Copilot CLI 1.0.129, em Linux | Sim |
-| As duas skills seguidas por um modelo no Copilot CLI | Não |
+| As duas skills seguidas por um modelo no Copilot CLI | Sim, com o Haiku. Veja os [resultados](../evals/resultados/README.md) |
 | JFrog de verdade | Não |
 | Lib real da empresa | Não |
 | Windows | Não |

@@ -116,6 +116,7 @@ public class Mudancas {
         String onde;
         int verificacoes;
         boolean desligado;
+        boolean junit4;
         Set<String> valores = new LinkedHashSet<>();
     }
 
@@ -1005,9 +1006,11 @@ public class Mudancas {
 
     static class DeTeste extends DoLado {
         Teste atual;
+        final boolean junit4;
 
         DeTeste(Lado l, CompilationUnitTree u, String arquivo) {
             super(l, u, arquivo);
+            junit4 = u.getImports().stream().anyMatch(i -> i.getQualifiedIdentifier().toString().matches("org\\.junit\\.(Test|\\*)"));
         }
 
         @Override
@@ -1033,6 +1036,7 @@ public class Mudancas {
             t.nome = m.getName().toString();
             t.onde = onde(m);
             t.desligado = Stream.concat(as.keySet().stream(), classes.peek().anotacoes.stream()).anyMatch(a -> a.equals("Ignore") || a.startsWith("Disabled"));
+            t.junit4 = junit4 && as.containsKey("Test") || as.values().stream().anyMatch(a -> a.getAnnotationType().toString().equals("org.junit.Test"));
             l.testes.add(t);
             atual = t;
             AnnotationTree teste = as.get("Test");
@@ -1470,6 +1474,11 @@ public class Mudancas {
                 pontos.add(new Ponto(4, "TESTE ENFRAQUECIDO: " + n.classe + "." + n.nome + ", em " + n.onde, d));
             }
         }
+        List<Teste> parados = agora.testes.stream().filter(t -> t.junit4).toList();
+        if (!parados.isEmpty() && agora.arquivos.values().stream().noneMatch(t -> t.contains("junit-vintage-engine"))) {
+            pontos.add(new Ponto(4, "TESTE QUE N\u00c3O RODA: " + parados.size() + (parados.size() == 1 ? " teste" : " testes") + " do JUnit 4, como " + parados.get(0).classe + "." + parados.get(0).nome + ", em " + parados.get(0).onde,
+                    List.of("O JUnit do Spring Boot 4 n\u00e3o procura por ele, e o build passa sem dizer nada. Use org.junit.jupiter.api.Test")));
+        }
         Pattern pula = Pattern.compile("<(skipTests|skip|maven\\.test\\.skip|testFailureIgnore|maven\\.test\\.failure\\.ignore)>\\s*true");
         agora.arquivos.forEach((nome, t) -> {
             Matcher m = pula.matcher(t);
@@ -1603,7 +1612,7 @@ public class Mudancas {
     record Explicado(String numero, String titulo, String linhas, String explicacao) { }
 
     static final String PREENCHER = "PREENCHER";
-    static final Pattern EXPLICACAO = Pattern.compile("^\\s*(?:[-*]\\s*)?\\**Explica\u00e7\u00e3o:?\\**:?\\s*(.*)$");
+    static final Pattern EXPLICACAO = Pattern.compile("^\\s*(?:[-*]\\s*)?\\**Explica\u00e7\u00e3o(?: M\\d+)?:?\\**:?\\s*(.*)$");
 
     static String semLinha(String s) {
         return s.replaceAll("(\\.\\w+):\\d+", "$1");
@@ -1740,7 +1749,7 @@ public class Mudancas {
                 tela.println("Os " + pontos.size() + " pontos est\u00e3o explicados em " + relatorio + ". Quem revisa confere cada explica\u00e7\u00e3o no c\u00f3digo.");
             } else {
                 faltas.forEach((porque, quais) -> tela.println("FALTA " + faixas(quais) + ": " + porque + "."));
-                tela.println("Primeiro corrija no c\u00f3digo o que n\u00e3o devia ter mudado. Depois escreva o resto na linha Explica\u00e7\u00e3o de cada ponto, em " + relatorio + ", e rode de novo. "
+                tela.println("Primeiro corrija no c\u00f3digo o que n\u00e3o devia ter mudado. Depois escreva o resto na linha Explica\u00e7\u00e3o de cada ponto, que tem o n\u00famero dele, em " + relatorio + ", e rode de novo. "
                         + "Diga por que quem chama n\u00e3o percebe e de onde isso vem: decis\u00e3o do design.md (D05), c\u00f3digo da tabela (F4), arquivo e linha (Estoque.java:59), caso gravado (ROTA-003-v-vazio) ou outro ponto igual (mesma raz\u00e3o de M03).");
             }
         }
@@ -1776,7 +1785,7 @@ public class Mudancas {
             s.append(String.format("- M%02d ", i + 1)).append(p.titulo).append('\n');
             p.linhas.forEach(x -> s.append("    - ").append(x).append('\n'));
             if (explicacoes != null && !explicacoes.isEmpty()) {
-                s.append("    - Explica\u00e7\u00e3o: ").append(explicacoes.get(i)).append('\n');
+                s.append(String.format("    - Explica\u00e7\u00e3o M%02d: ", i + 1)).append(explicacoes.get(i)).append('\n');
             }
         }
         return s.toString();

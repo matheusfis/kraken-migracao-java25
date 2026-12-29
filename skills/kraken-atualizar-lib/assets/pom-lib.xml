@@ -80,6 +80,10 @@
       <plugin>
         <artifactId>maven-surefire-plugin</artifactId>
         <version>3.5.4</version>
+        <configuration>
+          <!-- Teste do JUnit 4 compila e nao roda: sem isto, o build passa com zero testes -->
+          <failIfNoTests>true</failIfNoTests>
+        </configuration>
       </plugin>
     </plugins>
   </build>

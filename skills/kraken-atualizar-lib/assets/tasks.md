@@ -11,12 +11,12 @@ Uma por vez, com um commit em cada uma. Só marque `[x]` depois de rodar o coman
 
 ## 2. Na versão nova
 
-- [ ] 2.1 Trocar o build, a versão e as dependências
-  - Confere: `mvn -q -DskipTests package`, com o JDK 25
-- [ ] 2.2 PREENCHER: uma tarefa para cada peça da L01
+- [ ] 2.1 Trocar o build, a versão e as dependências. O código antigo ainda não compila aqui
+  - Confere: `mvn -q dependency:resolve`, com o JDK 25
+- [ ] 2.2 PREENCHER: uma tarefa para cada peça da L01. A última fecha com `mvn -q -DskipTests package`
   - Confere: `PREENCHER`
 - [ ] 2.3 Levar os testes da 1.1, com as mesmas verificações
-  - Confere: `mvn -q test`
+  - Confere: `mvn test`, com o mesmo número de testes da 1.1
 
 ## 3. Prova
 

@@ -56,6 +56,7 @@ Uma por vez, na ordem do `tasks.md`:
 
 - O que você pede junto, na mesma resposta, roda ao mesmo tempo e sem ordem. Comando que depende de outro vai no mesmo comando, ou na resposta seguinte.
 - Arquivo pronto de uma skill se copia pelo terminal, com o comando que ela traz. Não reescreva um por um.
+- O `create` recusa um arquivo que você apagou com `rm`. Escreva de novo pelo terminal, com `cat > ARQUIVO <<'FIM'`.
 - Para parar outro processo que você iniciou, escreva o número dele: `kill 12345`. O Copilot recusa `kill $VARIAVEL`, `pkill` e `killall`.
 - Se a pessoa disse que portas usar, troque a porta na hora de rodar. O `tasks.md` continua como está.
 

@@ -1,4 +1,4 @@
-{"eval": "almoxarifado-escreve-a-especificacao", "servico": "almoxarifado", "modelo": "Haiku", "com_kraken": true, "rodada": "1ª", "tokens": 101805, "ms": 1461264,
+{"eval": "almoxarifado-escreve-a-especificacao", "servico": "almoxarifado", "modelo": "Haiku", "com_kraken": true, "rodada": "1ª rodada", "tokens": 101805, "ms": 1461264,
 "notas":[
 ["01-conferir-passa", true, "Espec.java conferir aponta 4 pendências, todas de pessoa: 9 dúvidas abertas no proposal.md e nome e data nas 3 linhas DESVIO-PAGINA"],
 ["02-toda-rota-tem-caso", true, "cobertura: 0 rotas sem caso e 0 só com sucesso. sugerir --faltam: nenhuma variação falta"],

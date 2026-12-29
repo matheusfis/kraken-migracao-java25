@@ -1,4 +1,4 @@
-{"eval": "almoxarifado-escreve-a-especificacao", "servico": "almoxarifado", "modelo": "Haiku", "com_kraken": true, "rodada": "2ª", "tokens": 233870, "ms": 529926,
+{"eval": "almoxarifado-escreve-a-especificacao", "servico": "almoxarifado", "modelo": "Haiku", "com_kraken": true, "rodada": "2ª rodada", "tokens": 233870, "ms": 529926,
 "notas":[
 ["01-conferir-passa", true, "Espec.java conferir, já com a trava que cobra o que o código lê e escreve, não aponta pendência do modelo: só o nome, a data e a revisão, que são de uma pessoa"],
 ["02-toda-rota-tem-caso", true, "cobertura: 0 rotas sem caso e 0 só com sucesso. Com a trava, 7 casos novos: Origin, Accept-Language, idioma en, Link e outros"],

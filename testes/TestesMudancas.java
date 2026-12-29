@@ -318,6 +318,11 @@ public class TestesMudancas {
         Saida s = mudancas(p);
         certo("mesmo tempo limite, escrito de outro jeito", !s.texto.contains("TEMPO LIMITE"), s.texto);
         certo("teste levado para o JUnit 6 não é enfraquecido", !s.texto.contains("TESTE"), s.texto);
+        java(p, "ContaTest", teste);
+        Files.writeString(p.resolve("pom.xml"), "<project/>");
+        certo("teste que ficou no JUnit 4 não roda", mudancas(p).texto.contains("TESTE QUE NÃO RODA: 3 testes do JUnit 4, como ContaTest.soma"), mudancas(p).texto);
+        Files.writeString(p.resolve("pom.xml"), "<project><artifactId>junit-vintage-engine</artifactId></project>");
+        certo("com o motor antigo no pom, roda", !mudancas(p).texto.contains("NÃO RODA"), mudancas(p).texto);
         java(p, "Cliente", cliente.replace("5 * 1000", "60_000"));
         java(p, "ContaTest", novo.replace("assertEquals(new BigDecimal(\"2232.72\"), x.total());", "assertTrue(x.total().signum() > 0);").replace("@Test public void outro() { assertEquals(7, x.n()); }", "")
                 .replace("@Test void falha", "@Test @org.junit.jupiter.api.Disabled void falha"));
@@ -417,7 +422,7 @@ public class TestesMudancas {
         Saida s = mudancas(p, "--relatorio", lista);
         String t = Files.readString(p.resolve(lista));
         int pontos = (int) Pattern.compile("(?m)^- M\\d+").matcher(t).results().count();
-        certo("explicação: a primeira lista pede todas", s.codigo == 1 && pontos >= 2 && t.split("- Explicação: PREENCHER\n", -1).length - 1 == pontos && t.contains("Explicações aceitas: 0 de " + pontos + ".")
+        certo("explicação: a primeira lista pede todas", s.codigo == 1 && pontos >= 2 && t.split("- Explicação M\\d+: PREENCHER\n", -1).length - 1 == pontos && t.contains("Explicações aceitas: 0 de " + pontos + ".")
                 && s.texto.contains("sem explicação") && s.texto.contains("e rode de novo"), s.texto + t);
         String doTeto = Pattern.compile("(?m)^- (M\\d+) MÉTODO MUDOU: Teto").matcher(t).results().map(m -> m.group(1)).findFirst().orElse("?");
         String doPiso = Pattern.compile("(?m)^- (M\\d+) MÉTODO MUDOU: Piso").matcher(t).results().map(m -> m.group(1)).findFirst().orElse("?");
@@ -437,7 +442,7 @@ public class TestesMudancas {
         }
         s = mudancas(p, "--relatorio", lista);
         t = Files.readString(p.resolve(lista));
-        certo("explicação: com todas, sai com 0 e junta a que veio em duas linhas", s.codigo == 0 && t.contains("Explicações aceitas: " + pontos + " de " + pontos) && t.contains("- Explicação: O valor era 11 em outro lugar, decisão D05 (Teto.java:3)\n")
+        certo("explicação: com todas, sai com 0 e junta a que veio em duas linhas", s.codigo == 0 && t.contains("Explicações aceitas: " + pontos + " de " + pontos) && t.matches("(?s).*- Explicação M\\d+: O valor era 11 em outro lugar, decisão D05 \\(Teto.java:3\\)\n.*")
                 && s.texto.contains("pontos estão explicados"), s.texto + t);
 
         // Entra um ponto antes dos outros, e as linhas andam. As explicações seguem o ponto, e a citação do número também.
@@ -453,7 +458,7 @@ public class TestesMudancas {
         java(p, "Teto", teto.replace("x > 10", "x > 12"));
         s = mudancas(p, "--relatorio", lista);
         t = Files.readString(p.resolve(lista));
-        certo("explicação: quando o ponto muda, a antiga fica para conferir e não vale", s.codigo == 1 && t.contains("- Explicação: PREENCHER. O ponto mudou desde a explicação anterior: O valor era 11"), s.texto + t);
+        certo("explicação: quando o ponto muda, a antiga fica para conferir e não vale", s.codigo == 1 && t.matches("(?s).*- Explicação M\\d+: PREENCHER. O ponto mudou desde a explicação anterior: O valor era 11.*"), s.texto + t);
         java(p, "Teto", teto);
         java(p, "Piso", piso.replace("x < 5", "x < 6"));
         t = Files.readString(p.resolve(lista));
@@ -462,7 +467,7 @@ public class TestesMudancas {
 
     static void explicar(Path lista, String ponto, String explicacao) throws IOException {
         String t = Files.readString(lista);
-        Matcher m = Pattern.compile("(?ms)^- " + ponto + " .*?- Explicação: (.*?)(?=\\n(- M|\\n|$)|\\z)").matcher(t);
+        Matcher m = Pattern.compile("(?ms)^- " + ponto + " .*?- Explicação M\\d+: (.*?)(?=\\n(- M|\\n|$)|\\z)").matcher(t);
         if (m.find()) {
             Files.writeString(lista, t.substring(0, m.start(1)) + explicacao + t.substring(m.end(1)));
         } else {
