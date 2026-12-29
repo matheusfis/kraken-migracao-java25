@@ -1,0 +1,41 @@
+{
+  "caso": "ROTA-001-v-vizinho-500",
+  "pedido": "35ad5c29f77a43a7545040c48bc384100e5dcefdbb508ffa4b4b358c9329f806",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 201,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "204"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Tue, 29 Dec 2026 15:30:01 GMT"
+    ],
+    "location": [
+      "{base}/agenda/v1/reservas/RSV-1041"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "c69c8729-3012-462f-826d-abd5f92ad4d0"
+    ]
+  },
+  "corpo": "{\"salaId\":1,\"inicio\":1936364400000,\"responsavel\":\"Ana Conceição\",\"observacao\":\"Café e pão\",\"codigo\":\"RSV-1041\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":456.00,\"percentualDesconto\":5.0,\"fim\":1936378800000}",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
+  "gerados": [
+    "cabecalho:location",
+    "cabecalho:x-rastreio",
+    "$.codigo"
+  ]
+}

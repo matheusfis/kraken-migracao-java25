@@ -20,16 +20,16 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 13:06:33 GMT"
+      "Tue, 29 Dec 2026 15:29:57 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "a70bc800-9e7e-415a-b803-6cf13d3ea890"
+      "448c2788-5426-4967-8280-306fa3a1435a"
     ]
   },
-  "corpo": "{\"mensagem\":\"Sala 77 não existe\",\"codigo\":\"SALA_INVALIDA\"}",
+  "corpo": "{\"codigo\":\"SALA_INVALIDA\",\"mensagem\":\"Sala 77 não existe\"}",
   "espioes": [
     "saidas-feriados-cliente.json"
   ],

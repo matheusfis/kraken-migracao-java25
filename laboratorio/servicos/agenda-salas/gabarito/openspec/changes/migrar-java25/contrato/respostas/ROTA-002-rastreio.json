@@ -17,7 +17,7 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 13:06:33 GMT"
+      "Tue, 29 Dec 2026 15:29:58 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
@@ -26,7 +26,7 @@
       "rastro-9"
     ]
   },
-  "corpo": "{\"fim\":1736103600000,\"salaId\":3,\"inicio\":1736074800000,\"responsavel\":\"Lígia Sá\",\"codigo\":\"RSV-3\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":2480.80,\"percentualDesconto\":0.0}",
+  "corpo": "{\"salaId\":3,\"inicio\":1736074800000,\"responsavel\":\"Lígia Sá\",\"codigo\":\"RSV-3\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":2480.80,\"percentualDesconto\":0.0,\"fim\":1736103600000}",
   "espioes": [
     "saidas-feriados-cliente.json"
   ],

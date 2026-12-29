@@ -17,7 +17,7 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 13:06:37 GMT"
+      "Tue, 29 Dec 2026 15:30:00 GMT"
     ],
     "location": [
       "{base}/agenda/v1/reservas/RSV-1027"
@@ -26,10 +26,10 @@
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "cce5310b-72c8-43b6-9ac9-8cf5750e0167"
+      "0d99aeba-05f0-4e8f-b12a-5a018d814ad7"
     ]
   },
-  "corpo": "{\"fim\":1925352000000,\"salaId\":1,\"inicio\":1925337600000,\"responsavel\":\"Ana Conceição\",\"observacao\":\"Café e pão\",\"codigo\":\"RSV-1027\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":456.00,\"percentualDesconto\":5.0}",
+  "corpo": "{\"salaId\":1,\"inicio\":1925337600000,\"responsavel\":\"Ana Conceição\",\"observacao\":\"Café e pão\",\"codigo\":\"RSV-1027\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":456.00,\"percentualDesconto\":5.0,\"fim\":1925352000000}",
   "espioes": [
     "saidas-feriados-cliente.json"
   ],

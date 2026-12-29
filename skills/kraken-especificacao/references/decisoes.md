@@ -42,7 +42,7 @@ O padrão é a resposta quando nada no serviço pede outra coisa. Só fuja dele 
 ## D07 Banco, filas e chamadas a outros sistemas
 
 - **Olhe:** `motorJpa` no inventário, `dataSource`, `connectionManager`, `jndiEntry` e `jmsQueue` no `server.xml`, SQL no código, clientes HTTP e SOAP, tempos limite e nova tentativa.
-- **Padrão:** mesmos sistemas, mesmos cabeçalhos, mesmos tempos limite, mesmo tamanho de pool e mesmo isolamento, com o valor escrito. O motor de JPA também fica: quem usava o do servidor continua com o EclipseLink, porque o Hibernate devolve outro texto, outra versão e outras casas decimais, sem dar erro (H13). Para cada nome que o inventário trouxe em chamadas a outros sistemas, uma linha `Saída: nome` (gravada com o espião em `contrato/saidas-nome.json`) ou `Dispensa: SAIDA-nome: motivo`.
+- **Padrão:** mesmos sistemas, mesmos cabeçalhos, mesmos tempos limite, mesma resposta quando o outro sistema falha (H17), mesmo tamanho de pool e mesmo isolamento, com o valor escrito. O motor de JPA também fica: quem usava o do servidor continua com o EclipseLink, porque o Hibernate devolve outro texto, outra versão e outras casas decimais, sem dar erro (H13). Para cada nome que o inventário trouxe em chamadas a outros sistemas, uma linha `Saída: nome` (gravada com o espião em `contrato/saidas-nome.json`) ou `Dispensa: SAIDA-nome: motivo`.
 
 ## D08 Segurança e filtros
 

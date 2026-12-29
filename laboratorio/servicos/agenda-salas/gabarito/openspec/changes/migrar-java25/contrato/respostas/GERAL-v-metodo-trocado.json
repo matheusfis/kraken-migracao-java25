@@ -17,16 +17,16 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 13:06:37 GMT"
+      "Tue, 29 Dec 2026 15:30:00 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "b47ec255-9aaf-4b92-b686-07f90ca11b7c"
+      "dfc26815-9817-490d-84bf-105e9c119e9f"
     ]
   },
-  "corpo": "{\"fim\":1930917600000,\"salaId\":1,\"inicio\":1930910400000,\"responsavel\":\"Marina Araújo\",\"observacao\":\"Café para 8 pessoas\",\"codigo\":\"RSV-1\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":240.00,\"percentualDesconto\":0.0}",
+  "corpo": "{\"salaId\":1,\"inicio\":1930910400000,\"responsavel\":\"Marina Araújo\",\"observacao\":\"Café para 8 pessoas\",\"codigo\":\"RSV-1\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":240.00,\"percentualDesconto\":0.0,\"fim\":1930917600000}",
   "espioes": [
     "saidas-feriados-cliente.json"
   ],

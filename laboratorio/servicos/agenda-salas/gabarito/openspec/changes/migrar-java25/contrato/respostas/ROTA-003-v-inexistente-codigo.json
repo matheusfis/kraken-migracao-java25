@@ -20,16 +20,16 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 13:06:35 GMT"
+      "Tue, 29 Dec 2026 15:29:59 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "8a8ec5f7-9f4a-49c6-bc3b-fb47e94b32ac"
+      "3d5be79e-37ef-4722-86c5-9ff5a9e74d22"
     ]
   },
-  "corpo": "{\"mensagem\":\"Reserva nao-existe-999 não encontrada\",\"codigo\":\"RESERVA_NAO_ENCONTRADA\"}",
+  "corpo": "{\"codigo\":\"RESERVA_NAO_ENCONTRADA\",\"mensagem\":\"Reserva nao-existe-999 não encontrada\"}",
   "espioes": [
     "saidas-feriados-cliente.json"
   ],

@@ -29,6 +29,18 @@ Na reprise, o antigo continua apontado para o espião, mas ele sobe com `--repet
 
 As chamadas e as respostas do outro sistema ficam em `contrato/saidas-cadastro.json`. Por isso o ambiente precisa ser de teste, com dados inventados. Na decisão D07 do `design.md`, cada sistema tem uma linha: `Saída: cadastro`, ou `Dispensa: SAIDA-cadastro: motivo` quando não dá para gravar.
 
+## Quando o outro sistema falha
+
+O que sai para o consumidor quando o outro sistema responde 404, 500 ou vazio também é contrato (H17, H18). Depois da primeira gravação, o `sugerir` cria três casos para cada rota que chamou alguém:
+
+| Nome do caso | O espião responde, sem chamar o outro sistema |
+|---|---|
+| `ROTA-001-v-vizinho-404` | 404, com um JSON curto |
+| `ROTA-001-v-vizinho-500` | 500, com um JSON curto |
+| `ROTA-001-v-vizinho-vazio` | 200, com tipo JSON e sem corpo |
+
+Rode `sugerir`, e `gravar` de novo com o espião. O caso só vale se a chamada chegou lá: um 409 por dado repetido sai antes, e a trava pede outros dados. Para outro status que o código trata, copie um dos casos e troque o fim do nome, como `-v-vizinho-422`. A falha vale para todas as chamadas daquele caso.
+
 ## Com o serviço novo
 
 1. O espião passa a responder com o que foi gravado. O novo recebe as mesmas respostas que o antigo recebeu, sem depender do outro sistema:

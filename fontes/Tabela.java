@@ -25,7 +25,7 @@ public class Tabela {
             "E", "Endereço e pedido HTTP",
             "F", "Resposta HTTP",
             "G", "O próprio Java",
-            "H", "Injeção, EJB e banco"));
+            "H", "Injeção, EJB, banco e chamadas a outros sistemas"));
 
     static final List<String> PROBLEMAS = new ArrayList<>();
 

@@ -147,6 +147,9 @@
   "ROTA-001-v-vazio-observacao": [],
   "ROTA-001-v-vazio-x-canal": [],
   "ROTA-001-v-vazio-x-rastreio": [],
+  "ROTA-001-v-vizinho-404": [],
+  "ROTA-001-v-vizinho-500": [],
+  "ROTA-001-v-vizinho-vazio": [],
   "ROTA-002-404": [
     "cabecalho:x-rastreio"
   ],

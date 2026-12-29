@@ -120,7 +120,8 @@ public class Contrato {
 
         espiao           Fica entre o serviço e um sistema que ele chama, e grava as chamadas.
             --porta N
-            --destino URL         repassa ao sistema real e grava (use no gravar, com o serviço antigo)
+            --destino URL         repassa ao sistema real e grava (use no gravar, com o serviço antigo).
+                                  Nos casos -v-vizinho-404, -v-vizinho-500 e -v-vizinho-vazio, simula a falha sozinho.
             --repetir             responde com o que foi gravado (use no comparar, na reprise e no fim)
             [--nome SISTEMA]      um nome por sistema, quando houver mais de um
 
@@ -282,6 +283,7 @@ public class Contrato {
         Map<String, Object> formulario = null;
         Map<String, Object> upload = null;
         List<Lugar> campos = new ArrayList<>();
+        Set<String> comSaida = casosComSaida(arq.toAbsolutePath().getParent());
         for (Object o : rotas) {
             Map<String, Object> rota = objeto(o);
             String id = texto(rota, "id");
@@ -299,6 +301,8 @@ public class Contrato {
                 continue;
             }
             variacoes.addAll(variacoesDaRota(rota, base));
+            casos.stream().map(Contrato::objeto).filter(c -> texto(c, "id").startsWith(id + "-") && !texto(c, "id").startsWith(id + VIZINHO) && comSaida.contains(texto(c, "id")))
+                    .findFirst().ifPresent(c -> List.of("404", "500", "vazio").forEach(r -> variacoes.add(copia(c, id + VIZINHO + r))));
             lugares(texto(rota, "id"), base, camposDoCorpo(rota), base.get("corpo"), List.of(), campos);
             if (consulta == null && lista(rota.get("parametros")).stream().anyMatch(x -> "QueryParam".equals(texto(objeto(x), "origem")))) {
                 consulta = base;
@@ -454,6 +458,13 @@ public class Contrato {
             return faltam;
         }
         datasSemZero(ouro, faltam);
+        Set<String> comSaida = casosComSaida(ouro.toAbsolutePath().getParent());
+        for (Caso c : lerCasos(op)) {
+            // Um 409 por dado repetido sai antes da chamada: o caso parece provar a falha do outro sistema, e nao prova nada.
+            if (c.id.contains(VIZINHO) && Files.exists(ouro.resolve(c.id + ".json")) && !comSaida.contains(c.id)) {
+                faltam.put(c.id, "O caso " + c.id + " não chegou a chamar o outro sistema na gravação. Troque os dados dele por outros que cheguem, ou passe o espião no gravar, e grave de novo");
+            }
+        }
         if (conversa.isEmpty()) {
             return faltam;
         }
@@ -2444,7 +2455,8 @@ public class Contrato {
      * Repete os casos que passaram, muitos ao mesmo tempo. Em sequencia, um dado guardado em campo de uma classe unica nao aparece;
      * com chamadas juntas, a resposta de um consumidor sai com o dado de outro.
      */
-    static Juntas aoMesmoTempo(Executor ex, List<Caso> casos, Path ouro, Regras regras, int porVez, Map<String, Resposta> esperado, boolean houveEscrita) throws Exception {
+    static Juntas aoMesmoTempo(Executor ex, List<Caso> todos, Path ouro, Regras regras, int porVez, Map<String, Resposta> esperado, boolean houveEscrita) throws Exception {
+        List<Caso> casos = todos.stream().filter(c -> !c.id.contains(VIZINHO)).toList();
         if (casos.isEmpty()) {
             return new Juntas(0, porVez, 0, List.of(), 0, List.of());
         }
@@ -2544,6 +2556,23 @@ public class Contrato {
     /** Quando o novo bate com a gravacao e o antigo de agora nao: o antigo mudou depois da gravacao, e as duas causas comuns. */
     static final String DOIS_BANCOS = "Se o antigo recebeu escrita de outra rodada, reinicie e volte o banco ao estado da gravação. Se cada serviço tem o próprio banco, "
             + "os casos que gravam rodam só no novo, e o antigo não vê a escrita: compare só com a gravação (no fim, --so-gravacao).";
+
+    /** O outro sistema falha so nos casos com este nome: ROTA-001-v-vizinho-404, -500 (ou outro status) e -vazio. */
+    static final String VIZINHO = "-v-vizinho-";
+
+    /** A falha que o nome do caso pede, ou null quando a chamada segue para o outro sistema. */
+    static Resposta falhaDoVizinho(String caso) {
+        Matcher m = Pattern.compile(Pattern.quote(VIZINHO) + "([45]\\d\\d|vazio)$").matcher(caso);
+        if (!m.find()) {
+            return null;
+        }
+        Resposta r = new Resposta();
+        r.status = m.group(1).equals("vazio") ? 200 : Integer.parseInt(m.group(1));
+        r.cabecalhos.put("Content-Type", List.of("application/json"));
+        r.cabecalhos.put("X-Do-Espiao", List.of("sim"));
+        r.corpo = r.status == 200 ? new byte[0] : "{\"erro\":\"simulado pelo espiao\"}".getBytes(StandardCharsets.UTF_8);
+        return r;
+    }
 
     /** Os casos que chamaram outro sistema na gravacao, pelas capturas do espiao em contrato/saidas*.json. */
     static Set<String> casosComSaida(Path contrato) throws IOException {
@@ -4901,7 +4930,8 @@ public class Contrato {
                 t.getRequestHeaders().forEach((k, v) -> cs.put(k, semSegredo(k, String.join(", ", v))));
                 ch.put("cabecalhos", cs);
                 ch.put("corpo", utf8(corpo) != null ? utf8(corpo) : "base64:" + Base64.getEncoder().encodeToString(corpo));
-                Resposta r = destino != null ? repassar(http, destino, t, corpo) : achar(gravadas, usadas, ch);
+                Resposta falha = destino == null ? null : falhaDoVizinho(caso[0]);
+                Resposta r = destino == null ? achar(gravadas, usadas, ch) : falha != null ? falha : repassar(http, destino, t, corpo);
                 ch.put("resposta", r.paraJson());
                 if (!caso[0].equals("__juntas")) {
                     synchronized (chamadas) {
@@ -4995,7 +5025,9 @@ public class Contrato {
         for (int i = 0; i < gravadas.size(); i++) {
             Map<String, Object> g = objeto(gravadas.get(i));
             boolean igual = g.get("metodo").equals(ch.get("metodo")) && g.get("caminho").equals(ch.get("caminho"));
-            if (!igual && !mesmaForma(g, ch)) {
+            // Com muitas chamadas juntas nao da para saber de que caso e cada uma. A falha simulada so vale para o caso dela.
+            boolean falhaDeOutro = String.valueOf(g.get("caso")).contains(VIZINHO) && !g.get("caso").equals(ch.get("caso"));
+            if (!igual && !mesmaForma(g, ch) || falhaDeOutro) {
                 continue;
             }
             int n = (igual ? 8 : 0) + (g.get("caso").equals(ch.get("caso")) ? 4 : 0) + (Objects.equals(g.get("corpo"), ch.get("corpo")) ? 2 : 0) + (usadas.contains(i) ? 0 : 1);

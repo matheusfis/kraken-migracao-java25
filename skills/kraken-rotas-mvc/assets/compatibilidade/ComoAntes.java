@@ -30,6 +30,15 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 @Import({JsonComoAntes.class, JsonDoLiberty.class, TomcatComoAntes.class, PaginaDeErro.class})
 public class ComoAntes {
 
+    private static final String REPETIR_POST = "sun.net.http.retryPost";
+
+    /* O Liberty ja subia assim. Sem isto, o Java manda o mesmo POST duas vezes quando a conexao cai sem resposta. */
+    static {
+        if (System.getProperty(REPETIR_POST) == null) {
+            System.setProperty(REPETIR_POST, "false");
+        }
+    }
+
     /** Com 32 KB guardados, o Liberty ja mandava a resposta em pedacos. Abaixo disso, ela saia com Content-Length. */
     private static final int GUARDA = 32 * 1024 - 1;
 

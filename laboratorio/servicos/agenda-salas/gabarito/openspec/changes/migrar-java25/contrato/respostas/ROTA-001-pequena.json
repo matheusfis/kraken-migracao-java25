@@ -20,16 +20,16 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 13:06:33 GMT"
+      "Tue, 29 Dec 2026 15:29:57 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "a83a69d9-9098-416f-af5a-bbbbcf401006"
+      "469e89bb-ee0e-46dd-badf-955f1a5e63ea"
     ]
   },
-  "corpo": "{\"mensagem\":\"A sala Aroeira tem 4 lugares\",\"codigo\":\"SALA_PEQUENA\"}",
+  "corpo": "{\"codigo\":\"SALA_PEQUENA\",\"mensagem\":\"A sala Aroeira tem 4 lugares\"}",
   "espioes": [
     "saidas-feriados-cliente.json"
   ],

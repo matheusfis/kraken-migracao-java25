@@ -2,33 +2,76 @@
 
 ## Cliente HTTP
 
-A regra é mandar ao vizinho o mesmo pedido de antes. O espião mostra a diferença (`kraken-linha-de-base`, `references/espiao.md`).
+A regra é mandar ao outro sistema o mesmo pedido de antes, e tratar a resposta dele do mesmo jeito. O espião mostra a diferença (`espiao.md`, nas referências da skill `kraken-linha-de-base`).
 
 | Hoje | No pull request 1 |
 |---|---|
-| `HttpURLConnection` | Continua. Funciona no Java 25 |
+| Cliente JAX-RS (`ClientBuilder`) do servidor | `RestClient` feito pelo `ClienteComoAntes`, da camada |
+| `HttpURLConnection` | Continua. A camada desliga a repetição de `POST` na subida, como o Liberty fazia (H19). Sem a camada, use `-Dsun.net.http.retryPost=false` |
 | Apache HttpClient 4 | Continua. Não depende do `javax` |
-| Cliente JAX-RS (`ClientBuilder`) do servidor | `RestClient` do Spring, com tudo configurado à mão |
 | Cliente gerado de WSDL (JAX-WS) | Gere de novo com o plugin do CXF na versão `jakarta`, e compare o XML enviado |
 
-O que o cliente JAX-RS do Liberty fazia sozinho e o `RestClient` não faz:
+### Do cliente JAX-RS para o RestClient
 
-- **Tempo limite:** 30 segundos para conectar e 60 para receber (padrão do motor antigo). No Spring, declare:
+As peças ficam na camada (`assets/compatibilidade`, da skill `kraken-rotas-mvc`). Crie o cliente uma vez, em uma classe `@Configuration`:
 
-  ```
-  spring.http.clients.connect-timeout=30s
-  spring.http.clients.read-timeout=60s
-  ```
+```java
+@Bean
+RestClient clienteDeCidades() {
+    return ClienteComoAntes.criar("liberty", new ConexaoComoAntes());
+}
+```
 
-  Se o código antigo definia outro valor, use o valor dele.
-- **Cabeçalhos:** `User-Agent`, `Accept`, `Cache-Control` e `Pragma` mudam. Mande os que o vizinho usa.
-- **Redirecionamento:** o cliente antigo não seguia. Declare `spring.http.clients.redirects=dont-follow`.
-- **Erro 4xx e 5xx:** o `RestClient` lança exceção em `retrieve()`. O cliente antigo só lançava quando o código pedia o corpo já convertido (`get(Classe.class)`), e não quando pedia o `Response`. Use `exchange()` para manter os dois casos.
-- **JSON:** dê ao cliente o mesmo `ObjectMapper` que ele tinha. O da API pode omitir campo que o vizinho espera.
+O primeiro valor diz quem fazia o JSON **deste cliente**, e não o das rotas:
+
+| No código antigo | Valor |
+|---|---|
+| Nenhum `register` com Jackson | `"liberty"`, mesmo que o WAR tenha outro Jackson |
+| `register(JacksonJsonProvider.class)` ou parecido | A versão desse Jackson no WAR, como `"2.8.11"` |
+| `register` com um `ObjectMapper` próprio | `criar(ClienteComoAntes.mapeador("2.8.11").rebuild()` com os mesmos ajustes `.build(), conexao)` |
+
+| Antes | Depois |
+|---|---|
+| `cliente.target(url).path("cidades").path(cep)` | `AlvoComoAntes.de(url).caminho("cidades").caminho(cep)` |
+| `.path("{cep}").resolveTemplate("cep", cep)` | `.caminho("{cep}", cep)` |
+| `.queryParam("uf", uf)` | `.acrescentar("uf", uf)` |
+| `.request("application/json").get(Cidade.class)` | `cidades.get().uri(alvo.montar()).accept(APPLICATION_JSON).retrieve().body(Cidade.class)` |
+| `.post(Entity.json(pedido), Recibo.class)` | `cidades.post().uri(alvo.montar()).contentType(APPLICATION_JSON).body(pedido).retrieve().body(Recibo.class)` |
+| `Response r = ...get(); if (r.getStatus() == 404) ...` | `.exchange((pedido, r) -> { if (r.getStatusCode().value() == 404) ...; return r.bodyTo(Cidade.class); })` |
+| A rota devolve o `Response` que veio de lá | `.exchange((pedido, r) -> ClienteComoAntes.repassar(r))` |
+| `catch (NotFoundException e)` | `catch (RespostaPronta e)`, com `e.classe().equals("NotFoundException")` |
+| `catch (WebApplicationException e)` | `catch (RespostaPronta e)`. O status e o corpo estão em `e.resposta()` |
+| `catch (ProcessingException e)` | `catch (RestClientException e)`. A conexão recusada e o tempo esgotado caem aqui |
+| `client.register(filtroDePedido)` | `cidades.mutate().requestInterceptor(...).build()` |
+
+Entregue ao `uri(...)` sempre o `URI` pronto do `montar()`. Com um texto, o `RestClient` codifica de novo, e `%41` vira `%2541` (H15).
+
+**O erro do outro sistema faz parte do contrato (H17).** Sem `catch`, o 404 dele chegava a quem chama como 404, com os cabeçalhos e o corpo dele. O `ClienteComoAntes` mantém isso com `retrieve()`. Não acrescente um tratamento "melhor": hoje alguém pode depender do que sai. Se vazar esse corpo é um problema, anote em `duvidas.md` para uma mudança à parte.
+
+### Tempos, certificado e proxy
+
+O cliente antigo desistia em 30 segundos para conectar e 60 para receber, e não seguia redirecionamento. É o que `new ConexaoComoAntes()` faz. Procure outro valor no código (`client.property`) e no `webTarget` do `server.xml`:
+
+| Propriedade antiga (`com.ibm.ws.jaxrs.client.`) | Agora |
+|---|---|
+| `connection.timeout`, `receive.timeout` | `.tempos(Duration.ofMillis(...), Duration.ofMillis(...))` |
+| `ssl.config` | `.certificados(pacotes.getBundle("nome").createSslContext().getSocketFactory())`, com `SslBundles pacotes` |
+| `proxy.host`, `proxy.port` | `.intermediario(new Proxy(Proxy.Type.HTTP, new InetSocketAddress(host, porta)))` |
+| `disableCNCheck` | Não há peça. Anote em `duvidas.md`: a conferência do nome no certificado volta a valer |
+| `ltpa.handler`, `oauth.sendToken`, `saml.sendToken` | Não há peça. O cookie do Liberty deixou de existir (F35). Anote em `duvidas.md` |
+
+Certificado e chave saem do `server.xml` (`keyStore`, `ssl`) e viram um `ssl bundle` do Spring Boot (`spring.ssl.bundle.*`). O arquivo e a senha continuam fora do repositório. HTTPS e proxy não foram medidos: prove com um caso.
 
 Não acrescente nova tentativa, cache nem limite de chamadas. Se fazem falta, são outra mudança.
 
-Certificado e chave de cliente saem do `server.xml` (`keyStore`, `ssl`) e viram um `ssl bundle` do Spring Boot (`spring.ssl.bundle.*`). O arquivo e a senha continuam fora do repositório.
+### O que ainda sobra
+
+De 2.306 chamadas medidas contra o Liberty, 89 saem diferentes, quase todas quando o outro sistema responde vazio, cortado ou malformado (H18):
+
+- `readEntity` depois de um 204 dava erro. `bodyTo` devolve nulo. Se o código não olha o status antes, lance o erro à mão.
+- Uma resposta cortada no meio virava texto incompleto. Agora é `RestClientException`.
+- JSON em ISO-8859-1 dava erro e agora é lido.
+- Vários cookies vão em uma linha só, e não em uma linha cada.
 
 ## Filas
 

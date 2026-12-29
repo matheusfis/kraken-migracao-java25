@@ -1,4 +1,4 @@
-# H. Injeção, EJB e banco
+# H. Injeção, EJB, banco e chamadas a outros sistemas
 
 Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém faz nada.
 
@@ -141,3 +141,58 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Ajuste medido:** `@Aspect` com `@Around`, da skill kraken-integracoes.
 - **Quem resolve no MVC (D05):** `@Aspect` com `@Around`, da skill kraken-integracoes
 - **Situação:** Testado. Fonte: Medição própria
+
+## H15 Endereço de outro sistema, montado pelo cliente do JAX-RS
+
+- **Procure:** `WebTarget` com `path`, `queryParam`, `matrixParam` ou `resolveTemplate` e um valor que vem do pedido ou do banco.
+- **Serviço antigo:** `path(valor)` guarda o `%41` que já veio e deixa a `/` passar. `queryParam` troca espaço por `+`. Barra repetida vira uma.
+- **Spring MVC, sem ajuste:** `uri("/cidades/{cep}", cep)` codifica tudo de novo: `%41` vira `%2541` e `/` vira `%2F`. De 260 chamadas, 126 saíram com outro endereço.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** `AlvoComoAntes`, da camada, no lugar do `WebTarget`. Das 260, sobram 9, com valor nulo, chave no texto ou `matrixParam`.
+- **Quem resolve no MVC (D07):** `AlvoComoAntes`, da camada, no lugar do `WebTarget`
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria
+
+## H16 Pedido que o cliente do JAX-RS manda
+
+- **Procure:** `ClientBuilder.newClient()` ou `newBuilder()`. Veja se o código chama `register` com um provider do Jackson.
+- **Serviço antigo:** Manda `User-Agent: Apache-CXF/3.1.11`, `Accept: */*`, `Cache-Control` e `Pragma` com `no-cache`. O JSON é o do Liberty, sem os nulos, mesmo com outro Jackson no WAR. Só o `register` troca. Desiste em 30 s para conectar e 60 s para receber.
+- **Spring MVC, sem ajuste:** Nenhum desses cabeçalhos sai, o corpo segue o Jackson 3 e a espera não tem limite.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** `ClienteComoAntes.criar`, da camada, com `"liberty"` ou a versão do Jackson registrado no cliente. Das 2.306 chamadas medidas, 2.291 mudam sem a peça e 89 com ela, quase todas de resposta vazia, cortada ou malformada.
+- **Quem resolve no MVC (D07):** `ClienteComoAntes` e `ConexaoComoAntes`, da camada
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria
+
+## H17 Erro de outro sistema que chega a quem chama
+
+- **Procure:** Chamada do cliente do JAX-RS que pede o objeto pronto, como `get(Cidade.class)`, sem `catch`, ou rota que devolve o `Response` do outro sistema.
+- **Serviço antigo:** O consumidor recebe o status, os cabeçalhos e o corpo do outro sistema: 404 dele sai como 404, com o texto dele. Um `ExceptionMapper` de `WebApplicationException` também pega.
+- **Spring MVC, sem ajuste:** O `RestClient` lança outra exceção, e tudo vira 500. O `catch (NotFoundException)` não pega mais. De 336 erros medidos, 174 saíram com outro status.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** `ClienteComoAntes`, da camada: o erro vira `RespostaPronta`, com a classe antiga em `classe()`. Rota que devolvia o `Response` usa `repassar`. Dos 336, nenhum muda de status.
+- **Quem resolve no MVC (D07):** `ClienteComoAntes`, da camada: `retrieve()` no lugar do objeto pronto e `repassar` no lugar do `Response`
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria
+
+## H18 Leitura da resposta de outro sistema
+
+- **Procure:** Mesmos pontos da H17, e `readEntity`. Olhe o que o código faz com resposta vazia e com 3xx.
+- **Serviço antigo:** Não segue redirecionamento: 302 é erro. Corpo vazio é texto vazio para `String` e erro para objeto em JSON. Campo desconhecido é erro.
+- **Spring MVC, sem ajuste:** O `RestClient.Builder` do Spring Boot segue o redirecionamento. Corpo vazio vira nulo, e a rota responde 204 onde dava 500.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** `ClienteComoAntes`, da camada. Sobra diferença em `readEntity` depois de 204, em corpo cortado no meio e em JSON em ISO-8859-1, que era erro e agora é lido.
+- **Quem resolve no MVC (D07):** `ClienteComoAntes`, da camada
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria
+
+## H19 `POST` mandado duas vezes quando a conexão cai
+
+- **Procure:** `HttpURLConnection` no código ou em lib da empresa, e o cliente do JAX-RS.
+- **Serviço antigo:** O Liberty sobe com `sun.net.http.retryPost=false`: o `POST` vai uma vez e o erro volta.
+- **Spring MVC, sem ajuste:** O Java repete sozinho: se o outro sistema fecha a conexão sem responder, ele recebe o mesmo `POST` duas vezes. Em um cadastro ou pagamento, isso grava em dobro.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** A camada desliga a repetição quando o serviço sobe. Sem a camada: `-Dsun.net.http.retryPost=false`. Medido: 2 envios sem a opção, 1 com ela. `GET`, `PUT` e `DELETE` repetem nos dois lados.
+- **Quem resolve no MVC (D07):** a camada desliga a repetição na subida
+- **Quem resolve no CXF:** opção `-Dsun.net.http.retryPost=false` na subida
+- **Situação:** Testado. Fonte: [JDK-6382788](https://bugs.openjdk.org/browse/JDK-6382788)

@@ -43,6 +43,19 @@ public final class EnderecoDoPedido {
         this.caminho = BARRAS.matcher(caminho).replaceAll("/");
     }
 
+    /** O endereco de outro sistema, para o {@link AlvoComoAntes}. */
+    EnderecoDoPedido(URI endereco) {
+        this.servidor = endereco.getScheme() + "://" + endereco.getRawAuthority();
+        this.caminho = completar(BARRAS.matcher(endereco.getRawPath()).replaceAll("/"), LIVRES_NO_CAMINHO);
+        lerConsulta(endereco.getRawQuery());
+    }
+
+    EnderecoDoPedido(EnderecoDoPedido outro) {
+        this.servidor = outro.servidor;
+        this.caminho = outro.caminho;
+        outro.consulta.forEach((nome, valores) -> consulta.put(nome, new ArrayList<>(valores)));
+    }
+
     /** O endereco do pedido, sem o que vem depois do "?". */
     public static EnderecoDoPedido semConsulta(HttpServletRequest pedido) {
         return new EnderecoDoPedido(pedido, pedido.getRequestURI());
@@ -57,13 +70,16 @@ public final class EnderecoDoPedido {
     /** O endereco inteiro, para trocar ou acrescentar parametro. Os de mesmo nome ficam juntos, como antes. */
     public static EnderecoDoPedido comConsulta(HttpServletRequest pedido) {
         EnderecoDoPedido endereco = semConsulta(pedido);
-        String texto = pedido.getQueryString();
+        endereco.lerConsulta(pedido.getQueryString());
+        return endereco;
+    }
+
+    private void lerConsulta(String texto) {
         for (String par : texto == null || texto.isEmpty() ? new String[0] : texto.split("&")) {
             int igual = par.indexOf('=');
             String nome = Textos.decodificar(igual == -1 ? par : par.substring(0, igual), StandardCharsets.UTF_8, true);
-            endereco.valores(nome).add(igual == -1 ? "" : par.substring(igual + 1).replace('+', ' '));
+            valores(nome).add(igual == -1 ? "" : par.substring(igual + 1).replace('+', ' '));
         }
-        return endereco;
     }
 
     /**
@@ -117,6 +133,11 @@ public final class EnderecoDoPedido {
             inicio = variavel.end();
         }
         caminho = pronto.append(completar(junto.substring(inicio), LIVRES_NO_CAMINHO)).toString();
+        return this;
+    }
+
+    EnderecoDoPedido semBarraRepetida() {
+        caminho = BARRAS.matcher(caminho).replaceAll("/");
         return this;
     }
 

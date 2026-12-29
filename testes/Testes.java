@@ -923,6 +923,7 @@ public class Testes {
             espiao.waitFor();
             String s = Files.readString(m.resolve("contrato/saidas-taxas.json"));
             certo("espiao: guarda caso, chamada e resposta", s.contains("\"GERAL-externo\"") && s.contains("/taxa?x=1") && s.contains("0.5"), s);
+            falhasDoVizinho(taxa);
             for (String defeito : List.of("", "saida")) {
                 novo.defeitos.clear();
                 if (!defeito.isEmpty()) {
@@ -945,6 +946,37 @@ public class Testes {
             }
         } finally {
             taxa.stop(0);
+        }
+    }
+
+    /** O erro do outro sistema muda a resposta para quem chama. O espiao simula a falha pelo nome do caso, sem mexer no outro sistema. */
+    static void falhasDoVizinho(HttpServer taxa) throws Exception {
+        List<Process> ligados = new ArrayList<>();
+        try (Servico antigo = new Servico(); Servico novo = new Servico()) {
+            Path p = projeto("vizinho-falha");
+            Path casos = p.resolve(MUDANCA).resolve("contrato/casos.json");
+            rodar(p, "Inventario");
+            String caso = "{\"id\": \"%s\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens/externo\", \"repetir\": false}";
+            escrever(casos, "[" + caso.formatted("ROTA-005-ok") + "]");
+            rodar(p, "Contrato", "sugerir");
+            certo("vizinho: sem chamada gravada, nenhuma falha e pedida", !Files.readString(casos).contains("vizinho"), Files.readString(casos));
+            escrever(casos, "[" + caso.formatted("ROTA-005-ok") + "]");
+            antigo.outro = espiao(p, ligados, "--destino", "http://127.0.0.1:" + taxa.getAddress().getPort());
+            espera("vizinho: grava a rota que chama outro sistema", rodar(p, "Contrato", "gravar", "--base", antigo.base(), "--espiao", antigo.outro), 0, "GRAVADO ROTA-005-ok: 200");
+            rodar(p, "Contrato", "sugerir");
+            String sugeridos = Files.readString(casos);
+            certo("vizinho: a rota que chama outro sistema ganha os tres casos de falha", Stream.of("404", "500", "vazio").allMatch(x -> sugeridos.contains("\"ROTA-005-v-vizinho-" + x + "\"")), sugeridos);
+            escrever(casos, "[" + Stream.of("ok", "v-vizinho-404", "v-vizinho-500", "v-vizinho-vazio").map(x -> caso.formatted("ROTA-005-" + x)).collect(Collectors.joining(",")) + "]");
+            rodar(p, "Contrato", "gravar", "--base", antigo.base(), "--espiao", antigo.outro);
+            String s = Files.readString(p.resolve(MUDANCA).resolve("contrato/saidas-cotacao.json"));
+            certo("vizinho: o espiao responde a falha no lugar do outro sistema", vezes(s, "simulado pelo espiao") == 2 && vezes(s, "0.5") == 1 && s.contains("404") && s.contains("500"), s);
+            Files.writeString(p.resolve(MUDANCA).resolve("contrato/saidas-cotacao.json"), s.replace("\"ROTA-005-v-vizinho-500\"", "\"ROTA-005-ok\""));
+            espera("vizinho: caso de falha que nao chegou ao outro sistema nao vale", rodar(p, "Contrato", "sugerir", "--faltam"), 1, "ROTA-005-v-vizinho-500 nao chegou a chamar");
+            Files.writeString(p.resolve(MUDANCA).resolve("contrato/saidas-cotacao.json"), s);
+            novo.outro = espiao(p, ligados, "--repetir");
+            espera("vizinho: a comparacao repete as mesmas falhas", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--espiao", novo.outro), 0, "IGUAL (4 casos)");
+        } finally {
+            ligados.forEach(Process::destroy);
         }
     }
 

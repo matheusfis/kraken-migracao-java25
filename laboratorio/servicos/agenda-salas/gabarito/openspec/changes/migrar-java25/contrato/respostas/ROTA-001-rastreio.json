@@ -17,7 +17,7 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 13:06:33 GMT"
+      "Tue, 29 Dec 2026 15:29:57 GMT"
     ],
     "location": [
       "{base}/agenda/v1/reservas/RSV-1009"
@@ -29,7 +29,7 @@
       "rastro-7"
     ]
   },
-  "corpo": "{\"fim\":1936371600000,\"salaId\":1,\"inicio\":1936364400000,\"responsavel\":\"Ana Conceição\",\"codigo\":\"RSV-1009\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":240.00,\"percentualDesconto\":0.0}",
+  "corpo": "{\"salaId\":1,\"inicio\":1936364400000,\"responsavel\":\"Ana Conceição\",\"codigo\":\"RSV-1009\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":240.00,\"percentualDesconto\":0.0,\"fim\":1936371600000}",
   "espioes": [
     "saidas-feriados-cliente.json"
   ],

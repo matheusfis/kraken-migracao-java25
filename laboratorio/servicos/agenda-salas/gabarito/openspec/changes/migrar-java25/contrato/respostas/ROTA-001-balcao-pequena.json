@@ -17,7 +17,7 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 13:06:33 GMT"
+      "Tue, 29 Dec 2026 15:29:57 GMT"
     ],
     "location": [
       "{base}/agenda/v1/reservas/RSV-1005"
@@ -26,10 +26,10 @@
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "8195252a-3918-4698-82ed-04b452f49384"
+      "3ea9869b-0698-49c4-a9e2-dc28df5557d9"
     ]
   },
-  "corpo": "{\"fim\":1936371600000,\"avisos\":[\"Sala Aroeira tem só 4 lugares\"],\"salaId\":4,\"inicio\":1936364400000,\"responsavel\":\"Ana Conceição\",\"codigo\":\"RSV-1005\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":160.00,\"percentualDesconto\":0.0}",
+  "corpo": "{\"salaId\":4,\"inicio\":1936364400000,\"responsavel\":\"Ana Conceição\",\"codigo\":\"RSV-1005\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":160.00,\"percentualDesconto\":0.0,\"fim\":1936371600000,\"avisos\":[\"Sala Aroeira tem só 4 lugares\"]}",
   "espioes": [
     "saidas-feriados-cliente.json"
   ],

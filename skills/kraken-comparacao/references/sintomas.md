@@ -79,6 +79,9 @@ O código entre parênteses é a linha da tabela na skill `kraken-diferencas`.
 
 | O que o relatório mostra | Causa provável | Onde corrigir |
 |---|---|---|
-| Cabeçalho a mais ou a menos | Cliente HTTP com outro padrão (`Accept`, `User-Agent`, `Accept-Encoding`) | Configure o cliente para mandar o mesmo |
-| Corpo com campo nulo a mais ou data em outro formato | O cliente usa outro `ObjectMapper` | Use para o cliente a configuração de JSON que ele tinha |
+| Cabeçalho a mais ou a menos | Cliente HTTP com outro padrão (`Accept`, `User-Agent`, `Accept-Encoding`) (H16) | `ClienteComoAntes`, em `kraken-integracoes` |
+| Corpo com campo nulo a mais ou data em outro formato | O cliente usa outro JSON (H16) | Primeiro valor do `ClienteComoAntes.criar` |
+| Endereço com `%2541`, `%20` no lugar de `+` ou `//` | O endereço foi para o `uri(...)` como texto (H15) | `AlvoComoAntes` e `uri(alvo.montar())` |
+| Nos casos `-v-vizinho-`, 500 no lugar do status do outro sistema | Um `RestClient` comum lança outra exceção (H17) | `ClienteComoAntes`, com `retrieve()` ou `repassar` |
+| `POST` mandado duas vezes | O Java repete quando a conexão cai (H19) | `-Dsun.net.http.retryPost=false` |
 | Chamada a mais | Nova tentativa automática, ou o mesmo dado buscado duas vezes | Desligue a nova tentativa que não existia |

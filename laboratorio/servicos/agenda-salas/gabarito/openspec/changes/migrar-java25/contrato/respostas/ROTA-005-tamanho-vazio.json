@@ -17,19 +17,19 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 13:06:34 GMT"
+      "Tue, 29 Dec 2026 15:29:58 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "ddf38570-ff9d-4c35-9c35-6b34bff73cb0"
+      "06f1165d-cf47-4ae7-8c0e-74524d3ec88d"
     ],
     "x-total": [
       "5"
     ]
   },
-  "corpo": "[{\"nome\":\"Ipê\",\"qlugares\":8,\"valorHora\":120.00,\"recursos\":[\"tv\",\"quadro\"],\"andar\":\"2º andar\",\"tipo\":\"REUNIAO\",\"id\":1},{\"nome\":\"Jacarandá\",\"qlugares\":120,\"valorHora\":950.50,\"recursos\":[\"projetor\",\"som, palco\"],\"tipo\":\"AUDITORIO\",\"id\":2},{\"nome\":\"Pau-brasil\",\"qlugares\":30,\"valorHora\":310.10,\"recursos\":[\"projetor\",\"quadro\"],\"andar\":\"1º andar\",\"tipo\":\"TREINAMENTO\",\"id\":3},{\"nome\":\"Aroeira\",\"qlugares\":4,\"valorHora\":80.00,\"recursos\":[],\"andar\":\"2º andar\",\"tipo\":\"REUNIAO\",\"id\":4},{\"nome\":\"Cedro\",\"qlugares\":12,\"valorHora\":150.00,\"recursos\":[\"tv\"],\"andar\":\"3º andar\",\"tipo\":\"REUNIAO\",\"id\":5}]",
+  "corpo": "[{\"tipo\":\"REUNIAO\",\"nome\":\"Ipê\",\"qlugares\":8,\"valorHora\":120.00,\"recursos\":[\"tv\",\"quadro\"],\"andar\":\"2º andar\",\"id\":1},{\"tipo\":\"AUDITORIO\",\"nome\":\"Jacarandá\",\"qlugares\":120,\"valorHora\":950.50,\"recursos\":[\"projetor\",\"som, palco\"],\"id\":2},{\"tipo\":\"TREINAMENTO\",\"nome\":\"Pau-brasil\",\"qlugares\":30,\"valorHora\":310.10,\"recursos\":[\"projetor\",\"quadro\"],\"andar\":\"1º andar\",\"id\":3},{\"tipo\":\"REUNIAO\",\"nome\":\"Aroeira\",\"qlugares\":4,\"valorHora\":80.00,\"recursos\":[],\"andar\":\"2º andar\",\"id\":4},{\"tipo\":\"REUNIAO\",\"nome\":\"Cedro\",\"qlugares\":12,\"valorHora\":150.00,\"recursos\":[\"tv\"],\"andar\":\"3º andar\",\"id\":5}]",
   "espioes": [
     "saidas-feriados-cliente.json"
   ],

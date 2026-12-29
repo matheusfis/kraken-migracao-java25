@@ -186,3 +186,8 @@ Uma linha para cada código de `diferencas.md`. O `fontes/Tabela.java` junta as 
 | H12 | D05 | `@Lazy` na classe e em quem a recebe | o mesmo | PREENCHER: subir o serviço novo com o sistema chamado fora do ar |
 | H13 | D07 | manter o EclipseLink, com a peça `assets/eclipselink` da skill kraken-integracoes | o mesmo | casos `*-ok` das rotas que leem do banco, e um com coluna `CHAR` |
 | H14 | D05 | `@Aspect` com `@Around`, da skill kraken-integracoes | o mesmo | casos `*-ok` das rotas que passam pelo interceptador |
+| H15 | D07 | `AlvoComoAntes`, da camada, no lugar do `WebTarget` | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: caso gravado com o espião em que o valor do endereço tem espaço, acento e `%` |
+| H16 | D07 | `ClienteComoAntes` e `ConexaoComoAntes`, da camada | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: caso gravado com o espião para cada chamada a outro sistema, com e sem corpo |
+| H17 | D07 | `ClienteComoAntes`, da camada: `retrieve()` no lugar do objeto pronto e `repassar` no lugar do `Response` | PREENCHER: conferir com o caso, porque não foi medido neste caminho | `*-v-vizinho-404` e `*-v-vizinho-500`, com o espião |
+| H18 | D07 | `ClienteComoAntes`, da camada | PREENCHER: conferir com o caso, porque não foi medido neste caminho | `*-v-vizinho-vazio`, com o espião |
+| H19 | D07 | a camada desliga a repetição na subida | opção `-Dsun.net.http.retryPost=false` na subida | fora do contrato: conferir que a opção aparece na subida, porque o caso gravado não derruba a conexão |

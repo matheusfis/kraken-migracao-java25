@@ -11,6 +11,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -40,6 +41,7 @@ public class TestesInventario {
             banco();
             servidor();
             saidas();
+            clienteDoJaxRs();
             conversa();
             respostasEErros();
             semRespostasEErros();
@@ -607,6 +609,40 @@ public class TestesInventario {
         j = sinais(p).get("json");
         for (String c : List.of("/health\"", "/health/live\"", "/health/ready\"", "/health/started\"", "/metrics\"", "/openapi\"")) {
             certo("microProfile-4.1 publica " + c, j.contains("\"caminho\": \"" + c), j);
+        }
+    }
+
+    static void clienteDoJaxRs() throws Exception {
+        Path p = projeto("cliente");
+        java(p, "Cidades", """
+                import javax.ws.rs.client.*; import javax.ws.rs.core.*; import java.util.*;
+                public class Cidades {
+                    private final Client cliente = ClientBuilder.newClient();
+                    private final WebTarget alvo = cliente.target("http://x").path("cidades");
+                    Cidade uma(String cep) {
+                        return alvo.path(cep)
+                                .request("application/json")
+                                .get(Cidade.class);
+                    }
+                    int status(String nome) {
+                        Response r = alvo.queryParam("nome", nome).request().post(Entity.json(nome));
+                        return r.readEntity(Cidade.class).n;
+                    }
+                    Object guarda(Map<String, Object> m) { return m.get("x"); }
+                }""");
+        java(p, "Antiga", "public class Antiga { void x() throws Exception { new java.net.URL(\"http://x\").openConnection(); } }");
+        Map<String, String> s = sinais(p);
+        Map.of("H15", "Cidades:7 Cidades:12", "H16", "Cidades:4", "H17", "Cidades:7 Cidades:12", "H18", "Cidades:7 Cidades:12 Cidades:13", "H19", "Antiga:2 Cidades:4").forEach((c, onde) -> {
+            String achados = Pattern.compile("(\\w+)\\.java(:\\d+)").matcher(s.getOrDefault(c, "")).results().map(r -> r.group(1) + r.group(2)).collect(Collectors.joining(" "));
+            certo(c + " aponta cada chamada a outro sistema", onde.equals(achados), achados);
+        });
+        Path quieto = projeto("sem-cliente");
+        java(quieto, "Rota", """
+                import javax.ws.rs.*; import javax.ws.rs.core.*; import java.util.*;
+                @Path("/a") public class Rota { @GET public Response ver(@Context UriInfo u, @QueryParam("a") String a) { new HashMap<String, String>().get(a); return Response.created(u.getAbsolutePathBuilder().path(a).build()).build(); } }""");
+        Map<String, String> q = sinais(quieto);
+        for (String c : List.of("H15", "H16", "H17", "H18", "H19")) {
+            certo(c + " fica quieto em rota que nao chama ninguem", !q.containsKey(c), q.get(c));
         }
     }
 

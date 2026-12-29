@@ -17,16 +17,16 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 13:06:38 GMT"
+      "Tue, 29 Dec 2026 15:30:01 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "ffe28f70-b0a3-416a-a261-c5e64b75aa28"
+      "95ce6810-892a-43c5-9c71-b5faa3dad912"
     ]
   },
-  "corpo": "{\"mensagem\":\"Confira os campos\",\"detalhes\":[\"criar.arg0.horas: must be greater than or equal to 1\",\"criar.arg0.inicio: may not be null\",\"criar.arg0.pessoas: must be greater than or equal to 1\",\"criar.arg0.responsavel: may not be null\",\"criar.arg0.salaId: may not be null\"],\"codigo\":\"PEDIDO_INVALIDO\"}",
+  "corpo": "{\"codigo\":\"PEDIDO_INVALIDO\",\"mensagem\":\"Confira os campos\",\"detalhes\":[\"criar.arg0.horas: must be greater than or equal to 1\",\"criar.arg0.inicio: may not be null\",\"criar.arg0.pessoas: must be greater than or equal to 1\",\"criar.arg0.responsavel: may not be null\",\"criar.arg0.salaId: may not be null\"]}",
   "espioes": [
     "saidas-feriados-cliente.json"
   ],

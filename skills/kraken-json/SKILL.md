@@ -78,7 +78,7 @@ Se a rota produz ou lê XML, quem fazia era o JAXB. Use `jakarta.xml.bind-api` e
 - **`new ObjectMapper()` dentro do serviço**, para fila, cache ou coluna do banco, não passa pela camada. Pode continuar com o Jackson 2 (`com.fasterxml`), que convive com o 3. É a troca de menor risco. Se migrar, grave antes o texto que ele escreve e compare.
 - **`spring.jackson.*` no `application.properties`** vale antes do ajuste da camada, e a camada pode desfazer. Use o `JsonMapperBuilderCustomizer` do passo 3.
 - **Lombok** muda o nome do getter: `getVParcela`, e não `getvParcela`. Não troque a versão do Lombok junto com a regra de nomes sem comparar.
-- **O `RestClient` usa o mesmo `JsonMapper` da API.** Se o vizinho espera outro JSON, dê a ele um mapper próprio.
+- **O JSON das chamadas a outros sistemas tem regra própria.** O cliente JAX-RS sem `register` usa o JSON do Liberty, mesmo com outro Jackson no WAR (H16). O `ClienteComoAntes` recebe essa escolha: veja "Cliente HTTP", em `chamadas-filas-e-agenda.md`, nas referências da skill `kraken-integracoes`.
 
 ## Pronto quando
 

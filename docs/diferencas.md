@@ -2,9 +2,9 @@
 
 Versão 6, de 29/12/2026. Assunto: levar um serviço REST de Java 8, JAX-RS e WebSphere Liberty direto para Java 25 e Spring Boot 4.2.1, sem mudar nada para quem chama.
 
-São 177 linhas. Em 174, os dois lados foram executados e comparados. Em 3, só uma parte foi executada. Nenhum código do banco foi visto: tudo aqui saiu de serviços de exemplo.
+São 182 linhas. Em 179, os dois lados foram executados e comparados. Em 3, só uma parte foi executada. Nenhum código do banco foi visto: tudo aqui saiu de serviços de exemplo.
 
-**O caminho escolhido é o Spring MVC**, com a camada de compatibilidade da pasta `camada-mvc/`. Sem ajuste, ele muda 175 das 177 linhas. Com a camada e as peças das outras skills, sobram 14, explicadas no fim.
+**O caminho escolhido é o Spring MVC**, com a camada de compatibilidade da pasta `camada-mvc/`. Sem ajuste, ele muda 180 das 182 linhas. Com a camada e as peças das outras skills, sobram 14, explicadas no fim.
 
 O que mudou da versão 5 para a 6: entraram 32 linhas (B9, C20, C21, E24 a E34, F40 a F47 e G14 a G23) e foram corrigidas B4 a B6, C13, F4, F36, G1, G2 e G12. Uma revisão feita por quem não conhecia o Kraken, em um serviço com formulário, datas e campos vazios, mostrou três respostas que mudavam sem ninguém ver. A partir dela, medi os servlets e filtros que convivem com as rotas, o JSON de 25 versões do Jackson (da 1.6.2 à 2.20.1) e 315 chamadas comuns do Java 8 contra o Java 25. A F4 dizia que o Liberty ignorava o proxy, e isso estava errado: ele obedece ao `X-Forwarded-Proto`.
 
@@ -30,7 +30,7 @@ O que mudou da versão 2 para a 3:
 - "Não medido" na coluna do CXF: da versão 3 em diante, quase toda linha nova foi medida só no caminho escolhido.
 - "Medição própria" quer dizer que não achei uma página oficial que diga aquilo. O que vale é a resposta gravada.
 
-O grupo H foi medido em outro serviço de exemplo, com CDI (a injeção do Java EE), EJB (os componentes de negócio do Java EE) e banco Derby em memória. Nele, a coluna do CXF repete a do MVC, porque a injeção é do Spring nos dois.
+O grupo H, da H1 à H14, foi medido em outro serviço de exemplo, com CDI (a injeção do Java EE), EJB (os componentes de negócio do Java EE) e banco Derby em memória. Nele, a coluna do CXF repete a do MVC, porque a injeção é do Spring nos dois.
 
 Os códigos das linhas (A1, B2...) não mudam. Linha nova entra no fim do grupo.
 
@@ -255,7 +255,7 @@ Das 10 que sobram nas 187, 8 são de pedido HTTP fora da norma (E11), 1 é o `%`
 | G22 | Arquivo de mensagens em UTF-8 | `ResourceBundle` com arquivo `.properties` que tem acento escrito direto, e não como `\u00e7`. | Lê em ISO-8859-1: `ção` em UTF-8 sai como `Ã§Ã£o`. | Lê em UTF-8: sai `ção`. | O mesmo. | `-Djava.util.PropertyResourceBundle.encoding=ISO-8859-1` lê como antes. | [JEP 226][j226] | Testado |
 | G23 | XML montado com `Transformer` ou `XMLStreamWriter`, no Java da IBM | `DOMSource` com o documento inteiro, `XMLOutputFactory`, e `java -version` do contêiner com `IBM J9`. | `<?xml version="1.0" encoding="UTF-8"?>`. No OpenJDK 8, o `Transformer` já punha `standalone="no"`. | `Transformer`: `<?xml version="1.0" encoding="UTF-8" standalone="no"?>`. `XMLStreamWriter`: `<?xml version="1.0" ?>`, sem o charset. | O mesmo. | `documento.setXmlStandalone(true)` antes do `transform`: 750 de 750 chamadas iguais, sem recuo. No outro, `writeStartDocument("UTF-8", "1.0")`. | [JDK-8230359][jxmd] | Testado |
 
-### H. Injeção, EJB e banco, quando o serviço usa
+### H. Injeção, EJB, banco e chamadas a outros sistemas, quando o serviço usa
 
 | Id | O que muda | Onde procurar | Antes | Spring MVC sem ajuste | CXF sem ajuste | Como preservar | Fonte | Situação |
 |---|---|---|---|---|---|---|---|---|
@@ -273,6 +273,11 @@ Das 10 que sobram nas 187, 8 são de pedido HTTP fora da norma (E11), 1 é o `%`
 | H12 | Objeto criado antes da hora | `@ApplicationScoped` com `@PostConstruct` que chama banco, arquivo ou outro serviço. | Criado no primeiro uso. | Criado quando o serviço sobe. Se o outro lado estiver fora do ar, o serviço não sobe. | O mesmo. | `@Lazy` na classe e em quem a recebe. | [Spring, `@Lazy`][lazy] | Testado |
 | H13 | Motor do JPA | `EntityManager` com `jpa-2.1` ou `jpa-2.2` no `server.xml` e sem `<provider>` no `persistence.xml`. | EclipseLink: corta os espaços do fim de coluna `CHAR`, começa `@Version` em 1 e trata `setMaxResults(0)` como sem limite. | Hibernate: `CHAR(80)` volta com 80 letras, `@Version` começa em 0, `setMaxResults(0)` não traz nada e `2.5` vira `2.500`. Tudo com status 200. | O mesmo. | Manter o EclipseLink, com a peça da skill `kraken-integracoes`: as 222 respostas ficaram iguais nesses pontos. | Medição própria | Testado |
 | H14 | Interceptador de CDI ou EJB | `@Interceptor` com `@AroundInvoke`, ou `@Interceptors` na classe ou no método. | Roda em volta do método: pode trocar a resposta, a exceção ou barrar a chamada. Medido com CDI. | Não roda, e nada avisa: com as anotações em `jakarta`, o código compila e o serviço sobe. | O mesmo. | `@Aspect` com `@Around`, da skill kraken-integracoes. | Medição própria | Testado |
+| H15 | Endereço de outro sistema, montado pelo cliente do JAX-RS | `WebTarget` com `path`, `queryParam`, `matrixParam` ou `resolveTemplate` e um valor que vem do pedido ou do banco. | `path(valor)` guarda o `%41` que já veio e deixa a `/` passar. `queryParam` troca espaço por `+`. Barra repetida vira uma. | `uri("/cidades/{cep}", cep)` codifica tudo de novo: `%41` vira `%2541` e `/` vira `%2F`. De 260 chamadas, 126 saíram com outro endereço. | Não medido. | `AlvoComoAntes`, da camada, no lugar do `WebTarget`. Das 260, sobram 9, com valor nulo, chave no texto ou `matrixParam`. | Medição própria | Testado |
+| H16 | Pedido que o cliente do JAX-RS manda | `ClientBuilder.newClient()` ou `newBuilder()`. Veja se o código chama `register` com um provider do Jackson. | Manda `User-Agent: Apache-CXF/3.1.11`, `Accept: */*`, `Cache-Control` e `Pragma` com `no-cache`. O JSON é o do Liberty, sem os nulos, mesmo com outro Jackson no WAR. Só o `register` troca. Desiste em 30 s para conectar e 60 s para receber. | Nenhum desses cabeçalhos sai, o corpo segue o Jackson 3 e a espera não tem limite. | Não medido. | `ClienteComoAntes.criar`, da camada, com `"liberty"` ou a versão do Jackson registrado no cliente. Das 2.306 chamadas medidas, 2.291 mudam sem a peça e 89 com ela, quase todas de resposta vazia, cortada ou malformada. | Medição própria | Testado |
+| H17 | Erro de outro sistema que chega a quem chama | Chamada do cliente do JAX-RS que pede o objeto pronto, como `get(Cidade.class)`, sem `catch`, ou rota que devolve o `Response` do outro sistema. | O consumidor recebe o status, os cabeçalhos e o corpo do outro sistema: 404 dele sai como 404, com o texto dele. Um `ExceptionMapper` de `WebApplicationException` também pega. | O `RestClient` lança outra exceção, e tudo vira 500. O `catch (NotFoundException)` não pega mais. De 336 erros medidos, 174 saíram com outro status. | Não medido. | `ClienteComoAntes`, da camada: o erro vira `RespostaPronta`, com a classe antiga em `classe()`. Rota que devolvia o `Response` usa `repassar`. Dos 336, nenhum muda de status. | Medição própria | Testado |
+| H18 | Leitura da resposta de outro sistema | Mesmos pontos da H17, e `readEntity`. Olhe o que o código faz com resposta vazia e com 3xx. | Não segue redirecionamento: 302 é erro. Corpo vazio é texto vazio para `String` e erro para objeto em JSON. Campo desconhecido é erro. | O `RestClient.Builder` do Spring Boot segue o redirecionamento. Corpo vazio vira nulo, e a rota responde 204 onde dava 500. | Não medido. | `ClienteComoAntes`, da camada. Sobra diferença em `readEntity` depois de 204, em corpo cortado no meio e em JSON em ISO-8859-1, que era erro e agora é lido. | Medição própria | Testado |
+| H19 | `POST` mandado duas vezes quando a conexão cai | `HttpURLConnection` no código ou em lib da empresa, e o cliente do JAX-RS. | O Liberty sobe com `sun.net.http.retryPost=false`: o `POST` vai uma vez e o erro volta. | O Java repete sozinho: se o outro sistema fecha a conexão sem responder, ele recebe o mesmo `POST` duas vezes. Em um cadastro ou pagamento, isso grava em dobro. | Não medido. | A camada desliga a repetição quando o serviço sobe. Sem a camada: `-Dsun.net.http.retryPost=false`. Medido: 2 envios sem a opção, 1 com ela. `GET`, `PUT` e `DELETE` repetem nos dois lados. | [JDK-6382788][jpost] | Testado |
 
 ## O que continua diferente com a camada
 
@@ -281,6 +286,7 @@ Das 10 que sobram nas 187, 8 são de pedido HTTP fora da norma (E11), 1 é o `%`
 | E13, E14, E16 | Página na raiz, `?_wadl` e os endereços do próprio Liberty deixam de existir | Balanceador, monitoração e quem gera cliente a partir da descrição da API. **Conferir no log de acesso antes da troca** |
 | E11 | Pedido HTTP fora da norma passa a dar 400 | Robôs e clientes feitos à mão |
 | E7 | `%` solto na URL passa de 500 para 400 | Ninguém que hoje recebe resposta boa |
+| H15, H18 | Na chamada a outro sistema, a resposta cortada no meio dá erro em vez de texto incompleto, e o JSON em ISO-8859-1 passa a ser lido. Valor nulo ou com `{` no endereço sai de outro jeito. São 89 de 2.306 chamadas medidas | Só quando o outro sistema responde fora da norma |
 | F7 | O 500 sem tratamento perde a página HTML | Quem lê a página de erro. O status é o mesmo |
 | E29 | Em um servlet, `TRACE` passa de 403 para 405 e `PATCH`, de 501 para 405, com `Allow` | Ninguém que hoje recebe resposta boa |
 | C14 | Upload sem `boundary` passa de 200 para 500 | Cliente feito à mão, fora da norma |
@@ -345,7 +351,8 @@ Cada item parece resolver e não resolve. Todos apareceram nos testes.
 
 - Código, libs corporativas, filtros, conectores e configuração real do serviço.
 - Carga, tempo de resposta e memória.
-- MongoDB, Oracle, Kafka, cache e chamadas a outros serviços.
+- MongoDB, Oracle, Kafka e cache.
+- Chamada a outro sistema com HTTPS e certificado do `server.xml`, com proxy, assíncrona ou com o cookie `LtpaToken2` repassado.
 - Transação que envolve dois bancos ou banco e fila (XA), tarefa agendada do EJB (`@Schedule`) e `@Asynchronous`.
 - Compressão ligada e HTTPS no próprio servidor.
 - Balanceador, proxy e fuso do ambiente real.
@@ -377,6 +384,7 @@ Cada item parece resolver e não resolve. Todos apareceram nos testes.
 [j358]: https://openjdk.org/jeps/358
 [j19b]: https://bugs.openjdk.org/browse/JDK-8264160
 [jacc]: https://bugs.openjdk.org/browse/JDK-8163921
+[jpost]: https://bugs.openjdk.org/browse/JDK-6382788
 [jxml]: https://bugs.openjdk.org/browse/JDK-8175793
 [jxmd]: https://bugs.openjdk.org/browse/JDK-8230359
 [j400]: https://openjdk.org/jeps/400

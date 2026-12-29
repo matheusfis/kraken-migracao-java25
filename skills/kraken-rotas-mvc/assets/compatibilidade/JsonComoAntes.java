@@ -12,6 +12,7 @@ import tools.jackson.databind.cfg.MapperConfig;
 import tools.jackson.databind.introspect.AccessorNamingStrategy;
 import tools.jackson.databind.introspect.AnnotatedClass;
 import tools.jackson.databind.introspect.DefaultAccessorNamingStrategy;
+import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.module.SimpleModule;
 import tools.jackson.databind.util.StdDateFormat;
 
@@ -38,6 +39,16 @@ class JsonComoAntes {
                 .defaultDateFormat(datas(versao, json.baseSettings().getDateFormat()))
                 .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
                 .enable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS);
+    }
+
+    /** O mesmo JSON fora das rotas, para o cliente que chama outro sistema. */
+    static JsonMapper mapeador(String motor) {
+        JsonMapper.Builder json = JsonMapper.builder();
+        new JsonComoAntes().mapeadorComoAntes(motor, false).customize(json);
+        if (motor.equals(VersaoDoJson.LIBERTY)) {
+            new JsonDoLiberty().mapeadorDoLiberty().customize(json);
+        }
+        return json.build();
     }
 
     /** Um formato que o servico ja escolheu, como o de spring.jackson.date-format, continua valendo. */

@@ -11,7 +11,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "18c0336d-f64a-4ae3-87ea-42a51deeca43"
+      "X-rastreio": "cb0e79e4-d528-4eba-81df-a5146bcdbbe2"
     },
     "corpo": "",
     "resposta": {
@@ -24,7 +24,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:32 GMT"
+          "Tue, 29 Dec 2026 15:29:57 GMT"
         ]
       },
       "corpo": ""
@@ -45,7 +45,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "45f72eea-b07d-410e-8aca-528b2f56d903"
+      "X-rastreio": "340ac6bc-ac67-4eb8-a583-89b75447ca14"
     },
     "corpo": "",
     "resposta": {
@@ -58,7 +58,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:32 GMT"
+          "Tue, 29 Dec 2026 15:29:57 GMT"
         ]
       },
       "corpo": "Tiradentes\n"
@@ -79,7 +79,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "41a26a43-fae6-49b2-b864-a47208a1b101"
+      "X-rastreio": "b1906645-f0bf-4819-9c5e-93ca9b17ab87"
     },
     "corpo": "",
     "resposta": {
@@ -92,7 +92,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:32 GMT"
+          "Tue, 29 Dec 2026 15:29:57 GMT"
         ]
       },
       "corpoBase64": "SW5kZXBlbmTqbmNpYSBkbyBCcmFzaWwK"
@@ -113,7 +113,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "6d64ce6e-3397-4b74-8711-4c6d0631e5d9"
+      "X-rastreio": "c01b54f0-e80e-4c4a-ab54-4ccea1403530"
     },
     "corpo": "",
     "resposta": {
@@ -126,7 +126,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:33 GMT"
+          "Tue, 29 Dec 2026 15:29:58 GMT"
         ]
       },
       "corpo": ""
@@ -147,7 +147,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "8195252a-3918-4698-82ed-04b452f49384"
+      "X-rastreio": "3ea9869b-0698-49c4-a9e2-dc28df5557d9"
     },
     "corpo": "",
     "resposta": {
@@ -160,7 +160,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:33 GMT"
+          "Tue, 29 Dec 2026 15:29:58 GMT"
         ]
       },
       "corpo": ""
@@ -181,7 +181,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "0c50b6d0-fed5-45f7-a532-bfec38bbfc77"
+      "X-rastreio": "016c6523-5a71-4b40-8e09-46ef7c2b612b"
     },
     "corpo": "",
     "resposta": {
@@ -194,7 +194,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:33 GMT"
+          "Tue, 29 Dec 2026 15:29:58 GMT"
         ]
       },
       "corpo": ""
@@ -215,7 +215,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "8890de60-6fef-4b65-b073-da13540968cd"
+      "X-rastreio": "1dc8d110-359e-4ecb-9ba9-39a57645711d"
     },
     "corpo": "",
     "resposta": {
@@ -228,7 +228,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:33 GMT"
+          "Tue, 29 Dec 2026 15:29:58 GMT"
         ]
       },
       "corpo": ""
@@ -249,7 +249,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "0882069f-6cb4-489f-bf2d-93f20aedb850"
+      "X-rastreio": "0f10942f-52cf-4e40-8c9e-3543ecf37fb4"
     },
     "corpo": "",
     "resposta": {
@@ -262,7 +262,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:33 GMT"
+          "Tue, 29 Dec 2026 15:29:58 GMT"
         ]
       },
       "corpo": ""
@@ -296,7 +296,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:33 GMT"
+          "Tue, 29 Dec 2026 15:29:58 GMT"
         ]
       },
       "corpo": ""
@@ -314,7 +314,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "4bfccdad-9ab5-40d9-86af-b0d44d6614d8"
+      "X-rastreio": "bf1cf831-3a6b-4545-8c54-dd9f0f3d192d"
     },
     "corpo": "",
     "resposta": {
@@ -327,7 +327,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:34 GMT"
+          "Tue, 29 Dec 2026 15:29:59 GMT"
         ]
       },
       "corpo": ""
@@ -348,7 +348,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "6f6504cd-5782-49b4-8fa9-f4e8014dffd8"
+      "X-rastreio": "9e26b79a-b952-479c-bf52-6bc6eb6653d0"
     },
     "corpo": "",
     "resposta": {
@@ -361,7 +361,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:34 GMT"
+          "Tue, 29 Dec 2026 15:29:59 GMT"
         ]
       },
       "corpo": ""
@@ -382,7 +382,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "2e9c2c99-0e8b-495b-b648-6e97272a0e55"
+      "X-rastreio": "04449adc-a8f5-4cdc-979b-de066f428a1a"
     },
     "corpo": "",
     "resposta": {
@@ -395,7 +395,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:35 GMT"
+          "Tue, 29 Dec 2026 15:29:59 GMT"
         ]
       },
       "corpo": ""
@@ -416,7 +416,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "fefc824e-11fe-4a6e-8452-8e420beff3fa"
+      "X-rastreio": "eba6ed45-63a5-434c-9a64-4a318f279851"
     },
     "corpo": "",
     "resposta": {
@@ -429,7 +429,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:35 GMT"
+          "Tue, 29 Dec 2026 15:29:59 GMT"
         ]
       },
       "corpo": ""
@@ -450,7 +450,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "b21cc02a-79c9-496e-8bab-0843ccce4205"
+      "X-rastreio": "b2462035-f4f8-41e5-8cde-8dc0cb46bead"
     },
     "corpo": "",
     "resposta": {
@@ -463,7 +463,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:35 GMT"
+          "Tue, 29 Dec 2026 15:29:59 GMT"
         ]
       },
       "corpo": ""
@@ -484,7 +484,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "728c9d87-40c9-4c53-86f9-109c21de3ecf"
+      "X-rastreio": "d426ae23-e098-47c0-acab-4fc5ca3690fc"
     },
     "corpo": "",
     "resposta": {
@@ -497,7 +497,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:37 GMT"
+          "Tue, 29 Dec 2026 15:30:00 GMT"
         ]
       },
       "corpo": ""
@@ -518,7 +518,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "546bcce7-dd2f-4bfd-883b-7a7372249fc4"
+      "X-rastreio": "6b5273ef-bff3-43e6-accf-44fef2dff326"
     },
     "corpo": "",
     "resposta": {
@@ -531,7 +531,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:37 GMT"
+          "Tue, 29 Dec 2026 15:30:00 GMT"
         ]
       },
       "corpo": ""
@@ -552,7 +552,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "c6775b80-35ba-4cbc-888b-3098dfa1343c"
+      "X-rastreio": "82abc84f-ecd0-4fd8-8f9f-0b1051e088ea"
     },
     "corpo": "",
     "resposta": {
@@ -565,7 +565,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:37 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -599,7 +599,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:37 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -617,7 +617,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "550d8e8a-79e3-4016-97a2-746095c8c772"
+      "X-rastreio": "cf6e4c59-9334-49b2-8288-610574f4b9c1"
     },
     "corpo": "",
     "resposta": {
@@ -630,7 +630,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:37 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -664,7 +664,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:37 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -682,7 +682,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "100a828d-c464-4d39-9dfd-a3a15a0915ff"
+      "X-rastreio": "a08ca4a7-dc96-40ad-b9ae-c4a98be47013"
     },
     "corpo": "",
     "resposta": {
@@ -695,7 +695,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:37 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -716,7 +716,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "6025213f-c99f-413f-84c6-a7eaf1d24273"
+      "X-rastreio": "aef864b8-597d-47cf-8417-202ff2862bf7"
     },
     "corpo": "",
     "resposta": {
@@ -729,7 +729,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:37 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -750,7 +750,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "df07d865-582a-454d-8737-d6fce2e86f61"
+      "X-rastreio": "498f3e46-d7f4-455f-aef3-2da2a1c23d0d"
     },
     "corpo": "",
     "resposta": {
@@ -763,7 +763,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:37 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -784,7 +784,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "17038438-496f-4255-a9d2-2cc2aa9d9ed7"
+      "X-rastreio": "c21a1e05-17b1-40e8-800f-761c9334331a"
     },
     "corpo": "",
     "resposta": {
@@ -797,7 +797,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:37 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -818,7 +818,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "571f1e26-a038-4d02-9bc4-12c1b235d4a1"
+      "X-rastreio": "ef2176b6-18be-42bb-8b49-7e5f3a5e449f"
     },
     "corpo": "",
     "resposta": {
@@ -831,7 +831,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:37 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -852,7 +852,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "7487883b-c038-48f6-81a7-96acb9037b1e"
+      "X-rastreio": "9c1afa28-ff09-446c-ab74-464e7edd5261"
     },
     "corpo": "",
     "resposta": {
@@ -865,7 +865,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:37 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -886,7 +886,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "cce5310b-72c8-43b6-9ac9-8cf5750e0167"
+      "X-rastreio": "0d99aeba-05f0-4e8f-b12a-5a018d814ad7"
     },
     "corpo": "",
     "resposta": {
@@ -899,7 +899,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:37 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -920,7 +920,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "f469b818-24aa-4c0e-8c51-f1f1eb8718b5"
+      "X-rastreio": "41a36bf9-81fa-4bad-957d-ee5fb66d243e"
     },
     "corpo": "",
     "resposta": {
@@ -933,7 +933,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:37 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -954,7 +954,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "ee1ad7f0-7182-4846-afd9-a465f8f71cc2"
+      "X-rastreio": "34fe1e79-a7e7-4881-b23d-616cee4a29fb"
     },
     "corpo": "",
     "resposta": {
@@ -967,7 +967,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:37 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -988,7 +988,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "9467a670-a9ca-4d2f-bb79-3aa26ab555af"
+      "X-rastreio": "4c7d1d49-6770-4581-96e1-177985517973"
     },
     "corpo": "",
     "resposta": {
@@ -1001,7 +1001,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:37 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -1022,7 +1022,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "4db7b202-6ae7-4102-aa3a-059970e76863"
+      "X-rastreio": "ebb53c79-d3cd-4fe4-822e-be28aae7a5af"
     },
     "corpo": "",
     "resposta": {
@@ -1035,7 +1035,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:37 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -1056,7 +1056,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "fd8dac2d-e593-4fcd-861c-70b62069d113"
+      "X-rastreio": "8c791221-fe7a-4f25-8a0f-62b6ef9d04a3"
     },
     "corpo": "",
     "resposta": {
@@ -1069,7 +1069,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:37 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -1090,7 +1090,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "8780636a-1b40-4ccc-b31d-9349b30b1501"
+      "X-rastreio": "3a35ff5d-168f-40fa-925c-833fcedcd95d"
     },
     "corpo": "",
     "resposta": {
@@ -1103,7 +1103,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:38 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -1124,7 +1124,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "3e5a2bcf-9738-4e2c-af75-8b096d20fb8d"
+      "X-rastreio": "afb57752-81b0-48ab-972f-768ab18aea4f"
     },
     "corpo": "",
     "resposta": {
@@ -1137,7 +1137,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:38 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -1158,7 +1158,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "127fee2e-60a4-4a34-ac8e-1d3f9bcc687e"
+      "X-rastreio": "daf21537-04c5-42ae-a236-93ba6258e6da"
     },
     "corpo": "",
     "resposta": {
@@ -1171,7 +1171,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:38 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -1192,7 +1192,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "8f9dc173-c1d7-460a-a038-fee6af038477"
+      "X-rastreio": "b5cba985-6099-4330-a5bd-9af88310b7db"
     },
     "corpo": "",
     "resposta": {
@@ -1205,7 +1205,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:38 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -1226,7 +1226,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "8d28e406-77d4-463f-94a4-1befb9c3ec03"
+      "X-rastreio": "66e82344-e6c9-476f-8cbf-223f83e59304"
     },
     "corpo": "",
     "resposta": {
@@ -1239,7 +1239,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:38 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -1260,7 +1260,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "746eaf03-c5ac-4f86-a0a0-6e72b9c80122"
+      "X-rastreio": "970a5410-9b8f-445e-a2cb-8efb2126c15b"
     },
     "corpo": "",
     "resposta": {
@@ -1273,7 +1273,7 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:38 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
         ]
       },
       "corpo": ""
@@ -1294,7 +1294,7 @@
       "Host": "localhost:9101",
       "Pragma": "no-cache",
       "User-agent": "Java/1.8.0_514",
-      "X-rastreio": "3cc45804-9a94-41c3-850f-da7a23453d79"
+      "X-rastreio": "9bb551f7-0988-4733-9703-9a33cbf307c4"
     },
     "corpo": "",
     "resposta": {
@@ -1307,7 +1307,100 @@
           "text/plain; charset=ISO-8859-1"
         ],
         "date": [
-          "Tue, 29 Dec 2026 13:06:38 GMT"
+          "Tue, 29 Dec 2026 15:30:01 GMT"
+        ]
+      },
+      "corpo": ""
+    },
+    "gerados": [
+      "cabecalho:x-rastreio"
+    ]
+  },
+  {
+    "caso": "ROTA-001-v-vizinho-404",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Cache-control": "no-cache",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "Pragma": "no-cache",
+      "User-agent": "Java/1.8.0_514",
+      "X-rastreio": "c3492325-76fa-4e0f-a354-25da34d4a211"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 404,
+      "cabecalhos": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "X-Do-Espiao": [
+          "sim"
+        ]
+      },
+      "corpo": "{\"erro\":\"simulado pelo espiao\"}"
+    },
+    "gerados": [
+      "cabecalho:x-rastreio"
+    ]
+  },
+  {
+    "caso": "ROTA-001-v-vizinho-500",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Cache-control": "no-cache",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "Pragma": "no-cache",
+      "User-agent": "Java/1.8.0_514",
+      "X-rastreio": "c69c8729-3012-462f-826d-abd5f92ad4d0"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 500,
+      "cabecalhos": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "X-Do-Espiao": [
+          "sim"
+        ]
+      },
+      "corpo": "{\"erro\":\"simulado pelo espiao\"}"
+    },
+    "gerados": [
+      "cabecalho:x-rastreio"
+    ]
+  },
+  {
+    "caso": "ROTA-001-v-vizinho-vazio",
+    "metodo": "GET",
+    "caminho": "/feriados/2031-05-12",
+    "dia": "2026-12-29",
+    "cabecalhos": {
+      "Accept": "text/plain",
+      "Cache-control": "no-cache",
+      "Connection": "keep-alive",
+      "Host": "localhost:9101",
+      "Pragma": "no-cache",
+      "User-agent": "Java/1.8.0_514",
+      "X-rastreio": "39d99ca7-014e-4724-9cc6-c07f52b742c2"
+    },
+    "corpo": "",
+    "resposta": {
+      "status": 200,
+      "cabecalhos": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "X-Do-Espiao": [
+          "sim"
         ]
       },
       "corpo": ""

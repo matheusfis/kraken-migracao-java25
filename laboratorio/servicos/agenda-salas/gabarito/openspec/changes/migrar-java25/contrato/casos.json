@@ -2636,5 +2636,68 @@
     },
     "repetir": false,
     "corpoTexto": "{}"
+  },
+  {
+    "id": "ROTA-001-v-vizinho-404",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-vizinho-500",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-vizinho-vazio",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
   }
 ]

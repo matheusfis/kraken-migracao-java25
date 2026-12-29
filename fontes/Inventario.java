@@ -281,6 +281,11 @@ public class Inventario {
         H12|Objeto criado antes da hora|muda|muda|D05|`@Lazy` na classe e em quem a recebe|`@Lazy` na classe e em quem a recebe|PREENCHER: subir o serviço novo com o sistema chamado fora do ar
         H13|Motor do JPA|muda|muda|D07|manter o EclipseLink, com a peça `assets/eclipselink` da skill kraken-integracoes|manter o EclipseLink, com a peça `assets/eclipselink` da skill kraken-integracoes|casos `*-ok` das rotas que leem do banco, e um com coluna `CHAR`
         H14|Interceptador de CDI ou EJB|muda|muda|D05|`@Aspect` com `@Around`, da skill kraken-integracoes|`@Aspect` com `@Around`, da skill kraken-integracoes|casos `*-ok` das rotas que passam pelo interceptador
+        H15|Endereço de outro sistema, montado pelo cliente do JAX-RS|muda|muda|D07|`AlvoComoAntes`, da camada, no lugar do `WebTarget`|PREENCHER: conferir com o caso, porque não foi medido neste caminho|PREENCHER: caso gravado com o espião em que o valor do endereço tem espaço, acento e `%`
+        H16|Pedido que o cliente do JAX-RS manda|muda|muda|D07|`ClienteComoAntes` e `ConexaoComoAntes`, da camada|PREENCHER: conferir com o caso, porque não foi medido neste caminho|PREENCHER: caso gravado com o espião para cada chamada a outro sistema, com e sem corpo
+        H17|Erro de outro sistema que chega a quem chama|muda|muda|D07|`ClienteComoAntes`, da camada: `retrieve()` no lugar do objeto pronto e `repassar` no lugar do `Response`|PREENCHER: conferir com o caso, porque não foi medido neste caminho|`*-v-vizinho-404` e `*-v-vizinho-500`, com o espião
+        H18|Leitura da resposta de outro sistema|muda|muda|D07|`ClienteComoAntes`, da camada|PREENCHER: conferir com o caso, porque não foi medido neste caminho|`*-v-vizinho-vazio`, com o espião
+        H19|`POST` mandado duas vezes quando a conexão cai|muda|muda|D07|a camada desliga a repetição na subida|opção `-Dsun.net.http.retryPost=false` na subida|fora do contrato: conferir que a opção aparece na subida, porque o caso gravado não derruba a conexão
         """;
 
     static final Map<String, Object> INV = new LinkedHashMap<>();
@@ -1256,6 +1261,7 @@ public class Inventario {
     static final Pattern PEDIDO_DO_SERVLET = Pattern.compile("(Http)?ServletRequest(Wrapper)?");
     static final Pattern RESPOSTA_DO_SERVLET = Pattern.compile("(Http)?ServletResponse(Wrapper)?");
     static final Pattern FILTRO_DO_PEDIDO = Pattern.compile("ContainerRequestContext|ReaderInterceptorContext");
+    static final Pattern CLIENTE = Pattern.compile("(.*\\.)?(Client(Builder)?|WebTarget|Invocation|(Invocation\\.)?Builder|(Sync|Async)Invoker)");
     static final Pattern FILTRO_DA_RESPOSTA = Pattern.compile("ContainerResponseContext|WriterInterceptorContext");
     static final Map<String, String> NO_PEDIDO = Map.of("get(ServletPath|PathInfo|PathTranslated)", "E24", "getCookies", "E26", "getParameter\\w*|getReader|[gs]etCharacterEncoding", "E30",
             "isSecure|getScheme|getServer(Name|Port)|getRemote(Addr|Host)|getRequestURL", "E31", "getSession", "F46");
@@ -1290,6 +1296,7 @@ public class Inventario {
         final String jar;
         final boolean importaEjb;
         final boolean importaApplication;
+        final boolean importaCliente;
 
         Leitor(CompilationUnitTree u) {
             this.u = u;
@@ -1298,6 +1305,7 @@ public class Inventario {
             declarados.scan(u, null);
             this.importaEjb = u.getImports().stream().map(i -> i.getQualifiedIdentifier().toString()).anyMatch(n -> n.equals("javax.ejb.Singleton") || n.equals("javax.ejb.*"));
             this.importaApplication = u.getImports().stream().map(i -> i.getQualifiedIdentifier().toString()).anyMatch(n -> n.endsWith(".ws.rs.core.Application") || n.endsWith(".ws.rs.core.*"));
+            this.importaCliente = u.getImports().stream().anyMatch(i -> i.getQualifiedIdentifier().toString().startsWith("javax.ws.rs.client."));
         }
 
         String onde(Tree t) {
@@ -1779,6 +1787,25 @@ public class Inventario {
             }
         }
 
+        /** Linhas H15 a H19: a chamada que o servico faz a outro sistema. */
+        void doCliente(MethodInvocationTree m, String s, String nome) {
+            if (nome.equals("openConnection")) {
+                sinal("H19", onde(m));
+            } else if (s.matches("(.*\\.)?ClientBuilder\\.new(Client|Builder)")) {
+                sinal("H16", onde(m));
+                sinal("H19", onde(m));
+            } else if (importaCliente && nome.equals("readEntity")) {
+                sinal("H18", onde(m));
+            } else if (importaCliente && (recebe(m.getMethodSelect(), CLIENTE) || s.matches("(?s).*(\\bClientBuilder\\.|\\b(target|request)\\().*"))) {
+                if (nome.matches("path|queryParam|matrixParam|resolveTemplates?\\w*") && m.getArguments().stream().anyMatch(a -> !(a instanceof LiteralTree))) {
+                    sinal("H15", onde(m));
+                } else if (nome.matches("get|post|put|delete|method|invoke|submit")) {
+                    sinal("H17", onde(m));
+                    sinal("H18", onde(m));
+                }
+            }
+        }
+
         /** Linhas G14 a G23: o que o Java 25 faz diferente do 8 sem reclamar na compilacao. */
         void doJava(MethodInvocationTree m, String s, String nome, int args) {
             ExpressionTree quem = m.getMethodSelect();
@@ -1893,6 +1920,7 @@ public class Inventario {
                 conversar(m, s, nome, args);
                 doServidor(m, s, nome);
                 doFiltro(m, s, nome);
+                doCliente(m, s, nome);
                 doJava(m, s, nome, args);
             }
             boolean doUriInfo = nome.matches("get(AbsolutePath|RequestUri|BaseUri)(Builder)?") && args == 0;

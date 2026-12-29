@@ -17,16 +17,16 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 13:06:31 GMT"
+      "Tue, 29 Dec 2026 15:29:57 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "13735aa9-3d38-4420-b5fc-c3b9540e0370"
+      "d38cd271-98d7-4055-9181-c345045a5df9"
     ]
   },
-  "corpo": "{\"nome\":\"Ipê\",\"qlugares\":8,\"valorHora\":120.00,\"recursos\":[\"tv\",\"quadro\"],\"andar\":\"2º andar\",\"tipo\":\"REUNIAO\",\"id\":1}",
+  "corpo": "{\"tipo\":\"REUNIAO\",\"nome\":\"Ipê\",\"qlugares\":8,\"valorHora\":120.00,\"recursos\":[\"tv\",\"quadro\"],\"andar\":\"2º andar\",\"id\":1}",
   "espioes": [
     "saidas-feriados-cliente.json"
   ],

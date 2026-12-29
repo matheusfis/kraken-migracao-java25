@@ -15,7 +15,7 @@ Ache o tipo pelo que a lib usa hoje. Uma lib pode ter mais de um.
 | CDI: `@Inject`, `@ApplicationScoped`, `@Produces` | `@AutoConfiguration` com um `@Bean` para cada peça | `@Dependent` cria uma por uso, e o `@Bean` cria uma só. Dado em campo vaza entre chamadas |
 | Interceptador CDI ou EJB (`@AroundInvoke`) | Aspecto, com `spring-boot-starter-aspectj` | Chamada de um método a outro da mesma classe não passa por ele |
 | EJB: `@Stateless`, `@Singleton`, `@Schedule` | `@Bean` com `@Transactional`; trava à mão no lugar do `@Singleton`; `@Scheduled` | O EJB abria transação e trava sozinho. Agendamento roda em cada instância |
-| Cliente HTTP (JAX-RS Client, HttpClient 3 ou 4) | `RestClient`, com o endereço e os tempos em propriedade da lib | Tempo limite padrão, reuso de conexão, nova tentativa e redirecionamento. Escreva os valores antigos |
+| Cliente HTTP (JAX-RS Client, HttpClient 3 ou 4) | `RestClient`, com o endereço e os tempos em propriedade da lib. No lugar do cliente do JAX-RS, leve junto as peças `ClienteComoAntes`, `ConexaoComoAntes` e `AlvoComoAntes`, da camada do Kraken | Um `RestClient` comum muda endereço, cabeçalho e JSON, e o erro do outro sistema vira 500 (H15 a H19). Escreva os tempos antigos |
 | Cliente SOAP | JAX-WS com `jakarta`, com as classes geradas de novo | O Java não traz mais o JAX-WS nem o JAXB |
 | Configuração lida de JNDI ou `System.getenv` | `@ConfigurationProperties` com prefixo da empresa | Mantenha a variável antiga funcionando, ou diga na especificação que mudou. Em uma lista, o Spring tira os espaços em volta de cada item, e o `split(",")` não tirava |
 | Log com Log4j 1 ou padrão próprio | SLF4J na lib, sem trazer implementação | O formato da linha é do serviço, e alguém pode ler esse log |

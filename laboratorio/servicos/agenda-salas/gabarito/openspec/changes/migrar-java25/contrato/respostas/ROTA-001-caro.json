@@ -17,7 +17,7 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 13:06:33 GMT"
+      "Tue, 29 Dec 2026 15:29:57 GMT"
     ],
     "location": [
       "{base}/agenda/v1/reservas/RSV-1006"
@@ -26,10 +26,10 @@
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "0c50b6d0-fed5-45f7-a532-bfec38bbfc77"
+      "016c6523-5a71-4b40-8e09-46ef7c2b612b"
     ]
   },
-  "corpo": "{\"fim\":1936382400000,\"salaId\":2,\"inicio\":1936364400000,\"responsavel\":\"Ana Conceição\",\"codigo\":\"RSV-1006\",\"situacao\":\"EM_ANALISE\",\"valorTotal\":4514.87,\"percentualDesconto\":5.0}",
+  "corpo": "{\"salaId\":2,\"inicio\":1936364400000,\"responsavel\":\"Ana Conceição\",\"codigo\":\"RSV-1006\",\"situacao\":\"EM_ANALISE\",\"valorTotal\":4514.87,\"percentualDesconto\":5.0,\"fim\":1936382400000}",
   "espioes": [
     "saidas-feriados-cliente.json"
   ],

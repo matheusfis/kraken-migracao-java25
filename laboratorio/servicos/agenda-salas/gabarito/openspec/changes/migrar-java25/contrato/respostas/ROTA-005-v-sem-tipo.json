@@ -17,19 +17,19 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 13:06:35 GMT"
+      "Tue, 29 Dec 2026 15:29:59 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "1af6447e-134d-4013-9316-403125435b3a"
+      "d6026e05-a740-48ff-a68b-896bed2f23ae"
     ],
     "x-total": [
       "2"
     ]
   },
-  "corpo": "[{\"nome\":\"Ipê\",\"qlugares\":8,\"valorHora\":120.00,\"recursos\":[\"tv\",\"quadro\"],\"andar\":\"2º andar\",\"tipo\":\"REUNIAO\",\"id\":1},{\"nome\":\"Cedro\",\"qlugares\":12,\"valorHora\":150.00,\"recursos\":[\"tv\"],\"andar\":\"3º andar\",\"tipo\":\"REUNIAO\",\"id\":5}]",
+  "corpo": "[{\"tipo\":\"REUNIAO\",\"nome\":\"Ipê\",\"qlugares\":8,\"valorHora\":120.00,\"recursos\":[\"tv\",\"quadro\"],\"andar\":\"2º andar\",\"id\":1},{\"tipo\":\"REUNIAO\",\"nome\":\"Cedro\",\"qlugares\":12,\"valorHora\":150.00,\"recursos\":[\"tv\"],\"andar\":\"3º andar\",\"id\":5}]",
   "espioes": [
     "saidas-feriados-cliente.json"
   ],

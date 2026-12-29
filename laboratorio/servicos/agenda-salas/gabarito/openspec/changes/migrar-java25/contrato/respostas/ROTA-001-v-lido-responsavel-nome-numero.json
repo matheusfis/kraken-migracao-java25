@@ -17,7 +17,7 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 13:06:38 GMT"
+      "Tue, 29 Dec 2026 15:30:01 GMT"
     ],
     "location": [
       "{base}/agenda/v1/reservas/RSV-1038"
@@ -26,10 +26,10 @@
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "746eaf03-c5ac-4f86-a0a0-6e72b9c80122"
+      "970a5410-9b8f-445e-a2cb-8efb2126c15b"
     ]
   },
-  "corpo": "{\"fim\":1936378800000,\"salaId\":1,\"inicio\":1936364400000,\"responsavel\":\"1.50\",\"observacao\":\"Café e pão\",\"codigo\":\"RSV-1038\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":456.00,\"percentualDesconto\":5.0}",
+  "corpo": "{\"salaId\":1,\"inicio\":1936364400000,\"responsavel\":\"1.50\",\"observacao\":\"Café e pão\",\"codigo\":\"RSV-1038\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":456.00,\"percentualDesconto\":5.0,\"fim\":1936378800000}",
   "espioes": [
     "saidas-feriados-cliente.json"
   ],

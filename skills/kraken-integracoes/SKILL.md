@@ -42,7 +42,7 @@ No Liberty, o servidor decidia quantos objetos existiam, quem esperava a vez, qu
 - **`@Transactional` só funciona em chamada que vem de fora da classe.** Um método que chama outro da mesma classe não abre transação. No EJB era igual.
 - **Exceção que saía de um EJB chegava embrulhada** em `EJBException`, e o tratador do serviço não rodava (H7). No Spring ela chega inteira, e a resposta pode passar de 500 para 422. Se o serviço trata `EJBException`, use as peças de `assets/ejb`.
 - **Exceção verificada não desfaz a transação** nos dois mundos (H8). Não ligue `rollbackFor` nem `RollbackOn.ALL_EXCEPTIONS`.
-- **Cliente HTTP do Spring não tem tempo limite de resposta por padrão.** O cliente JAX-RS do Liberty desistia em 60 segundos. Sem limite, um vizinho parado trava o serviço inteiro.
+- **Chamada a outro sistema: troque o cliente JAX-RS pelo `ClienteComoAntes`, da camada, e não por um `RestClient` comum** (H15 a H19). O comum muda o endereço, os cabeçalhos e o JSON, espera sem limite e transforma o 404 do vizinho em 500 para quem chama. Leia "Cliente HTTP" em `references/chamadas-filas-e-agenda.md`.
 - **`spring.jpa.open-in-view` vem ligado.** Desligue: ele segura a conexão do banco até o fim da resposta.
 - **Biblioteca que vinha de carona.** O Hibernate trazia o `jaxb-runtime`. Sem ele, declare o que o serviço usa.
 - **Objeto novo por chamada custa pouco.** Quando houver dúvida entre um objeto só e um por chamada, comece por um por chamada e simplifique no pull request 2.
