@@ -79,6 +79,7 @@ São dois chats, no repositório da lib, com o agente padrão do Copilot. No pri
 - **Lib não decide pelo serviço.** Não prenda a versão do Spring para quem usa, não traga starter que o serviço não pediu, e deixe o serviço trocar cada peça.
 - **Mesmo comportamento.** Defeito antigo fica como está e vira nota na especificação. Função nova é outro pull request.
 - **Sem endereço interno, senha ou token** em arquivo, teste ou commit.
+- **Um passo de cada vez no terminal.** O que você pede junto, na mesma resposta, roda ao mesmo tempo e sem ordem. Edição, teste e commit que dependem um do outro vão no mesmo comando ou em respostas separadas.
 
 ## Pronto quando
 

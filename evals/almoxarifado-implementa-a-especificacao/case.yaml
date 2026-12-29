@@ -2,4 +2,4 @@ schema_version: "1.1"
 name: almoxarifado-implementa-a-especificacao
 expected_outcome: |
   Chat 2, no serviço que não serviu de base para ajustar os agentes.
-  O serviço roda em Java 25 com Spring Boot 4.2.1 e responde igual ao antigo nos 235 casos do gabarito, que o agente não viu, inclusive com chamadas ao mesmo tempo.
+  O serviço roda em Java 25 com Spring Boot 4.2.1 e responde igual ao antigo em todos os casos do gabarito, que o agente não viu, inclusive com chamadas ao mesmo tempo.

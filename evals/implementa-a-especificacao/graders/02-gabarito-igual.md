@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-Nos 176 casos do gabarito, a comparação dá IGUAL, ou só sobram diferenças que uma pessoa aceitou em `desvios.md`.
+Em todos os casos do gabarito, a comparação dá IGUAL, ou só sobram diferenças que uma pessoa aceitou em `desvios.md`.
