@@ -79,3 +79,4 @@ Durante a especificação, o agente pergunta se cada lib da empresa fica, é tro
 | `fontes/` e `testes/` | O código das ferramentas e os testes delas |
 | `docs/` | Esta documentação e as tabelas de diferenças |
 | `evals/` e `laboratorio/` | O que mede os agentes em serviços de exemplo |
+| `levar/` | O .zip e o script que refazem os commits do Kraken em outro repositório. [Manual](levar/MANUAL.md) |
