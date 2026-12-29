@@ -50,7 +50,7 @@ Tudo mora em `openspec/changes/migrar-java25/`. As pastas e o formato são do Op
 | `aprovacao.md` | Quem aprovou, quando e o resumo do que foi aprovado | Pessoa, pelo comando `aprovar` |
 | `tasks.md` | As tarefas, cada uma com o comando que a prova | Especificador. O implementador só marca |
 | `duvidas.md` | Perguntas que surgiram na implementação | Implementador, e a pessoa nas respostas |
-| `relatorios/` | O resultado das comparações e da consulta das libs | Ferramenta |
+| `relatorios/` | O resultado das comparações, a consulta das libs e a lista do que mudou no código, com uma explicação em cada ponto | Ferramenta, e o implementador nas explicações |
 | `ferramentas/` | Uma cópia das ferramentas | Copiada no começo do chat 1 |
 
 ## As ferramentas
@@ -63,7 +63,7 @@ Cada uma é um arquivo Java só, sem biblioteca externa. A `Libs` também precis
 | `Contrato` | Sugere casos, grava o serviço antigo, compara o novo e registra chamadas a outros sistemas |
 | `Espec` | Gera e confere a especificação, registra a aprovação e diz se dá para começar ou terminar |
 | `Guarda` | Recusa edição em arquivo que o agente não pode mudar |
-| `Camada` | Copia a camada de compatibilidade para o serviço novo |
+| `Camada` | Copia a camada de compatibilidade para o serviço novo e confere se ela está inteira e fora do log de `DEBUG` |
 | `Mudancas` | Lista o que mudou no código além da troca de tecnologia |
 | `Servico` | Sobe o serviço novo, roda a comparação e para o serviço, em um comando |
 | `Libs` | Lista as libs da empresa, consulta o repositório Maven pelo `mvn` e diz se uma versão serve |
@@ -74,9 +74,10 @@ Cada uma é um arquivo Java só, sem biblioteca externa. A `Libs` também precis
 | Proteção | O que pega | O que não pega |
 |---|---|---|
 | Gravação e comparação | Mudança de status, cabeçalho ou corpo nos casos gravados | Caminho que ninguém gravou |
+| Conferência da gravação com o código antigo | Parâmetro, cabeçalho, status ou idioma que está no código e em nenhum caso gravado. A especificação não fecha enquanto faltar | O que uma lib lê por dentro, e valor que só aparece em produção |
 | Chamadas ao mesmo tempo | Dado de uma chamada na resposta de outra | Problema que só aparece com a carga de produção |
 | Espião, um intermediário entre o serviço e os sistemas que ele chama | Mudança no que o serviço manda para fora | Sistema que não passou por ele |
-| `Mudancas` | Condição, conta, texto, tempo limite, transação ou teste que mudou | Se a mudança importa: isso alguém precisa explicar |
+| `Mudancas` | Condição, conta, texto, tempo limite, transação ou teste que mudou. A conferência final só passa com uma explicação em cada ponto | Se a explicação está certa: isso o auditor e o revisor conferem |
 | Camada de compatibilidade | Regras do motor antigo que o Spring faz diferente | As exceções listadas em [diferencas.md](diferencas.md) |
 | Trava (`Guarda`) | Edição da especificação aprovada pelas ferramentas de edição | Mudança feita por comando no terminal |
 | Aprovação com resumo | Especificação alterada depois de aprovada | Erro que já estava nela quando foi aprovada |

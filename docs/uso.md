@@ -62,13 +62,20 @@ Ele segue o `tasks.md`, com um commit por tarefa. Quando a especificação não 
 
 Quando preservar uma resposta custa caro demais, quem decide é uma pessoa. Se você aceitar a diferença, preencha a linha em `desvios.md`, com motivo, nome e data. Como o arquivo faz parte da especificação, isso pede aprovação nova e outro pull request dela, revisado e juntado, antes de continuar.
 
-No fim, ele roda a conferência completa, chamando o serviço antigo e o novo:
+No fim, ele explica em `relatorios/mudancas.md` cada ponto em que o código novo difere do antigo além da tecnologia. Depois roda a conferência completa, chamando o serviço antigo e o novo. Ela recusa ponto sem explicação e lista vencida:
 
 ```
 java openspec/changes/migrar-java25/ferramentas/Espec.java fim --base http://localhost:8080
 ```
 
 ## Chat 3: auditar
+
+Leve para o servidor a branch e a tag do código antigo, porque o auditor e o revisor comparam com ela:
+
+```
+git push -u origin migracao/java25
+git push origin antes-do-java25
+```
 
 Com os dois serviços no ar, abra outro chat:
 

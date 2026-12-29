@@ -208,7 +208,8 @@ public class TestesMudancas {
         String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
         Path original = kraken.resolve("skills/kraken-rotas-mvc/assets/compatibilidade");
         Saida c = rodar(p, java, kraken.resolve("skills/kraken-rotas-mvc/scripts/Camada.java").toString(), "copiar", original.toString(), "ex.compatibilidade");
-        certo("copia a camada", c.codigo == 0, c.texto);
+        certo("copia a camada", c.codigo == 0 && !c.texto.contains("LOG:"), c.texto);
+        logDaCamada(p, java, original);
         java(p, "RController", "import org.springframework.web.bind.annotation.*;\nimport ex.compatibilidade.ContratoLegado;\n@RestController @ContratoLegado(\"/api\") public class RController { @PostMapping(\"/api/r\") public String um(@ex.compatibilidade.Formulario(\"nome\") String nome) { return nome + nome; } }");
         java(p, "Rastreio", "@org.springframework.stereotype.Component public class Rastreio extends ex.compatibilidade.FiltroDeResposta { void responder(Object r) { r.setHeader(\"X-R\", \"1\"); } }");
         Path modelo = kraken.resolve("skills/kraken-base-spring/assets/application.properties");
@@ -235,6 +236,26 @@ public class TestesMudancas {
         certo("filtro de resposta fora da camada", s.texto.contains("FILTRO DE RESPOSTA FORA DA CAMADA: Rastreio"), s.texto);
         s = mudancas(p, "--camada", p.toString());
         certo("sem a original, avisa e segue", s.texto.contains("AVISO: Não achei a camada original") && s.codigo == 1, s.texto);
+    }
+
+    /** O pacote da camada fica dentro do pacote do serviço, e herda o DEBUG dele. */
+    static void logDaCamada(Path p, String java, Path original) throws Exception {
+        Path recursos = Files.createDirectories(p.resolve("src/main/resources"));
+        String[] conferir = {java, kraken.resolve("skills/kraken-rotas-mvc/scripts/Camada.java").toString(), "conferir", original.toString(), "ex.compatibilidade"};
+        Saida c = rodar(p, conferir);
+        certo("camada igual e log quieto", c.codigo == 0 && c.texto.contains("CAMADA IGUAL") && !c.texto.contains("LOG:"), c.texto);
+        String xml = "<configuration><!-- <logger name=\"ex.compatibilidade\" level=\"INFO\"/> --><logger name=\"exemplo\" level=\"TRACE\"/><logger level=\"debug\" name=\"ex\"/>%s</configuration>";
+        Files.writeString(recursos.resolve("logback.xml"), xml.formatted(""));
+        c = rodar(p, conferir);
+        certo("DEBUG no pacote do serviço pega a camada", c.codigo == 1 && c.texto.contains("CAMADA IGUAL") && c.texto.contains("logback.xml dá nível DEBUG a ex,") && c.texto.contains("<logger name=\"ex.compatibilidade\" level=\"INFO\"/>"), c.texto);
+        Files.writeString(recursos.resolve("logback.xml"), xml.formatted("<logger name=\"ex.compatibilidade\" level=\"INFO\"/>"));
+        c = rodar(p, conferir);
+        certo("com a linha para a camada, passa", c.codigo == 0 && !c.texto.contains("LOG:"), c.texto);
+        Files.writeString(recursos.resolve("application.properties"), "logging.level.ex.compatibilidade=TRACE\n");
+        c = rodar(p, conferir);
+        certo("o application.properties vale mais que o logback.xml", c.codigo == 1 && c.texto.contains("Acrescente logging.level.ex.compatibilidade=INFO"), c.texto);
+        Files.delete(recursos.resolve("application.properties"));
+        Files.delete(recursos.resolve("logback.xml"));
     }
 
     static void transacao() throws Exception {

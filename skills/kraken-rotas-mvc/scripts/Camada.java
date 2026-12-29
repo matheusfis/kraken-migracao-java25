@@ -4,6 +4,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
@@ -15,7 +17,7 @@ import java.util.stream.Stream;
  * </pre>
  *
  * PASTA_DA_CAMADA \u00e9 assets/compatibilidade, dentro da skill. PASTA_DO_CODIGO \u00e9 src/main/java, a n\u00e3o ser que o servi\u00e7o use outra.
- * Sai com c\u00f3digo 0 quando est\u00e1 tudo certo e 1 quando algum arquivo falta ou foi alterado.
+ * Sai com c\u00f3digo 0 quando est\u00e1 tudo certo e 1 quando algum arquivo falta ou foi alterado, ou quando o log do servi\u00e7o est\u00e1 em DEBUG para o pacote da camada.
  */
 public class Camada {
     private static final String PACOTE_ORIGINAL = "(?m)^package exemplo\\.\\w+;";
@@ -35,8 +37,14 @@ public class Camada {
             System.err.println("N\u00e3o achei classes em " + origem + ". A pasta \u00e9 assets/compatibilidade, na skill kraken-rotas-mvc, ou assets/seguranca, na skill kraken-seguranca.");
             System.exit(2);
         }
-        Path destino = Path.of(args.length > 3 ? args[3] : "src/main/java").resolve(pacote.replace('.', '/'));
-        System.exit(args[0].equals("copiar") ? copiar(origem, destino, pacote) : conferir(origem, destino, pacote));
+        Path fonte = Path.of(args.length > 3 ? args[3] : "src/main/java");
+        Path destino = fonte.resolve(pacote.replace('.', '/'));
+        int codigo = args[0].equals("copiar") ? copiar(origem, destino, pacote) : conferir(origem, destino, pacote);
+        String log = logAlto(fonte.resolveSibling("resources"), pacote);
+        if (!log.isEmpty()) {
+            System.out.println("LOG: " + log);
+        }
+        System.exit(args[0].equals("conferir") && !log.isEmpty() ? 1 : codigo);
     }
 
     private static int copiar(Path origem, Path destino, String pacote) throws IOException {
@@ -66,6 +74,38 @@ public class Camada {
         System.out.println(problemas.isEmpty() ? "CAMADA IGUAL \u00e0 da skill, em " + destino.toString().replace('\\', '/') + "."
                 : "CAMADA DIFERENTE da skill em " + problemas.size() + " arquivos. As medi\u00e7\u00f5es s\u00f3 valem para a camada sem mudan\u00e7a.");
         return problemas.isEmpty() ? 0 : 1;
+    }
+
+    /**
+     * As classes copiadas moram dentro do pacote do servi\u00e7o. Se o log dele est\u00e1 em DEBUG, o que o Spring escreve por elas entra junto:
+     * uma linha ou mais por chamada, que o servi\u00e7o antigo n\u00e3o tinha.
+     */
+    private static String logAlto(Path recursos, String pacote) throws IOException {
+        String dono = "", nivel = "", arquivo = "";
+        for (String nome : List.of("logback.xml", "logback-spring.xml", "application.properties")) {
+            Path f = recursos.resolve(nome);
+            if (!Files.exists(f)) {
+                continue;
+            }
+            boolean xml = nome.endsWith(".xml");
+            String texto = new String(Files.readAllBytes(f), StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
+            Matcher m = Pattern.compile(xml ? "<logger\\b[^>]*>" : "(?m)^\\s*logging\\.level\\.([\\w.$-]+)\\s*[=:]\\s*(\\w+)").matcher(texto);
+            while (m.find()) {
+                String quem = xml ? atributo(m.group(), "name") : m.group(1), qual = xml ? atributo(m.group(), "level") : m.group(2);
+                if (!quem.isEmpty() && !qual.isEmpty() && (pacote + ".").startsWith(quem + ".") && quem.length() >= dono.length()) {
+                    dono = quem;
+                    nivel = qual.toUpperCase();
+                    arquivo = nome;
+                }
+            }
+        }
+        return !nivel.matches("DEBUG|TRACE|ALL") ? "" : arquivo + " d\u00e1 n\u00edvel " + nivel + " a " + dono + ", e as classes copiadas est\u00e3o dentro dele. O log ganha linhas a cada chamada, que o servi\u00e7o antigo n\u00e3o tinha. Acrescente "
+                + (arquivo.endsWith(".xml") ? "<logger name=\"" + pacote + "\" level=\"INFO\"/>." : "logging.level." + pacote + "=INFO.");
+    }
+
+    private static String atributo(String marca, String nome) {
+        Matcher m = Pattern.compile("\\b" + nome + "\\s*=\\s*[\"']([^\"']*)[\"']").matcher(marca);
+        return m.find() ? m.group(1).trim() : "";
     }
 
     private static List<Path> arquivos(Path origem) throws IOException {
