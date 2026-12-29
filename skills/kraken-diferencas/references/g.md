@@ -184,8 +184,8 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 
 ## G19 Tipo do arquivo pelo nome
 
-- **Procure:** `URLConnection.guessContentTypeFromName`, `getFileNameMap` e `Files.probeContentType`.
-- **Serviço antigo:** Nulo para `json`, `csv`, `css`, `js`, `svg`, `doc`, `docx`, `xls`, `xlsx`, `md`, `webp` e `mp4`.
+- **Procure:** `URLConnection.guessContentTypeFromName`, `getFileNameMap`, `Files.probeContentType` e `MimetypesFileTypeMap`.
+- **Serviço antigo:** Nulo para `json`, `csv`, `css`, `js`, `svg`, `doc`, `docx`, `xls`, `xlsx`, `md`, `webp` e `mp4`. No `MimetypesFileTypeMap`, só o `png` muda: era `application/octet-stream`.
 - **Spring MVC, sem ajuste:** Devolve o tipo. O download que saía sem tipo, ou com o tipo padrão do código, muda de `Content-Type`.
 - **Apache CXF, sem ajuste:** O mesmo.
 - **Ajuste medido:** Escrever no código o tipo que a gravação mostra para cada extensão.

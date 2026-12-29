@@ -196,6 +196,7 @@ public class Inventario {
         E31|Cabe\u00e7alhos do proxy|muda|muda|D09|a camada obedece aos mesmos cabe\u00e7alhos, menos ao `$WSRU`|PREENCHER: conferir com o caso, porque n\u00e3o foi medido neste caminho|`*-v-proxy`, `GERAL-v-proxy`
         E32|Formul\u00e1rio lido pelo `HttpServletRequest` da rota|muda|muda|D02|a camada entrega \u00e0 rota um pedido que responde como antes; pe\u00e7a o `HttpServletRequest` como par\u00e2metro do m\u00e9todo|PREENCHER: conferir com o caso, porque n\u00e3o foi medido neste caminho|PREENCHER: caso com o campo que a rota l\u00ea pelo `getParameter`
         E33|Filtro que embrulha o pedido|muda|muda|D08|a camada l\u00ea o pedido pelos mesmos m\u00e9todos; leve o embrulho do filtro como est\u00e1|PREENCHER: conferir com o caso, porque n\u00e3o foi medido neste caminho|PREENCHER: caso com o texto ou o cabe\u00e7alho que o filtro troca
+        E34|Filtro do JAX-RS que muda o pedido|muda|muda|D08|pe\u00e7as `CabecalhoDoPedido`, `CorpoDoPedido` e `AntesDaEscolha`, da camada|PREENCHER: conferir com o caso, porque n\u00e3o foi medido neste caminho|PREENCHER: caso em que a resposta mostra o que o filtro p\u00f4s ou leu
         F1|M\u00e9todo que devolve nulo|igual|muda|D02|a camada responde 204|nada a fazer|PREENCHER: caso que faz o m\u00e9todo devolver nulo
         F2|M\u00e9todo `void`|igual|muda|D02|a camada responde 204|nada a fazer|casos `*-ok` da rota
         F3|Cabe\u00e7alho `Location`|igual|muda|D02|a camada completa o endere\u00e7o do `Location`|nada a fazer|casos `*-ok` da rota
@@ -242,6 +243,7 @@ public class Inventario {
         F44|Cookie gravado com `addCookie`|muda|muda|D02|a camada escreve o cookie como antes|PREENCHER: conferir com o caso, porque n\u00e3o foi medido neste caminho|PREENCHER: caso que grava o cookie
         F45|Rota que recebe `HttpServletResponse`|muda|muda|D02|receber `HttpServletResponse` como par\u00e2metro do m\u00e9todo; a camada segue a regra antiga|PREENCHER: conferir com o caso, porque n\u00e3o foi medido neste caminho|casos `*-ok` da rota e caso com o erro que ela trata
         F46|Sess\u00e3o HTTP|muda|muda|D09|`server.servlet.session.cookie.path=/`, `server.servlet.session.tracking-modes=cookie` e, se o `web.xml` diz o tempo, `server.servlet.session.timeout`|`server.servlet.session.cookie.path=/`, `server.servlet.session.tracking-modes=cookie` e, se o `web.xml` diz o tempo, `server.servlet.session.timeout`|PREENCHER: caso que cria a sess\u00e3o
+        F47|Filtro do JAX-RS que troca corpo, tipo ou status da resposta|muda|muda|D08|`FiltroDeResposta`, da camada: `trocar` para corpo e tipo, `aoResponder` para status e cabe\u00e7alho|PREENCHER: conferir com o caso, porque n\u00e3o foi medido neste caminho|casos `*-ok` de todas as rotas, `GERAL-v-rota-inexistente` e `GERAL-v-metodo-errado`
         G1|Moeda em portugu\u00eas|muda|muda|D10|`FormatosComoAntes.moeda(idioma)`, da skill kraken-java25|`FormatosComoAntes.moeda(idioma)`, da skill kraken-java25|PREENCHER: caso com valor em reais na resposta
         G2|Data e hora em formato pronto ou com nome de m\u00eas|muda|muda|D10|`FormatosComoAntes`, da skill kraken-java25, com o m\u00e9todo que tem o nome da chamada antiga|`FormatosComoAntes`, da skill kraken-java25, com o m\u00e9todo que tem o nome da chamada antiga|PREENCHER: caso com essa data na resposta
         G3|Texto convertido sem dizer o charset|muda|muda|D10|charset escrito no c\u00f3digo, igual ao do Ambiente da grava\u00e7\u00e3o|charset escrito no c\u00f3digo, igual ao do Ambiente da grava\u00e7\u00e3o|PREENCHER: caso com acento
@@ -1253,6 +1255,8 @@ public class Inventario {
     /** O pedido e a resposta do proprio servidor, que filtro, servlet, rota e classe de apoio leem sem passar pelo JAX-RS. */
     static final Pattern PEDIDO_DO_SERVLET = Pattern.compile("(Http)?ServletRequest(Wrapper)?");
     static final Pattern RESPOSTA_DO_SERVLET = Pattern.compile("(Http)?ServletResponse(Wrapper)?");
+    static final Pattern FILTRO_DO_PEDIDO = Pattern.compile("ContainerRequestContext|ReaderInterceptorContext");
+    static final Pattern FILTRO_DA_RESPOSTA = Pattern.compile("ContainerResponseContext|WriterInterceptorContext");
     static final Map<String, String> NO_PEDIDO = Map.of("get(ServletPath|PathInfo|PathTranslated)", "E24", "getCookies", "E26", "getParameter\\w*|getReader|[gs]etCharacterEncoding", "E30",
             "isSecure|getScheme|getServer(Name|Port)|getRemote(Addr|Host)|getRequestURL", "E31", "getSession", "F46");
     static final Map<String, String> NA_RESPOSTA = Map.of("sendError", "F40", "sendRedirect", "F42", "setContentType|setCharacterEncoding|getWriter|getOutputStream", "F43", "addCookie", "F44");
@@ -1760,6 +1764,21 @@ public class Inventario {
             }
         }
 
+        /** Linhas E34 e F47: o filtro do JAX-RS que muda o pedido antes da rota, ou o corpo e o status depois dela. */
+        void doFiltro(MethodInvocationTree m, String s, String nome) {
+            ExpressionTree quem = m.getMethodSelect();
+            boolean mapa = nome.matches("put(Single|All|IfAbsent)?|add(First|All)?|remove|replace|clear|computeIfAbsent");
+            boolean emVariavel = mapa && classeAtual() != null && TIPOS.get(classeAtual()) != null && recebe(quem, Pattern.compile("MultivaluedMap"))
+                    && TIPOS.get(classeAtual()).supertipos.contains("ContainerRequestFilter");
+            if (emVariavel || recebe(quem, FILTRO_DO_PEDIDO)
+                    && (nome.matches("[gs]et(Entity|Input)Stream|setSecurityContext|setMethod|setRequestUri") || mapa && s.matches("(?s).*\\.getHeaders\\(\\)\\.\\w+"))) {
+                sinal("E34", onde(m));
+            } else if (recebe(quem, FILTRO_DA_RESPOSTA) && (nome.matches("setEntity|setStatus(Info)?|setMediaType|[gs]et(Entity|Output)Stream")
+                    || mapa && !m.getArguments().isEmpty() && "Content-Type".equalsIgnoreCase(cabecalho(m.getArguments().get(0))))) {
+                sinal("F47", onde(m));
+            }
+        }
+
         /** Linhas G14 a G23: o que o Java 25 faz diferente do 8 sem reclamar na compilacao. */
         void doJava(MethodInvocationTree m, String s, String nome, int args) {
             ExpressionTree quem = m.getMethodSelect();
@@ -1873,6 +1892,7 @@ public class Inventario {
             if (jar == null) {
                 conversar(m, s, nome, args);
                 doServidor(m, s, nome);
+                doFiltro(m, s, nome);
                 doJava(m, s, nome, args);
             }
             boolean doUriInfo = nome.matches("get(AbsolutePath|RequestUri|BaseUri)(Builder)?") && args == 0;

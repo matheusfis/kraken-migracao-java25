@@ -278,6 +278,22 @@ public class TestesInventario {
         arquivo(p, "src/main/webapp/painel.jsp", "<%= 1 %>".getBytes(StandardCharsets.UTF_8));
         arquivo(p, "src/main/webapp/WEB-INF/web.xml", ("<web-app><context-param><param-name>a</param-name><param-value>b</param-value></context-param>"
                 + "<session-config><session-timeout>5</session-timeout></session-config><error-page><error-code>404</error-code><location>/erro.html</location></error-page></web-app>").getBytes(StandardCharsets.UTF_8));
+        java(p, "Rastreio", """
+                import javax.ws.rs.container.*; import javax.ws.rs.core.*;
+                @javax.ws.rs.ext.Provider public class Rastreio implements ContainerRequestFilter, ContainerResponseFilter {
+                    public void filter(ContainerRequestContext p) throws java.io.IOException {
+                        p.getHeaders().putSingle("X-Rastreio", "1");
+                        MultivaluedMap<String, String> todos = p.getHeaders(); String canal = p.getHeaderString("X-Canal");
+                        todos.remove("X-Canal");
+                        p.setEntityStream(new java.io.BufferedInputStream(p.getEntityStream())); }
+                    public void filter(ContainerRequestContext p, ContainerResponseContext r) {
+                        r.getHeaders().putSingle("X-Rastreio", "1");
+                        r.getHeaders().putSingle("Content-Type", "application/json;charset=utf-8");
+                        r.setEntity("a"); } }""");
+        java(p, "Embrulho", """
+                import javax.ws.rs.ext.*;
+                @Provider public class Embrulho implements WriterInterceptor { public void aroundWriteTo(WriterInterceptorContext c) throws java.io.IOException {
+                    c.setOutputStream(new java.util.zip.GZIPOutputStream(c.getOutputStream())); c.proceed(); } }""");
         Map<String, String> s = sinais(p);
         Map.ofEntries(Map.entry("E24", "Porteiro.java:7"), Map.entry("E26", "Porteiro.java:8"), Map.entry("E30", "Porteiro.java:9"), Map.entry("E31", "Porteiro.java:10"), Map.entry("F42", "Porteiro.java:10"),
                 Map.entry("F40", "Porteiro.java:11"), Map.entry("F43", "Porteiro.java:12"), Map.entry("F44", "Porteiro.java:13"), Map.entry("F46", "Porteiro.java:14"), Map.entry("E28", "Porteiro.java:15"),
@@ -286,6 +302,14 @@ public class TestesInventario {
                 Map.entry("G17", "Contas.java:10"), Map.entry("G18", "Contas.java:12"), Map.entry("G19", "Contas.java:13"), Map.entry("G20", "Contas.java:14"), Map.entry("G23", "Contas.java:14"),
                 Map.entry("G21", "Contas.java:15"), Map.entry("G22", "textos/avisos_pt_BR.properties")).forEach((c, l) -> liga(s, c, l));
         liga(s, "E30", "Limpador.java:4");
+        for (int linha : List.of(5, 7, 8)) {
+            liga(s, "E34", "Rastreio.java:" + linha);
+        }
+        naoLiga(s, "E34", "Rastreio.java:6");
+        liga(s, "F47", "Rastreio.java:11");
+        liga(s, "F47", "Rastreio.java:12");
+        naoLiga(s, "F47", "Rastreio.java:10");
+        liga(s, "F47", "Embrulho.java:4");
         liga(s, "E32", "Baixas.java:5");
         naoLiga(s, "E32", "Porteiro.java");
         naoLiga(s, "E32", "Limpador.java");
@@ -330,10 +354,15 @@ public class TestesInventario {
                     Object chaves(Map<String, String> q) { return q.keySet(); }
                     String texto() { return ResourceBundle.getBundle("avisos").getString("a"); } }""");
         java(p, "HttpHeadersFalso", "public class HttpHeadersFalso { public String getParameter(String n) { return n; } public void sendError(int n) { } }");
+        java(p, "Token", """
+                import javax.ws.rs.container.*; import javax.ws.rs.core.*;
+                @javax.ws.rs.ext.Provider public class Token implements ContainerRequestFilter, ContainerResponseFilter {
+                    public void filter(ContainerRequestContext p) { p.setProperty("token", p.getHeaderString("X-Token")); if (p.getHeaders().getFirst("X-Token") == null) p.abortWith(Response.status(401).build()); }
+                    public void filter(ContainerRequestContext p, ContainerResponseContext r) { r.getHeaders().add("X-Rastreio", String.valueOf(r.getStatus())); if (r.hasEntity()) { r.getEntity(); } } }""");
         arquivo(p, "src/main/resources/avisos.properties", "a=ação\n".getBytes(StandardCharsets.ISO_8859_1));
         arquivo(p, "src/main/resources/ValidationMessages.properties", "b=n\\u00e3o\n".getBytes(StandardCharsets.UTF_8));
         Map<String, String> s = sinais(p);
-        for (String c : List.of("C13", "C20", "C21", "E24", "E26", "E27", "E28", "E29", "E30", "E31", "E32", "E33", "F40", "F41", "F42", "F43", "F44", "F45", "F46", "G14", "G15", "G16", "G17", "G18", "G19", "G20", "G21", "G22", "G23", "B9")) {
+        for (String c : List.of("C13", "C20", "C21", "E24", "E26", "E27", "E28", "E29", "E30", "E31", "E32", "E33", "E34", "F40", "F41", "F42", "F43", "F44", "F45", "F46", "F47", "G14", "G15", "G16", "G17", "G18", "G19", "G20", "G21", "G22", "G23", "B9")) {
             certo(c + " fica quieto quando nada muda", !s.containsKey(c), c + " = " + s.get(c));
         }
         Path semPost = projeto("parametro-sem-post");

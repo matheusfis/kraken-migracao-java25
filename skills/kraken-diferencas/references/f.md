@@ -495,3 +495,14 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Ajuste medido:** `server.servlet.session.cookie.path=/`, `server.servlet.session.timeout=5m` e `server.servlet.session.tracking-modes=cookie`.
 - **Quem resolve no MVC (D09):** `server.servlet.session.cookie.path=/`, `server.servlet.session.tracking-modes=cookie` e, se o `web.xml` diz o tempo, `server.servlet.session.timeout`
 - **Situação:** Testado. Fonte: [Spring Boot, propriedades](https://docs.spring.io/spring-boot/appendix/application-properties/index.html)
+
+## F47 Filtro do JAX-RS que troca corpo, tipo ou status da resposta
+
+- **Procure:** `ContainerResponseFilter` com `setEntity`, `setStatus`, `setEntityStream` ou `Content-Type`, e `WriterInterceptor`.
+- **Serviço antigo:** Roda também em 404, 405 e resposta sem corpo. O corpo novo sai com o tipo da rota. Onde não havia corpo, sai como `application/octet-stream`, e objeto sem tipo dá 500.
+- **Spring MVC, sem ajuste:** O `ResponseBodyAdvice` não roda em erro sem corpo nem em rota que não existe, e dá erro 500 quando a rota devolve texto e o filtro troca por objeto.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** Estender `FiltroDeResposta`, da camada: `trocar` para corpo e tipo, `aoResponder` para status e cabeçalho. De 1.122 chamadas, sobram 130: 116 são a página de erro da F7, e 14 são filtro que falha ou uso raro.
+- **Quem resolve no MVC (D08):** `FiltroDeResposta`, da camada: `trocar` para corpo e tipo, `aoResponder` para status e cabeçalho
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria

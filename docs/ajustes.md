@@ -101,6 +101,7 @@ Uma linha para cada código de `diferencas.md`. O `fontes/Tabela.java` junta as 
 | E31 | D09 | a camada obedece aos mesmos cabeçalhos, menos ao `$WSRU` | PREENCHER: conferir com o caso, porque não foi medido neste caminho | `*-v-proxy`, `GERAL-v-proxy` |
 | E32 | D02 | a camada entrega à rota um pedido que responde como antes; peça o `HttpServletRequest` como parâmetro do método | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: caso com o campo que a rota lê pelo `getParameter` |
 | E33 | D08 | a camada lê o pedido pelos mesmos métodos; leve o embrulho do filtro como está | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: caso com o texto ou o cabeçalho que o filtro troca |
+| E34 | D08 | peças `CabecalhoDoPedido`, `CorpoDoPedido` e `AntesDaEscolha`, da camada | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: caso em que a resposta mostra o que o filtro pôs ou leu |
 | F1 | D02 | a camada responde 204 | nada a fazer | PREENCHER: caso que faz o método devolver nulo |
 | F2 | D02 | a camada responde 204 | nada a fazer | casos `*-ok` da rota |
 | F3 | D02 | a camada completa o endereço do `Location` | nada a fazer | casos `*-ok` da rota |
@@ -147,6 +148,7 @@ Uma linha para cada código de `diferencas.md`. O `fontes/Tabela.java` junta as 
 | F44 | D02 | a camada escreve o cookie como antes | PREENCHER: conferir com o caso, porque não foi medido neste caminho | PREENCHER: caso que grava o cookie |
 | F45 | D02 | receber `HttpServletResponse` como parâmetro do método; a camada segue a regra antiga | PREENCHER: conferir com o caso, porque não foi medido neste caminho | casos `*-ok` da rota e caso com o erro que ela trata |
 | F46 | D09 | `server.servlet.session.cookie.path=/`, `server.servlet.session.tracking-modes=cookie` e, se o `web.xml` diz o tempo, `server.servlet.session.timeout` | o mesmo | PREENCHER: caso que cria a sessão |
+| F47 | D08 | `FiltroDeResposta`, da camada: `trocar` para corpo e tipo, `aoResponder` para status e cabeçalho | PREENCHER: conferir com o caso, porque não foi medido neste caminho | casos `*-ok` de todas as rotas, `GERAL-v-rota-inexistente` e `GERAL-v-metodo-errado` |
 | G1 | D10 | `FormatosComoAntes.moeda(idioma)`, da skill kraken-java25 | o mesmo | PREENCHER: caso com valor em reais na resposta |
 | G2 | D10 | `FormatosComoAntes`, da skill kraken-java25, com o método que tem o nome da chamada antiga | o mesmo | PREENCHER: caso com essa data na resposta |
 | G3 | D10 | charset escrito no código, igual ao do Ambiente da gravação | o mesmo | PREENCHER: caso com acento |

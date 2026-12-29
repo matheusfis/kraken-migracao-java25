@@ -200,7 +200,7 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Serviço antigo:** Não roda em 404, 405, 406 nem 415. O consumidor recebe o erro da rota.
 - **Spring MVC, sem ajuste:** Como `HandlerInterceptor`, roda no 404: a resposta passou de 404 para 403.
 - **Apache CXF, sem ajuste:** Não medido.
-- **Ajuste medido:** Com `spring.web.resources.add-mappings=false` e `@ContratoLegado`, volta a não rodar. Para barrar: `throw RespostaPronta.barrar(...)`. Filtro com `@PreMatching` vira `OncePerRequestFilter`.
+- **Ajuste medido:** Com `spring.web.resources.add-mappings=false` e `@ContratoLegado`, volta a não rodar. Para barrar: `throw RespostaPronta.barrar(...)`. Filtro com `@PreMatching` vira `AntesDaEscolha`, da camada (E34).
 - **Quem resolve no MVC (D08):** `HandlerInterceptor`, com `spring.web.resources.add-mappings=false`, já na base
 - **Quem resolve no CXF:** nada a fazer
 - **Situação:** Testado. Fonte: [JAX-RS, 6.2](https://jakarta.ee/specifications/restful-ws/4.0/jakarta-restful-ws-spec-4.0)
@@ -352,5 +352,16 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Apache CXF, sem ajuste:** Não medido.
 - **Ajuste medido:** A camada lê pelos mesmos métodos. De 660 chamadas com 41 jeitos de embrulhar o pedido ou a resposta, sobram 32, já explicadas por outras linhas.
 - **Quem resolve no MVC (D08):** a camada lê o pedido pelos mesmos métodos; leve o embrulho do filtro como está
+- **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
+- **Situação:** Testado. Fonte: Medição própria
+
+## E34 Filtro do JAX-RS que muda o pedido
+
+- **Procure:** `ContainerRequestFilter` com `getHeaders().putSingle`, `getEntityStream`, `setEntityStream` ou `setSecurityContext`, e `ReaderInterceptor`. É comum em lib de log e de correlação.
+- **Serviço antigo:** A rota recebe no `@HeaderParam` o cabeçalho que o filtro pôs, e o corpo inteiro depois que o filtro lê e devolve. Recusa com `abortWith` sem tipo sai como `application/octet-stream`.
+- **Spring MVC, sem ajuste:** O `HttpServletRequest` não deixa trocar cabeçalho. O interceptador que lê o corpo deixa a rota sem ele: 400 em toda chamada. A recusa sai sem `Content-Type`.
+- **Apache CXF, sem ajuste:** Não medido.
+- **Ajuste medido:** `CabecalhoDoPedido.trocar`, `CorpoDoPedido.ler` e `trocar` e `RespostaPronta.barrar`, da camada. Filtro com `@PreMatching` vira `AntesDaEscolha`. De 896 chamadas, sobram 29: 26 são a página de erro da F7, e 3 são filtro que troca o endereço ou o tipo de um formulário.
+- **Quem resolve no MVC (D08):** peças `CabecalhoDoPedido`, `CorpoDoPedido` e `AntesDaEscolha`, da camada
 - **Quem resolve no CXF:** PREENCHER: conferir com o caso, porque não foi medido neste caminho
 - **Situação:** Testado. Fonte: Medição própria
