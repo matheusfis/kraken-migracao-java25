@@ -53,17 +53,22 @@ São dois chats, no repositório da lib, com o agente padrão do Copilot. No pri
 2. **Prove o comportamento na versão antiga.** Escreva os testes que faltam, com a lib ainda em Java 8, e veja todos passarem. Commit.
 3. **Guarde a linha antiga.** A tag `antes-do-java25` marca o ponto. A pessoa cria dela a branch de manutenção.
 4. **Troque o build** com [assets/pom-lib.xml](assets/pom-lib.xml): Java 25, versão maior nova (`1.x` vira `2.0.0` ou a que está na L02), Spring Boot como BOM.
-5. **Troque o código, um tipo de peça por vez**, com um commit em cada. Mantenha nome de pacote, de classe pública e de método, menos onde a especificação diz que muda. As armadilhas do Spring Boot 4 para quem faz lib estão em [references/spring-boot-4.md](references/spring-boot-4.md).
+5. **Troque o código, um tipo de peça por vez**, com um commit em cada. Mantenha nome de pacote, de classe pública e de método, menos onde a especificação diz que muda. Filtro de pedido e filtro de resposta do JAX-RS têm peça pronta em [assets/pecas](assets/pecas), já medida: copie e estenda, em vez de escrever um interceptador. As armadilhas do Spring Boot 4 para quem faz lib estão em [references/spring-boot-4.md](references/spring-boot-4.md).
 6. **Leve os testes** com as mesmas verificações. Teste não se apaga nem se afrouxa.
-7. **Prove em um projeto Spring Boot 4 de teste**, dentro de `src/test`: uma aplicação mínima, que só declara a lib, sobe em porta aleatória e mostra que a lib age em resposta de sucesso, em 404 e em erro 500. Prove também que ela sai do caminho quando o serviço define a própria peça.
+7. **Prove em um projeto Spring Boot 4 de teste**, dentro de `src/test`: uma aplicação mínima, que só declara a lib e sobe em porta aleatória. Repita ali cada chamada dos testes do passo 2, com e sem o que a lib exige de quem chama: sucesso, endereço que não existe, verbo errado (405), `Accept` recusado (406), tipo de corpo recusado (415), erro tratado e erro 500. O `MockMvc` não serve para isso, porque não passa por `/error`. Prove também que a lib sai do caminho quando o serviço define a própria peça.
 8. **Compare a API pública** com a versão antiga e explique cada item que saiu:
 
    ```
-   mvn -q verify -Pcomparar-api -Dversao.antiga=VERSAO
+   mvn -q verify -Pcomparar-api -Dversao.antiga=VERSAO && ls target/japicmp
    ```
 
-   O relatório fica em `target/japicmp`. O que não está na especificação é erro até prova em contrário.
-9. **Olhe o jar pronto:** `java "LIBS" olhar target/NOME.jar --jars target/junto`, com as dependências copiadas para `target/junto`. O resultado esperado é `SERVE`.
+   O perfil `comparar-api` vem do `pom-lib.xml`. Sem ele no pom, o Maven só avisa e termina com código 0: se `target/japicmp` não existe, nada foi comparado. A versão antiga vem do repositório da empresa. O que não está na especificação é erro até prova em contrário.
+9. **Olhe o jar pronto**, com as dependências ao lado. O resultado esperado é `SERVE`:
+
+   ```
+   mvn -q dependency:copy-dependencies -DoutputDirectory=target/junto
+   java "LIBS" olhar target/NOME.jar --jars target/junto
+   ```
 10. **Escreva como migrar** no `CHANGELOG.md` ou no README da lib: a dependência nova, o que trocar no código, o que passou a ser automático e até quando a linha antiga recebe correção.
 11. **Entregue à pessoa.** Ela abre o pull request, e a pipeline publica. Depois, o serviço que esperava a lib roda `consultar` de novo.
 

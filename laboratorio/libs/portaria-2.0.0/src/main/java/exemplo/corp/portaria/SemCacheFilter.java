@@ -1,37 +1,22 @@
 package exemplo.corp.portaria;
 
-import java.io.IOException;
-
-import org.springframework.web.filter.OncePerRequestFilter;
-
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpServletResponseWrapper;
 
 /** Toda resposta sai com Cache-Control: no-store, tambem 404 e 405, e o valor que a rota escrever nao vale: era o putSingle da versao 1. */
-public class SemCacheFilter extends OncePerRequestFilter {
-
-    private static final String CACHE = "Cache-Control";
+public class SemCacheFilter extends NaResposta {
 
     @Override
-    protected void doFilterInternal(HttpServletRequest pedido, HttpServletResponse resposta, FilterChain resto) throws ServletException, IOException {
-        resposta.setHeader(CACHE, "no-store");
-        resto.doFilter(pedido, new HttpServletResponseWrapper(resposta) {
-            @Override
-            public void setHeader(String nome, String valor) {
-                if (!CACHE.equalsIgnoreCase(nome)) {
-                    super.setHeader(nome, valor);
-                }
-            }
+    protected void aoResponder(HttpServletRequest pedido, HttpServletResponse resposta) {
+        resposta.setHeader("Cache-Control", "no-store");
+        if (Canal.atual() != null) {
+            resposta.setHeader(Cabecalhos.CANAL_ATENDIDO, Canal.atual());
+        }
+    }
 
-            @Override
-            public void addHeader(String nome, String valor) {
-                if (!CACHE.equalsIgnoreCase(nome)) {
-                    super.addHeader(nome, valor);
-                }
-            }
-        });
+    /** A versao 1 limpava aqui tambem, e esquecia do erro que ninguem tratou: a thread voltava com o canal de outra chamada. */
+    @Override
+    protected void aoTerminar() {
+        Canal.limpar();
     }
 }

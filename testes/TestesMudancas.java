@@ -7,6 +7,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
@@ -25,6 +27,14 @@ public class TestesMudancas {
     public static void main(String[] args) throws Exception {
         raiz = Files.createTempDirectory("kraken-mudancas");
         try {
+            if (args.length > 0) {
+                for (String g : args) {
+                    TestesMudancas.class.getDeclaredMethod(g).invoke(null);
+                }
+                FALHAS.forEach(f -> System.out.println("FALHOU " + f));
+                System.out.println(certos + " certos, " + FALHAS.size() + " falhas.");
+                return;
+            }
             soTecnologia();
             regra();
             concorrencia();
@@ -35,6 +45,7 @@ public class TestesMudancas {
             entradas();
             mesmoNome();
             classeAnonima();
+            explicacoes();
             doServidor();
             copias();
         } finally {
@@ -372,6 +383,70 @@ public class TestesMudancas {
         java(p, "Tarefa", "public class Tarefa { Runnable r() { return new Runnable() { public void run() { } }; } }");
         Saida s = mudancas(p);
         certo("lambda igual não vira ponto", !s.texto.contains("Vizinho.subir"), s.texto);
+    }
+
+    /** Com --relatorio, cada ponto pede uma explicação que diz de onde vem. Ela fica de uma rodada para a outra enquanto o ponto disser a mesma coisa. */
+    static void explicacoes() throws Exception {
+        String teto = "public class Teto {\n  int um(int x) {\n    if (x > 10) { return 1; }\n    return x * 3;\n  }\n}";
+        String piso = "public class Piso {\n  String nome(int x) {\n    if (x < 5) { return \"BAIXO\"; }\n    return \"ALTO\";\n  }\n}";
+        Path p = antigo("explicacoes", "Teto", teto, "Piso", piso);
+        String lista = "openspec/changes/migrar-java25/relatorios/mudancas.md";
+        java(p, "Teto", teto.replace("x > 10", "x > 11"));
+        java(p, "Piso", piso.replace("x < 5", "x < 6"));
+        Saida s = mudancas(p, "--relatorio", lista);
+        String t = Files.readString(p.resolve(lista));
+        int pontos = (int) Pattern.compile("(?m)^- M\\d+").matcher(t).results().count();
+        certo("explicação: a primeira lista pede todas", s.codigo == 1 && pontos >= 2 && t.split("- Explicação: PREENCHER\n", -1).length - 1 == pontos && t.contains("Explicações aceitas: 0 de " + pontos + ".")
+                && s.texto.contains("sem explicação") && s.texto.contains("e rode de novo"), s.texto + t);
+        String doTeto = Pattern.compile("(?m)^- (M\\d+) MÉTODO MUDOU: Teto").matcher(t).results().map(m -> m.group(1)).findFirst().orElse("?");
+        String doPiso = Pattern.compile("(?m)^- (M\\d+) MÉTODO MUDOU: Piso").matcher(t).results().map(m -> m.group(1)).findFirst().orElse("?");
+        certo("explicação: os dois métodos aparecem", !doTeto.equals("?") && !doPiso.equals("?"), t);
+
+        explicar(p.resolve(lista), doTeto, "É só tecnologia, ninguém percebe");
+        explicar(p.resolve(lista), doPiso, "Mesma razão de " + doTeto + ".");
+        s = mudancas(p, "--relatorio", lista);
+        certo("explicação: sem dizer de onde vem não vale, e o ponto aparece na tela", s.codigo == 1 && s.texto.contains("FALTA " + doTeto + ": não diz de onde vem") && s.texto.contains("- " + doTeto + " MÉTODO MUDOU")
+                && !s.texto.contains("- " + doPiso + " MÉTODO MUDOU"), s.texto);
+        explicar(p.resolve(lista), doTeto, "O limite mudou de propósito, ver Teto.java:99");
+        certo("explicação: linha que não existe não vale", mudancas(p, "--relatorio", lista).texto.contains("cita Teto.java:99, que não existe"), "aceitou");
+        explicar(p.resolve(lista), doTeto, "Mesma razão de " + doTeto);
+        certo("explicação: o próprio ponto não vale", mudancas(p, "--relatorio", lista).texto.contains("que é o próprio ponto"), "aceitou");
+        for (int i = 1; i <= pontos; i++) {
+            explicar(p.resolve(lista), String.format("M%02d", i), String.format("M%02d", i).equals(doPiso) ? "Mesma razão de " + doTeto : "O valor era 11 em outro lugar,\n      decisão D05 (Teto.java:3)");
+        }
+        s = mudancas(p, "--relatorio", lista);
+        t = Files.readString(p.resolve(lista));
+        certo("explicação: com todas, sai com 0 e junta a que veio em duas linhas", s.codigo == 0 && t.contains("Explicações aceitas: " + pontos + " de " + pontos) && t.contains("- Explicação: O valor era 11 em outro lugar, decisão D05 (Teto.java:3)\n")
+                && s.texto.contains("pontos estão explicados"), s.texto + t);
+
+        // Entra um ponto antes dos outros, e as linhas andam. As explicações seguem o ponto, e a citação do número também.
+        java(p, "Aviso", "@org.springframework.stereotype.Component public class Aviso { private int vezes; public void um() { vezes++; } }");
+        java(p, "Teto", "\n\n" + teto.replace("x > 10", "x > 11"));
+        String antes = t;
+        s = mudancas(p, "--relatorio", lista);
+        t = Files.readString(p.resolve(lista));
+        String teto2 = Pattern.compile("(?m)^- (M\\d+) MÉTODO MUDOU: Teto").matcher(t).results().map(m -> m.group(1)).findFirst().orElse("?");
+        certo("explicação: segue o ponto quando o número e a linha mudam", s.codigo == 1 && !teto2.equals(doTeto) && t.contains("Mesma razão de " + teto2) && s.texto.lines().filter(l -> l.startsWith("- M")).count() == 1
+                && !t.substring(0, 600).contains(antes.substring(antes.indexOf("Código conferido"), antes.indexOf("Código conferido") + 34)), s.texto + t);
+
+        java(p, "Teto", teto.replace("x > 10", "x > 12"));
+        s = mudancas(p, "--relatorio", lista);
+        t = Files.readString(p.resolve(lista));
+        certo("explicação: quando o ponto muda, a antiga fica para conferir e não vale", s.codigo == 1 && t.contains("- Explicação: PREENCHER. O ponto mudou desde a explicação anterior: O valor era 11"), s.texto + t);
+        java(p, "Teto", teto);
+        java(p, "Piso", piso.replace("x < 5", "x < 6"));
+        t = Files.readString(p.resolve(lista));
+        certo("explicação: o ponto citado foi corrigido e saiu da lista", mudancas(p, "--relatorio", lista).codigo == 1 && Files.readString(p.resolve(lista)).contains("Mesma razão de um ponto que saiu da lista ("), Files.readString(p.resolve(lista)));
+    }
+
+    static void explicar(Path lista, String ponto, String explicacao) throws IOException {
+        String t = Files.readString(lista);
+        Matcher m = Pattern.compile("(?ms)^- " + ponto + " .*?- Explicação: (.*?)(?=\\n(- M|\\n|$)|\\z)").matcher(t);
+        if (m.find()) {
+            Files.writeString(lista, t.substring(0, m.start(1)) + explicacao + t.substring(m.end(1)));
+        } else {
+            certo("achar " + ponto + " na lista", false, t);
+        }
     }
 
     static void entradas() throws Exception {

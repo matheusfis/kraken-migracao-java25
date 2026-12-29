@@ -2632,8 +2632,13 @@ public class Espec {
                 }
             }
         }
+        // Enquanto a comparacao reprova, o codigo ainda vai mudar, e a lista mudaria junto.
+        boolean passou = a.faltas.isEmpty();
+        if (passou) {
+            a.faltas.addAll(mudancas(p));
+        }
         if (!abertas.isEmpty()) {
-            if (a.faltas.isEmpty()) {
+            if (passou) {
                 a.faltas.add("a comparação passou, e falta fechar " + (abertas.size() == 1 ? "a tarefa " + abertas.get(0) : "as tarefas " + juntar(abertas, 6))
                         + ". Marque [x] em cada uma cujo Confere passou e rode o fim de novo");
             } else {
@@ -2643,6 +2648,52 @@ public class Espec {
         return mostrar(a, "FIM" + (soParidade ? " DA PARIDADE" : "") + ": tarefas feitas e contrato igual em " + casos + " casos, comparado agora em " + base
                 + (args.contains("--antigo") ? ", com o antigo ao vivo em " + antigo : ", só contra a gravação") + ". Pode ir para o auditor e para a revisão."
                 + (soParidade ? " A estrutura fica para o pull request 2." : ""));
+    }
+
+    /**
+     * A comparacao so enxerga os casos gravados. A lista do Mudancas.java mostra o resto, e so vale feita com o codigo de agora e com todo ponto explicado.
+     * No pull request da estrutura ha uma segunda lista, contra o fim do primeiro: por isso basta uma delas ser do codigo de agora.
+     */
+    static List<String> mudancas(Path p) throws Exception {
+        List<Path> listas = arquivos(p.resolve("relatorios")).stream().filter(f -> f.getFileName().toString().matches("mudancas.*\\.md")).toList();
+        String comando = "java PASTA_DA_SKILL/scripts/Mudancas.java --relatorio " + barra(p.resolve("relatorios/mudancas.md").toString()) + ", com a pasta da skill kraken-comparacao";
+        if (listas.isEmpty()) {
+            return List.of("falta a lista do que mudou no código e nenhum caso mostra. Rode " + comando + ", corrija ou explique cada ponto e rode o fim de novo");
+        }
+        List<String> faltas = new ArrayList<>();
+        String agora = impressao(Path.of("").toAbsolutePath());
+        boolean deAgora = false;
+        for (Path f : listas) {
+            Matcher m = Pattern.compile("(?m)^Código conferido: ([0-9a-f]+)\\. Explicações aceitas: (\\d+) de (\\d+)\\.").matcher(ler(f));
+            boolean feita = m.find();
+            deAgora |= feita && m.group(1).equals(agora);
+            if (!feita) {
+                faltas.add(barra(f.toString()) + " não tem as explicações. Rode de novo: " + comando);
+            } else if (!m.group(2).equals(m.group(3))) {
+                faltas.add(barra(f.toString()) + " tem " + (Integer.parseInt(m.group(3)) - Integer.parseInt(m.group(2))) + " de " + m.group(3) + " pontos sem explicação aceita. Corrija ou explique cada um e rode de novo: " + comando);
+            }
+        }
+        if (faltas.isEmpty() && !deAgora) {
+            faltas.add("o código mudou depois da lista em " + barra(listas.get(0).toString()) + ". Rode de novo, e as explicações que ainda valem ficam: " + comando);
+        }
+        return faltas;
+    }
+
+    /** A mesma conta esta no Mudancas.java, que escreve o resultado na lista. */
+    static String impressao(Path raiz) throws Exception {
+        List<Path> fs;
+        try (Stream<Path> s = Files.find(raiz, 40, (f, a) -> a.isRegularFile() && f.toString().matches(".*\\.(java|properties|ya?ml|xml)"))) {
+            fs = s.toList();
+        }
+        java.util.TreeMap<String, Path> nomes = new java.util.TreeMap<>();
+        fs.forEach(f -> nomes.put(barra(raiz.relativize(f).toString()), f));
+        java.io.ByteArrayOutputStream tudo = new java.io.ByteArrayOutputStream();
+        for (Map.Entry<String, Path> f : nomes.entrySet()) {
+            if (!f.getKey().matches("(.*/)?(target|build|node_modules|openspec|\\.git|\\.github|\\.auditoria-da-migracao)/.*")) {
+                tudo.write((f.getKey() + "\n" + new String(Files.readAllBytes(f.getValue()), StandardCharsets.ISO_8859_1).replace("\r", "")).getBytes(StandardCharsets.ISO_8859_1));
+            }
+        }
+        return sha256(tudo.toByteArray()).substring(0, 16);
     }
 
     /** O endereco do antigo que a pessoa conferiu no aprovar. Null em aprovacao feita antes desta regra. */

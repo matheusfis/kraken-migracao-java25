@@ -7,6 +7,8 @@ import com.sun.source.util.Trees;
 import java.io.FileDescriptor;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.PrintStream;
 import java.math.BigDecimal;
 import java.net.URI;
@@ -23,6 +25,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -33,6 +36,7 @@ import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -51,7 +55,8 @@ import javax.tools.ToolProvider;
  *
  * Roda na raiz do repositório, só lê e não usa a rede. Cada ponto da lista pede uma explicação, e não é um erro por si só:
  * a comparação das respostas só enxerga os casos gravados, e esta lista mostra onde a regra mudou sem que um caso passe por lá.
- * Sai com 0 quando não há ponto, 1 quando há e 2 quando não deu para rodar.
+ * Com --relatorio, cada ponto ganha uma linha de explicação, que fica no arquivo de uma rodada para a outra enquanto o ponto disser a mesma coisa.
+ * Sai com 0 quando não há ponto sem explicação, 1 quando há e 2 quando não deu para rodar.
  */
 public class Mudancas {
 
@@ -177,8 +182,8 @@ public class Mudancas {
         if (daCamada > 0) {
             doModelo(agora, original.resolve("../../../kraken-base-spring/assets/application.properties").normalize(), pontos);
         }
-        mostrar(antes, agora, tag, daCamada, pecas, iguais, pontos, avisos, op.get("--relatorio"));
-        System.exit(pontos.isEmpty() ? 0 : 1);
+        int faltam = mostrar(antes, agora, tag, daCamada, pecas, iguais, pontos, avisos, op.get("--relatorio"));
+        System.exit(faltam == 0 ? 0 : 1);
     }
 
     static void parar(String motivo) {
@@ -202,12 +207,15 @@ public class Mudancas {
     static void doGit(String tag, Lado l) throws Exception {
         Process p = new ProcessBuilder("git", "archive", "--format=zip", tag).redirectError(ProcessBuilder.Redirect.DISCARD).start();
         p.getOutputStream().close();
-        try (ZipInputStream z = new ZipInputStream(p.getInputStream())) {
+        try (InputStream saida = p.getInputStream()) {
+            ZipInputStream z = new ZipInputStream(saida);
             for (ZipEntry e = z.getNextEntry(); e != null; e = z.getNextEntry()) {
                 if (!e.isDirectory() && interessa(e.getName()) && !fora(e.getName())) {
                     l.arquivos.put(e.getName(), texto(z.readAllBytes()));
                 }
             }
+            // O indice do zip vem depois do ultimo arquivo. Fechar antes dele derruba o git no meio da escrita, e pareceria que a tag nao existe.
+            saida.transferTo(OutputStream.nullOutputStream());
         }
         if (p.waitFor() != 0) {
             parar("O git não achou '" + tag + "'. O código antigo precisa estar em uma tag ou em um commit: use --antes COMMIT.");
@@ -1588,40 +1596,189 @@ public class Mudancas {
             4, "Tempo limite, trava, configuração e testes",
             5, "Log que alguém pode monitorar"));
 
-    static void mostrar(Lado antes, Lado agora, String tag, int daCamada, int pecas, int[] m, List<Ponto> pontos, List<String> avisos, String relatorio) throws IOException {
+    /**
+     * Um ponto do relatorio, com a explicacao que alguem escreveu nele. A explicacao vale enquanto o ponto disser a mesma coisa:
+     * o numero do ponto e o da linha mudam a cada rodada, e nao contam.
+     */
+    record Explicado(String numero, String titulo, String linhas, String explicacao) { }
+
+    static final String PREENCHER = "PREENCHER";
+    static final Pattern EXPLICACAO = Pattern.compile("^\\s*(?:[-*]\\s*)?\\**Explicação:?\\**:?\\s*(.*)$");
+
+    static String semLinha(String s) {
+        return s.replaceAll("(\\.\\w+):\\d+", "$1");
+    }
+
+    static List<Explicado> explicados(Path f) throws IOException {
+        List<Explicado> r = new ArrayList<>();
+        if (!Files.exists(f)) {
+            return r;
+        }
+        String[] p = null;
+        for (String l : (texto(Files.readAllBytes(f)) + "\n\n## fim").split("\r?\n")) {
+            Matcher t = Pattern.compile("^- (M\\d+) (.*)$").matcher(l);
+            Matcher e = EXPLICACAO.matcher(l);
+            if (t.matches() || l.startsWith("## ")) {
+                if (p != null) {
+                    r.add(new Explicado(p[0], semLinha(p[1]), semLinha(p[2]), p[3] == null ? "" : p[3].trim()));
+                }
+                p = t.matches() ? new String[] {t.group(1), t.group(2), "", null} : null;
+            } else if (p != null && p[3] == null && e.matches()) {
+                p[3] = e.group(1);
+            } else if (p != null && p[3] != null) {
+                p[3] += " " + l.trim();
+            } else if (p != null) {
+                p[2] += l.trim() + "\n";
+            }
+        }
+        return r;
+    }
+
+    /** O que falta na explicacao para alguem conferir, ou null. Ela precisa dizer de onde vem: "e so tecnologia" vale para qualquer erro. */
+    static String falta(String explicacao, String numero, Set<String> numeros, Lado antes, Lado agora) {
+        if (explicacao.isBlank() || explicacao.contains(PREENCHER)) {
+            return "sem explicação";
+        }
+        Matcher onde = Pattern.compile("([\\w.-]+\\.(?:java|properties|xml|ya?ml|env|options)):(\\d+)").matcher(explicacao);
+        boolean prova = Pattern.compile("\\b(?:[A-H]\\d{1,2}|ROTA-\\d+|GERAL-[\\w-]+|DUVIDA-\\d+)\\b").matcher(explicacao).find();
+        while (onde.find()) {
+            long linha = Long.parseLong(onde.group(2));
+            String nome = onde.group(1);
+            if (Stream.of(antes, agora).flatMap(l -> l.arquivos.entrySet().stream()).noneMatch(a -> (a.getKey().equals(nome) || a.getKey().endsWith("/" + nome)) && linha >= 1 && linha <= a.getValue().lines().count())) {
+                return "cita " + onde.group() + ", que não existe";
+            }
+            prova = true;
+        }
+        Matcher outro = Pattern.compile("\\bM\\d+\\b").matcher(explicacao);
+        while (outro.find()) {
+            if (outro.group().equals(numero) || !numeros.contains(outro.group())) {
+                return "cita " + outro.group() + ", que " + (outro.group().equals(numero) ? "é o próprio ponto" : "não está na lista");
+            }
+            prova = true;
+        }
+        return prova ? null : "não diz de onde vem";
+    }
+
+    /** A mesma conta esta no Espec.java: o fim so aceita a lista feita com o codigo de agora. */
+    static String impressao(Path raiz) throws Exception {
+        java.security.MessageDigest d = java.security.MessageDigest.getInstance("SHA-256");
+        List<Path> fs;
+        try (Stream<Path> s = Files.find(raiz, 40, (f, a) -> a.isRegularFile() && f.toString().matches(".*\\.(java|properties|ya?ml|xml)"))) {
+            fs = s.toList();
+        }
+        TreeMap<String, Path> nomes = new TreeMap<>();
+        fs.forEach(f -> nomes.put(raiz.relativize(f).toString().replace('\\', '/'), f));
+        for (Map.Entry<String, Path> f : nomes.entrySet()) {
+            if (!f.getKey().matches("(.*/)?(target|build|node_modules|openspec|\\.git|\\.github|\\.auditoria-da-migracao)/.*")) {
+                d.update((f.getKey() + "\n" + new String(Files.readAllBytes(f.getValue()), StandardCharsets.ISO_8859_1).replace("\r", "")).getBytes(StandardCharsets.ISO_8859_1));
+            }
+        }
+        return HexFormat.of().formatHex(d.digest()).substring(0, 16);
+    }
+
+    /** Escreve a lista e devolve quantos pontos ainda pedem explicacao. */
+    static int mostrar(Lado antes, Lado agora, String tag, int daCamada, int pecas, int[] m, List<Ponto> pontos, List<String> avisos, String relatorio) throws Exception {
+        List<Ponto> naOrdem = pontos.stream().sorted(java.util.Comparator.comparingInt(p -> p.grupo)).toList();
+        List<String> explicacoes = new ArrayList<>();
+        Map<String, List<String>> faltas = new LinkedHashMap<>();
+        if (relatorio != null) {
+            List<Explicado> velhos = explicados(Path.of(relatorio));
+            Map<String, String> novoNumero = new HashMap<>();
+            for (int i = 0; i < naOrdem.size(); i++) {
+                String titulo = semLinha(naOrdem.get(i).titulo);
+                String linhas = naOrdem.get(i).linhas.stream().map(x -> semLinha("- " + x).trim() + "\n").collect(Collectors.joining());
+                Explicado mesmo = velhos.stream().filter(v -> v.titulo.equals(titulo) && v.linhas.equals(linhas)).findFirst().orElse(null);
+                Explicado parecido = mesmo != null ? null : velhos.stream().filter(v -> v.titulo.equals(titulo) && !v.explicacao.isBlank() && !v.explicacao.contains(PREENCHER)).findFirst().orElse(null);
+                explicacoes.add(mesmo != null && !mesmo.explicacao.isBlank() ? mesmo.explicacao : parecido != null ? PREENCHER + ". O ponto mudou desde a explicação anterior: " + parecido.explicacao : PREENCHER);
+                if (mesmo != null || parecido != null) {
+                    novoNumero.putIfAbsent((mesmo != null ? mesmo : parecido).numero, String.format("M%02d", i + 1));
+                }
+            }
+            Set<String> numeros = IntStream.rangeClosed(1, naOrdem.size()).mapToObj(i -> String.format("M%02d", i)).collect(Collectors.toSet());
+            for (int i = 0; i < explicacoes.size(); i++) {
+                // Quem escreveu "mesma razao de M03" falava do M03 daquela lista.
+                String e = Pattern.compile("\\bM\\d+\\b").matcher(explicacoes.get(i)).replaceAll(x -> Matcher.quoteReplacement(novoNumero.getOrDefault(x.group(),
+                        velhos.stream().filter(v -> v.numero.equals(x.group()) && !v.explicacao.contains(x.group())).map(v -> "um ponto que saiu da lista (" + v.explicacao + ")").findFirst().orElse(x.group()))));
+                explicacoes.set(i, e);
+                String falta = falta(e, String.format("M%02d", i + 1), numeros, antes, agora);
+                if (falta != null) {
+                    faltas.computeIfAbsent(falta, k -> new ArrayList<>()).add(String.format("M%02d", i + 1));
+                }
+            }
+        }
         StringBuilder s = new StringBuilder("# O que mudou no código além da tecnologia\n\n");
         s.append("Antes: ").append(tag).append(", com ").append(antes.classes.size()).append(" classes e ").append(antes.testes.size()).append(" testes. Agora: a pasta de trabalho, com ")
                 .append(agora.classes.size()).append(" classes").append(daCamada > 0 ? ", fora a camada de compatibilidade" : "").append(pecas > 0 ? (daCamada > 0 ? " e " : ", fora ") + pecas + " copiadas de outras skills" : "").append(daCamada + pecas > 0 ? "," : "").append(" e ").append(agora.testes.size()).append(" testes.\n")
                 .append("Métodos com regra: ").append(m[0]).append(" iguais, ").append(m[1]).append(" mudaram, ").append(m[2]).append(" sem par com o mesmo nome.\n");
         avisos.forEach(a -> s.append("AVISO: ").append(a).append('\n'));
+        if (relatorio != null) {
+            s.append("Código conferido: ").append(impressao(Path.of("").toAbsolutePath())).append(". Explicações aceitas: ").append(pontos.size() - faltas.values().stream().mapToInt(List::size).sum()).append(" de ").append(pontos.size()).append(".\n");
+        }
         s.append('\n').append(pontos.isEmpty() ? "NENHUM PONTO PARA EXPLICAR.\n" : pontos.size() + (pontos.size() == 1 ? " PONTO" : " PONTOS") + " PARA EXPLICAR. Para cada um, diga qual linha do antigo ou qual decisão do design.md pede a mudança, "
                 + "ou corrija. Sem explicação, é risco para quem chama.\n");
-        int n = 0;
-        for (Map.Entry<Integer, String> g : GRUPOS.entrySet()) {
-            List<Ponto> ps = pontos.stream().filter(p -> p.grupo == g.getKey()).toList();
-            if (ps.isEmpty()) {
-                continue;
-            }
-            s.append("\n## ").append(g.getValue()).append("\n\n");
-            for (Ponto p : ps) {
-                s.append(String.format("- M%02d ", ++n)).append(p.titulo).append('\n');
-                p.linhas.forEach(x -> s.append("    - ").append(x).append('\n'));
-            }
-        }
+        int faltam = relatorio == null ? pontos.size() : faltas.values().stream().mapToInt(List::size).sum();
+        String cabeca = s.toString();
+        String tudo = cabeca + lista(naOrdem, explicacoes, n -> true);
         if (relatorio != null) {
             Path f = Path.of(relatorio);
-            if (f.toAbsolutePath().getParent() != null) {
-                Files.createDirectories(f.toAbsolutePath().getParent());
-            }
-            Files.writeString(f, s);
+            Files.createDirectories(f.toAbsolutePath().getParent());
+            Files.writeString(f, tudo);
+            // Na tela, so o que ainda falta: a lista inteira ja esta no arquivo.
+            Set<String> abertos = faltas.values().stream().flatMap(List::stream).collect(Collectors.toSet());
+            tudo = cabeca + lista(naOrdem, null, n -> abertos.contains(String.format("M%02d", n)));
         }
-        String tudo = s.toString();
+        int aMostrar = relatorio == null ? pontos.size() : faltam;
         if (tudo.length() > LIMITE_DA_TELA) {
             String parte = tudo.substring(0, tudo.lastIndexOf("\n- M", LIMITE_DA_TELA) + 1);
             int mostrados = (int) Pattern.compile("(?m)^- M\\d+").matcher(parte).results().count();
-            tudo = parte + "\nMostrei " + mostrados + " de " + pontos.size() + " pontos. " + (relatorio == null ? "Rode com --relatorio ARQUIVO para ter a lista inteira.\n" : "A lista inteira está em " + relatorio + ".\n");
+            tudo = parte + "\nMostrei " + mostrados + " de " + aMostrar + " pontos. " + (relatorio == null ? "Rode com --relatorio ARQUIVO para ter a lista inteira.\n" : "A lista inteira está em " + relatorio + ".\n");
         }
         tela.print(tudo);
+        if (relatorio != null && !pontos.isEmpty()) {
+            tela.println();
+            if (faltam == 0) {
+                tela.println("Os " + pontos.size() + " pontos estão explicados em " + relatorio + ". Quem revisa confere cada explicação no código.");
+            } else {
+                faltas.forEach((porque, quais) -> tela.println("FALTA " + faixas(quais) + ": " + porque + "."));
+                tela.println("Primeiro corrija no código o que não devia ter mudado. Depois escreva o resto na linha Explicação de cada ponto, em " + relatorio + ", e rode de novo. "
+                        + "Diga por que quem chama não percebe e de onde isso vem: decisão do design.md (D05), código da tabela (F4), arquivo e linha (Estoque.java:59), caso gravado (ROTA-003-v-vazio) ou outro ponto igual (mesma razão de M03).");
+            }
+        }
         tela.flush();
+        return faltam;
+    }
+
+    /** M01, M02, M03 e M07 viram "M01 a M03, M07". */
+    static String faixas(List<String> numeros) {
+        List<String> r = new ArrayList<>();
+        for (int i = 0, fim; i < numeros.size(); i = fim + 1) {
+            fim = i;
+            while (fim + 1 < numeros.size() && Integer.parseInt(numeros.get(fim + 1).substring(1)) == Integer.parseInt(numeros.get(fim).substring(1)) + 1) {
+                fim++;
+            }
+            r.add(fim - i < 2 ? String.join(", ", numeros.subList(i, fim + 1)) : numeros.get(i) + " a " + numeros.get(fim));
+        }
+        return String.join(", ", r);
+    }
+
+    static String lista(List<Ponto> naOrdem, List<String> explicacoes, java.util.function.IntPredicate quais) {
+        StringBuilder s = new StringBuilder();
+        int grupo = 0;
+        for (int i = 0; i < naOrdem.size(); i++) {
+            Ponto p = naOrdem.get(i);
+            if (!quais.test(i + 1)) {
+                continue;
+            }
+            if (p.grupo != grupo) {
+                grupo = p.grupo;
+                s.append("\n## ").append(GRUPOS.get(grupo)).append("\n\n");
+            }
+            s.append(String.format("- M%02d ", i + 1)).append(p.titulo).append('\n');
+            p.linhas.forEach(x -> s.append("    - ").append(x).append('\n'));
+            if (explicacoes != null && !explicacoes.isEmpty()) {
+                s.append("    - Explicação: ").append(explicacoes.get(i)).append('\n');
+            }
+        }
+        return s.toString();
     }
 }

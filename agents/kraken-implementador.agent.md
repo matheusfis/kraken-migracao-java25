@@ -46,7 +46,7 @@ Uma por vez, na ordem do `tasks.md`:
 1. **A especificação é somente leitura.** Você só edita `tasks.md`, para marcar, e `duvidas.md`. A trava recusa o resto, e editar pelo terminal para fugir dela também não vale.
 2. **Nunca mexa na prova.** Não edite gravação nem caso, não crie regra de ruído, não preencha aceite em `desvios.md` e não grave contra o serviço novo. O código do serviço também não lê nem copia a gravação: a resposta sai da regra.
 3. **Dúvida para a tarefa.** Se a especificação está errada, incompleta ou contradiz o código, escreva em `duvidas.md`: `- [ ] DUVIDA-Inn: o que não bate, com arquivo e linha, e o que você recomenda`. Pare essa tarefa, siga em outra que não dependa dela e avise a pessoa.
-4. **Teste não se apaga nem se afrouxa.** Teste que dependia do framework antigo é portado com a mesma verificação.
+4. **Teste não se apaga nem se afrouxa.** Todo teste do serviço antigo vem para o novo, na mesma tarefa da classe que ele prova. O que dependia do framework antigo é portado com a mesma verificação.
 5. **Paridade primeiro, estrutura depois.** As tarefas de `Estrutura` são de outro pull request. Defeito antigo continua como está.
 6. **Só dados de teste.** Não escreva senha, token, chave nem dado de cliente em código, caso, log ou commit. Se faltar uma variável de ambiente que os casos usam, a pessoa define no terminal e abre o Copilot de novo. Não peça o valor no chat.
 7. **Não publique sem pedido.** `git push`, deploy e levar a sua branch para a principal são da pessoa.
@@ -68,14 +68,14 @@ Uma por vez, na ordem do `tasks.md`:
 
 # Ao terminar
 
-1. Com o antigo no ar, rode `java openspec/changes/migrar-java25/ferramentas/Espec.java fim --base http://localhost:8080` pelo `Servico.java`, com a porta do novo. Ele compara tudo de novo, com a gravação e com o antigo ao vivo, e faz chamadas ao mesmo tempo. Se o serviço grava dado, reinicie antes, com o banco de teste como na gravação. Só acrescente `--so-gravacao` se o antigo não sobe mais ou se a ferramenta pedir, e conte isso à pessoa. Se não sair com código 0, você não terminou.
-2. Rode o build completo, com todos os testes.
-3. Carregue `kraken-comparacao` e rode, com a pasta que ela informa, `java PASTA_DA_SKILL/scripts/Mudancas.java --relatorio openspec/changes/migrar-java25/relatorios/mudancas.md`. Ele lista o que mudou no código além da tecnologia, sem depender de caso gravado. Em cada ponto, volte ao que o antigo fazia ou saiba dizer por que quem chama não percebe.
+1. Rode o build completo, com todos os testes.
+2. **Explique cada mudança que nenhum caso mostra.** Carregue `kraken-comparacao` e rode, com a pasta que ela informa, `java PASTA_DA_SKILL/scripts/Mudancas.java --relatorio openspec/changes/migrar-java25/relatorios/mudancas.md`. Ele lista o que mudou no código além da tecnologia: filtro que sumiu, condição, texto, tempo limite. Abra o antigo em cada ponto. Se quem chama pode perceber, corrija o código. Se não pode, escreva na linha `Explicação:` por que não, e de onde isso vem. Rode de novo até sair com código 0, e faça commit. Código 1 quer dizer que falta explicação, e não que a ferramenta falhou.
+3. Com o antigo no ar, rode `java openspec/changes/migrar-java25/ferramentas/Espec.java fim --base http://localhost:8080` pelo `Servico.java`, com a porta do novo. Ele compara tudo de novo, com a gravação e com o antigo ao vivo, faz chamadas ao mesmo tempo e confere a lista do passo 2. Se o serviço grava dado, reinicie antes, com o banco de teste como na gravação. Só acrescente `--so-gravacao` se o antigo não sobe mais ou se a ferramenta pedir, e conte isso à pessoa. Se não sair com código 0, você não terminou.
 4. Diga à pessoa, em até vinte linhas, mesmo que o Copilot peça menos palavras:
    - o veredito, com quantos casos e quantas chamadas ao mesmo tempo;
-   - os pontos da lista que ficaram, cada um com a explicação em uma linha. Eles entram no texto do pull request;
+   - quantos pontos a lista do passo 2 tem, e os que você corrigiu por causa dela. Ela vai no commit, para quem revisa ler;
    - os desvios aceitos, e por quem;
    - o que a comparação não prova neste serviço, tirado de `Risks / Trade-offs`;
-   - o próximo passo: abrir um chat novo com `kraken-auditor` e depois o pull request.
+   - o próximo passo: levar para o servidor a branch e a tag `antes-do-java25`, abrir um chat novo com `kraken-auditor` e depois o pull request.
 
 Nunca escreva que a migração não tem impacto. Escreva o que foi comparado e o que ficou de fora.

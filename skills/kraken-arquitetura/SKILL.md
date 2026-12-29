@@ -26,7 +26,7 @@ As gravações do serviço antigo são a rede de proteção. Elas continuam vale
    ```
 
    Se a mudança já foi para o arquivo, a ferramenta acha as gravações sozinha em `openspec/changes/archive/`.
-5. **Faça commit** só com 0 diferentes. Se deu diferente, desfaça o passo e entenda antes de tentar outro caminho. No fim, rode o `Mudancas.java --antes COMMIT` da skill `kraken-comparacao`, com o último commit do pull request 1: condição, conta ou texto que sumiu em uma reorganização é erro até prova em contrário.
+5. **Faça commit** só com 0 diferentes. Se deu diferente, desfaça o passo e entenda antes de tentar outro caminho. No fim, rode o `Mudancas.java --antes COMMIT --relatorio openspec/changes/migrar-java25/relatorios/mudancas-estrutura.md` da skill `kraken-comparacao`, com o último commit do pull request 1, e explique cada ponto: condição, conta ou texto que sumiu em uma reorganização é erro até prova em contrário.
 6. **Trave a organização** com [assets/ArquiteturaTest.java](assets/ArquiteturaTest.java) e a dependência de teste `com.tngtech.archunit:archunit-junit6:1.5.1`.
 
 ## Onde cada coisa mora

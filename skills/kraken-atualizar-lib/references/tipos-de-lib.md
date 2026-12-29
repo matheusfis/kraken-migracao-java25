@@ -6,9 +6,9 @@ Ache o tipo pelo que a lib usa hoje. Uma lib pode ter mais de um.
 |---|---|---|
 | Só Java, sem `javax` | Quase nada: subir o Java e as dependências | Formato de data e de número por idioma mudou desde o Java 9. Codificação padrão virou UTF-8 no 18 |
 | Constantes e classes de dados | Trocar só as anotações `javax` | Constante usada em anotação é copiada para dentro do serviço ao compilar: mudar o valor exige recompilar quem usa |
-| `ContainerRequestFilter` | `HandlerInterceptor`, registrado por um `WebMvcConfigurer` | Só rodava quando uma rota era escolhida: 404, 405, 406 e 415 saíam sem passar por ele. Um filtro de servlet rodaria em todos. `getHeaderString` juntava com vírgula o cabeçalho que chega em duas linhas, e `getHeader` devolve só a primeira |
+| `ContainerRequestFilter` | `HandlerInterceptor`, registrado por um `WebMvcConfigurer`. Estenda a peça pronta [AntesDaRota](../assets/pecas/AntesDaRota.java) | Só rodava quando uma rota era escolhida: 404, 405, 406 e 415 saíam sem passar por ele. Um filtro de servlet rodaria em todos. `getHeaderString` juntava com vírgula o cabeçalho que chega em duas linhas, e `getHeader` devolve só a primeira |
 | `ContainerRequestFilter` com `@PreMatching` | `OncePerRequestFilter` | A ordem em relação aos filtros do serviço |
-| `ContainerResponseFilter` | Filtro de servlet, que age antes do envio e troca o que a rota escreveu. Só serve o mesmo `HandlerInterceptor` se o cabeçalho depende do filtro de pedido | Rodava também em 404, 405, 406 e 415, em que o filtro de pedido não rodava; só ficava de fora o 500 que ninguém tratou. `putSingle` troca o valor que a rota pôs, e `add` soma. `postHandle` chega tarde para mudar cabeçalho, e não roda em erro |
+| `ContainerResponseFilter` | Filtro de servlet, que age antes do envio e troca o que a rota escreveu. Estenda a peça pronta [NaResposta](../assets/pecas/NaResposta.java) | Rodava também em 404, 405, 406 e 415, em que o filtro de pedido não rodava; só ficava de fora o 500 que ninguém tratou. `putSingle` troca o valor que a rota pôs, e `add` soma. `postHandle` chega tarde para mudar cabeçalho, e não roda em erro |
 | `ExceptionMapper` | `@RestControllerAdvice`, com `@Order` | Um tratador para `Exception` passa a receber os erros do próprio Spring, com outro texto |
 | `MessageBodyReader`, `MessageBodyWriter`, `ContextResolver<ObjectMapper>` | Peça que ajusta o `JsonMapper` (`JsonMapperBuilderCustomizer`) | Vale para o JSON do serviço inteiro. Definir um `ObjectMapper` não troca mais o do Spring |
 | CDI: `@Inject`, `@ApplicationScoped`, `@Produces` | `@AutoConfiguration` com um `@Bean` para cada peça | `@Dependent` cria uma por uso, e o `@Bean` cria uma só. Dado em campo vaza entre chamadas |
@@ -26,9 +26,16 @@ Ache o tipo pelo que a lib usa hoje. Uma lib pode ter mais de um.
 ## Dado da chamada que ia de uma peça a outra
 
 - `ContainerRequestContext.setProperty` vira atributo do pedido (`HttpServletRequest.setAttribute`).
-- `ThreadLocal` e `MDC` precisam ser limpos no fim, também em erro: o servidor reaproveita a thread. Use `afterCompletion` ou `finally`.
-- Quando o Spring trata um erro com `sendError`, o pedido passa de novo pela aplicação, em `/error`. Um interceptador que cria um código por chamada criaria outro. Saia cedo se `getDispatcherType()` é `ERROR`.
-- Endereço que não existe cai na busca de arquivos estáticos do Spring Boot, e o interceptador roda ali também. Para agir só em rota de verdade, como o filtro JAX-RS, confira `rota instanceof HandlerMethod`. Medido na lib de exemplo, no Spring Boot 4.2.1.
+- `ThreadLocal` e `MDC` precisam ser limpos no fim, também em erro: o servidor reaproveita a thread. Se a resposta ainda usa o dado, limpe no `aoTerminar` da `NaResposta`. Senão, no `depois` da `AntesDaRota`.
+
+## Por que as duas peças prontas
+
+As duas ficam em [assets/pecas](../assets/pecas). Copie, troque a linha do pacote e estenda. Foram medidas contra o Liberty na lib de exemplo, no Spring Boot 4.2.1, em 27 chamadas. Escritas à mão, elas erram nestes pontos, e nenhum aparece no `MockMvc`:
+
+- **Interceptador roda também em `/error`.** Verbo errado, `Accept` e tipo de corpo recusados viram `sendError`, e o pedido passa de novo pela aplicação. A lib que exige um cabeçalho troca o 405 pela recusa dela.
+- **Interceptador roda na busca de arquivo estático**, que é onde cai o endereço que não existe. O 404 vira a recusa da lib.
+- **Filtro que escreve o cabeçalho antes de chamar o resto perde para a rota.** O `putSingle` valia mais do que a rota.
+- **Depois do `sendError`, o Tomcat ignora cabeçalho novo.** Filtro que escreve no fim some do 404 e do 405.
 
 ## Ordem entre várias libs
 

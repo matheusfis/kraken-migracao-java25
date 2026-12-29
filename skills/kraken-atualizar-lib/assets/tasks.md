@@ -18,10 +18,10 @@ Uma por vez, com um commit em cada uma. Só marque `[x]` depois de rodar o coman
 
 ## 3. Prova
 
-- [ ] 3.1 Aplicação Spring Boot 4 mínima que usa a lib: sucesso, 404, erro 500 e peça trocada pelo serviço
+- [ ] 3.1 Aplicação Spring Boot 4 mínima que usa a lib, em porta de verdade: cada chamada da 1.1, com e sem o que a lib exige, em sucesso, 404, 405, 406, 415, erro tratado e erro 500, e a peça trocada pelo serviço
   - Confere: `mvn -q verify`
 - [ ] 3.2 Comparar a API pública e explicar cada item
-  - Confere: `mvn -q verify -Pcomparar-api -Dversao.antiga=VERSAO`
+  - Confere: `mvn -q verify -Pcomparar-api -Dversao.antiga=VERSAO && ls target/japicmp`
 - [ ] 3.3 Olhar o jar pronto
   - Confere: `Libs.java olhar`, com resultado `SERVE`
 - [ ] 3.4 Escrever como migrar da versão antiga para a nova

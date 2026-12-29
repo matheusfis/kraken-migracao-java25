@@ -33,6 +33,7 @@ O Spring Boot foi dividido em módulos, um por tecnologia: `spring-boot-webmvc`,
 
 - Dependa da biblioteca (`spring-webmvc`), e não do starter. Só um starter depende de outro starter.
 - O que o serviço já tem, como a API de servlet, entra como `provided` ou `optional`.
+- Biblioteca que o Spring Boot já cuida, como `slf4j-api` e Jackson, fica sem versão no pom da lib. A versão antiga presa ali quebra o log ou o JSON do serviço.
 - O Spring Boot entra como BOM dentro do `dependencyManagement`. Não peça que o serviço troque de parent.
 - Nome de módulo não começa com `spring-boot`. Starter se chama `NOME-spring-boot-starter` e não tem código.
 

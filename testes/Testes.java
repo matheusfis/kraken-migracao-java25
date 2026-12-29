@@ -151,6 +151,17 @@ public class Testes {
         return b;
     }
 
+    /** A lista do Mudancas.java, que o fim exige. O codigo do projeto de teste nao muda, e ela sai sem ponto nenhum. */
+    static void listarMudancas(Path p) throws Exception {
+        ProcessBuilder b = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(), Path.of("skills/kraken-comparacao/scripts/Mudancas.java").toAbsolutePath().toString(),
+                "--antes", "HEAD", "--relatorio", MUDANCA + "/relatorios/mudancas.md").directory(p.toFile()).redirectErrorStream(true);
+        b.environment().remove("JAVA_TOOL_OPTIONS");
+        b.environment().remove("_JAVA_OPTIONS");
+        Process x = b.start();
+        String t = new String(x.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        certo("lista do que mudou: sem ponto nenhum", x.waitFor() == 0, fim(t));
+    }
+
     static void espera(String nome, Saida s, int codigo, String... trechos) {
         String falta = Stream.of(trechos).filter(t -> !s.texto.contains(t)).collect(Collectors.joining("\" e \""));
         certo(nome, s.codigo == codigo && falta.isEmpty(), "saiu " + s.codigo + ", esperava " + codigo + (falta.isEmpty() ? "" : "; faltou \"" + falta + "\"") + "\n" + fim(s.texto));
@@ -1263,7 +1274,20 @@ public class Testes {
             novo.defeitos.add("status");
             espera("fim: relatorio escrito a mao nao vale", rodar(p, "Espec", "fim", "--base", novo.base()), 1, "a comparacao deu DIFERENTE");
             novo.defeitos.clear();
+            espera("fim: exige a lista do que mudou no codigo", rodar(p, "Espec", "fim", "--base", novo.base()), 1, "falta a lista do que mudou no codigo e nenhum caso mostra. Rode java PASTA_DA_SKILL/scripts/Mudancas.java --relatorio");
+            listarMudancas(p);
             espera("fim: paridade", rodar(p, "Espec", "fim", "--base", novo.base()), 0, "FIM DA PARIDADE", "pull request 2", "comparado agora em");
+            Path lista = m.resolve("relatorios/mudancas.md");
+            String completa = Files.readString(lista);
+            escrever(lista, completa.replaceFirst("aceitas: \\d+ de \\d+", "aceitas: 2 de 5"));
+            espera("fim: ponto sem explicacao", rodar(p, "Espec", "fim", "--base", novo.base()), 1, "relatorios/mudancas.md tem 3 de 5 pontos sem explicacao aceita");
+            escrever(lista, "# O que mudou no codigo\n\n41 PONTOS PARA EXPLICAR.\n");
+            espera("fim: lista feita sem as explicacoes", rodar(p, "Espec", "fim", "--base", novo.base()), 1, "relatorios/mudancas.md nao tem as explicacoes");
+            escrever(lista, completa);
+            escrever(p.resolve("src/main/java/ex/Depois.java"), "package ex;\npublic class Depois { }\n");
+            espera("fim: codigo que mudou depois da lista", rodar(p, "Espec", "fim", "--base", novo.base()), 1, "o codigo mudou depois da lista em");
+            Files.writeString(m.resolve("relatorios/mudancas-estrutura.md"), completa);
+            Files.delete(p.resolve("src/main/java/ex/Depois.java"));
             escrever(m.resolve("duvidas.md"), "- [ ] o que fazer com X?\n");
             espera("fim: duvida sem resposta", rodar(p, "Espec", "fim", "--base", novo.base()), 1, "duvidas.md tem 1 duvida(s)");
             espera("pronto: duvida aberta segura o chat novo", rodar(p, "Espec", "pronto"), 1, "duvidas.md tem 1 duvida(s)", "Pare e avise a pessoa");
@@ -1421,6 +1445,7 @@ public class Testes {
             aprovar(m, antigo.base());
             juntarNaMain(p);
             trocar(m.resolve("tasks.md"), "- [ ] ", "- [x] ");
+            listarMudancas(p);
             espera("rodada 2: fim no mesmo dia", rodar(p, "Espec", "fim", "--base", novo.base()), 0, "FIM", "com o antigo ao vivo em " + antigo.base());
 
             // R13: no dia seguinte, a data do dia mudou nos dois servicos. Contra a gravacao, a comparacao reprovaria sem defeito nenhum.
