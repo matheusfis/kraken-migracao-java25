@@ -563,7 +563,7 @@ public class Espec {
                 a.faltas.add("a grava\u00e7\u00e3o " + id + " foi alterada ou n\u00e3o veio do comando gravar");
             }
             if (f.toString().endsWith(".json") && !casos.containsKey(id)) {
-                a.faltas.add("a grava\u00e7\u00e3o " + id + " n\u00e3o tem caso em contrato/casos.json");
+                a.faltas.add("a grava\u00e7\u00e3o " + id + " n\u00e3o tem caso em contrato/casos.json. Se o caso saiu de prop\u00f3sito, rode o gravar outra vez: ele tira a grava\u00e7\u00e3o. N\u00e3o apague o arquivo \u00e0 m\u00e3o");
             }
         }
         Map<String, Boolean> comErro = new TreeMap<>();

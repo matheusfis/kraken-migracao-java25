@@ -89,6 +89,7 @@ public class Testes {
         grupos.put("rodada10", Testes::rodada10);
         grupos.put("rodada11", Testes::rodada11);
         grupos.put("rodada12", Testes::rodada12);
+        grupos.put("rodada13", Testes::rodada13);
         grupos.put("modulo", Testes::modulo);
         grupos.put("guarda", Testes::guarda);
         grupos.put("pacote", Testes::pacote);
@@ -143,7 +144,7 @@ public class Testes {
     }
 
     static ProcessBuilder processo(Path dir, String ferramenta, String... args) {
-        List<String> c = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-XX:TieredStopAtLevel=1", "-Dkraken.semAcento=true",
+        List<String> c = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-XX:TieredStopAtLevel=1", "-Dkraken.semAcento=true", "-Dkraken.virada=20",
                 "-Dstdout.encoding=UTF-8", "-Dfile.encoding=UTF-8", "-cp", classes.toString(), ferramenta));
         c.addAll(List.of(args));
         ProcessBuilder b = new ProcessBuilder(c).directory(dir.toFile());
@@ -281,6 +282,9 @@ public class Testes {
         final List<String> movimentos = Collections.synchronizedList(new ArrayList<>(List.of("inicial")));
         final Set<String> jaVistos = ConcurrentHashMap.newKeySet();
         final java.util.concurrent.atomic.AtomicInteger minutos = new java.util.concurrent.atomic.AtomicInteger();
+        /** As chamadas aos enderecos que trazem a hora sem segundo e a pilha da excecao. */
+        final Map<String, java.util.concurrent.atomic.AtomicInteger> vezes = new ConcurrentHashMap<>();
+        final java.time.LocalTime subiu = java.time.LocalTime.now();
         /** A senha do usuario gestora no BASIC. Nasce no teste, na hora. */
         volatile String senha;
 
@@ -307,6 +311,14 @@ public class Testes {
             return "http://127.0.0.1:" + srv.getAddress().getPort();
         }
 
+        int vez(String c) {
+            return vezes.computeIfAbsent(c, k -> new java.util.concurrent.atomic.AtomicInteger()).incrementAndGet();
+        }
+
+        String pilha(String c) {
+            return vez(c) > 1 ? "sun.reflect.GeneratedMethodAccessor" + vezes.get(c).get() + ".invoke(Unknown Source)" : "sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)";
+        }
+
         void atender(HttpExchange t) throws IOException {
             String m = t.getRequestMethod();
             String c = t.getRequestURI().toString();
@@ -320,6 +332,25 @@ public class Testes {
                 status = limite;
             } else if (c.equals("/__defeitos/limpar")) {
                 defeitos.clear();
+            } else if (c.equals("/app/api/itens/erro") && defeitos.contains("pilha")) {
+                // A pagina do Liberty para a excecao sem tratador: a pilha muda sozinha depois de algumas chamadas.
+                status = 500;
+                r = "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\">\n<html><body><div id=\"error\"> Exception thrown by application class 'ex.ItemResource.erro:42'</div>"
+                        + "<div id=\"stack\">at ex.ItemResource.erro(ItemResource.java:42)<br>at " + pilha(c) + "<br>at [internal classes]</div></body></html>";
+                tipo = "text/html;charset=ISO-8859-1";
+            } else if (c.equals("/app/api/itens/erro-json")) {
+                // O proprio servico escreve a pilha no JSON: aqui ela e corpo da resposta, e continua comparada.
+                status = 500;
+                r = "{\"erro\":\"falhou\",\"pilha\":\"at com.ibm.ws.x at " + pilha(c) + "\"}";
+            } else if (c.matches("/app/api/itens/(horario|recibo|plantao)")) {
+                // A hora sem segundo: igual nas duas chamadas seguidas da gravacao, outra na terceira. A abertura e de negocio, e o plantao
+                // e um horario de negocio que caiu no minuto da chamada.
+                java.time.format.DateTimeFormatter f = java.time.format.DateTimeFormatter.ofPattern("HH:mm");
+                String agora = subiu.plusMinutes(vez(c) > 2 ? 1 : 0).format(f);
+                String abre = subiu.plusHours(defeitos.contains("abre") ? 7 : 6).format(f);
+                r = c.endsWith("plantao") ? "{\"inicio\":\"" + subiu.format(f) + "\"}" : c.endsWith("horario") ? "{\"em\":\"" + agora + "\",\"abre\":\"" + abre + "\"}"
+                        : "Recibo emitido as " + agora + "\nLoja abre as " + abre + "\n";
+                tipo = c.endsWith("recibo") ? "text/plain;charset=UTF-8" : tipo;
             } else if (c.equals("/app/api/itens/erro")) {
                 status = 500;
                 r = defeitos.contains("pagina") ? "Error 500: java.lang.IllegalStateException: SRVE0777E: Exception thrown by application class 'ex.ItemResource.erro:42'" : "";
@@ -2601,6 +2632,81 @@ public class Testes {
             git(p, "commit", "-q", "-m", "especificacao aprovada de novo");
             git(p, "push", "-q", servidor.toString(), "main");
             espera("rodada 12: clone de uma branch so ve a especificacao nova", rodar(clone, "Espec", "pronto"), 1, "e mais nova que a desta branch. Traga: git merge origin/main");
+        }
+    }
+
+    /** O QA critico: a pagina 500 do Liberty muda sozinha, a hora sem segundo nao tinha prova, e o caso que saiu deixava a gravacao para tras. */
+    static void rodada13() throws Exception {
+        try (Servico antigo = new Servico("pilha"); Servico novo = new Servico()) {
+            Path p = projeto("rodada13");
+            rodar(p, "Inventario");
+            Path m = p.resolve(MUDANCA);
+            Path casos = m.resolve("contrato/casos.json");
+            String erro = "{\"id\": \"GERAL-erro\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens/erro\"}";
+            String erroJson = "{\"id\": \"GERAL-erro-json\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens/erro-json\"}";
+            escrever(casos, "[" + erro + ",\n " + erroJson + "]\n");
+            Saida g = rodar(p, "Contrato", "gravar", "--base", antigo.base(), "--versao", "1.0.0");
+            espera("rodada 13: grava a pagina da excecao", g, 0, "GRAVADO GERAL-erro: 500", "GRAVADO GERAL-erro-json: 500");
+            String sug = Files.readString(m.resolve("relatorios/ruido-sugerido.json"));
+            certo("rodada 13: a pilha da pagina do Liberty nao vira regra de ruido", !sug.contains("\"GERAL-erro\""), sug);
+            certo("rodada 13: a pilha no JSON do servico continua comparada", sug.contains("\"GERAL-erro-json\"") && sug.contains("$.pilha"), sug);
+            espera("rodada 13: o mesmo servico, com outra pilha, da igual", rodar(p, "Contrato", "comparar", "--base", antigo.base(), "--caso", "GERAL-erro", "--juntas", "0"), 0, "IGUAL NA PARTE COMPARADA (1 casos)");
+            espera("rodada 13: a pilha no JSON reprova sem regra", rodar(p, "Contrato", "comparar", "--base", antigo.base(), "--caso", "GERAL-erro-json", "--juntas", "0"), 1, "REPROVA GERAL-erro-json");
+            espera("rodada 13: o corpo vazio do novo aparece, como pagina do servidor antigo", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--caso", "GERAL-erro", "--juntas", "0"), 1,
+                    "REPROVA GERAL-erro", "corpo em corpo: <!DOCTYPE html");
+        }
+        try (Servico antigo = new Servico(); Servico novo = new Servico()) {
+            Path p = projeto("rodada13-hora");
+            rodar(p, "Inventario");
+            Path m = p.resolve(MUDANCA);
+            Path casos = m.resolve("contrato/casos.json");
+            String[] c = {"{\"id\": \"GERAL-horario\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens/horario\"}",
+                    "{\"id\": \"GERAL-recibo\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens/recibo\"}",
+                    "{\"id\": \"GERAL-escreve\", \"metodo\": \"POST\", \"caminho\": \"/app/api/itens/movimentos\", \"repetir\": false}",
+                    "{\"id\": \"GERAL-movimentos\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens/movimentos\"}",
+                    "{\"id\": \"GERAL-plantao\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens/plantao\"}"};
+            escrever(casos, "[" + String.join(",\n ", c) + "]\n");
+            Saida g = rodar(p, "Contrato", "gravar", "--base", antigo.base(), "--versao", "1.0.0");
+            espera("rodada 13: a hora sem segundo espera o minuto virar e ganha regra", g, 0, "ESPERA  GERAL-horario: a resposta traz", "ESPERA  GERAL-recibo", "ESPERA  GERAL-plantao",
+                    "hora da chamada, que muda em outro minuto", "\"onde\": \"$.em\", \"formato\": \"^\\\\d{2}:\\\\d{2}$\"", "\"onde\": \"texto:Recibo emitido as (\\\\d{2}:\\\\d{2})\\\\n\"");
+            certo("rodada 13: o horario de negocio nao ganha regra", !g.texto.contains("$.abre") && !g.texto.contains("$.inicio") && !g.texto.contains("Loja abre as ("), g.texto);
+            String j = Files.readString(m.resolve("contrato/respostas/GERAL-plantao.json"));
+            certo("rodada 13: o plantao que caiu neste minuto nao fica como gerado", !j.contains("gerados"), j);
+            Path ruido = m.resolve("contrato/ruido.json");
+            escrever(ruido, "[{\"caso\": \"GERAL-horario\", \"onde\": \"$.em\", \"formato\": \"^\\\\d{2}:\\\\d{2}$\", \"motivo\": \"hora da consulta\"},\n"
+                    + " {\"caso\": \"GERAL-recibo\", \"onde\": \"texto:Recibo emitido as (\\\\d{2}:\\\\d{2})\\\\n\", \"formato\": \"^\\\\d{2}:\\\\d{2}$\", \"motivo\": \"hora da consulta\"}]\n");
+            novo.vezes.putAll(Map.of("/app/api/itens/horario", new java.util.concurrent.atomic.AtomicInteger(9), "/app/api/itens/recibo", new java.util.concurrent.atomic.AtomicInteger(9)));
+            espera("rodada 13: com a regra, a hora de outro minuto passa", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--caso", "GERAL-horario,GERAL-recibo", "--juntas", "0"), 0, "IGUAL NA PARTE COMPARADA (2 casos)");
+            novo.defeitos.add("abre");
+            espera("rodada 13: e o horario de abertura continua comparado", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--caso", "GERAL-horario,GERAL-recibo", "--juntas", "0"), 1, "REPROVA GERAL-horario", "REPROVA GERAL-recibo");
+            Saida conf = rodar(p, "Espec", "conferir");
+            certo("rodada 13: a regra da hora tem prova", !conf.texto.contains("$.em") && !conf.texto.contains("sem prova"), conf.texto);
+
+            // O caso que sai de proposito: o conferir diz como, e o gravar tira a gravacao dele, sem mexer no resto do MANIFESTO.
+            escrever(casos, "[" + String.join(",\n ", c[0], c[1], c[2], c[3]) + "]\n");
+            espera("rodada 13: o conferir diz como tirar a gravacao", rodar(p, "Espec", "conferir"), 1, "a gravacao GERAL-plantao nao tem caso em contrato/casos.json. Se o caso saiu de proposito, rode o gravar outra vez");
+            Path manifesto = m.resolve("contrato/respostas/MANIFESTO.sha256");
+            String antes = Files.readString(manifesto);
+            Path origem = m.resolve("contrato/origem.json");
+            espera("rodada 13: o gravar tira a gravacao do caso que saiu", rodar(p, "Contrato", "gravar", "--base", antigo.base()), 0, "TIREI   a gravacao de 1 caso que saiu de contrato/casos.json: GERAL-plantao.", "0 gravados, 4 ja existiam");
+            certo("rodada 13: so a linha dele sai do MANIFESTO", Files.readString(manifesto).equals(antes.replaceAll("(?m)^.*GERAL-plantao\\.json\n", "")), Files.readString(manifesto));
+            certo("rodada 13: consulta que saiu nao desfaz a gravacao completa", Files.readString(origem).contains("\"completa\": true") && Files.readString(origem).contains("\"versao\": \"1.0.0\""), Files.readString(origem));
+            certo("rodada 13: a variacao dele sai junto", !Files.readString(m.resolve("contrato/variacao.json")).contains("plantao"), "");
+            certo("rodada 13: o conferir para de reclamar", !rodar(p, "Espec", "conferir").texto.contains("GERAL-plantao"), "");
+
+            // O que saiu gravava dado: o que veio depois foi gravado com ele no banco. E quem apaga o arquivo a mao cai no mesmo caminho.
+            escrever(casos, "[" + String.join(",\n ", c[0], c[1], c[3], c[2].replace("escreve", "outro")) + "]\n");
+            Files.delete(m.resolve("contrato/respostas/GERAL-escreve.json"));
+            espera("rodada 13: caso que gravava pede a gravacao completa", rodar(p, "Contrato", "gravar", "--base", antigo.base()), 0, "TIREI   a gravacao de 1 caso", "ha caso que gravava dado entre eles", "--regravar '*'");
+            certo("rodada 13: a gravacao deixa de ser completa", Files.readString(origem).contains("\"completa\": false"), Files.readString(origem));
+            antigo.zerar();
+            antigo.vezes.clear();
+            Saida tudo = rodar(p, "Contrato", "gravar", "--base", antigo.base(), "--versao", "1.0.0", "--regravar", "*");
+            certo("rodada 13: gravar tudo de novo volta a completa", tudo.codigo == 0 && Files.readString(origem).contains("\"completa\": true"), tudo.texto);
+            // Uma gravacao alterada a mao continua barrada, mesmo com um caso saindo na mesma vez.
+            trocar(m.resolve("contrato/respostas/GERAL-movimentos.json"), "\"status\": 200", "\"status\": 201");
+            escrever(casos, "[" + String.join(",\n ", c[0], c[3], c[2].replace("escreve", "outro")) + "]\n");
+            espera("rodada 13: gravacao alterada continua barrada", rodar(p, "Contrato", "gravar", "--base", antigo.base()), 2, "A linha de base foi alterada fora desta ferramenta");
         }
     }
 

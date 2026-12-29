@@ -563,7 +563,7 @@ public class Espec {
                 a.faltas.add("a gravação " + id + " foi alterada ou não veio do comando gravar");
             }
             if (f.toString().endsWith(".json") && !casos.containsKey(id)) {
-                a.faltas.add("a gravação " + id + " não tem caso em contrato/casos.json");
+                a.faltas.add("a gravação " + id + " não tem caso em contrato/casos.json. Se o caso saiu de propósito, rode o gravar outra vez: ele tira a gravação. Não apague o arquivo à mão");
             }
         }
         Map<String, Boolean> comErro = new TreeMap<>();

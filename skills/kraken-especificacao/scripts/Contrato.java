@@ -1319,6 +1319,7 @@ public class Contrato {
             regravar.addAll(achou);
         }
         Files.createDirectories(ouro);
+        tirarSemCaso(op, ouro, casos, regravar);
         if (Files.exists(ouro.resolve(MANIFESTO))) {
             List<String> problemas = problemasNoManifesto(ouro);
             if (!problemas.isEmpty()) {
@@ -1383,6 +1384,8 @@ public class Contrato {
         Map<String, List<String>> semRegra = new LinkedHashMap<>();
         Map<String, String> exemplo = new HashMap<>();
         Map<String, String> porque = new HashMap<>();
+        // Rota e lugar da resposta que trouxe a hora da chamada, sem segundo: o minuto seguinte ja disse se ela muda.
+        Map<String, Boolean> relogio = new HashMap<>();
         List<String[]> cobertos = regrasDeRuido(op);
         Set<String> fechadosAvisados = new LinkedHashSet<>();
         Map<Caso, Resposta> primeiras = new LinkedHashMap<>();
@@ -1418,11 +1421,16 @@ public class Contrato {
             Resposta r1;
             Resposta r2 = null;
             List<String> espioes;
+            String pedido = c.caminho + " " + c.corpo + " " + c.cabecalhos;
+            // A hora sem segundo que outro caso da rota ja mostrou que muda, ou que veio em caso que nao repete.
+            Map<String, String> daHora = new LinkedHashMap<>();
+            Set<Integer> pedacosDaHora = new TreeSet<>();
             try {
                 r1 = ex.executar(c, c.repetir ? "" : "unica");
                 espioes = List.copyOf(ex.ouviram);
                 if (c.repetir) {
                     r2 = ex.executar(c, "repete");
+                    r2 = verAHora(ex, c, pedido, r1, r2, relogio);
                     List<Dif> ds = diferencas(c.id, r1, r2);
                     if (ds.stream().anyMatch(d -> d.onde.equals("status"))) {
                         System.out.println("INSTAVEL " + c.id + ": duas chamadas iguais deram status " + r1.status + " e " + r2.status
@@ -1484,18 +1492,27 @@ public class Contrato {
                 j.put("espioes", espioes);
             }
             // O que muda de uma gravacao para outra sem que as duas chamadas iguais mostrem: o numero gerado em caso que nao
-            // repete, o valor guardado de outro caso e a data de hoje. A regra de ruido desses lugares vale com esta prova.
-            String pedido = c.caminho + " " + c.corpo + " " + c.cabecalhos;
+            // repete, o valor guardado de outro caso, a data de hoje e a hora sem segundo. A regra de ruido desses lugares vale com esta prova.
+            for (Hora h : horasDaChamada(r1, pedido)) {
+                if (!c.repetir || relogio.getOrDefault(rotaDoCaso(c.id) + "|" + h.lugar(), false)) {
+                    daHora.putIfAbsent(h.pedaco() < 0 ? h.lugar() : "corpo", h.valor());
+                    if (h.pedaco() >= 0) {
+                        pedacosDaHora.add(h.pedaco());
+                    }
+                }
+            }
             Map<String, Map<String, String>> marcas = new LinkedHashMap<>();
             marcas.put("gerado, porque o caso n\u00e3o repete", c.repetir ? Map.of() : gerados(r1, pedido));
             Set<String> guardados = guardados(c, ex);
             marcas.put("valor guardado de outro caso", guardados.isEmpty() ? Map.of() : lugares(r1, x -> temGuardado(x, guardados)));
             marcas.put("data de hoje, que muda em outro dia", deHoje(r1, pedido));
+            marcas.put("hora da chamada, que muda em outro minuto", daHora);
             List<String> todos = marcas.values().stream().flatMap(m -> m.keySet().stream()).distinct().limit(10).collect(Collectors.toList());
             if (!todos.isEmpty()) {
                 j.put("gerados", todos);
             }
             Set<Integer> provados = comProva(r1, r2, !c.repetir, pedido, guardados);
+            provados.addAll(pedacosDaHora);
             List<Object> trechos = trechos(r1, provados);
             if (!trechos.isEmpty()) {
                 // No corpo que nao e JSON, os pedacos que mudam sozinhos: a prova da regra "texto:".
@@ -2479,7 +2496,7 @@ public class Contrato {
         if (v.matches("[0-9a-f]{8,}") && v.matches(".*[a-f].*") || v.matches("[0-9A-F]{8,}") && v.matches(".*[A-F].*")) {
             return "^[0-9" + (v.matches(".*[a-f].*") ? "a-f" : "A-F") + "]{" + v.length() + "}$";
         }
-        boolean data = v.matches("\\d{4}-\\d{2}-\\d{2}.*|\\d{2}/\\d{2}/\\d{4}.*");
+        boolean data = v.matches("\\d{4}-\\d{2}-\\d{2}.*|\\d{2}/\\d{2}/\\d{4}.*|\\d{2}[:h]\\d{2}(\\D.*)?");
         StringBuilder sb = new StringBuilder("^");
         Matcher m = Pattern.compile("\\d+|[A-Za-z]+|.", Pattern.DOTALL).matcher(v);
         while (m.find()) {
@@ -2599,21 +2616,35 @@ public class Contrato {
         }
     }
 
-    /** Pagina que o proprio Liberty escreve: a de erro em texto, a que cita uma mensagem dele, ou HTML com o nome do servidor. */
-    static boolean paginaDoServidor(String s) {
-        if (s == null) {
-            return false;
+    /** Pagina que o proprio Liberty escreve: a de erro em texto, a da excecao sem tratador, a que cita uma mensagem dele, ou HTML com o nome do servidor. */
+    static boolean paginaDoServidor(String corpo) {
+        String s = daPagina(corpo);
+        return s != null && (s.matches("(?s)\\s*Error \\d{3}: .*") || s.matches("(?s).*\\b(SRVE|CWWK)\\d{4}[A-Z]\\b.*") || paginaDeExcecao(corpo)
+                || HTML.matcher(s).matches() && (s.contains("WebSphere") || s.contains("Liberty")));
+    }
+
+    static final Pattern HTML = Pattern.compile("(?is)\\s*<(!doctype html|html)\\b.*");
+
+    /**
+     * A pagina do Liberty para a excecao que ninguem tratou (F7), com a pilha dentro de um div. A pilha muda sozinha: o Java troca a
+     * classe que chama o metodo depois de umas 15 chamadas (NativeMethodAccessorImpl, depois GeneratedMethodAccessor43), e o numero
+     * depende da subida. Por isso o texto de duas paginas dessas nao e comparado: vale o status e os cabecalhos.
+     */
+    static boolean paginaDeExcecao(String corpo) {
+        String s = daPagina(corpo);
+        return s != null && HTML.matcher(s).matches() && s.contains("<div id=\"stack\">") && (s.contains("[internal classes]") || s.contains("com.ibm.ws"));
+    }
+
+    /** O texto da pagina. A do Liberty em portugues vem em ISO-8859-1, e a gravacao guarda o que nao e UTF-8 em base64. */
+    static String daPagina(String s) {
+        if (s == null || !s.startsWith("base64:")) {
+            return s;
         }
-        if (s.startsWith("base64:")) {
-            // A pagina do Liberty em portugues vem em ISO-8859-1, e a gravacao guarda o que nao e UTF-8 em base64.
-            try {
-                s = new String(Base64.getDecoder().decode(s.substring(7)), StandardCharsets.ISO_8859_1);
-            } catch (IllegalArgumentException e) {
-                return false;
-            }
+        try {
+            return new String(Base64.getDecoder().decode(s.substring(7)), StandardCharsets.ISO_8859_1);
+        } catch (IllegalArgumentException e) {
+            return null;
         }
-        boolean html = s.matches("(?is)\\s*<(!doctype html|html)\\b.*");
-        return s.matches("(?s)\\s*Error \\d{3}: .*") || s.matches("(?s).*\\b(SRVE|CWWK)\\d{4}[A-Z]\\b.*") || html && (s.contains("WebSphere") || s.contains("Liberty"));
     }
 
     static String celulaExata(String v) {
@@ -2771,7 +2802,7 @@ public class Contrato {
     }
 
     static void compararCorpo(String caso, Resposta a, Resposta b, List<Dif> ds) {
-        if (Arrays.equals(a.corpo, b.corpo)) {
+        if (Arrays.equals(a.corpo, b.corpo) || paginaDeExcecao(a.texto()) && paginaDeExcecao(b.texto())) {
             return;
         }
         Object ja = a.json();
@@ -2873,7 +2904,7 @@ public class Contrato {
     static Set<Integer> comProva(Resposta r1, Resposta r2, boolean unica, String pedido, Set<String> guardados) {
         String t1 = textoDoCorpo(r1);
         if (t1 == null || t1.isEmpty() || r1.json() != null) {
-            return Set.of();
+            return new TreeSet<>();
         }
         Set<Integer> l = new TreeSet<>(r2 == null ? List.of() : mudaram(r1, r2));
         List<String> dias = diasDeHoje();
@@ -2921,6 +2952,91 @@ public class Contrato {
             m.put("valor", ps.get(i));
             return (Object) m;
         }).collect(Collectors.toList());
+    }
+
+    static final Pattern HORA_E_MINUTO = Pattern.compile("(?<![\\d:.,+-])([01]\\d|2[0-3])[:h]([0-5]\\d)(?!\\d)");
+
+    /** Um valor da resposta com a hora da chamada: o lugar, como a regra de ruido escreve, e o numero do pedaco no corpo que nao e JSON (-1 nos outros). */
+    record Hora(String lugar, String valor, int pedaco) { }
+
+    static List<Hora> horasDaChamada(Resposta r, String pedido) {
+        java.util.function.Predicate<String> hora = x -> !doPedido(x, pedido) && temHoraDaChamada(x, r);
+        List<Hora> l = new ArrayList<>();
+        String t = r.json() == null ? textoDoCorpo(r) : null;
+        lugares(r, hora).forEach((onde, x) -> {
+            if (t == null || !onde.equals("corpo")) {
+                l.add(new Hora(onde, x, -1));
+            }
+        });
+        List<int[]> ps = t == null || paginaDeExcecao(r.texto()) ? List.of() : posicoes(t);
+        for (int i = 0; i < ps.size(); i++) {
+            String x = t.substring(ps.get(i)[0], ps.get(i)[1]);
+            if (hora.test(x)) {
+                l.add(new Hora(regraDeTexto(t, ps.get(i)[0], x), x, i));
+            }
+        }
+        return l;
+    }
+
+    /**
+     * Duas chamadas seguidas caem no mesmo minuto, e a hora sem segundo sai igual nas duas: a regra de ruido ficaria sem prova. Por isso, na
+     * primeira vez que um lugar da rota traz a hora da chamada, o gravar espera o minuto virar e chama de novo. Se o valor muda, e o relogio;
+     * se fica, e um horario de negocio que caiu naquele minuto, e nao ganha regra. O que se descobre vale para os outros casos da rota.
+     */
+    static Resposta verAHora(Executor ex, Caso c, String pedido, Resposta r1, Resposta r2, Map<String, Boolean> relogio) throws Exception {
+        String rota = rotaDoCaso(c.id) + "|";
+        List<Hora> novas = horasDaChamada(r1, pedido).stream().filter(h -> !relogio.containsKey(rota + h.lugar())).toList();
+        if (novas.isEmpty()) {
+            return r2;
+        }
+        Resposta outra = r2;
+        if (!mudou(novas, r2, pedido)) {
+            long agora = System.currentTimeMillis();
+            long espera = Long.getLong("kraken.virada", 61_000 - agora % 60_000);
+            System.out.println("ESPERA  " + c.id + ": a resposta traz " + novas.get(0).valor() + ", a hora desta chamada. Chamo de novo em " + espera / 1000 + " s, no outro minuto, para ver se ela muda.");
+            Thread.sleep(espera);
+            outra = ex.executar(c, "repete");
+        }
+        for (Hora h : novas) {
+            relogio.put(rota + h.lugar(), mudou(List.of(h), outra, pedido));
+        }
+        return outra;
+    }
+
+    /** Todos os lugares trazem a hora na outra resposta, e com outro valor. */
+    static boolean mudou(List<Hora> horas, Resposta outra, String pedido) {
+        List<Hora> la = horasDaChamada(outra, pedido);
+        return horas.stream().allMatch(h -> la.stream().anyMatch(x -> x.lugar().equals(h.lugar()) && !x.valor().equals(h.valor())));
+    }
+
+    /**
+     * O texto traz a hora em que a chamada foi feita, como 14:32. O relogio e o do servico, no cabecalho Date, ou o desta maquina, com um
+     * minuto de folga, em Brasilia, no fuso daqui ou em UTC. O Java 8 antigo ainda soma o horario de verao, e por isso vale tambem uma hora a mais.
+     */
+    static boolean temHoraDaChamada(String x, Resposta r) {
+        List<java.time.Instant> agora = new ArrayList<>(List.of(java.time.Instant.now()));
+        String date = juntar(r.cabecalhos.get("date"));
+        if (date != null) {
+            try {
+                agora.add(java.time.ZonedDateTime.parse(date, java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME).toInstant());
+            } catch (java.time.DateTimeException e) {
+                // Sem data legivel, vale o relogio daqui.
+            }
+        }
+        Matcher m = HORA_E_MINUTO.matcher(x);
+        while (m.find()) {
+            String hora = m.group(1) + ":" + m.group(2);
+            for (java.time.Instant i : agora) {
+                for (java.time.ZoneId z : List.of(java.time.ZoneId.systemDefault(), java.time.ZoneId.of("America/Sao_Paulo"), java.time.ZoneOffset.ofHours(-2), java.time.ZoneOffset.UTC)) {
+                    for (int minuto = -1; minuto <= 1; minuto++) {
+                        if (i.plusSeconds(60L * minuto).atZone(z).toLocalTime().toString().startsWith(hora)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     /** A data de hoje como os servidores escrevem: 2026-12-25, 25/12/2026 e, no Last-Modified e no Expires, 25 Dec 2026. */
@@ -4123,6 +4239,43 @@ public class Contrato {
      */
     static boolean dasEscritas(Map<String, Object> salvo, boolean depoisDeEscrita) {
         return Boolean.TRUE.equals(salvo.get(MUDA_ANTES)) || Boolean.TRUE.equals(salvo.get(MUDA_DEPOIS)) || depoisDeEscrita && !salvo.containsKey(MUDA_ANTES);
+    }
+
+    /**
+     * Tira a gravacao do caso que saiu do contrato/casos.json: ela nao prova nada, e o conferir a recusa. Apagar o arquivo a mao quebra o
+     * MANIFESTO. Se um deles gravava dado, as consultas seguintes foram gravadas com esse dado no banco, e a gravacao deixa de ser completa.
+     */
+    static void tirarSemCaso(Map<String, String> op, Path ouro, List<Caso> casos, Set<String> regravar) throws IOException {
+        Path arq = ouro.resolve(MANIFESTO);
+        if (!Files.exists(arq)) {
+            return;
+        }
+        Set<String> ids = casos.stream().map(c -> c.id + ".json").collect(Collectors.toSet());
+        List<String> linhas = Files.readAllLines(arq).stream().filter(l -> l.length() > 66).toList();
+        List<String> sobram = linhas.stream().map(l -> l.substring(66)).filter(f -> !ids.contains(f)).toList();
+        if (sobram.isEmpty()) {
+            return;
+        }
+        // Do arquivo que ja foi apagado a mao nao da para saber: vale como caso que gravava.
+        boolean escrita = false;
+        for (String f : sobram) {
+            Path g = ouro.resolve(f);
+            escrita |= !Files.exists(g) || !String.valueOf(texto(objeto(Json.ler(Files.readString(g))), "chamada")).matches("(GET|HEAD|OPTIONS) .*");
+            Files.deleteIfExists(g);
+        }
+        Files.writeString(arq, linhas.stream().filter(l -> ids.contains(l.substring(66))).map(l -> l + "\n").collect(Collectors.joining()));
+        List<String> nomes = sobram.stream().map(f -> f.replaceFirst("\\.json$", "")).toList();
+        System.out.println("TIREI   a grava\u00e7\u00e3o de " + nomes.size() + (nomes.size() == 1 ? " caso que saiu" : " casos que sa\u00edram") + " de contrato/casos.json: " + alguns(nomes, 5) + ".");
+        gravarVariacao(op, casos, Map.of());
+        Path origem = lugar(op, "origem", "contrato/origem.json");
+        if (escrita && Files.exists(origem)) {
+            Map<String, Object> o = objeto(Json.ler(Files.readString(origem)));
+            o.put("completa", false);
+            Files.writeString(origem, Json.escrever(o) + "\n");
+        }
+        if (escrita && casos.stream().anyMatch(c -> !c.rascunho() && !regravar.contains(c.id) && Files.exists(ouro.resolve(c.id + ".json")))) {
+            System.out.println("   ATEN\u00c7\u00c3O: h\u00e1 caso que gravava dado entre eles, e o que veio depois foi gravado com esse dado no banco. Volte o antigo ao come\u00e7o e grave tudo de novo, com --regravar '*'.");
+        }
     }
 
     static String alguns(List<String> l, int n) {
