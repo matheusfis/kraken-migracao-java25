@@ -1,0 +1,18 @@
+{
+  "caso": "ROTA-009-v-lido-quantidade-texto-nulo",
+  "pedido": "8915640776ee9c2fc7fbecb2beaf100ce0eb216d3620ae37858d3d07e337da9e",
+  "chamada": "POST /almoxarifado/api/itens/PAR-0017/movimentos",
+  "status": 204,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Tue, 29 Dec 2026 13:11:01 GMT"
+    ]
+  },
+  "corpo": ""
+}

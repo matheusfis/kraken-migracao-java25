@@ -1,0 +1,21 @@
+{
+  "caso": "ROTA-005-v-lido-unidade-espaco",
+  "pedido": "182307529019dddfc918889dd5e3f56dd1feefb56eab26e5297bbdcaeb21c5a9",
+  "chamada": "POST /almoxarifado/api/itens",
+  "status": 500,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Tue, 29 Dec 2026 13:11:01 GMT"
+    ]
+  },
+  "corpo": ""
+}

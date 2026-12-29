@@ -1,0 +1,41 @@
+{
+  "caso": "ROTA-001-v-lido-inicio-seis-casas",
+  "pedido": "d0c9f4deef62cd6004cb2be79b338023c3cc9dd32069c78b7aea68b0be84f922",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 201,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "204"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Tue, 29 Dec 2026 13:06:37 GMT"
+    ],
+    "location": [
+      "{base}/agenda/v1/reservas/RSV-1032"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "fd8dac2d-e593-4fcd-861c-70b62069d113"
+    ]
+  },
+  "corpo": "{\"fim\":1925395323456,\"salaId\":1,\"inicio\":1925380923456,\"responsavel\":\"Ana Conceição\",\"observacao\":\"Café e pão\",\"codigo\":\"RSV-1032\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":456.00,\"percentualDesconto\":5.0}",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
+  "gerados": [
+    "cabecalho:location",
+    "cabecalho:x-rastreio",
+    "$.codigo"
+  ]
+}

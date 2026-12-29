@@ -1,0 +1,39 @@
+{
+  "caso": "ROTA-001-v-lido-horas-espaco",
+  "pedido": "564bd22e05874e3ffa06d045f1933512fe489bc04614128c48784d418deebcbd",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 500,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "63"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Tue, 29 Dec 2026 13:06:38 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "9796a4cb-8465-4abc-97d0-e6e126207992"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"Tente de novo mais tarde\",\"codigo\":\"ERRO_INTERNO\"}",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
+  "gerados": [
+    "cabecalho:x-rastreio"
+  ]
+}

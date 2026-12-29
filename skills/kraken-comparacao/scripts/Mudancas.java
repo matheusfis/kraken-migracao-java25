@@ -180,6 +180,8 @@ public class Mudancas {
         testes(antes, agora, pontos);
         configuracao(antes, agora, pontos);
         doServidor(antes, agora, pontos);
+        doWebXml(antes, agora, pontos);
+        json(antes, agora, daCamada > 0 ? versaoDoInventario(raiz) : null, pontos);
         if (daCamada > 0) {
             doModelo(agora, original.resolve("../../../kraken-base-spring/assets/application.properties").normalize(), pontos);
         }
@@ -196,7 +198,7 @@ public class Mudancas {
 
     static boolean interessa(String nome) {
         return nome.endsWith(".java") && !nome.endsWith("package-info.java") && !nome.endsWith("module-info.java")
-                || nome.endsWith("server.xml") || nome.contains("configDropins/") && nome.endsWith(".xml") || nome.endsWith("pom.xml")
+                || nome.endsWith("server.xml") || nome.endsWith("WEB-INF/web.xml") || nome.contains("configDropins/") && nome.endsWith(".xml") || nome.endsWith("pom.xml")
                 || nome.matches("(.*/)?(jvm\\.options|server\\.env|bootstrap\\.properties|[^/]*Dockerfile[^/]*)") || nome.matches("(?!.*src/test/).*\\.(properties|ya?ml|env|sh|conf)");
     }
 
@@ -1561,36 +1563,160 @@ public class Mudancas {
         if (!Files.exists(modelo)) {
             return;
         }
-        Set<String> chaves = new HashSet<>();
-        agora.arquivos.forEach((nome, t) -> {
-            if (nome.matches(".*src/main/resources/(config/)?application[^/]*\\.(properties|ya?ml)")) {
-                chaves.addAll(nome.endsWith("properties") ? t.lines().map(s -> s.replaceFirst("\\s*[=:].*", "").trim()).toList() : doYaml(t));
-            }
-        });
+        Map<String, String> chaves = propriedades(agora);
         List<String> faltam = new ArrayList<>();
+        List<String> trocadas = new ArrayList<>();
         String motivo = "";
         for (String s : texto(Files.readAllBytes(modelo)).lines().toList()) {
             if (s.startsWith("# ")) {
                 motivo = s.substring(2);
-            } else if (s.contains("=") && !s.startsWith("#") && !s.startsWith("management.") && !chaves.contains(s.replaceFirst("=.*", ""))) {
-                faltam.add(aspas(s) + ": " + motivo);
+            } else if (s.contains("=") && !s.startsWith("#") && !s.startsWith("management.")) {
+                String daqui = chaves.get(s.replaceFirst("=.*", ""));
+                if (daqui == null) {
+                    faltam.add(aspas(s) + ": " + motivo);
+                } else if (!s.endsWith("=TROCAR") && !daqui.equals(s.replaceFirst(".*?=", "")) && !daqui.contains("${")) {
+                    trocadas.add("na skill: " + aspas(s) + ", agora: " + aspas(daqui) + ". " + motivo);
+                }
             }
+        }
+        if (!trocadas.isEmpty()) {
+            pontos.add(new Ponto(1, "PROPRIEDADES DO MODELO COM OUTRO VALOR no application.properties: " + trocadas.size(), trocadas));
         }
         if (!faltam.isEmpty()) {
             pontos.add(new Ponto(1, "PROPRIEDADES DO MODELO QUE FALTAM no application.properties: " + faltam.size(), faltam));
         }
     }
 
-    /** As chaves de um yaml simples, com ponto. */
-    static List<String> doYaml(String t) {
-        List<String> chaves = new ArrayList<>();
+    /** As propriedades do Spring no codigo de agora: chave e valor de cada application.properties e application.yml. */
+    static Map<String, String> propriedades(Lado l) {
+        Map<String, String> r = new TreeMap<>();
+        l.arquivos.forEach((nome, t) -> {
+            if (nome.matches(".*src/main/resources/(config/)?application[^/]*\\.(properties|ya?ml)")) {
+                if (nome.endsWith("properties")) {
+                    t.lines().map(String::trim).filter(s -> s.matches("[^#!].*[=:].*")).forEach(s -> r.put(s.replaceFirst("\\s*[=:].*", ""), s.replaceFirst(".*?[=:]\\s*", "")));
+                } else {
+                    r.putAll(doYaml(t));
+                }
+            }
+        });
+        return r;
+    }
+
+    /** O que o web.xml dizia e o Spring Boot nao le: nada disso da erro, e so aparece em quem dependia. */
+    static void doWebXml(Lado antes, Lado agora, List<Ponto> pontos) {
+        Map<String, String> chaves = propriedades(agora);
+        String tudo = agora.arquivos.entrySet().stream().filter(e -> !e.getKey().endsWith(".xml")).map(Map.Entry::getValue).collect(Collectors.joining("\n"));
+        antes.arquivos.forEach((nome, t) -> {
+            if (!nome.endsWith("WEB-INF/web.xml")) {
+                return;
+            }
+            String x = t.replaceAll("(?s)<!--.*?-->", "");
+            Matcher sessao = Pattern.compile("<session-timeout>\\s*(-?\\d+)\\s*</session-timeout>").matcher(x);
+            if (sessao.find()) {
+                String chave = "server.servlet.session.timeout";
+                String hoje = chaves.getOrDefault(chave, "30m");
+                long novo = Long.parseLong(emMilissegundos(hoje.matches("-?\\d+") ? Math.max(0, Long.parseLong(hoje)) + "s" : hoje.replaceFirst("^-.*", "0"), ""));
+                long velho = Math.max(0, Long.parseLong(sessao.group(1))) * 60_000;
+                if (novo != velho) {
+                    pontos.add(new Ponto(4, "TEMPO DA SESS\u00c3O DIFERENTE: " + sessao.group(1) + " minutos em " + nome, List.of("agora: " + (chaves.containsKey(chave) ? aspas(chave + "=" + hoje) : "sem " + chave + ", e o padr\u00e3o \u00e9 30 minutos"),
+                            "Quem volta depois desse tempo recebe outra resposta. Ponha " + chave + "=" + (velho == 0 ? "-1" : sessao.group(1) + "m") + ".")));
+                }
+            }
+            Matcher p = Pattern.compile("<param-name>\\s*([^<]+?)\\s*</param-name>\\s*<param-value>\\s*([^<]*?)\\s*</param-value>").matcher(x);
+            while (p.find()) {
+                boolean daBiblioteca = p.group(1).matches("(javax|jakarta|com\\.(ibm|sun)|org\\.(glassfish|apache|jboss|springframework|codehaus)|jersey|resteasy|jaxrs|jsf)[.-].*|applicationPath|contextConfigLocation|jaxrs\\..*");
+                if (!daBiblioteca && !tudo.contains(p.group(1)) && (p.group(2).length() < 3 || !tudo.contains(p.group(2)))) {
+                    pontos.add(new Ponto(4, "PAR\u00c2METRO DO web.xml QUE SUMIU: " + aspas(p.group(1) + " = " + p.group(2)) + ", antes em " + nome,
+                            List.of("No Spring Boot, getInitParameter responde nulo sem server.servlet.context-parameters." + p.group(1) + ". Diga quem lia esse valor e de onde ele vem agora.")));
+                }
+            }
+            Matcher m = Pattern.compile("(?s)<mime-mapping>.*?<extension>\\s*([^<]+?)\\s*</extension>\\s*<mime-type>\\s*([^<]+?)\\s*</mime-type>").matcher(x);
+            while (m.find()) {
+                if (!chaves.getOrDefault("compatibilidade.tipos-de-arquivo", "").replace(" ", "").contains(m.group(1) + "=" + m.group(2))) {
+                    pontos.add(new Ponto(1, "TIPO DE ARQUIVO DO web.xml QUE SUMIU: " + aspas(m.group(1) + " = " + m.group(2)) + ", antes em " + nome,
+                            List.of("O arquivo com essa extens\u00e3o sai com outro Content-Type. Ponha em compatibilidade.tipos-de-arquivo=" + m.group(1) + "=" + m.group(2) + ".")));
+                }
+            }
+            Matcher w = Pattern.compile("<welcome-file>\\s*([^<]+?)\\s*</welcome-file>").matcher(x);
+            if (w.find() && !w.group(1).equals(chaves.getOrDefault("compatibilidade.pagina-inicial", "index.html"))) {
+                pontos.add(new Ponto(1, "P\u00c1GINA INICIAL DO web.xml QUE SUMIU: " + aspas(w.group(1)) + ", antes em " + nome, List.of("Quem abre a raiz recebe outra p\u00e1gina, ou 404. Ponha compatibilidade.pagina-inicial=" + w.group(1) + ".")));
+            }
+            Matcher e = Pattern.compile("(?s)<error-page>(.*?)<location>\\s*([^<]+?)\\s*</location>").matcher(x);
+            while (e.find()) {
+                String de = e.group(1).replaceAll("<[^>]*>", " ").trim();
+                if (!tudo.contains("new ErrorPage(") || !tudo.contains(e.group(2).replaceFirst("^/", ""))) {
+                    pontos.add(new Ponto(1, "P\u00c1GINA DE ERRO DO web.xml QUE SUMIU: " + aspas((de.isEmpty() ? "todos" : de) + " -> " + e.group(2)) + ", antes em " + nome,
+                            List.of("O erro que o servidor ou um filtro devolvia com essa p\u00e1gina sai com outro corpo. Registre a p\u00e1gina com um ErrorPageRegistrar.")));
+                }
+            }
+            if (x.contains("<cookie-config>") && chaves.keySet().stream().noneMatch(k -> k.startsWith("server.servlet.session.cookie."))) {
+                pontos.add(new Ponto(1, "COOKIE DA SESS\u00c3O DO web.xml QUE SUMIU, antes em " + nome, List.of("antes: " + aspas(x.replaceAll("(?s).*<cookie-config>(.*?)</cookie-config>.*", "$1").replaceAll("\\s+", "")),
+                        "Ponha cada op\u00e7\u00e3o em server.servlet.session.cookie.*.")));
+            }
+        });
+    }
+
+    static final Pattern JSON_PROPRIO = Pattern.compile("JsonMapperBuilderCustomizer|Jackson2ObjectMapperBuilderCustomizer|\\bcoercionConfig\\w*|CoercionAction|new SimpleModule\\b|JsonMapper\\s*\\.\\s*builder\\s*\\(|new (Object|Json|Xml)Mapper\\s*\\("
+            + "|extends (Std|StdScalar|StdNode|Value|Json|Delegating|FromStringDeserializer)\\w*|\\b(Object|Json|Xml)Mapper\\s+\\w+\\s*\\([^)]*\\)\\s*(throws[^{]*)?\\{");
+
+    /**
+     * Leitor, modulo e opcao do Jackson que so existem no codigo novo. Um texto vazio recusado em todo campo por causa de uma linha da
+     * tabela derruba com 500 o cadastro que mandava texto vazio em outro tipo de campo.
+     */
+    static void json(Lado antes, Lado agora, String doInventario, List<Ponto> pontos) {
+        List<String> conselho = List.of("Isto vale para todos os campos do servi\u00e7o, e n\u00e3o s\u00f3 para o que pediu a mudan\u00e7a. A camada j\u00e1 l\u00ea e escreve como a vers\u00e3o que est\u00e1 em compatibilidade.json: se ela basta, apague.",
+                "Se precisa ficar, diga na explica\u00e7\u00e3o quais casos -v-lido- passam por aqui e deram IGUAL.");
+        agora.arquivos.forEach((nome, t) -> {
+            if (!nome.endsWith(".java") || nome.matches("(.*/)?src/(test|it|integration-?[tT]est)/.*") || antes.tipos.contains(nome.replaceAll(".*/|\\.java$", ""))) {
+                return;
+            }
+            Set<String> achados = new TreeSet<>();
+            Matcher m = JSON_PROPRIO.matcher(t.replaceAll("(?s)/\\*.*?\\*/|(?m)//.*$|^import .*$", ""));
+            while (m.find()) {
+                achados.add(m.group().replaceAll("\\s+", " ").replaceAll("\\s*[({].*", "").trim());
+            }
+            if (!achados.isEmpty()) {
+                pontos.add(new Ponto(1, "JSON CONFIGURADO PELO SERVI\u00c7O: " + aspas(String.join(", ", achados)) + " em " + nome, conselho));
+            }
+        });
+        Map<String, String> chaves = propriedades(agora);
+        List<String> opcoes = chaves.entrySet().stream().filter(e -> e.getKey().startsWith("spring.jackson.") && !e.getKey().equals("spring.jackson.find-and-add-modules")).map(e -> e.getKey() + "=" + e.getValue()).toList();
+        if (!opcoes.isEmpty()) {
+            pontos.add(new Ponto(1, "JSON CONFIGURADO PELO SERVI\u00c7O: " + aspas(String.join(", ", opcoes)) + " no application.properties", conselho));
+        }
+        String versao = chaves.get("compatibilidade.json");
+        if (doInventario != null && versao != null && !doInventario.equals(versao)) {
+            pontos.add(new Ponto(1, "VERS\u00c3O DO JSON DIFERENTE DA DO INVENT\u00c1RIO: " + aspas("compatibilidade.json=" + versao), List.of("O invent\u00e1rio do servi\u00e7o antigo diz " + aspas(doInventario) + ". A vers\u00e3o decide que valor de campo \u00e9 aceito e como a data sai.")));
+        }
+    }
+
+    /** O valor de compatibilidade.json que o inventario do servico antigo achou, ou nulo se nao ha inventario ou se ele pede para preencher. */
+    static String versaoDoInventario(Path raiz) throws IOException {
+        Path mudancas = raiz.resolve("openspec/changes");
+        if (!Files.isDirectory(mudancas)) {
+            return null;
+        }
+        try (Stream<Path> s = Files.list(mudancas)) {
+            for (Path f : s.map(p -> p.resolve("inventario.json")).filter(Files::exists).sorted().toList()) {
+                Matcher m = Pattern.compile("\"propriedadeDoJson\"\\s*:\\s*\"compatibilidade\\.json=([^\"]+)\"").matcher(texto(Files.readAllBytes(f)));
+                if (m.find() && !m.group(1).startsWith("PREENCHER")) {
+                    return m.group(1);
+                }
+            }
+        }
+        return null;
+    }
+
+    /** As chaves de um yaml simples, com ponto, e o valor de cada uma. */
+    static Map<String, String> doYaml(String t) {
+        Map<String, String> chaves = new LinkedHashMap<>();
         TreeMap<Integer, String> pais = new TreeMap<>();
         for (String s : t.lines().toList()) {
             Matcher m = Pattern.compile("^(\\s*)([\\w.\\-\\[\\]\"']+):(\\s.*)?$").matcher(s);
             if (m.matches()) {
                 pais.tailMap(m.group(1).length(), true).clear();
                 pais.put(m.group(1).length(), m.group(2).replaceAll("[\"'\\[\\]]", ""));
-                chaves.add(String.join(".", pais.values()));
+                chaves.put(String.join(".", pais.values()), m.group(3) == null ? "" : m.group(3).trim().replaceAll("^[\"']|[\"']$", ""));
             }
         }
         return chaves;

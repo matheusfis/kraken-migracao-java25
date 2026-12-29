@@ -17,13 +17,13 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 04:18:46 GMT"
+      "Tue, 29 Dec 2026 13:06:35 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "d4fc152b-8f80-4725-87bd-88e977fd4f97"
+      "acc8403d-d0cc-4056-bce7-5e450733d28d"
     ]
   },
   "corpo": "{\"mensagem\":\"Confira os campos\",\"detalhes\":[\"criar.arg0.responsavel: may not be null\"],\"codigo\":\"PEDIDO_INVALIDO\"}",

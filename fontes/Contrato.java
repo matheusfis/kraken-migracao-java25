@@ -23,7 +23,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.text.Normalizer;
+import java.time.DateTimeException;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
@@ -274,6 +281,7 @@ public class Contrato {
         Map<String, Object> consulta = null;
         Map<String, Object> formulario = null;
         Map<String, Object> upload = null;
+        List<Lugar> campos = new ArrayList<>();
         for (Object o : rotas) {
             Map<String, Object> rota = objeto(o);
             String id = texto(rota, "id");
@@ -291,6 +299,7 @@ public class Contrato {
                 continue;
             }
             variacoes.addAll(variacoesDaRota(rota, base));
+            lugares(texto(rota, "id"), base, camposDoCorpo(rota), base.get("corpo"), List.of(), campos);
             if (consulta == null && lista(rota.get("parametros")).stream().anyMatch(x -> "QueryParam".equals(texto(objeto(x), "origem")))) {
                 consulta = base;
             }
@@ -310,6 +319,7 @@ public class Contrato {
             variacoes.addAll(variacoesGerais(inv, rotas, leitura));
         }
         variacoes.addAll(variacoesDeLimite(consulta, formulario, upload));
+        variacoes.addAll(variacoesDeTipo(campos, variacoes));
         if (op.containsKey("faltam")) {
             Map<String, Map<String, Object>> novas = new LinkedHashMap<>();
             variacoes.stream().filter(v -> !ids.contains(texto(v, "id"))).forEach(v -> novas.putIfAbsent(texto(v, "id"), v));
@@ -440,7 +450,11 @@ public class Contrato {
         Path inventario = lugar(op, "inventario", "inventario.json");
         Path ouro = lugar(op, "ouro", "contrato/respostas");
         List<Object> conversa = lista(objeto(Json.ler(Files.readString(inventario))).get("conversa"));
-        if (conversa.isEmpty() || !Files.isDirectory(ouro)) {
+        if (!Files.isDirectory(ouro)) {
+            return faltam;
+        }
+        datasSemZero(ouro, faltam);
+        if (conversa.isEmpty()) {
             return faltam;
         }
         Set<String> enviados = new HashSet<>();
@@ -499,6 +513,58 @@ public class Contrato {
         return faltam;
     }
 
+    static final String MES = "(?:jan|fev|feb|mar|abr|apr|mai|may|jun|jul|ago|aug|set|sep|out|oct|nov|dez|dec)\\p{L}*";
+    static final Pattern DATA_ESCRITA = Pattern.compile("(?<![\\d/.:-])(?:(?<a>\\d{1,2})(?:(?: de | |-|\\.)(?<b>" + MES + "|\\d{1,2})(?: de |[. ,-]+)\\d{4}|/(?<c>" + MES + "|\\d{1,2})/(?:\\d{4}|\\d\\d))"
+            + "|(?<d>" + MES + ") (?<e>\\d{1,2}),? \\d{4})(?![./-]?\\d)(?:\\D{1,5}(?<h>\\d{1,2}):\\d\\d)?", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+    /**
+     * Linha G2: um campo com a data escrita, como "14 de Fevereiro de 2026" ou "14/02/2026 10:30", so mostra se o dia, o mes e a hora ganham
+     * um zero quando algum deles e menor que 10. A data ISO fica de fora, porque nela o zero e fixo.
+     */
+    static void datasSemZero(Path ouro, Map<String, String> faltam) throws IOException {
+        Map<String, List<Matcher>> escritas = new TreeMap<>();
+        try (Stream<Path> s = Files.list(ouro)) {
+            for (Path f : s.filter(x -> x.toString().endsWith(".json")).sorted().toList()) {
+                Map<String, Object> r = objeto(Json.ler(Files.readString(f)));
+                Object corpo = r.get("corpo");
+                if (corpo instanceof String t && !t.startsWith("<!DOCTYPE") && !t.startsWith("<html")) {
+                    try {
+                        corpo = t.startsWith("{") || t.startsWith("[") ? Json.ler(t) : corpo;
+                    } catch (RuntimeException e) {
+                        corpo = t;
+                    }
+                    juntarDatas(corpo, "texto da " + f.getFileName().toString().replaceAll("^((?:ROTA-)?[^-.]+).*", "$1"), escritas);
+                }
+            }
+        }
+        escritas.forEach((campo, datas) -> {
+            List<String> falta = new ArrayList<>();
+            for (String[] parte : new String[][] {{"dia", "a", "e"}, {"mês", "b", "c"}, {"hora", "h", "h"}}) {
+                List<String> vistos = datas.stream().flatMap(m -> Stream.of(m.group(parte[1]), m.group(parte[2]))).filter(x -> x != null && x.matches("\\d+")).toList();
+                if (!vistos.isEmpty() && vistos.stream().allMatch(x -> Integer.parseInt(x) > 9)) {
+                    falta.add(parte[0]);
+                }
+            }
+            if (!falta.isEmpty()) {
+                faltam.put("GERAL-v-data-" + Normalizer.normalize(campo, Normalizer.Form.NFD).toLowerCase(Locale.ROOT).replaceAll("\\p{M}", "").replaceAll("[^a-z0-9]+", "-"),
+                        "Nenhuma resposta gravada tem, em " + campo + ", uma data com " + String.join(" e ", falta) + " de 1 a 9 (" + datas.get(0).group().trim()
+                                + "). Sem isso, ninguém vê se o serviço novo põe um zero na frente. Grave um caso com uma data assim");
+            }
+        });
+    }
+
+    static void juntarDatas(Object no, String campo, Map<String, List<Matcher>> escritas) {
+        if (no instanceof Map<?, ?>) {
+            objeto(no).forEach((k, v) -> juntarDatas(v, k, escritas));
+        } else if (no instanceof List<?> itens) {
+            itens.forEach(x -> juntarDatas(x, campo, escritas));
+        } else if (no instanceof String s) {
+            for (Matcher m = DATA_ESCRITA.matcher(s); m.find(); m = DATA_ESCRITA.matcher(s).region(m.end(), s.length())) {
+                escritas.computeIfAbsent(campo, x -> new ArrayList<>()).add(m);
+            }
+        }
+    }
+
     /**
      * A variacao -v-proxy manda o mesmo corpo do caso de sucesso. Se ela e recusada, algum campo nao pode repetir, e as variacoes da
      * rota param nesse erro antes de provar o que o nome diz: um campo nulo tratado de outro jeito passaria sem ninguem ver.
@@ -536,7 +602,7 @@ public class Contrato {
 
     /**
      * Da um valor proprio no campo a cada variacao que parou no mesmo erro da -v-proxy, ou a todas, se ainda nao ha gravacao.
-     * A que testa o proprio campo, com ele nulo ou vazio, fica como esta.
+     * Quando a -v-proxy ja tem valor proprio, so as variacoes novas, ainda sem gravacao, ganham o seu. A que testa o proprio campo, com ele nulo ou vazio, fica como esta.
      */
     static String chavePorCaso(Map<String, String> op, List<Object> casos) throws IOException {
         Matcher m = Pattern.compile("([^:=]+):([^:=]+)(?:=(.+))?").matcher(op.get("chave"));
@@ -552,13 +618,15 @@ public class Contrato {
             throw new Uso("Não achei o campo " + campo + " com um valor simples no pedido de " + texto(base, "id") + ".");
         }
         Path ouro = lugar(op, "ouro", "contrato/respostas");
-        int repetido = statusGravado(ouro, rota + "-v-proxy");
+        boolean soNovas = casos.stream().map(Contrato::objeto).filter(c -> texto(c, "id").equals(rota + "-v-proxy"))
+                .anyMatch(c -> !valor.equals(valorDoCampo(doPedido(c), campo)));
+        int repetido = soNovas ? 0 : statusGravado(ouro, rota + "-v-proxy");
         List<Map<String, Object>> presas = new ArrayList<>();
         for (Object o : casos) {
             Map<String, Object> c = objeto(o);
             String daqui = texto(c, "id").startsWith(rota + "-v-") ? valorDoCampo(doPedido(c), campo) : null;
             int status = statusGravado(ouro, texto(c, "id"));
-            if (daqui != null && (repetido == 0 ? daqui.equals(valor) : repetido >= 400 && (status == 0 || status == repetido) && formatoDoValor(daqui).equals(formatoDoValor(valor)))) {
+            if (daqui != null && (repetido == 0 ? daqui.equals(valor) && (!soNovas || status == 0) : repetido >= 400 && (status == 0 || status == repetido) && formatoDoValor(daqui).equals(formatoDoValor(valor)))) {
                 presas.add(c);
             }
         }
@@ -1125,6 +1193,13 @@ public class Contrato {
                 }
             }
         }
+        if ((base.get("corpo") != null || base.get("corpoTexto") != null) && !tipoDoPedido(base).startsWith("application/x-www-form-urlencoded")) {
+            // Linha C20: em PUT, PATCH e DELETE, o Spring Boot le o corpo de formulario antes da rota, que recebe vazio e responde 200.
+            Map<String, Object> c = comUmCabecalho(base, pre + "tipo-form", "Content-Type", "application/x-www-form-urlencoded");
+            c.remove("corpo");
+            c.put("corpoTexto", "a=1&b=%20");
+            l.add(c);
+        }
         if (base.get("corpo") == null) {
             return;
         }
@@ -1159,11 +1234,7 @@ public class Contrato {
         amais.put("campoQueNaoExiste", new Json.Num("1"));
         l.add(comCorpo(base, pre + "campo-desconhecido", amais));
         Map<String, Map<String, Object>> tipos = new LinkedHashMap<>();
-        for (Object o : lista(rota.get("parametros"))) {
-            if ("corpo".equals(objeto(o).get("origem"))) {
-                lista(objeto(o).get("campos")).forEach(x -> tipos.put(texto(objeto(x), "nome"), objeto(x)));
-            }
-        }
+        camposDoCorpo(rota).forEach(x -> tipos.put(texto(objeto(x), "nome"), objeto(x)));
         corpo.keySet().stream().limit(20).forEach(k -> {
             String rotulo = k.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-");
             Map<String, Object> sem = new LinkedHashMap<>(corpo);
@@ -1184,6 +1255,251 @@ public class Contrato {
                 l.add(comCorpo(base, pre + "invalido-" + rotulo, ruim));
             }
         });
+    }
+
+    static List<Object> camposDoCorpo(Map<String, Object> rota) {
+        return lista(rota.get("parametros")).stream().map(Contrato::objeto).filter(p -> "corpo".equals(p.get("origem")))
+                .flatMap(p -> lista(p.get("campos")).stream()).collect(Collectors.toList());
+    }
+
+    /** Um campo do corpo de uma rota: o caminho ate ele no JSON e o valor no caso bom, ou nulo se o caso bom nao tem o campo. */
+    record Lugar(String rota, Map<String, Object> base, List<Object> caminho, Map<String, Object> campo, Object valor) {
+        boolean livre() {
+            return campo.get("regras") == null;
+        }
+
+        String rotulo() {
+            return caminho.stream().filter(String.class::isInstance).map(x -> x.toString().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-")).collect(Collectors.joining("-"));
+        }
+
+        /** O corpo bom, com outro valor so neste campo. */
+        Object com(Object novo) {
+            Object corpo = Json.ler(Json.compacto(base.get("corpo")));
+            Object dentro = corpo;
+            for (Object passo : caminho.subList(0, caminho.size() - 1)) {
+                dentro = passo instanceof Integer i ? lista(dentro).get(i) : objeto(dentro).get(passo);
+            }
+            objeto(dentro).put(caminho.get(caminho.size() - 1).toString(), novo);
+            return corpo;
+        }
+    }
+
+    /** Os campos que cabem no corpo do caso bom, por dentro de objetos e do primeiro item de cada lista. */
+    static void lugares(String rota, Map<String, Object> base, List<Object> campos, Object corpo, List<Object> ate, List<Lugar> l) {
+        if (corpo instanceof List<?> itens && !itens.isEmpty()) {
+            lugares(rota, base, campos, itens.get(0), mais(ate, 0), l);
+        } else if (corpo instanceof Map<?, ?> m) {
+            for (Object o : campos) {
+                String nome = texto(objeto(o), "nome");
+                Object valor = m.get(nome) == Json.NULO ? null : m.get(nome);
+                l.add(new Lugar(rota, base, mais(ate, nome), objeto(o), valor));
+                lugares(rota, base, lista(objeto(o).get("campos")), valor, mais(ate, nome), l);
+            }
+        }
+    }
+
+    static List<Object> mais(List<Object> ate, Object passo) {
+        List<Object> l = new ArrayList<>(ate);
+        l.add(passo);
+        return l;
+    }
+
+    static final Set<String> DATAS = Set.of("Date", "Calendar", "GregorianCalendar", "Timestamp", "XMLGregorianCalendar", "LocalDate", "LocalDateTime", "LocalTime",
+            "OffsetDateTime", "OffsetTime", "ZonedDateTime", "Instant", "Year", "YearMonth", "MonthDay", "DateTime");
+
+    /** Os campos que a biblioteca de JSON le do mesmo jeito. Cada enum e cada formato de data sao uma familia, porque podem ter leitor proprio. */
+    static String familia(Map<String, Object> campo) {
+        String tipo = String.valueOf(texto(campo, "tipo")).replaceAll("\\s+", "");
+        String curto = tipo.replaceAll("<.*", "").replaceAll(".*\\.", "");
+        if (tipo.equals("byte[]")) {
+            return "bytes";
+        }
+        if (tipo.endsWith("[]") || curto.matches("(Array|Linked)?List|(Hash|LinkedHash|Tree|Sorted)?Set|Collection|Iterable")) {
+            return "lista";
+        }
+        if (!lista(campo.get("valores")).isEmpty()) {
+            return "enum " + curto;
+        }
+        if (!lista(campo.get("campos")).isEmpty() || curto.endsWith("Map")) {
+            return "objeto";
+        }
+        String regras = String.valueOf(texto(campo, "regras"));
+        return DATAS.contains(curto) ? "data " + tipo + (regras.contains("@JsonFormat(") ? " " + regras.substring(regras.indexOf("@JsonFormat(")) : "") : curto;
+    }
+
+    /**
+     * Linhas A10, B5, C13 e C21: cada versao do Jackson aceita e recusa valores diferentes para o mesmo tipo de campo, e quem chama ve um 200
+     * virar 400 ou 500. Um campo de cada tipo, em todo o servico, recebe todos esses valores: de preferencia, um que o caso bom ja manda e sem
+     * regra de validacao, porque a resposta mostra o que foi lido.
+     */
+    static List<Map<String, Object>> variacoesDeTipo(List<Lugar> campos, List<Map<String, Object>> outras) {
+        Map<String, Lugar> escolhidos = new LinkedHashMap<>();
+        for (Lugar x : campos) {
+            escolhidos.merge(familia(x.campo()), x, (a, b) -> (b.valor() != null ? 2 : 0) + (b.livre() ? 1 : 0) > (a.valor() != null ? 2 : 0) + (a.livre() ? 1 : 0) ? b : a);
+        }
+        Set<String> ja = outras.stream().filter(v -> v.get("corpo") != null).map(v -> texto(v, "id").replaceAll("-v-.*", "") + Json.compacto(v.get("corpo"))).collect(Collectors.toSet());
+        List<Map<String, Object>> l = new ArrayList<>();
+        escolhidos.forEach((familia, x) -> valoresDoTipo(familia, x).forEach((k, v) -> {
+            Map<String, Object> c = copia(x.base(), x.rota() + "-v-lido-" + x.rotulo() + "-" + k);
+            c.put("corpo", x.com(Json.ler(v)));
+            if (ja.add(x.rota() + Json.compacto(c.get("corpo")))) {
+                l.add(c);
+            }
+        }));
+        campos.stream().findFirst().ifPresent(x -> {
+            String certo = Json.compacto(x.base().get("corpo"));
+            boolean lista = certo.startsWith("[");
+            Map<String, String> inteiros = new LinkedHashMap<>();
+            inteiros.put("texto", "\"\"");
+            inteiros.put("lista-vazia", "[]");
+            inteiros.put(lista ? "sozinho" : "em-lista", lista ? Json.compacto(lista(x.base().get("corpo")).get(0)) : "[" + certo + "]");
+            inteiros.put(lista ? "com-nulo" : "sem-campos", lista ? "[null]" : "{}");
+            inteiros.forEach((k, v) -> {
+                Map<String, Object> c = copia(x.base(), x.rota() + "-v-lido-corpo-" + k);
+                c.remove("corpo");
+                c.put("corpoTexto", v);
+                l.add(c);
+            });
+        });
+        return l;
+    }
+
+    /** O nome e o JSON de cada valor, feitos a partir do valor bom para passar pelas outras regras do servico. */
+    static Map<String, String> valoresDoTipo(String familia, Lugar x) {
+        Map<String, String> v = new LinkedHashMap<>();
+        String bom = x.valor() == null ? null : Json.compacto(x.valor());
+        String numero = x.valor() instanceof Json.Num n ? n.texto() : "1";
+        String tipo = familia.split(" ")[0];
+        switch (tipo) {
+            case "String" -> {
+                v.put("numero", "1.50");
+                v.put("verdadeiro", "true");
+                v.put("lista", "[\"x\"]");
+                v.put("objeto", "{}");
+                return v;
+            }
+            case "lista" -> {
+                if (x.valor() instanceof List<?> itens && !itens.isEmpty()) {
+                    v.put("sozinho", Json.compacto(itens.get(0)));
+                }
+                v.put("vazia", "[]");
+                v.put("com-nulo", "[null]");
+                v.put("texto", "\"\"");
+                v.put("objeto", "{}");
+                return v;
+            }
+            case "objeto" -> {
+                v.put("texto", "\"\"");
+                v.put("vazio", "{}");
+                v.put("lista-vazia", "[]");
+                if (bom != null) {
+                    v.put("em-lista", "[" + bom + "]");
+                }
+                return v;
+            }
+            case "bytes" -> {
+                v.put("vazio", "\"\"");
+                v.put("sem-igual", "\"YQ\"");
+                v.put("invalido", "\"@@\"");
+                v.put("lista", "[97]");
+                return v;
+            }
+            case "enum" -> {
+                String nome = x.valor() instanceof String s ? s : String.valueOf(lista(x.campo().get("valores")).get(0));
+                v.put("minusculo", Json.compacto(nome.equals(nome.toLowerCase(Locale.ROOT)) ? nome.toUpperCase(Locale.ROOT) : nome.toLowerCase(Locale.ROOT)));
+                v.put("com-espaco", Json.compacto(" " + nome + " "));
+                v.put("posicao", "0");
+                v.put("texto-posicao", "\"0\"");
+            }
+            case "int", "long", "short", "byte", "Integer", "Long", "Short", "Byte", "BigInteger" -> {
+                v.put("texto", "\"" + numero + "\"");
+                v.put("quebrado", numero.replaceAll("[.].*", "") + ".7");
+                v.put("texto-quebrado", "\"" + numero.replaceAll("[.].*", "") + ".7\"");
+                v.put("verdadeiro", "true");
+            }
+            case "double", "float", "Double", "Float", "BigDecimal", "Number" -> {
+                v.put("texto", "\"" + numero + "\"");
+                v.put("virgula", "\"" + (numero.contains(".") ? numero.replace('.', ',') : numero + ",5") + "\"");
+                v.put("verdadeiro", "true");
+            }
+            case "boolean", "Boolean" -> {
+                v.put("texto", "\"true\"");
+                v.put("inicial", "\"True\"");
+                v.put("maiusculo", "\"TRUE\"");
+                v.put("um", "1");
+                v.put("zero", "0");
+                v.put("texto-um", "\"1\"");
+            }
+            case "char", "Character" -> {
+                v.put("dois", "\"ab\"");
+                v.put("numero", "65");
+            }
+            case "data" -> v.putAll(datasDoTipo(familia, x.valor() instanceof String s ? s
+                    : x.valor() instanceof Json.Num n && n.texto().matches("\\d{12,14}") ? Instant.ofEpochMilli(Long.parseLong(n.texto())).toString() : ""));
+            case "UUID", "URI", "URL", "Locale", "TimeZone", "Currency", "Duration", "Period", "Time" -> { }
+            default -> {
+                return v;
+            }
+        }
+        v.put("vazio", "\"\"");
+        v.put("espaco", "\" \"");
+        v.put("texto-nulo", "\"null\"");
+        return v;
+    }
+
+    /** Cinco de janeiro, em varias escritas: dia e mes de um algarismo mostram o zero que falta ou sobra, e 5 trocado por 1 mostra a ordem. */
+    static Map<String, String> datasDoTipo(String familia, String bom) {
+        LocalDate hoje = LocalDate.now();
+        Matcher m = Pattern.compile("(?<!\\d)(\\d{4})(?!\\d)").matcher(bom);
+        int ano = m.find() ? Integer.parseInt(m.group(1)) : hoje.getYear();
+        if (ano == hoje.getYear()) {
+            // Regra de data no futuro, ou no passado, continua valendo para a data nova.
+            Matcher iso = Pattern.compile("\\d{4}-(\\d\\d)-(\\d\\d)").matcher(bom);
+            Matcher br = Pattern.compile("(\\d\\d)/(\\d\\d)/\\d{4}").matcher(bom);
+            int dia = iso.find() ? Integer.parseInt(iso.group(1) + iso.group(2)) : br.find() ? Integer.parseInt(br.group(2) + br.group(1)) : 0;
+            ano += dia > hoje.getMonthValue() * 100 + hoje.getDayOfMonth() ? 1 : dia < 105 ? -1 : 0;
+        }
+        Matcher h = Pattern.compile("[T ](\\d\\d:\\d\\d)").matcher(bom);
+        String hora = h.find() ? h.group(1) : "10:00";
+        LocalDateTime data = LocalDate.of(ano, 1, 5).atTime(LocalTime.parse(hora));
+        Map<String, String> t = new LinkedHashMap<>();
+        Matcher f = Pattern.compile("@JsonFormat\\(([^()]*[dMyHhms][^()]*)\\)").matcher(familia);
+        if (f.find()) {
+            String molde = f.group(1);
+            try {
+                t.put("com-zeros", data.format(DateTimeFormatter.ofPattern(molde, Locale.ENGLISH)));
+                t.put("sem-zeros", data.format(DateTimeFormatter.ofPattern(molde.replace("dd", "d").replaceAll("(?<!M)MM(?!M)", "M").replace("HH", "H"), Locale.ENGLISH)));
+                t.put("ano-curto", data.format(DateTimeFormatter.ofPattern(molde.replace("yyyy", "yy"), Locale.ENGLISH)));
+                t.put("dia-31-02", data.plusMonths(1).format(DateTimeFormatter.ofPattern(molde.replaceAll("dd?", "'31'"), Locale.ENGLISH)));
+                t.put("texto-depois", data.format(DateTimeFormatter.ofPattern(molde, Locale.ENGLISH)) + "x");
+            } catch (IllegalArgumentException | DateTimeException e) {
+                // Molde que so o SimpleDateFormat entende: ficam os valores gerais.
+                t.clear();
+            }
+        }
+        String dia = ano + "-01-05";
+        t.put("dia", dia);
+        t.put("dia-e-hora", dia + "T" + hora + ":00-03:00");
+        if (t.size() == 2) {
+            t.put("dia-sem-zeros", ano + "-1-5");
+            t.put("sem-segundos", dia + "T" + hora);
+            t.put("sem-fuso", dia + "T" + hora + ":00");
+            t.put("fuso-z", dia + "T" + hora + ":00Z");
+            t.put("fuso-sem-dois-pontos", dia + "T" + hora + ":00-0300");
+            t.put("milesimos", dia + "T" + hora + ":00.123Z");
+            t.put("seis-casas", dia + "T" + hora + ":00.123456");
+            t.put("sete-casas-e-fuso", dia + "T" + hora + ":00.1234567-03:00");
+            t.put("com-espaco", dia + " " + hora + ":00");
+            t.put("dia-31-02", ano + "-02-31");
+            t.put("com-barras", "05/01/" + ano);
+            t.put("por-extenso", data.atOffset(ZoneOffset.UTC).format(DateTimeFormatter.RFC_1123_DATE_TIME).replace(", 5 ", ", 05 "));
+        }
+        Map<String, String> v = new LinkedHashMap<>();
+        t.forEach((k, x) -> v.put(k, Json.compacto(x)));
+        String numero = String.valueOf(data.toEpochSecond(ZoneOffset.ofHours(-3)) * 1000);
+        v.put("numero", numero);
+        v.put("texto-numero", "\"" + numero + "\"");
+        return v;
     }
 
     /**

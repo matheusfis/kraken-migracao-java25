@@ -1,0 +1,18 @@
+{
+  "caso": "ROTA-009-v-lido-quantidade-verdadeiro",
+  "pedido": "d4f86b4ae3dfbbd7c411595c80fe9d18d2bb011dac47740cbe346fa2236da4fb",
+  "chamada": "POST /almoxarifado/api/itens/PAR-0017/movimentos",
+  "status": 204,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Tue, 29 Dec 2026 13:11:01 GMT"
+    ]
+  },
+  "corpo": ""
+}

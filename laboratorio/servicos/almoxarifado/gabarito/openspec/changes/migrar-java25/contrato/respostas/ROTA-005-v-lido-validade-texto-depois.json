@@ -1,0 +1,29 @@
+{
+  "caso": "ROTA-005-v-lido-validade-texto-depois",
+  "pedido": "9f5bcc789ef2b0c0f1dce679de5c68b8d62a57340cd8cd1c7a13ce7005622fae",
+  "chamada": "POST /almoxarifado/api/itens",
+  "status": 201,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Tue, 29 Dec 2026 13:11:01 GMT"
+    ],
+    "location": [
+      "{base}/almoxarifado/api/itens/BRO-9305"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"codigo\":\"BRO-9305\",\"descricao\":\"Broca de vídea 10 mm\",\"unidade\":\"UN\",\"saldo\":0.000,\"minimo\":2.5,\"validade\":\"2027-01-05T00:00:00-0300\",\"criado_em\":\"2026-12-29T10:11:01-0300\",\"ativo\":true,\"abaixo_do_minimo\":true,\"versao\":1,\"preco_medio\":12.75}",
+  "gerados": [
+    "cabecalho:location",
+    "$.validade",
+    "$.criado_em"
+  ]
+}

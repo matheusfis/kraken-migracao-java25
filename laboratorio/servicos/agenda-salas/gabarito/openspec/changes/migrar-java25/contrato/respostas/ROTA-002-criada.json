@@ -17,16 +17,16 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 04:18:45 GMT"
+      "Tue, 29 Dec 2026 13:06:31 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "1ca963f7-bc76-4853-b1f4-ad0cdf438648"
+      "da05ea73-6e95-46ae-b3cf-e8dfeba644b3"
     ]
   },
-  "corpo": "{\"salaId\":1,\"inicio\":1936364400000,\"fim\":1936378800000,\"responsavel\":\"Ana Conceição\",\"observacao\":\"Café e pão\",\"codigo\":\"RSV-1001\",\"situacao\":\"CANCELADA\",\"valorTotal\":456.00,\"percentualDesconto\":5.0}",
+  "corpo": "{\"fim\":1936378800000,\"salaId\":1,\"inicio\":1936364400000,\"responsavel\":\"Ana Conceição\",\"observacao\":\"Café e pão\",\"codigo\":\"RSV-1001\",\"situacao\":\"CANCELADA\",\"valorTotal\":456.00,\"percentualDesconto\":5.0}",
   "espioes": [
     "saidas-feriados-cliente.json"
   ],

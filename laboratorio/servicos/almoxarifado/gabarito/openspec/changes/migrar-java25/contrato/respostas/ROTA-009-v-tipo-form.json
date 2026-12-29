@@ -1,0 +1,21 @@
+{
+  "caso": "ROTA-009-v-tipo-form",
+  "pedido": "4e59a8e11df37e9a8d984a994c79151d17591c08375737db6929414ea4329b48",
+  "chamada": "POST /almoxarifado/api/itens/PAR-0017/movimentos",
+  "status": 415,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Tue, 29 Dec 2026 13:11:01 GMT"
+    ]
+  },
+  "corpo": ""
+}

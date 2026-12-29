@@ -1,0 +1,41 @@
+{
+  "caso": "ROTA-001-v-lido-inicio-dia-sem-zeros",
+  "pedido": "24bea44fea818ae55cbd5dae59d445f7c5072d468f0660dab896494ef6b5f202",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 201,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "204"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Tue, 29 Dec 2026 13:06:37 GMT"
+    ],
+    "location": [
+      "{base}/agenda/v1/reservas/RSV-1027"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "cce5310b-72c8-43b6-9ac9-8cf5750e0167"
+    ]
+  },
+  "corpo": "{\"fim\":1925352000000,\"salaId\":1,\"inicio\":1925337600000,\"responsavel\":\"Ana Conceição\",\"observacao\":\"Café e pão\",\"codigo\":\"RSV-1027\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":456.00,\"percentualDesconto\":5.0}",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
+  "gerados": [
+    "cabecalho:location",
+    "cabecalho:x-rastreio",
+    "$.codigo"
+  ]
+}

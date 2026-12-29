@@ -47,6 +47,8 @@ public class TestesMudancas {
             classeAnonima();
             explicacoes();
             doServidor();
+            webXml();
+            json();
             copias();
         } finally {
             try (Stream<Path> s = Files.walk(raiz)) {
@@ -369,6 +371,76 @@ public class TestesMudancas {
         Files.writeString(p.resolve("src/main/resources/application.yml"), "cadastro:\n  url: ${CADASTRO_URL}\n");
         s = mudancas(p);
         certo("com tudo no Dockerfile e no yaml, nada a explicar", s.codigo == 0, s.texto);
+    }
+
+    static final String HORA = "public class Hora { String um(int d) { return d + \"h\"; } }";
+
+    static void escrever(Path p, String nome, String texto) throws IOException {
+        Files.createDirectories(p.resolve(nome).getParent());
+        Files.writeString(p.resolve(nome), texto);
+    }
+
+    /** O web.xml não vai para o Spring Boot, e nada do que ele dizia dá erro quando some. */
+    static void webXml() throws Exception {
+        Path p = raiz.resolve("web-xml");
+        java(p, "Hora", HORA);
+        escrever(p, "src/main/webapp/WEB-INF/web.xml", "<web-app><!-- <session-timeout>99</session-timeout> -->\n"
+                + "<context-param><param-name>agencia.padrao</param-name><param-value>0001</param-value></context-param>\n"
+                + "<context-param><param-name>jersey.config.server.wadl.disableWadl</param-name><param-value>true</param-value></context-param>\n"
+                + "<session-config><session-timeout> 20 </session-timeout><cookie-config><http-only>true</http-only></cookie-config></session-config>\n"
+                + "<mime-mapping><extension>ret</extension><mime-type>text/x-retorno</mime-type></mime-mapping>\n"
+                + "<welcome-file-list><welcome-file>inicio.html</welcome-file></welcome-file-list>\n"
+                + "<error-page><error-code>404</error-code><location>/erro/nao-achei.html</location></error-page></web-app>");
+        guardar(p);
+        java(p, "Hora", HORA);
+        Saida s = mudancas(p);
+        for (String titulo : List.of("TEMPO DA SESSÃO DIFERENTE: 20 minutos em src/main/webapp/WEB-INF/web.xml", "PARÂMETRO DO web.xml QUE SUMIU: `agencia.padrao = 0001`", "COOKIE DA SESSÃO DO web.xml QUE SUMIU",
+                "TIPO DE ARQUIVO DO web.xml QUE SUMIU: `ret = text/x-retorno`", "PÁGINA INICIAL DO web.xml QUE SUMIU: `inicio.html`", "PÁGINA DE ERRO DO web.xml QUE SUMIU: `404 -> /erro/nao-achei.html`")) {
+            certo("web.xml: " + titulo, s.texto.contains(titulo), s.texto);
+        }
+        certo("web.xml: parâmetro da biblioteca de JAX-RS e comentário não contam", !s.texto.contains("jersey") && !s.texto.contains("99") && s.texto.contains("6 PONTOS"), s.texto);
+        escrever(p, "src/main/resources/application.properties", "server.servlet.session.timeout=1200\nserver.servlet.context-parameters.agencia.padrao=0001\nserver.servlet.session.cookie.http-only=true\n"
+                + "compatibilidade.tipos-de-arquivo=ret=text/x-retorno\ncompatibilidade.pagina-inicial=inicio.html\n");
+        java(p, "Paginas", "public class Paginas { Object p() { return new ErrorPage(HttpStatus.NOT_FOUND, \"/erro/nao-achei.html\"); } }");
+        s = mudancas(p);
+        certo("web.xml: com tudo no application.properties, só fica a classe nova", !s.texto.contains("web.xml") && !s.texto.contains("SESSÃO"), s.texto);
+        escrever(p, "src/main/resources/application.properties", "server.servlet.session.timeout=30m\n");
+        certo("web.xml: tempo da sessão com outro valor", mudancas(p).texto.contains("agora: `server.servlet.session.timeout=30m`"), "");
+        escrever(p, "src/main/resources/application.properties", "");
+        escrever(p, "src/main/resources/application.yml", "server:\n  servlet:\n    session:\n      timeout: 20m\n");
+        certo("web.xml: tempo da sessão no yaml", !mudancas(p).texto.contains("TEMPO DA SESSÃO"), "");
+    }
+
+    /** O achado B3 do QA: uma classe que recusava texto vazio em todo campo entrou para resolver um campo só, e a lista não a mostrava. */
+    static void json() throws Exception {
+        Path p = raiz.resolve("json");
+        java(p, "Hora", HORA);
+        java(p, "Moeda", "public class Moeda extends JsonDeserializer<String> { public String deserialize(JsonParser p, DeserializationContext c) { return p.getText(); } }");
+        guardar(p);
+        java(p, "Hora", HORA);
+        java(p, "Moeda", "public class Moeda extends ValueDeserializer<String> { public String deserialize(JsonParser p, DeserializationContext c) { return p.getText(); } }");
+        Saida s = mudancas(p);
+        certo("json: leitor que já existia não vira ponto", !s.texto.contains("JSON CONFIGURADO"), s.texto);
+        java(p, "Vazios", "@Configuration public class Vazios { @Bean JsonMapperBuilderCustomizer semVazio() { return b -> b.withCoercionConfigDefaults(c -> c.setCoercion(CoercionInputShape.EmptyString, CoercionAction.Fail)); } }");
+        java(p, "Mapeador", "@Configuration public class Mapeador { /* new SimpleModule() */ @Bean ObjectMapper outro() { return null; } }");
+        escrever(p, "src/main/resources/application.properties", "spring.jackson.find-and-add-modules=false\nspring.jackson.default-property-inclusion=non_null\n");
+        s = mudancas(p);
+        certo("json: ajuste novo que vale para todo campo", s.texto.contains("JSON CONFIGURADO PELO SERVIÇO: `CoercionAction, JsonMapperBuilderCustomizer` em src/main/java/ex/Vazios.java"), s.texto);
+        certo("json: mapeador novo, sem contar comentário", s.texto.contains("JSON CONFIGURADO PELO SERVIÇO: `ObjectMapper outro` em src/main/java/ex/Mapeador.java"), s.texto);
+        certo("json: opção no application.properties", s.texto.contains("`spring.jackson.default-property-inclusion=non_null` no application.properties") && !s.texto.contains("find-and-add"), s.texto);
+        rodar(p, Path.of(System.getProperty("java.home"), "bin", "java").toString(), kraken.resolve("skills/kraken-rotas-mvc/scripts/Camada.java").toString(), "copiar",
+                kraken.resolve("skills/kraken-rotas-mvc/assets/compatibilidade").toString(), "ex.compatibilidade");
+        Files.delete(p.resolve("src/main/java/ex/Vazios.java"));
+        Files.delete(p.resolve("src/main/java/ex/Mapeador.java"));
+        escrever(p, "openspec/changes/migrar-java25/inventario.json", "{\"propriedadeDoJson\": \"compatibilidade.json=2.8.11\"}");
+        String modelo = Files.readString(kraken.resolve("skills/kraken-base-spring/assets/application.properties"));
+        escrever(p, "src/main/resources/application.properties", modelo.replace("compatibilidade.json=TROCAR", "compatibilidade.json=liberty").replace("spring.servlet.encoding.enabled=false", "spring.servlet.encoding.enabled=true"));
+        s = mudancas(p);
+        certo("json: versão diferente da do inventário", s.texto.contains("VERSÃO DO JSON DIFERENTE DA DO INVENTÁRIO: `compatibilidade.json=liberty`") && s.texto.contains("diz `2.8.11`"), s.texto);
+        certo("propriedade do modelo com outro valor", s.texto.contains("PROPRIEDADES DO MODELO COM OUTRO VALOR no application.properties: 1") && s.texto.contains("na skill: `spring.servlet.encoding.enabled=false`, agora: `true`"), s.texto);
+        escrever(p, "src/main/resources/application.properties", modelo.replace("compatibilidade.json=TROCAR", "compatibilidade.json=2.8.11"));
+        s = mudancas(p);
+        certo("json: com a versão certa e o modelo inteiro, nada a explicar", !s.texto.contains("VERSÃO DO JSON") && !s.texto.contains("PROPRIEDADES DO MODELO"), s.texto);
     }
 
     /** A v1 e a v2 de uma API costumam ter classes com o mesmo nome: cada uma precisa ser comparada com a sua. */

@@ -1,0 +1,39 @@
+{
+  "caso": "ROTA-001-v-lido-responsavel-nome-objeto",
+  "pedido": "d4ecac0df8771356164fee0a8a6bba2d2c7052ba98c4b8f0dd7281355511bdbe",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 500,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "63"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Tue, 29 Dec 2026 13:06:38 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "29cc44b9-3e47-4577-a036-748c8a33dd25"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"Tente de novo mais tarde\",\"codigo\":\"ERRO_INTERNO\"}",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
+  "gerados": [
+    "cabecalho:x-rastreio"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "caso": "ROTA-001-v-lido-responsavel-vazio",
+  "pedido": "26196a9cd8b09009072c6ecc0ca663241fcd0e8fea8c6ac7de3ff2f13e61c86e",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 422,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "119"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Tue, 29 Dec 2026 13:06:38 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "d84ab30f-984d-4d34-b852-b2a1f4f43519"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"Confira os campos\",\"detalhes\":[\"criar.arg0.responsavel.nome: may not be null\"],\"codigo\":\"PEDIDO_INVALIDO\"}",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
+  "gerados": [
+    "cabecalho:x-rastreio"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "caso": "ROTA-001-v-lido-inicio-dia",
+  "pedido": "a406f38de79de49e4d444ff8b1228fb420dec91bf01785204c051b2a5f9ab4b1",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 201,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "204"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Tue, 29 Dec 2026 13:06:37 GMT"
+    ],
+    "location": [
+      "{base}/agenda/v1/reservas/RSV-1025"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "571f1e26-a038-4d02-9bc4-12c1b235d4a1"
+    ]
+  },
+  "corpo": "{\"fim\":1925352000000,\"salaId\":1,\"inicio\":1925337600000,\"responsavel\":\"Ana Conceição\",\"observacao\":\"Café e pão\",\"codigo\":\"RSV-1025\",\"situacao\":\"CONFIRMADA\",\"valorTotal\":456.00,\"percentualDesconto\":5.0}",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
+  "gerados": [
+    "cabecalho:location",
+    "cabecalho:x-rastreio",
+    "$.codigo"
+  ]
+}

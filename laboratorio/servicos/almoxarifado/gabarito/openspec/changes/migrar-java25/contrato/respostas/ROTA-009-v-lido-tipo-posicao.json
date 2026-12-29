@@ -1,0 +1,29 @@
+{
+  "caso": "ROTA-009-v-lido-tipo-posicao",
+  "pedido": "ecfd78aa7fc02207940e35c62bfd8cd5522dbb5dcae58e80112315b9106b39ee",
+  "chamada": "POST /almoxarifado/api/itens/PAR-0017/movimentos",
+  "status": 201,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Tue, 29 Dec 2026 13:11:02 GMT"
+    ],
+    "location": [
+      "{base}/almoxarifado/api/itens/PAR-0017/movimentos/544"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"tipo\":\"ENTRADA\",\"quantidade\":30.5,\"documento\":\"NF 2001\",\"quando\":\"2026-12-29T10:11:02-0300\",\"id\":544}",
+  "gerados": [
+    "cabecalho:location",
+    "$.quando",
+    "$.id"
+  ]
+}

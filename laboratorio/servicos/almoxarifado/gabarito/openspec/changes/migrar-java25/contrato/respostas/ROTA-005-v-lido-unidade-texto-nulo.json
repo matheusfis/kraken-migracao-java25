@@ -1,0 +1,21 @@
+{
+  "caso": "ROTA-005-v-lido-unidade-texto-nulo",
+  "pedido": "02c5fe80fa3c4886e2838d7f8660e38ff170d0d988e636139f7e11c5da25c301",
+  "chamada": "POST /almoxarifado/api/itens",
+  "status": 500,
+  "cabecalhos": {
+    "connection": [
+      "Close"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Tue, 29 Dec 2026 13:11:01 GMT"
+    ]
+  },
+  "corpo": ""
+}

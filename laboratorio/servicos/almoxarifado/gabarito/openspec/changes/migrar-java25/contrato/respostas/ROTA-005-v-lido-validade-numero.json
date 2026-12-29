@@ -1,0 +1,29 @@
+{
+  "caso": "ROTA-005-v-lido-validade-numero",
+  "pedido": "66b38d6a78a4b8241201b474db4c9f0429b3417c1b86bbe523dc6afeaad060ef",
+  "chamada": "POST /almoxarifado/api/itens",
+  "status": 201,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Tue, 29 Dec 2026 13:11:01 GMT"
+    ],
+    "location": [
+      "{base}/almoxarifado/api/itens/BRO-9336"
+    ],
+    "transfer-encoding": [
+      "chunked"
+    ]
+  },
+  "corpo": "{\"codigo\":\"BRO-9336\",\"descricao\":\"Broca de vídea 10 mm\",\"unidade\":\"UN\",\"saldo\":0.000,\"minimo\":2.5,\"validade\":\"2027-01-05T10:00:00-0300\",\"criado_em\":\"2026-12-29T10:11:01-0300\",\"ativo\":true,\"abaixo_do_minimo\":true,\"versao\":1,\"preco_medio\":12.75}",
+  "gerados": [
+    "cabecalho:location",
+    "$.validade",
+    "$.criado_em"
+  ]
+}

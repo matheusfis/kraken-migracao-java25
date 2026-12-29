@@ -2717,5 +2717,580 @@
       "validade": "31/12/2026"
     },
     "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-tipo-form",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    "repetir": false,
+    "corpoTexto": "a=1&b=%20"
+  },
+  {
+    "id": "ROTA-009-v-tipo-form",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    "repetir": false,
+    "corpoTexto": "a=1&b=%20"
+  },
+  {
+    "id": "ROTA-009-v-lido-documento-numero",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": 30.5,
+      "documento": 1.50
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-lido-documento-verdadeiro",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": 30.5,
+      "documento": true
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-lido-documento-lista",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": 30.5,
+      "documento": [
+        "x"
+      ]
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-lido-documento-objeto",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": 30.5,
+      "documento": {}
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-lido-unidade-minusculo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-9207",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "un",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-lido-unidade-com-espaco",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-9214",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": " UN ",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-lido-unidade-posicao",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-9221",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": 0,
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-lido-unidade-texto-posicao",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-9238",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "0",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-lido-unidade-espaco",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-9245",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": " ",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-lido-unidade-texto-nulo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-9252",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "null",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/12/2026"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-lido-quantidade-texto",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": "30.5",
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-lido-quantidade-virgula",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": "30,5",
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-lido-quantidade-verdadeiro",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": true,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-lido-quantidade-vazio",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": "",
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-lido-quantidade-espaco",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": " ",
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-lido-quantidade-texto-nulo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "ENTRADA",
+      "quantidade": "null",
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-lido-validade-com-zeros",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-9269",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "05/01/2027"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-lido-validade-sem-zeros",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-9276",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "5/1/2027"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-lido-validade-ano-curto",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-9283",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "05/01/27"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-lido-validade-dia-31-02",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-9290",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "31/02/2027"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-lido-validade-texto-depois",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-9305",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "05/01/2027x"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-lido-validade-dia",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-9312",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "2027-01-05"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-lido-validade-dia-e-hora",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-9329",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "2027-01-05T10:00:00-03:00"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-lido-validade-numero",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-9336",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": 1799154000000
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-lido-validade-texto-numero",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-9343",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "1799154000000"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-lido-validade-espaco",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-9350",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": " "
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-lido-validade-texto-nulo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "codigo": "BRO-9367",
+      "descricao": " Broca de vídea 10 mm ",
+      "unidade": "UN",
+      "minimo": 2.5,
+      "preco_medio": 12.75,
+      "validade": "null"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-lido-tipo-minusculo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "entrada",
+      "quantidade": 30.5,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-lido-tipo-com-espaco",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": " ENTRADA ",
+      "quantidade": 30.5,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-lido-tipo-posicao",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": 0,
+      "quantidade": 30.5,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-lido-tipo-texto-posicao",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "0",
+      "quantidade": 30.5,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-lido-tipo-espaco",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": " ",
+      "quantidade": 30.5,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-009-v-lido-tipo-texto-nulo",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens/PAR-0017/movimentos",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "corpo": {
+      "tipo": "null",
+      "quantidade": 30.5,
+      "documento": "NF 2001"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-005-v-lido-corpo-texto",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "repetir": false,
+    "corpoTexto": "\"\""
+  },
+  {
+    "id": "ROTA-005-v-lido-corpo-lista-vazia",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "repetir": false,
+    "corpoTexto": "[]"
+  },
+  {
+    "id": "ROTA-005-v-lido-corpo-em-lista",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "repetir": false,
+    "corpoTexto": "[{\"codigo\":\"BRO-9374\",\"descricao\":\" Broca de vídea 10 mm \",\"unidade\":\"UN\",\"minimo\":2.5,\"preco_medio\":12.75,\"validade\":\"31/12/2026\"}]"
+  },
+  {
+    "id": "ROTA-005-v-lido-corpo-sem-campos",
+    "metodo": "POST",
+    "caminho": "/almoxarifado/api/itens",
+    "cabecalhos": {
+      "Content-Type": "application/json"
+    },
+    "repetir": false,
+    "corpoTexto": "{}"
   }
 ]

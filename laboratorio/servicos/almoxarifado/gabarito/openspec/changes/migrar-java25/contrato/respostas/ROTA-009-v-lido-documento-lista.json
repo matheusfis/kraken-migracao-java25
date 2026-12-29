@@ -1,0 +1,18 @@
+{
+  "caso": "ROTA-009-v-lido-documento-lista",
+  "pedido": "e358c839bd3ca8e67de243e8c5b2ec323d246ea7840d98bd08950a1e7b96944a",
+  "chamada": "POST /almoxarifado/api/itens/PAR-0017/movimentos",
+  "status": 204,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Tue, 29 Dec 2026 13:11:01 GMT"
+    ]
+  },
+  "corpo": ""
+}

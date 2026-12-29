@@ -1,0 +1,36 @@
+{
+  "caso": "ROTA-001-v-lido-inicio-espaco",
+  "pedido": "addc639d0c202caae9404afd9b7a332e6dccb933919b46a112dfb223eed77857",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 422,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "109"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Tue, 29 Dec 2026 13:06:38 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "ba9387ef-7bb3-486d-934a-136ab201f21c"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"Confira os campos\",\"detalhes\":[\"criar.arg0.inicio: may not be null\"],\"codigo\":\"PEDIDO_INVALIDO\"}",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
+  "gerados": [
+    "cabecalho:x-rastreio"
+  ]
+}

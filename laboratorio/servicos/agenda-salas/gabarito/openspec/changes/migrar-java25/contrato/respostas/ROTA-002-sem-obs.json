@@ -17,16 +17,16 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 04:18:46 GMT"
+      "Tue, 29 Dec 2026 13:06:33 GMT"
     ],
     "x-powered-by": [
       "Servlet/3.1"
     ],
     "x-rastreio": [
-      "6e848496-0a2a-4b8c-a0ae-837aa2573a26"
+      "417a8a54-dec1-4f03-9a8c-c1b691b9c01c"
     ]
   },
-  "corpo": "{\"salaId\":2,\"inicio\":1921599000000,\"fim\":1921613400000,\"responsavel\":\"Paulo Conceição\",\"codigo\":\"RSV-2\",\"situacao\":\"EM_ANALISE\",\"valorTotal\":3421.80,\"percentualDesconto\":10.0}",
+  "corpo": "{\"fim\":1921613400000,\"salaId\":2,\"inicio\":1921599000000,\"responsavel\":\"Paulo Conceição\",\"codigo\":\"RSV-2\",\"situacao\":\"EM_ANALISE\",\"valorTotal\":3421.80,\"percentualDesconto\":10.0}",
   "espioes": [
     "saidas-feriados-cliente.json"
   ],

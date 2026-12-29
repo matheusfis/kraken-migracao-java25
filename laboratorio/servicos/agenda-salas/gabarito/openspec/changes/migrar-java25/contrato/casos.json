@@ -1746,5 +1746,895 @@
       "observacao": "Café e pão"
     },
     "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-tipo-form",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "X-Canal": "BALCAO",
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    "repetir": false,
+    "corpoTexto": "a=1&b=%20"
+  },
+  {
+    "id": "ROTA-001-v-lido-salaid-texto",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": "1",
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-salaid-quebrado",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1.7,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-salaid-texto-quebrado",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": "1.7",
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-salaid-verdadeiro",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": true,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-salaid-vazio",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": "",
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-salaid-espaco",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": " ",
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-salaid-texto-nulo",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": "null",
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-inicio-dia",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-01-05",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-inicio-dia-e-hora",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-01-05T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-inicio-dia-sem-zeros",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-1-5",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-inicio-sem-segundos",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-01-05T12:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-inicio-sem-fuso",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-01-05T12:00:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-inicio-fuso-z",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-01-05T12:00:00Z",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-inicio-fuso-sem-dois-pontos",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-01-05T12:00:00-0300",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-inicio-milesimos",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-01-05T12:00:00.123Z",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-inicio-seis-casas",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-01-05T12:00:00.123456",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-inicio-sete-casas-e-fuso",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-01-05T12:00:00.1234567-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-inicio-com-espaco",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-01-05 12:00:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-inicio-dia-31-02",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-02-31",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-inicio-com-barras",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "05/01/2031",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-inicio-por-extenso",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "Sun, 05 Jan 2031 12:00:00 GMT",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-inicio-numero",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": 1925391600000,
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-inicio-texto-numero",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "1925391600000",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-inicio-espaco",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": " ",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-inicio-texto-nulo",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "null",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-horas-texto",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": "4",
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-horas-quebrado",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4.7,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-horas-texto-quebrado",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": "4.7",
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-horas-verdadeiro",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": true,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-horas-vazio",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": "",
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-horas-espaco",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": " ",
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-horas-texto-nulo",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": "null",
+      "pessoas": 5,
+      "responsavel": {
+        "nome": "Ana Conceição",
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-responsavel-texto",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": "",
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-responsavel-vazio",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {},
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-responsavel-lista-vazia",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": [],
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-responsavel-em-lista",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": [
+        {
+          "nome": "Ana Conceição",
+          "matricula": "ABC1234"
+        }
+      ],
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-responsavel-nome-numero",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": 1.50,
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-responsavel-nome-verdadeiro",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": true,
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-responsavel-nome-lista",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": [
+          "x"
+        ],
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-responsavel-nome-objeto",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "corpo": {
+      "salaId": 1,
+      "inicio": "2031-05-12T12:00:00-03:00",
+      "horas": 4,
+      "pessoas": 5,
+      "responsavel": {
+        "nome": {},
+        "matricula": "ABC1234"
+      },
+      "observacao": "Café e pão"
+    },
+    "repetir": false
+  },
+  {
+    "id": "ROTA-001-v-lido-corpo-texto",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "repetir": false,
+    "corpoTexto": "\"\""
+  },
+  {
+    "id": "ROTA-001-v-lido-corpo-lista-vazia",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "repetir": false,
+    "corpoTexto": "[]"
+  },
+  {
+    "id": "ROTA-001-v-lido-corpo-em-lista",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "repetir": false,
+    "corpoTexto": "[{\"salaId\":1,\"inicio\":\"2031-05-12T12:00:00-03:00\",\"horas\":4,\"pessoas\":5,\"responsavel\":{\"nome\":\"Ana Conceição\",\"matricula\":\"ABC1234\"},\"observacao\":\"Café e pão\"}]"
+  },
+  {
+    "id": "ROTA-001-v-lido-corpo-sem-campos",
+    "metodo": "POST",
+    "caminho": "/agenda/v1/reservas",
+    "cabecalhos": {
+      "Content-Type": "application/json",
+      "X-Canal": "BALCAO"
+    },
+    "repetir": false,
+    "corpoTexto": "{}"
   }
 ]

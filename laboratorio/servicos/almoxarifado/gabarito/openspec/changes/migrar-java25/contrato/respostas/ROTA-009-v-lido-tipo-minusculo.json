@@ -1,0 +1,18 @@
+{
+  "caso": "ROTA-009-v-lido-tipo-minusculo",
+  "pedido": "d9deb3359bc8dd2e3186255576a738b4c92be3f811a59ce69652621edf4ba7be",
+  "chamada": "POST /almoxarifado/api/itens/PAR-0017/movimentos",
+  "status": 204,
+  "cabecalhos": {
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "0"
+    ],
+    "date": [
+      "Tue, 29 Dec 2026 13:11:01 GMT"
+    ]
+  },
+  "corpo": ""
+}

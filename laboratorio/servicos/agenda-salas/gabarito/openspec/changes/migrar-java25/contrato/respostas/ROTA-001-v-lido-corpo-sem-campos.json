@@ -1,0 +1,36 @@
+{
+  "caso": "ROTA-001-v-lido-corpo-sem-campos",
+  "pedido": "725e24ad599782f8438f7d1e42b61bf23d08ffae7e65e7a47312d724c51a34bb",
+  "chamada": "POST /agenda/v1/reservas",
+  "status": 422,
+  "cabecalhos": {
+    "cache-control": [
+      "no-store"
+    ],
+    "content-language": [
+      "pt-BR"
+    ],
+    "content-length": [
+      "300"
+    ],
+    "content-type": [
+      "application/json"
+    ],
+    "date": [
+      "Tue, 29 Dec 2026 13:06:38 GMT"
+    ],
+    "x-powered-by": [
+      "Servlet/3.1"
+    ],
+    "x-rastreio": [
+      "ffe28f70-b0a3-416a-a261-c5e64b75aa28"
+    ]
+  },
+  "corpo": "{\"mensagem\":\"Confira os campos\",\"detalhes\":[\"criar.arg0.horas: must be greater than or equal to 1\",\"criar.arg0.inicio: may not be null\",\"criar.arg0.pessoas: must be greater than or equal to 1\",\"criar.arg0.responsavel: may not be null\",\"criar.arg0.salaId: may not be null\"],\"codigo\":\"PEDIDO_INVALIDO\"}",
+  "espioes": [
+    "saidas-feriados-cliente.json"
+  ],
+  "gerados": [
+    "cabecalho:x-rastreio"
+  ]
+}

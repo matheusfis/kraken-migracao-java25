@@ -11,7 +11,7 @@
       "application/json"
     ],
     "date": [
-      "Tue, 29 Dec 2026 08:10:21 GMT"
+      "Tue, 29 Dec 2026 13:10:03 GMT"
     ],
     "location": [
       "{base}/almoxarifado/api/itens/PAR-0017/movimentos/531"
@@ -20,7 +20,7 @@
       "chunked"
     ]
   },
-  "corpo": "{\"tipo\":\"ENTRADA\",\"quantidade\":30.5,\"documento\":\"\",\"quando\":\"2026-12-29T05:10:21-0300\",\"id\":531}",
+  "corpo": "{\"tipo\":\"ENTRADA\",\"quantidade\":30.5,\"documento\":\"\",\"quando\":\"2026-12-29T10:10:03-0300\",\"id\":531}",
   "gerados": [
     "cabecalho:location",
     "$.quando",
