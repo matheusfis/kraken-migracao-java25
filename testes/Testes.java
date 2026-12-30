@@ -288,6 +288,13 @@ public class Testes {
         final java.util.concurrent.atomic.AtomicInteger relogio = new java.util.concurrent.atomic.AtomicInteger();
         /** Para o CSV e o Last-Modified responderem como em outro dia. */
         volatile int diasAFrente = 0;
+
+        /** O cabecalho com o token que segue para o outro sistema. Os defeitos sao os de uma migracao que abre e fecha o token de novo, ou o perde. */
+        String[] repassado(String token) {
+            boolean perde = token == null || defeitos.contains("token-esquecido");
+            return perde ? new String[] {"X-Origem", "itens"} : new String[] {"X-Origem", "itens", "X-Token", defeitos.contains("token-trocado") ? token.replace("=", "") + "A" : token};
+        }
+
         final java.util.concurrent.atomic.AtomicInteger pedidos = new java.util.concurrent.atomic.AtomicInteger(100);
         final java.util.concurrent.atomic.AtomicInteger visitas = new java.util.concurrent.atomic.AtomicInteger(11);
         /** Dado de verdade: o POST acrescenta, e a consulta passa a trazer mais uma linha. */
@@ -458,7 +465,8 @@ public class Testes {
             } else if (c.matches("/app/api/itens/externo.*")) {
                 try {
                     String x = defeitos.contains("saida") ? "2" : "1";
-                    r = "{\"de\":" + http.send(HttpRequest.newBuilder(URI.create(outro + "/taxa?x=" + x)).header("X-Sistema", "itens").build(), HttpResponse.BodyHandlers.ofString()).body() + "}";
+                    r = "{\"de\":" + http.send(HttpRequest.newBuilder(URI.create(outro + "/taxa?x=" + x)).header("X-Sistema", "itens")
+                            .headers(repassado(t.getRequestHeaders().getFirst("X-Token"))).build(), HttpResponse.BodyHandlers.ofString()).body() + "}";
                 } catch (Exception e) {
                     status = 502;
                 }
@@ -986,6 +994,35 @@ public class Testes {
             Files.writeString(p.resolve(MUDANCA).resolve("contrato/saidas-cotacao.json"), s);
             novo.outro = espiao(p, ligados, "--repetir");
             espera("vizinho: a comparacao repete as mesmas falhas", rodar(p, "Contrato", "comparar", "--base", novo.base(), "--espiao", novo.outro), 0, "IGUAL (4 casos)");
+        } finally {
+            ligados.forEach(Process::destroy);
+        }
+        tokenRepassado(taxa);
+    }
+
+    /** O token que chega no pedido e segue para outro sistema: o valor nao fica gravado, e o token trocado, cortado ou esquecido reprova. */
+    static void tokenRepassado(HttpServer taxa) throws Exception {
+        List<Process> ligados = new ArrayList<>();
+        try (Servico antigo = new Servico(); Servico novo = new Servico()) {
+            Path p = projeto("token-repassado");
+            Path contrato = p.resolve(MUDANCA).resolve("contrato");
+            rodar(p, "Inventario");
+            escrever(contrato.resolve("casos.json"), "[{\"id\": \"GERAL-token\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens/externo\", \"cabecalhos\": {\"X-Token\": \"${base64:ISO-8859-1:0001JOÃO  }\"}},"
+                    + "{\"id\": \"GERAL-sem-token\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens/externo\"}]");
+            antigo.outro = espiao(p, ligados, "--destino", "http://127.0.0.1:" + taxa.getAddress().getPort());
+            espera("token repassado: grava", rodar(p, "Contrato", "gravar", "--base", antigo.base(), "--espiao", antigo.outro), 0, "GRAVADO GERAL-token: 200");
+            String s = Files.readString(contrato.resolve("saidas-cotacao.json"));
+            String valor = java.util.Base64.getEncoder().encodeToString("0001JOÃO  ".getBytes(StandardCharsets.ISO_8859_1));
+            certo("token repassado: a gravacao diz que e o mesmo do pedido, sem o valor", vezes(s, "[REMOVIDO, igual ao X-Token do pedido]") == 1 && !s.contains(valor), s);
+            novo.outro = espiao(p, ligados, "--repetir");
+            rodar(p, "Contrato", "comparar", "--base", novo.base(), "--espiao", novo.outro, "--juntas", "0");
+            espera("token repassado: o mesmo token passa", rodar(p, "Contrato", "comparar-saidas", "--nome", "cotacao"), 0, "IGUAL (2 casos)");
+            for (String defeito : List.of("token-trocado", "token-esquecido")) {
+                novo.defeitos.add(defeito);
+                espera("token repassado: a resposta nao mostra o " + defeito, rodar(p, "Contrato", "comparar", "--base", novo.base(), "--espiao", novo.outro, "--juntas", "0"), 0, "IGUAL (2 casos)");
+                espera("token repassado: a chamada mostra o " + defeito, rodar(p, "Contrato", "comparar-saidas", "--nome", "cotacao"), 1, "REPROVA GERAL-token", "x-token");
+                novo.defeitos.remove(defeito);
+            }
         } finally {
             ligados.forEach(Process::destroy);
         }

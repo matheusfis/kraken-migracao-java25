@@ -4397,10 +4397,14 @@ public class Contrato {
          * "unica" tambem marca o que tem cara de gerado, "repete" so confere o que mudou da primeira chamada, "busca" nao grava.
          */
         void avisar(String caso, String modo) throws IOException, InterruptedException {
+            avisar(caso, modo, "");
+        }
+
+        void avisar(String caso, String modo, String doPedido) throws IOException, InterruptedException {
             ouviram.clear();
             for (String e : espioes) {
-                HttpResponse<Void> h = http.send(HttpRequest.newBuilder(URI.create(e + "/__caso/" + caso + (modo.isEmpty() ? "" : "?" + modo))).timeout(espera).build(),
-                        HttpResponse.BodyHandlers.discarding());
+                HttpResponse<Void> h = http.send(HttpRequest.newBuilder(URI.create(e + "/__caso/" + caso + (modo.isEmpty() ? "" : "?" + modo))).timeout(espera)
+                        .header("X-Kraken-Pedido", doPedido).build(), HttpResponse.BodyHandlers.discarding());
                 ouviram.add(h.headers().firstValue("X-Kraken-Espiao").orElse(e));
             }
         }
@@ -4410,8 +4414,38 @@ public class Contrato {
         }
 
         Resposta executar(Caso c, String modo) throws IOException, InterruptedException {
-            avisar(c.id, modo);
+            avisar(c.id, modo, espioes.isEmpty() ? "" : resumosDoPedido(c));
             return chamar(c);
+        }
+
+        /**
+         * O nome e o sha256 de cada cabecalho, cookie e parametro que o caso manda. Com eles, o espiao diz se o token que saiu para o outro
+         * sistema e o mesmo que chegou, sem guardar o valor.
+         */
+        String resumosDoPedido(Caso c) {
+            Map<String, String> l = new LinkedHashMap<>();
+            try {
+                c.cabecalhos.forEach((k, v) -> {
+                    String x = (v instanceof List<?> vs ? vs : List.of(v)).stream().map(y -> trocar(String.valueOf(y))).collect(Collectors.joining(", "));
+                    l.put(k, x);
+                    if (k.equalsIgnoreCase("authorization")) {
+                        l.put(k, x.substring(x.indexOf(' ') + 1));
+                    } else if (k.equalsIgnoreCase("cookie")) {
+                        Matcher m = Pattern.compile("([^=;\\s]+)=([^;]*)").matcher(x);
+                        while (m.find()) {
+                            l.putIfAbsent(m.group(1), m.group(2).strip());
+                        }
+                    }
+                });
+                Matcher m = Pattern.compile("[?&]([^=&]+)=([^&]*)").matcher(trocar(c.caminho));
+                while (m.find()) {
+                    l.putIfAbsent(m.group(1), java.net.URLDecoder.decode(m.group(2), StandardCharsets.UTF_8));
+                }
+            } catch (RuntimeException e) {
+                // valor que falta ou endereco torto: a chamada do caso, logo depois, diz o que e
+            }
+            return l.entrySet().stream().filter(e -> !e.getValue().isBlank() && e.getKey().matches("[\\w.-]{1,64}"))
+                    .map(e -> e.getKey() + "=" + sha256(e.getValue().getBytes(StandardCharsets.UTF_8))).collect(Collectors.joining(","));
         }
 
         Resposta chamar(Caso c) throws IOException, InterruptedException {
@@ -4452,7 +4486,9 @@ public class Contrato {
                 r.corpo = semEndereco(t).getBytes(StandardCharsets.UTF_8);
             }
             guardar(c, r);
-            r.cabecalhos.replaceAll((k, v) -> v.stream().map(x -> semSegredo(k, x)).collect(Collectors.toList()));
+            // Na resposta fica so o "igual ao do pedido": o token que o servico cria muda a cada chamada, e a marca dele reprovaria sempre.
+            String doPedido = resumosDoPedido(c);
+            r.cabecalhos.replaceAll((k, v) -> v.stream().map(x -> semSegredoComMarca(k, x, doPedido).replaceFirst(", marca \\w{4}]$", "]")).collect(Collectors.toList()));
             return r;
         }
 
@@ -4595,6 +4631,24 @@ public class Contrato {
             }
         }
         return atual == null ? null : Json.compacto(atual);
+    }
+
+    /**
+     * O segredo que sai para outro sistema, sem o valor e com o que basta para comparar: "igual ao X-Token do pedido", ou 4 letras do sha256.
+     * Sem isso, o token repassado diferente passaria como igual. Quatro letras mostram a diferenca e nao servem para achar o valor. A senha do Basic fica sem marca.
+     */
+    static String semSegredoComMarca(String nome, String v, String doPedido) {
+        String s = semSegredo(nome, v);
+        if (!s.endsWith("[REMOVIDO]") || v.isBlank()) {
+            return v.isBlank() ? v : s;
+        }
+        String antes = s.substring(0, s.length() - "[REMOVIDO]".length());
+        String resumo = sha256(v.substring(antes.length()).getBytes(StandardCharsets.UTF_8));
+        List<String> iguais = Stream.of(doPedido.split(",")).filter(x -> x.endsWith("=" + resumo)).map(x -> x.substring(0, x.length() - resumo.length() - 1)).toList();
+        if (!iguais.isEmpty()) {
+            return antes + "[REMOVIDO, igual ao " + iguais.stream().filter(nome::equalsIgnoreCase).findFirst().orElse(iguais.get(0)) + " do pedido]";
+        }
+        return antes.equalsIgnoreCase("Basic ") ? s : antes + "[REMOVIDO, marca " + resumo.substring(0, 4) + "]";
     }
 
     static String semSegredo(String nome, String v) {
@@ -4930,6 +4984,7 @@ public class Contrato {
         Set<Map<String, Object>> conferidas = Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         String[] caso = {"-"};
         String[] modo = {""};
+        String[] pedido = {""};
         HttpClient http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).followRedirects(HttpClient.Redirect.NEVER).build();
         HttpServer srv = HttpServer.create(new InetSocketAddress("127.0.0.1", porta), 0);
         srv.setExecutor(Executors.newCachedThreadPool());
@@ -4941,6 +4996,7 @@ public class Contrato {
                     synchronized (chamadas) {
                         caso[0] = resto.replaceFirst("\\?.*", "");
                         modo[0] = resto.contains("?") ? resto.substring(resto.indexOf('?') + 1) : "";
+                        pedido[0] = Objects.toString(t.getRequestHeaders().getFirst("X-Kraken-Pedido"), "");
                         if (!modo[0].equals("repete") && !modo[0].equals("busca")) {
                             String id = caso[0];
                             chamadas.removeIf(o -> o instanceof Map<?, ?> mm && id.equals(String.valueOf(mm.get("caso"))));
@@ -4954,8 +5010,10 @@ public class Contrato {
                     return;
                 }
                 String md;
+                String veio;
                 synchronized (chamadas) {
                     md = modo[0];
+                    veio = pedido[0];
                 }
                 byte[] corpo = t.getRequestBody().readAllBytes();
                 Map<String, Object> ch = new LinkedHashMap<>();
@@ -4964,7 +5022,7 @@ public class Contrato {
                 ch.put("caminho", cam);
                 ch.put("dia", java.time.LocalDate.now().toString());
                 Map<String, Object> cs = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-                t.getRequestHeaders().forEach((k, v) -> cs.put(k, semSegredo(k, String.join(", ", v))));
+                t.getRequestHeaders().forEach((k, v) -> cs.put(k, semSegredoComMarca(k, String.join(", ", v), veio)));
                 ch.put("cabecalhos", cs);
                 ch.put("corpo", utf8(corpo) != null ? utf8(corpo) : "base64:" + Base64.getEncoder().encodeToString(corpo));
                 Resposta falha = destino == null ? null : falhaDoVizinho(caso[0]);

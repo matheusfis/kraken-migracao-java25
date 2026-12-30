@@ -34,7 +34,7 @@ O Kraken aponta estes pontos, mas não há ajuste automático. O agente escreve 
 | Conexão aberta direto no `DataSource` (H6) | Fica fora da transação: o erro não desfaz a gravação | Rotas que gravam. Force o erro e leia de novo |
 | Isolamento e quantidade de conexões do banco (H9, H10) | O isolamento pode mudar, menos no Oracle. As conexões caem de 50 para 10 | Os valores do `server.xml` e o tempo com carga |
 | Rota, filtro ou tratador dentro de uma lib (E23) | Some sem erro e sem aviso | As classes que o inventário lista em cada lib |
-| Dados tirados de um token próprio em base64, que não é JWT (G24, G3) | O leitor novo recusa token que o antigo aceitava, e um acento pode **deslocar os campos seguintes**, com status 200 | Os campos do token, a ordem e o tamanho, e a codificação do servidor antigo. Um caso para cada campo, com token inventado |
+| Dados tirados de um token próprio em base64, que não é JWT (G24, G3) | O leitor novo recusa token que o antigo aceitava, e um acento pode **deslocar os campos seguintes**, com status 200 | Os campos que o código lê, o que acontece quando um falta, para quem o token é repassado e a codificação do servidor antigo |
 | Lib antiga que lê classes internas do Java (G9) | Erro só quando a lib é usada | Cada [lib da empresa](libs.md) |
 | Spring Security no projeto (F16) | Recusa `;` e `%2F` no caminho e acrescenta cabeçalhos, mesmo liberando tudo | Se ele entrou por uma lib, sem ninguém pedir |
 | Conexão segura antiga: TLS 1.0, 1.1 e `TLS_RSA_*` (G10, G13) | O Java 25 recusa, e o Java 8 anterior a 2021 aceitava | O que o balanceador e os sistemas vizinhos aceitam |

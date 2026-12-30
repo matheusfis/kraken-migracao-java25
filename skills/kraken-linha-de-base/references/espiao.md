@@ -56,6 +56,17 @@ Rode `sugerir`, e `gravar` de novo com o espião. O caso só vale se a chamada c
    java openspec/changes/migrar-java25/ferramentas/Contrato.java comparar-saidas --nome cadastro
    ```
 
+## Token ou senha que segue para o outro sistema
+
+O valor não fica gravado. No lugar dele, a gravação diz de onde veio, e o `comparar-saidas` reprova se o novo mandar outro ou não mandar:
+
+- `[REMOVIDO, igual ao X-Token do pedido]`: o serviço repassou o que recebeu, sem mexer.
+- `[REMOVIDO, marca 1a2b]`: é outro valor. A marca muda se ele mudar. Token novo a cada chamada pede uma regra de ruído.
+
+Vale para cabeçalho com `token`, `authorization`, `api-key` ou `cookie` no nome. Os outros cabeçalhos, o endereço e o corpo são gravados inteiros: mais um motivo para usar só token inventado.
+
+**A ordem também conta.** Se o serviço valida o token em outro sistema antes de seguir, os casos `-v-vizinho-` provam que ele para no mesmo ponto: uma chamada feita cedo demais aparece como `chamada a mais`. Copie um deles para `-v-vizinho-401` e `-v-vizinho-403`, que são as recusas.
+
 ## Valor que o serviço cria a cada chamada
 
 Um número de rastreio enviado ao outro sistema muda em toda chamada e reprovaria sempre. Ele entra no `ruido.json`, com o formato exato, como nas respostas. O lugar começa com `saida:` e leva o método, o caminho e o cabeçalho:
