@@ -66,6 +66,7 @@ Foram **15 avaliações com modelos no Copilot CLI**, com **108 de 122 itens apr
 |---|---|
 | [Instalação](docs/instalacao.md) | O que o script faz, e o que falta definir para o ambiente da empresa |
 | [Uso](docs/uso.md) | Como migrar um serviço, do primeiro chat ao pull request |
+| [O que muda no Java 25 e no Spring Boot 4](docs/o-que-muda.md) | Os comportamentos que diferem e o que avaliar no seu serviço |
 | [Agentes e skills](docs/agentes.md) | O que faz cada agente e cada skill |
 | [Libs da empresa](docs/libs.md) | Como escolher a versão de cada lib e como atualizar uma |
 | [Arquitetura](docs/arquitetura.md) | Como as peças se encaixam e o que protege quem chama |

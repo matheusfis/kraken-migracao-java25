@@ -79,7 +79,8 @@ copilot --agent kraken-auditor
 
 1. A limpeza por dentro, com código limpo e arquitetura limpa, vai em um **segundo** pull request, com a mesma comparação passando.
 2. Com a última tarefa pronta, guarde a especificação: `java openspec/changes/migrar-java25/ferramentas/Espec.java guardar`
-3. O deploy é de uma pessoa, com o plano de virada e de volta da decisão D11 do `design.md`.
+3. Antes da virada, avalie [o que muda no Java 25 e no Spring Boot 4](o-que-muda.md), começando pela parte 1.
+4. O deploy é de uma pessoa, com o plano de virada e de volta da decisão D11 do `design.md`.
 
 ## No repositório do serviço, uma vez só
 

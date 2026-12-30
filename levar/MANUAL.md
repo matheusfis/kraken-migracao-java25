@@ -4,8 +4,8 @@ O script serve nos dois casos, e descobre sozinho qual é o seu:
 
 | O seu repositório | O que o script faz |
 |---|---|
-| Está vazio | Cria os 71 commits do Kraken na `main`, na mesma ordem e com as mesmas mensagens |
-| Tem só commits seus | Cria os 71 na branch `kraken`, por cima dos seus. Falta abrir o pull request |
+| Está vazio | Cria os 72 commits do Kraken na `main`, na mesma ordem e com as mesmas mensagens |
+| Tem só commits seus | Cria os 72 na branch `kraken`, por cima dos seus. Falta abrir o pull request |
 | Já tem o Kraken, em qualquer versão | Leva só os commits que faltam, na branch `kraken-atualizacao`. Falta abrir o pull request |
 | Tem um envio anterior ainda sem juntar, na branch `kraken` ou `kraken-atualizacao` | Acrescenta nela só os commits que faltam. Se o pull request já está aberto, ele se atualiza sozinho |
 
