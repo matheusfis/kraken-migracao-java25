@@ -18,6 +18,7 @@ import java.net.http.HttpResponse;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -130,6 +131,7 @@ public class Contrato {
 
         Nos casos, ${env:NOME} traz o valor da variável de ambiente NOME, e ${basico:USUARIO:NOME} monta o
         Authorization: Basic de USUARIO com a senha que está na variável NOME. O valor não passa por arquivo.
+        ${base64:CHARSET:texto} vira o base64 do texto, para um token inventado, como ${base64:ISO-8859-1:0001JOÃO}.
         O gravar e o comparar param antes da primeira chamada se faltar variável, e listam todas de uma vez.
 
         Todos aceitam --pasta DIR (padrão openspec/changes/migrar-java25; se ela não existir, a mais
@@ -3944,7 +3946,7 @@ public class Contrato {
 
         /** So entra na rodada de chamadas ao mesmo tempo o caso que pode repetir e nao depende de outro. */
         boolean solto() {
-            return repetir && !usadoPorOutros && !Pattern.compile("\\$\\{(?!env:|repetir:|basico:)").matcher(textoDoPedido()).find();
+            return repetir && !usadoPorOutros && !Pattern.compile("\\$\\{(?!env:|repetir:|basico:|base64:)").matcher(textoDoPedido()).find();
         }
 
         /** O corpo em bytes: o texto do caso com os ${...} trocados, o arquivo byte a byte, ou o multipart montado das partes. */
@@ -4003,6 +4005,8 @@ public class Contrato {
     static final String LIMITE = "kraken-limite-7d1f";
 
     /** Le os casos e confere se o codigo de cada um aponta para a rota certa do inventario. */
+    /** ${base64:CHARSET:texto}: um token inventado, legivel no caso. O texto nao leva chave, cifrao, aspas nem barra invertida. */
+    static final Pattern EM_BASE64 = Pattern.compile("\\$\\{base64:([A-Za-z0-9_.-]{1,40}):([^{}$\"\\\\\\r\\n]{0,4000})}");
     /** ${basico:USUARIO:VARIAVEL}: o usuario fica no caso, e a senha vem da variavel de ambiente, sem passar por arquivo. */
     static final Pattern BASICO = Pattern.compile("\\$\\{basico:([^:{}$\\r\\n]{1,64}):([A-Za-z0-9_.-]+)}");
     /** As duas formas de citar variavel de ambiente: ${env:NOME} e a senha de ${basico:USUARIO:NOME}. */
@@ -4241,6 +4245,13 @@ public class Contrato {
             }
             if ((c.arquivo != null || c.partes != null) && (m.get("corpo") != null || m.get("corpoTexto") != null || c.arquivo != null && c.partes != null)) {
                 throw new Uso("O caso " + c.id + " tem mais de um corpo. Use um só: corpo, corpoTexto, corpoArquivo ou partes.");
+            }
+            // O token inventado que a ferramenta nao sabe montar para aqui: se seguisse, o texto ${base64:...} iria no pedido como esta.
+            String pedido = c.textoDoPedido();
+            EM_BASE64.matcher(pedido).results().forEach(g -> emBase64(g.group(1), g.group(2), "O caso " + c.id + ": " + g.group()));
+            if (EM_BASE64.matcher(pedido).replaceAll("").contains("${base64:")) {
+                throw new Uso("O caso " + c.id + " tem um ${base64:CHARSET:texto} malformado. O texto não pode ter chave, cifrão, aspas, barra invertida nem quebra de linha: "
+                        + "nesses casos, escreva o base64 pronto, de um token inventado.");
             }
             casos.add(c);
         }
@@ -4532,6 +4543,7 @@ public class Contrato {
                 }
                 return Matcher.quoteReplacement(g.group(2).repeat(Integer.parseInt(g.group(1))));
             });
+            s = EM_BASE64.matcher(s).replaceAll(g -> Matcher.quoteReplacement(emBase64(g.group(1), g.group(2), g.group())));
             // ${basico:USUARIO:VARIAVEL} vira o base64 de USUARIO:senha, como pede o Authorization: Basic. A senha vem do terminal.
             Matcher bas = BASICO.matcher(s);
             StringBuilder sbb = new StringBuilder();
@@ -4557,6 +4569,17 @@ public class Contrato {
             }
             return m.appendTail(sb).toString();
         }
+    }
+
+    static String emBase64(String charset, String texto, String citacao) {
+        if (!Charset.isSupported(charset)) {
+            throw new Uso(citacao + " cita um charset que não existe: " + charset + ". Use, por exemplo, UTF-8, ISO-8859-1 ou IBM1047.");
+        }
+        Charset c = Charset.forName(charset);
+        if (!c.newEncoder().canEncode(texto)) {
+            throw new Uso(citacao + " tem uma letra que não cabe em " + charset + ".");
+        }
+        return Base64.getEncoder().encodeToString(texto.getBytes(c));
     }
 
     static String buscar(Object j, String caminho) {

@@ -87,7 +87,7 @@ A trava ajuda, mas não é barreira de segurança. Além do terminal, ela deixa 
 
 ## A tabela de diferenças
 
-A [tabela](../fontes/diferencas.md) lista 183 pontos em que o Spring Boot 4 pode responder diferente do Liberty, medidos em serviços de exemplo. O inventário procura no código os 144 que dá para ver ali. Os outros dependem de quem chama ou do ambiente. O agente lê uma cópia dela, dentro da skill `kraken-diferencas`.
+A [tabela](../fontes/diferencas.md) lista 184 pontos em que o Spring Boot 4 pode responder diferente do Liberty, medidos em serviços de exemplo. O inventário procura no código os 145 que dá para ver ali. Os outros dependem de quem chama ou do ambiente. O agente lê uma cópia dela, dentro da skill `kraken-diferencas`.
 
 Mesmo com todos os ajustes, 14 pontos continuam diferentes. **Leia [o que muda](o-que-muda.md) antes da primeira virada**: há itens que só o log de acesso de produção responde.
 

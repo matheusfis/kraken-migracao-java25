@@ -264,6 +264,15 @@ public class Testes {
         return p;
     }
 
+    /** Monta um campo da resposta com o token em base64: codigo de 4 letras e nome de 6. */
+    static String legado(String token, java.nio.charset.Charset charset) {
+        if (token == null) {
+            return "";
+        }
+        String s = new String(java.util.Base64.getDecoder().decode(token), charset);
+        return ",\"agencia\":\"" + s.substring(0, 4) + "\",\"nome\":\"" + s.substring(4, 10).trim() + "\"";
+    }
+
     /** Um servico HTTP que imita o antigo. Cada defeito ligado faz ele responder como uma migracao mal feita. */
     static class Servico implements AutoCloseable {
         final HttpServer srv;
@@ -374,7 +383,7 @@ public class Testes {
                 String a = t.getRequestHeaders().getFirst("Authorization");
                 boolean ok = senha != null && ("Basic " + java.util.Base64.getEncoder().encodeToString(("gestora:" + senha).getBytes(StandardCharsets.UTF_8))).equals(a);
                 status = ok ? 200 : 401;
-                r = ok ? "{\"ok\":true,\"comToken\":" + (t.getRequestHeaders().getFirst("X-Token") != null) + "}" : "{\"erro\":\"usuario ou senha\"}";
+                r = ok ? "{\"ok\":true,\"comToken\":" + (t.getRequestHeaders().getFirst("X-Token") != null) + legado(t.getRequestHeaders().getFirst("X-Legado"), defeitos.contains("token-em-utf8") ? StandardCharsets.UTF_8 : StandardCharsets.ISO_8859_1) + "}" : "{\"erro\":\"usuario ou senha\"}";
             } else if (c.equals("/app/api/itens/minuto")) {
                 // Muda de tres em tres chamadas, como um minuto do relogio: igual nas duas chamadas seguidas da gravacao, outro na segunda volta.
                 r = "{\"minuto\":" + minutos.incrementAndGet() / 3 + "}";
@@ -2105,6 +2114,24 @@ public class Testes {
             escrever(m.resolve("contrato/casos.json"), "[{\"id\": \"" + r + "-ok\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens/protegido?x=${repetir:20000000:ab}\"}]\n");
             espera("H6: repeticao grande demais para antes de gravar o primeiro caso", rodar(p, "Contrato", "gravar", "--base", antigo.base(), "--versao", "1.0.0"), 2,
                     "tem ${repetir:20000000:ab}, que passa de 32 MiB (33554432)");
+            // Um token inventado, que nao e JWT, escrito legivel no caso.
+            String legado = "[{\"id\": \"" + r + "-legado\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens/protegido\", \"cabecalhos\": "
+                    + "{\"Authorization\": \"Basic ${basico:gestora:KRAKEN_SENHA_GESTORA}\", \"X-Legado\": \"${base64:%s}\"}}]\n";
+            for (String[] ruim : new String[][] {{"NAO-EXISTE:0001", "cita um charset que nao existe: NAO-EXISTE"}, {"US-ASCII:0001JOÃO  ", "tem uma letra que nao cabe em US-ASCII"},
+                    {"UTF-8:{a}", "malformado"}, {"0001JOAO  ", "malformado"}}) {
+                escrever(m.resolve("contrato/casos.json"), legado.replace("%s", ruim[0]));
+                espera("H6: token inventado com defeito para antes da primeira chamada: " + ruim[0], rodar(p, amb, "Contrato", "gravar", "--base", antigo.base(), "--versao", "1.0.0"), 2, ruim[1]);
+            }
+            escrever(m.resolve("contrato/casos.json"), legado.replace("%s", "ISO-8859-1:0001JOÃO  20261230"));
+            espera("H6: o token inventado e montado na hora", rodar(p, amb, "Contrato", "gravar", "--base", antigo.base(), "--versao", "1.0.0"), 0, "GRAVADO " + r + "-legado: 200");
+            String gl = Files.readString(m.resolve("contrato/respostas/" + r + "-legado.json")).replace("\\\"", "\"");
+            certo("H6: e o servico tira dele os mesmos campos, com o acento", gl.contains("\"agencia\":\"0001\",\"nome\":\"JOÃO\""), gl);
+            espera("H6: o caso com token inventado entra na rodada ao mesmo tempo",
+                    rodar(p, amb, "Contrato", "comparar", "--base", antigo.base(), "--sem-escrita", "--juntas", "0"), 0, "Fora desta conferencia: 0 casos");
+            antigo.defeitos.add("token-em-utf8");
+            espera("H6: servico novo que le o token em outro charset reprova", rodar(p, amb, "Contrato", "comparar", "--base", antigo.base(), "--juntas", "0"), 1, "nome");
+            antigo.defeitos.remove("token-em-utf8");
+            Files.delete(m.resolve("contrato/respostas/" + r + "-legado.json"));
             escrever(m.resolve("contrato/casos.json"), "[{\"id\": \"" + r + "-ok\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens/protegido\", \"cabecalhos\": "
                     + "{\"Authorization\": \"Basic ${basico:gestora:KRAKEN_SENHA_GESTORA}\", \"X-Token\": \"${env:KRAKEN_TOKEN_TESTE}\"}},\n"
                     + " {\"id\": \"" + r + "-senha-errada\", \"metodo\": \"GET\", \"caminho\": \"/app/api/itens/protegido\", \"cabecalhos\": {\"Authorization\": \"Basic ${basico:gestora:KRAKEN_SENHA_OUTRA}\"}}]\n");

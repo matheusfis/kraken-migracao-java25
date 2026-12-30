@@ -173,6 +173,7 @@ Uma linha para cada código de `diferencas.md`. O `fontes/Tabela.java` junta as 
 | G21 | D10 | lista fixa das chaves, na ordem da gravação | o mesmo | casos `*-ok` da rota que devolve a lista |
 | G22 | D10 | opção `-Djava.util.PropertyResourceBundle.encoding=ISO-8859-1`, se a gravação mostra o texto torto | o mesmo | PREENCHER: caso que devolve uma mensagem com acento |
 | G23 | D10 | `documento.setXmlStandalone(true)` antes do `transform`, ou `writeStartDocument("UTF-8", "1.0")` | o mesmo | PREENCHER: caso que mostra o XML, ou o pedido que sai para o outro sistema |
+| G24 | D10 | manter o mesmo leitor de base64; no lugar do `BASE64Decoder`, `Base64ComoAntes`, da skill kraken-java25; charset escrito no código | o mesmo | PREENCHER: casos com token inventado: um que muda cada campo, um com acento, um cortado e um ilegível |
 | H1 | D05 | | | rodada de chamadas ao mesmo tempo |
 | H2 | D05 | | | rodada de chamadas ao mesmo tempo |
 | H3 | D05 | trava com `ReentrantLock` nos métodos que mudam estado | o mesmo | rodada de chamadas ao mesmo tempo; PREENCHER: caso de regra que conta ou numera |

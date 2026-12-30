@@ -2,9 +2,11 @@
 
 Versão 6, de 29/12/2026. Assunto: levar um serviço REST de Java 8, JAX-RS e WebSphere Liberty direto para Java 25 e Spring Boot 4.2.1, sem mudar nada para quem chama.
 
-São 183 linhas. Em 180, os dois lados foram executados e comparados. Em 3, só uma parte foi executada. Nenhum código de serviço real foi visto: tudo aqui saiu de serviços de exemplo.
+São 184 linhas. Em 181, os dois lados foram executados e comparados. Em 3, só uma parte foi executada. Nenhum código de serviço real foi visto: tudo aqui saiu de serviços de exemplo.
 
-**O caminho escolhido é o Spring MVC**, com a camada de compatibilidade da skill `kraken-rotas-mvc`. Sem ajuste, ele muda 181 das 183 linhas. Com a camada e as peças das outras skills, sobram 14, explicadas no fim.
+**O caminho escolhido é o Spring MVC**, com a camada de compatibilidade da skill `kraken-rotas-mvc`. Sem ajuste, ele muda 182 das 184 linhas. Com a camada e as peças das outras skills, sobram 14, explicadas no fim.
+
+Depois da versão 6 entrou a G24, em 30/12/2026.
 
 O que mudou da versão 5 para a 6: entraram 32 linhas (B9, C20, C21, E24 a E34, F40 a F47 e G14 a G23) e foram corrigidas B4 a B6, C13, F4, F36, G1, G2 e G12. Uma revisão feita por quem não conhecia o Kraken, em um serviço com formulário, datas e campos vazios, mostrou três respostas que mudavam sem ninguém ver. A partir dela, medi os servlets e filtros que convivem com as rotas, o JSON de 25 versões do Jackson (da 1.6.2 à 2.20.1) e 315 chamadas comuns do Java 8 contra o Java 25. A F4 dizia que o Liberty ignorava o proxy, e isso estava errado: ele obedece ao `X-Forwarded-Proto`.
 
@@ -255,6 +257,7 @@ Das 10 que sobram nas 187, 8 são de pedido HTTP fora da norma (E11), 1 é o `%`
 | G21 | Ordem de `Properties`, e de mapa com chave `BigDecimal` ou `BigInteger` | Laço em `Properties`, `stringPropertyNames()` ou `ResourceBundle.keySet()` que monta lista ou JSON. `HashMap` ou `HashSet` com chave `BigDecimal` ou `BigInteger`, se o Java antigo é o da IBM. | Uma ordem, sempre a mesma. | Outra ordem, com os mesmos itens. | O mesmo. | Lista fixa das chaves, na ordem da gravação. | Medição própria | Testado |
 | G22 | Arquivo de mensagens em UTF-8 | `ResourceBundle` com arquivo `.properties` que tem acento escrito direto, e não como `\u00e7`. | Lê em ISO-8859-1: `ção` em UTF-8 sai como `Ã§Ã£o`. | Lê em UTF-8: sai `ção`. | O mesmo. | `-Djava.util.PropertyResourceBundle.encoding=ISO-8859-1` lê como antes. | [JEP 226][j226] | Testado |
 | G23 | XML montado com `Transformer` ou `XMLStreamWriter`, no Java da IBM | `DOMSource` com o documento inteiro, `XMLOutputFactory`, e `java -version` do contêiner com `IBM J9`. | `<?xml version="1.0" encoding="UTF-8"?>`. No OpenJDK 8, o `Transformer` já punha `standalone="no"`. | `Transformer`: `<?xml version="1.0" encoding="UTF-8" standalone="no"?>`. `XMLStreamWriter`: `<?xml version="1.0" ?>`, sem o charset. | O mesmo. | `documento.setXmlStandalone(true)` antes do `transform`: 750 de 750 chamadas iguais, sem recuo. No outro, `writeStartDocument("UTF-8", "1.0")`. | [JDK-8230359][jxmd] | Testado |
+| G24 | Texto em base64 aberto pelo código, como um token próprio que chega no pedido | `Base64.getDecoder()`, `BASE64Decoder`, `parseBase64Binary`, `decodeBase64` do commons-codec, e lib da empresa que abre o token. | O `BASE64Decoder` do Java aceita quase tudo: sem `=` no fim, com espaço, com quebra de linha, cortado. O commons-codec 1.13 recusa texto cortado. | Sem o `BASE64Decoder`, a troca comum por `java.util.Base64` lança exceção nesses textos. O commons-codec que o Spring Boot traz (1.22.1) aceita o texto cortado. O texto lido também depende do charset (G3): com acento, um campo de posição fixa anda de lugar. | O mesmo. | `Base64ComoAntes`, da skill kraken-java25, no lugar do `BASE64Decoder`: 400.000 textos iguais. `java.util.Base64`, JAXB e commons-codec 1.4: manter o mesmo, sem diferença em 400.000. Charset escrito no código. | Medição própria | Testado |
 
 ### H. Injeção, EJB, banco e chamadas a outros sistemas, quando o serviço usa
 

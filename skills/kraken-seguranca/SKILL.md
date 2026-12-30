@@ -14,7 +14,7 @@ Pare e registre a dúvida se o serviço usa algo desta lista, que o inventário 
 - `auth-method` `FORM`, `CLIENT-CERT` ou `DIGEST`, e `transport-guarantee` `CONFIDENTIAL`.
 - No `server.xml`: `openidConnectClient`, `mpJwt`, `samlWebSso20`, `oauthProvider`, `spnego`, `trustAssociation` ou `safRegistry`.
 
-Se o serviço confere o token em um `ContainerRequestFilter` dele e o `web.xml` não tem `auth-constraint`, não ponha o Spring Security: o filtro vira filtro e nada mais muda (F16).
+Se o serviço confere o token em um `ContainerRequestFilter` dele e o `web.xml` não tem `auth-constraint`, não ponha o Spring Security: o filtro vira filtro e nada mais muda (F16). Token próprio em base64, que não é JWT, segue a referência do token legado da skill `kraken-java25`.
 
 ## Passos
 

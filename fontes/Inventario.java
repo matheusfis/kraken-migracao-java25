@@ -268,6 +268,7 @@ public class Inventario {
         G21|Ordem de `Properties`, e de mapa com chave `BigDecimal` ou `BigInteger`|muda|muda|D10|lista fixa das chaves, na ordem da gravação|lista fixa das chaves, na ordem da gravação|casos `*-ok` da rota que devolve a lista
         G22|Arquivo de mensagens em UTF-8|muda|muda|D10|opção `-Djava.util.PropertyResourceBundle.encoding=ISO-8859-1`, se a gravação mostra o texto torto|opção `-Djava.util.PropertyResourceBundle.encoding=ISO-8859-1`, se a gravação mostra o texto torto|PREENCHER: caso que devolve uma mensagem com acento
         G23|XML montado com `Transformer` ou `XMLStreamWriter`, no Java da IBM|muda|muda|D10|`documento.setXmlStandalone(true)` antes do `transform`, ou `writeStartDocument("UTF-8", "1.0")`|`documento.setXmlStandalone(true)` antes do `transform`, ou `writeStartDocument("UTF-8", "1.0")`|PREENCHER: caso que mostra o XML, ou o pedido que sai para o outro sistema
+        G24|Texto em base64 aberto pelo código, como um token próprio que chega no pedido|muda|muda|D10|manter o mesmo leitor de base64; no lugar do `BASE64Decoder`, `Base64ComoAntes`, da skill kraken-java25; charset escrito no código|manter o mesmo leitor de base64; no lugar do `BASE64Decoder`, `Base64ComoAntes`, da skill kraken-java25; charset escrito no código|PREENCHER: casos com token inventado: um que muda cada campo, um com acento, um cortado e um ilegível
         H1|Classe injetada sem escopo declarado|muda|muda|D05|||rodada de chamadas ao mesmo tempo
         H2|EJB `@Stateless` com dado em campo|muda|muda|D05|||rodada de chamadas ao mesmo tempo
         H3|EJB `@Singleton` atende um por vez|muda|muda|D05|trava com `ReentrantLock` nos métodos que mudam estado|trava com `ReentrantLock` nos métodos que mudam estado|rodada de chamadas ao mesmo tempo; PREENCHER: caso de regra que conta ou numera
@@ -1257,6 +1258,7 @@ public class Inventario {
     }
 
     static final Pattern DA_RESPOSTA = Pattern.compile("ResponseBuilder|HttpServletResponse(Wrapper)?|ServletResponse|ContainerResponseContext|ContainerResponse");
+    static final Pattern LE_BASE64 = Pattern.compile("(?i)\\w*base64\\w*");
     static final Pattern DO_PEDIDO = Pattern.compile("HttpHeaders|ContainerRequestContext|ContainerRequest|HttpServletRequest(Wrapper)?|ServletRequest|UriInfo|Request");
     /** O pedido e a resposta do proprio servidor, que filtro, servlet, rota e classe de apoio leem sem passar pelo JAX-RS. */
     static final Pattern PEDIDO_DO_SERVLET = Pattern.compile("(Http)?ServletRequest(Wrapper)?");
@@ -1837,6 +1839,12 @@ public class Inventario {
             }
         }
 
+        /** Quem le base64: java.util, sun.misc, JAXB, commons-codec, Spring, Guava e os de nome parecido. Escrever base64 fica de fora. */
+        boolean abreBase64(MethodInvocationTree m, String s, String nome) {
+            return nome.matches("decodeBase64|parseBase64Binary|base64Decode|decodeBuffer(ToByteBuffer)?") || nome.matches("get(Url|Mime)?Decoder") && s.contains("Base64")
+                    || nome.matches("decode\\w*") && !s.contains("ecoder()") && (s.matches("(?is)(.*\\W)?(new )?(\\w+\\.)*\\w*base64\\w*\\W.*") || recebe(m.getMethodSelect(), LE_BASE64));
+        }
+
         /** O mesmo nome, como e, serve a varios catch do arquivo: vale o tipo do catch ou do parametro mais perto. */
         boolean erroDoJava(ExpressionTree quem) {
             String variavel = quem.toString().replaceFirst("(?s)[^\\w].*", "");
@@ -1937,6 +1945,9 @@ public class Inventario {
             }
             if (nome.equals("getHeaderString") && args == 1) {
                 sinal("D13", onde(m));
+            }
+            if (abreBase64(m, s, nome)) {
+                sinal("G24", onde(m));
             }
             if (nome.equals("getBytes") && args == 0) {
                 sinal("G3", onde(m));

@@ -1,6 +1,6 @@
 ---
 name: kraken-java25
-description: Trata o que muda em um serviço só por sair do Java 8 e ir para o Java 25, mesmo sem tocar no código. Cobre moeda e datas em texto, charset padrão, texto de exceção, expressão regular com acento, XML escrito pelo código, tipo de arquivo pelo nome, double em texto, contas com Math.pow e BigDecimal, fuso horário, partes removidas do JDK, TLS e opções da JVM. Use quando o inventário trouxer sinais do grupo G, quando a comparação mostrar data, moeda, acento, número, XML ou mensagem de erro diferente, ou quando o projeto não compilar ou não subir em Java 25.
+description: Trata o que muda em um serviço só por sair do Java 8 e ir para o Java 25, mesmo sem tocar no código. Cobre moeda e datas em texto, charset padrão, texto de exceção, expressão regular com acento, XML escrito pelo código, tipo de arquivo pelo nome, double em texto, contas com Math.pow e BigDecimal, fuso horário, partes removidas do JDK, token próprio em base64, TLS e opções da JVM. Use quando o inventário trouxer sinais do grupo G, quando a comparação mostrar data, moeda, acento, número, XML ou mensagem de erro diferente, ou quando o projeto não compilar ou não subir em Java 25.
 ---
 
 # Do Java 8 para o Java 25
@@ -46,6 +46,7 @@ O código pode compilar sem erro e responder outra coisa. Os casos abaixo foram 
 | G21 | Laço em `Properties` ou em `ResourceBundle.keySet()` tem uma ordem | Outra ordem, com os mesmos itens | Lista fixa das chaves, na ordem da gravação |
 | G22 | `ResourceBundle` lê o arquivo em ISO-8859-1: `ção` gravado em UTF-8 sai `Ã§Ã£o` | Lê em UTF-8 | `-Djava.util.PropertyResourceBundle.encoding=ISO-8859-1` |
 | G23 | No Java da IBM, o XML montado pelo código sai sem `standalone="no"` | Sai com ele | `documento.setXmlStandalone(true)`, ou `writeStartDocument("UTF-8", "1.0")` no `XMLStreamWriter` |
+| G24 | O código abre um texto em base64, como um token próprio que o consumidor manda. O `BASE64Decoder` aceita texto cortado, com espaço ou sem `=` | Ele não existe, e o `java.util.Base64` lança exceção nesses textos | Siga [references/token-legado.md](references/token-legado.md): mesmo leitor, charset escrito, e um caso para cada campo. No lugar do `BASE64Decoder`, `Base64ComoAntes` |
 
 As duas opções da JVM (G14 e G22) entram no script de início do serviço e também no comando que sobe o serviço novo para a comparação. Se ficarem só em um dos dois, a comparação não prova nada.
 

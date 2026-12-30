@@ -64,6 +64,8 @@ Rode tudo a partir da raiz do repositório do serviço. Se o repositório tem ma
 
 5. **Preencha as regras de cada rota** em `specs/`: o que ela decide, valida, calcula, ordena ou busca. Cite arquivo e linha do código antigo. Escreva o que o código faz, e não o que ele deveria fazer. Defeito também é regra: descreva e siga.
 
+   Se o serviço tira dados de um token próprio, em base64 e que não é JWT (sinal G24, ou uma lib que o abre), siga a referência do token legado da skill `kraken-java25`: cada campo, a posição dele, para onde vai e o caso que prova.
+
 6. **Preencha o `design.md`** com o guia [references/decisoes.md](references/decisoes.md). Ele diz o que olhar no código e qual é a resposta padrão em cada uma das 12 decisões. Em D07, cada sistema que o inventário achou tem a própria linha, com o mesmo nome.
 
    Troque um `PREENCHER` por vez. Cada um tem nome próprio, como `PREENCHER-D04-HOJE`, para a edição acertar a decisão certa.

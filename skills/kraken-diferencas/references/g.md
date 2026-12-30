@@ -231,3 +231,13 @@ Gerado por `fontes/Tabela.java`. "Sem ajuste" é o que acontece quando ninguém 
 - **Ajuste medido:** `documento.setXmlStandalone(true)` antes do `transform`: 750 de 750 chamadas iguais, sem recuo. No outro, `writeStartDocument("UTF-8", "1.0")`.
 - **Quem resolve no MVC (D10):** `documento.setXmlStandalone(true)` antes do `transform`, ou `writeStartDocument("UTF-8", "1.0")`
 - **Situação:** Testado. Fonte: [JDK-8230359](https://bugs.openjdk.org/browse/JDK-8230359)
+
+## G24 Texto em base64 aberto pelo código, como um token próprio que chega no pedido
+
+- **Procure:** `Base64.getDecoder()`, `BASE64Decoder`, `parseBase64Binary`, `decodeBase64` do commons-codec, e lib da empresa que abre o token.
+- **Serviço antigo:** O `BASE64Decoder` do Java aceita quase tudo: sem `=` no fim, com espaço, com quebra de linha, cortado. O commons-codec 1.13 recusa texto cortado.
+- **Spring MVC, sem ajuste:** Sem o `BASE64Decoder`, a troca comum por `java.util.Base64` lança exceção nesses textos. O commons-codec que o Spring Boot traz (1.22.1) aceita o texto cortado. O texto lido também depende do charset (G3): com acento, um campo de posição fixa anda de lugar.
+- **Apache CXF, sem ajuste:** O mesmo.
+- **Ajuste medido:** `Base64ComoAntes`, da skill kraken-java25, no lugar do `BASE64Decoder`: 400.000 textos iguais. `java.util.Base64`, JAXB e commons-codec 1.4: manter o mesmo, sem diferença em 400.000. Charset escrito no código.
+- **Quem resolve no MVC (D10):** manter o mesmo leitor de base64; no lugar do `BASE64Decoder`, `Base64ComoAntes`, da skill kraken-java25; charset escrito no código
+- **Situação:** Testado. Fonte: Medição própria

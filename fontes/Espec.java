@@ -1290,7 +1290,7 @@ public class Espec {
             return;
         }
         boolean completa = Json.ler(ler(arqOrigem)) instanceof Map<?, ?> o && Boolean.TRUE.equals(o.get("completa"));
-        Pattern variavel = Pattern.compile("\\$\\{(?!env:|repetir:|basico:)");
+        Pattern variavel = Pattern.compile("\\$\\{(?!env:|repetir:|basico:|base64:)");
         List<String> sem = new ArrayList<>();
         List<String> semAntes = new ArrayList<>();
         int escrita = primeiraEscrita(todos);

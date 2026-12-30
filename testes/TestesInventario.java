@@ -47,6 +47,7 @@ public class TestesInventario {
             semRespostasEErros();
             servletsEJava();
             servletsEJavaQuietos();
+            base64();
             dataEmTexto();
             motorDeRotas();
             outraClasse();
@@ -212,6 +213,36 @@ public class TestesInventario {
         Path f = p.resolve(nome);
         Files.createDirectories(f.getParent());
         Files.write(f, conteudo);
+    }
+
+    /** Linha G24: quem abre base64, de qualquer biblioteca. Quem so escreve base64 fica quieto. */
+    static void base64() throws Exception {
+        Path p = projeto("base64");
+        java(p, "Token", """
+                import java.util.Base64; import com.google.common.io.BaseEncoding;
+                public class Token { Base64.Decoder leitor; private org.apache.commons.codec.binary.Base64 codec;
+                    byte[] a(String s) { return Base64.getDecoder().decode(s); }
+                    byte[] b(String s) { return java.util.Base64.getUrlDecoder().decode(s); }
+                    byte[] c(String s) throws Exception { return new sun.misc.BASE64Decoder().decodeBuffer(s); }
+                    byte[] d(String s) { return javax.xml.bind.DatatypeConverter.parseBase64Binary(s); }
+                    byte[] e(String s) { return org.apache.commons.codec.binary.Base64.decodeBase64(s); }
+                    byte[] f(String s) { return codec.decode(s); }
+                    byte[] g(String s) { return new org.apache.commons.codec.binary.Base64().decode(s); }
+                    byte[] h(String s) { return BaseEncoding.base64().decode(s); }
+                    byte[] i(String s) { return org.springframework.util.Base64Utils.decodeFromString(s); }
+                    byte[] j(String s) { return Base64Coder.decodeLines(s); } }""");
+        Map<String, String> s = sinais(p);
+        for (int linha = 4; linha <= 13; linha++) {
+            liga(s, "G24", "Token.java:" + linha);
+        }
+        Path q = projeto("base64-quieto");
+        java(q, "Escreve", """
+                import java.util.Base64;
+                public class Escreve { String a(byte[] b) { return Base64.getEncoder().encodeToString(b); }
+                    String b(byte[] b) { return org.apache.commons.codec.binary.Base64.encodeBase64String(b); }
+                    Object c(String s) throws Exception { return java.net.URLDecoder.decode(s, "UTF-8"); }
+                    Object d(String s) { return Integer.decode(s); } }""");
+        certo("G24 fica quieto quando so escreve base64", !sinais(q).containsKey("G24"), String.valueOf(sinais(q).get("G24")));
     }
 
     /** Linhas E24 a E31, F40 a F46 e G14 a G23: filtro, servlet, web.xml, arquivo publico e chamadas do Java que mudam sem erro de compilacao. */

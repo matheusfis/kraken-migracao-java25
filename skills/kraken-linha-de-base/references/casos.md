@@ -38,6 +38,7 @@ Os dois arquivos são uma lista simples, que começa com `[`.
 | `repetir` | `true`, o padrão, para a chamada que só consulta ou calcula. `false` para a que grava ou apaga dado: ela roda uma vez na gravação e fica fora da comparação com o antigo ao vivo e da rodada de chamadas ao mesmo tempo |
 | `${env:NOME}` | Lê uma variável de ambiente, como o token de teste do exemplo acima |
 | `${basico:USUARIO:VARIAVEL}` | Monta a credencial do `Basic` com a senha que está na variável: `"Authorization": "Basic ${basico:gestora:SENHA_GESTORA}"` |
+| `${base64:CHARSET:texto}` | Monta o base64 de um texto inventado, como um token próprio do serviço: `"X-Token": "${base64:ISO-8859-1:0001JOÃO  20261230}"`. Nunca o texto de um token real |
 | `${repetir:N:c}` | Repete o texto `c` N vezes, até 32 MiB. Faz um pedido grande sem pôr arquivo grande no repositório |
 
 ### Upload
